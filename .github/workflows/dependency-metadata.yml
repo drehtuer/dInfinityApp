@@ -1,10 +1,13 @@
-name: Dependabot metadata
+name: Dependency metadata
 
 # Every dependency is pinned by SHA-256 in gradle/verification-metadata.xml, so
 # a version bump changes the artifacts and the build stops until the metadata
 # says so. That is the check working, not a fault — but it makes every
-# Dependabot pull request fail until someone regenerates the file by hand.
-# This does it for them.
+# Renovate or Dependabot pull request fail until someone regenerates the file
+# by hand. This does it for them. Renovate can update the file itself, but it
+# only runs Gradle's `dependencies` task, which does not reach every
+# configuration this build resolves (lint, the device tests), so the full task
+# list below is still what makes the file complete.
 #
 # The work is split across two jobs on purpose. Regenerating the metadata means
 # running the project's own build, and a build runs code from the branch. That
@@ -19,17 +22,21 @@ permissions:
   contents: read
 
 concurrency:
-  group: dependabot-metadata-${{ github.ref }}
+  group: dependency-metadata-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   regenerate:
     name: Regenerate verification metadata
-    # Both the actor and the pull request's author, so that pushing to a branch
-    # named `dependabot/...` is not enough to reach this workflow.
+    # Both the actor and the pull request's author, and the same bot for both,
+    # so that pushing to a branch named `renovate/...` or `dependabot/...` is
+    # not enough to reach this workflow. Renovate does the version updates;
+    # Dependabot still opens the security updates (a repository setting).
     if: >-
-      ${{ github.actor == 'dependabot[bot]' &&
-          github.event.pull_request.user.login == 'dependabot[bot]' }}
+      ${{ (github.actor == 'renovate[bot]' &&
+           github.event.pull_request.user.login == 'renovate[bot]') ||
+          (github.actor == 'dependabot[bot]' &&
+           github.event.pull_request.user.login == 'dependabot[bot]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     # Unprivileged: this job builds the branch's code.
@@ -92,14 +99,16 @@ jobs:
       # Nothing from it is fetched, let alone run.
       - name: Commit through the API
         env:
-          # Falls back to GITHUB_TOKEN when the Dependabot secret is absent.
-          # The secret is worth having only because it is a *different*
-          # credential: GitHub holds runs caused by GITHUB_TOKEN for approval so
-          # that a workflow cannot set itself off again (docs/build-setup.md).
-          GH_TOKEN: ${{ secrets.DEPENDABOT_METADATA_TOKEN || github.token }}
+          # Falls back to GITHUB_TOKEN when the secret is absent. The secret is
+          # worth having only because it is a *different* credential: GitHub
+          # holds runs caused by GITHUB_TOKEN for approval so that a workflow
+          # cannot set itself off again (docs/build-setup.md). A Renovate run
+          # reads the Actions secret of this name, a Dependabot run the
+          # Dependabot secret, so it is stored in both.
+          GH_TOKEN: ${{ secrets.DEPENDENCY_METADATA_TOKEN || github.token }}
           BRANCH: ${{ github.event.pull_request.head.ref }}
           REPOSITORY: ${{ github.repository }}
-          HAS_PUSH_TOKEN: ${{ secrets.DEPENDABOT_METADATA_TOKEN != '' }}
+          HAS_PUSH_TOKEN: ${{ secrets.DEPENDENCY_METADATA_TOKEN != '' }}
         run: |
           set -euo pipefail
           path="gradle/verification-metadata.xml"
@@ -110,7 +119,7 @@ jobs:
           import base64, json, os, sys
           body = {
               "message": "Update the dependency verification metadata\n\n"
-                         "Written by .github/workflows/dependabot-metadata.yml. This bump\n"
+                         "Written by .github/workflows/dependency-metadata.yml. This bump\n"
                          "changes which artifacts the build resolves, and every one of them\n"
                          "is pinned by checksum, so the file has to say so before the build\n"
                          "will run.",
@@ -130,5 +139,5 @@ jobs:
           fi
           gh api -X PUT "repos/${REPOSITORY}/contents/${path}" --input payload.json --jq '.commit.sha'
           if [ "${HAS_PUSH_TOKEN}" != "true" ]; then
-            echo "::notice::Metadata updated. GitHub holds runs caused by GITHUB_TOKEN for approval, so the pull request should show an 'Approve workflows to run' banner — press it. A DEPENDABOT_METADATA_TOKEN Dependabot secret removes the step."
+            echo "::notice::Metadata updated. GitHub holds runs caused by GITHUB_TOKEN for approval, so the pull request should show an 'Approve workflows to run' banner — press it. A DEPENDENCY_METADATA_TOKEN secret (Actions and Dependabot) removes the step."
           fi

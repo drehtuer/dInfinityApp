@@ -1056,8 +1056,8 @@ they merge in order (`.claude/CLAUDE.md`). A filter on `main` would mean every
 pull request in a stack but the first ran no checks at all, and a pull request
 that is green because nothing was asked of it is the worst kind of green. The
 *push* trigger stays on `main`, where it is what feeds the dependency graph and
-the caches. `dependabot-metadata.yml` keeps its filter: a Dependabot pull
-request is always aimed at `main`.
+the caches. `dependency-metadata.yml` keeps its filter: a Renovate or
+Dependabot pull request is always aimed at `main`.
 
 | Workflow | Runs | Does |
 | --- | --- | --- |
@@ -1068,7 +1068,7 @@ request is always aimed at `main`.
 | `ci.yml` — Documentation | every PR, push to `main` | markdownlint over every document, and every mermaid fence parsed by `mermaid-cli`. The lint also runs in the devcontainer, pinned to the same version — `./gradlew markdownLint`, and `check` depends on it. The mermaid half still runs only here, because it needs a headless browser and that is a great deal of image for one diagram |
 | `release.yml` | tag `vX.Y.Z` | The full check suite, then a signed release APK attached to a GitHub Release with its SHA-256. Refuses to republish an existing release, refuses a tag that disagrees with `version.txt`, and refuses an APK not signed by the release key |
 | `pages.yml` | push to `main` touching docs, design or the site config | Publishes `docs/` and `design/` to GitHub Pages, so the prototype opens from a link instead of a clone |
-| `dependabot-metadata.yml` | PR opened by Dependabot | Regenerates `gradle/verification-metadata.xml` for the bumped dependency and commits it to the branch |
+| `dependency-metadata.yml` | PR opened by Renovate or Dependabot | Regenerates `gradle/verification-metadata.xml` for the bumped dependency and commits it to the branch |
 | `codeql.yml` | every PR, push to `main`, weekly | CodeQL over the workflow files. **Not** over the app's Kotlin: the extractor refuses Kotlin 2.4.20 and fails the build rather than degrading, so it is switched off until the bundle catches up — see the comment in the workflow. detekt, Android Lint and SonarQube cover Kotlin meanwhile |
 
 The JDK, the SDK packages and Gradle come from one composite action,
@@ -1270,7 +1270,7 @@ The task list matters for the same reason. It has to resolve every configuration
 the build uses, `assembleDebugAndroidTest` included, or the device suite fails on
 its own dependencies.
 
-**Keeping up to date is Dependabot's job, and only Dependabot's.** Android
+**Keeping up to date is Renovate's job, and only Renovate's.** Android
 Lint ships three detectors that ask whether anything newer exists than what the
 tree pins — `NewerVersionAvailable`, `GradleDependency` and
 `AndroidGradlePluginVersion` — and all three are switched off in the convention
@@ -1296,19 +1296,33 @@ Actions and touched nothing Gradle reads. Chasing the release buys ten days.
 So a new version arrives as a pull request to review, with the verification
 metadata regenerated beside it, rather than as a broken build.
 
-The Gradle wrapper wants watching by hand. `AndroidGradlePluginVersion` was the
-only thing reading `gradle/wrapper/gradle-wrapper.properties`, and it read it by
-breaking the build, on CI only; no Dependabot pull request has ever proposed a
-wrapper version here. So the wrapper is bumped deliberately, and the version it
-pins is the one in the tool table at the top of this document — the two are
-changed together or not at all.
+The Gradle wrapper is bumped deliberately, and the version it pins is the one
+in the tool table at the top of this document — the two are changed together or
+not at all. `AndroidGradlePluginVersion` was the only thing reading
+`gradle/wrapper/gradle-wrapper.properties`, and it read it by breaking the
+build, on CI only; no Dependabot pull request ever proposed a wrapper version
+here. Renovate does see it, and [`renovate.json5`](../renovate.json5) keeps it
+behind the **Dependency Dashboard** (the issue Renovate keeps open): a new Gradle
+release is listed there, and the pull request opens only when it is ticked. Add
+the tool-table change to that branch before merging it.
 
-A Dependabot pull request changes which artifacts the build resolves, so it
-would fail until someone regenerated the file by hand. That is the check
-working — a changed artifact is supposed to stop the build — but it is not work
-worth doing by hand every week, so
-[`.github/workflows/dependabot-metadata.yml`](../.github/workflows/dependabot-metadata.yml)
-does it: it regenerates the file on the branch and commits it.
+Renovate's configuration is [`renovate.json5`](../renovate.json5): weekly on
+Monday morning (Berlin), grouped the way the catalog moves — AndroidX, Kotlin
+and the build plugins, the test libraries, the Actions — with major versions in
+pull requests of their own, and the devcontainer base image monthly. Dependabot
+is still on for alerts and security updates, which are repository settings, not
+a file.
+
+A Renovate or Dependabot pull request changes which artifacts the build
+resolves, so it would fail until someone regenerated the file by hand. That is
+the check working — a changed artifact is supposed to stop the build — but it is
+not work worth doing by hand every week, so
+[`.github/workflows/dependency-metadata.yml`](../.github/workflows/dependency-metadata.yml)
+does it: it regenerates the file on the branch and commits it. Renovate can
+update the file on its own as well, but it only runs Gradle's `dependencies`
+task, which misses configurations this build resolves (lint, the device tests);
+the workflow's full task list is what makes the file complete, and it only adds
+entries, so it does not fight Renovate's commit.
 
 It runs as two jobs, and the split is the point. Regenerating the metadata means
 running the project's build, and a build runs code from the branch — so that job
@@ -1331,12 +1345,19 @@ bumps, which change no Gradle artifact: the workflow ran on both and had
 nothing to commit, so the approval step has not yet been watched happening
 here.)
 
+The commit is authored by `github-actions[bot]`. Renovate would normally take
+any commit by somebody else as a person editing its branch and stop rebasing
+it, so `renovate.json5` lists that author in `gitIgnoredAuthors`.
+
 To skip that press, add a fine-grained personal access token with
-**contents: write** on this repository as a **Dependabot secret** named
-`DEPENDABOT_METADATA_TOKEN` (Settings → Secrets and variables → Dependabot — not
-the Actions secrets, which a Dependabot-triggered run cannot read). A token that
-is not `GITHUB_TOKEN` is not subject to the rule above, so the checks start on
-their own.
+**contents: write** on this repository as a secret named
+`DEPENDENCY_METADATA_TOKEN`, **twice**: as an Actions secret, which a
+Renovate-triggered run reads, and as a Dependabot secret (Settings → Secrets and
+variables → Dependabot), which is the only store a Dependabot-triggered run can
+read. A token that is not `GITHUB_TOKEN` is not subject to the rule above, so
+the checks start on their own. Its commits are authored by the token's user, so
+add that user's commit e-mail to `gitIgnoredAuthors` in `renovate.json5` as
+well.
 
 It has to be a *separate* credential to be worth anything. `GITHUB_TOKEN` is
 already what the workflow falls back to when the secret is absent, and it is
