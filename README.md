@@ -9,7 +9,7 @@
 
 [![CI](https://github.com/drehtuer/dInfinityApp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/drehtuer/dInfinityApp/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/drehtuer/dInfinityApp/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/drehtuer/dInfinityApp/actions/workflows/codeql.yml)
-[![Dependabot](https://img.shields.io/badge/dependabot-enabled-025e8c?logo=dependabot&logoColor=white)](.github/dependabot.yml)
+[![Renovate](https://img.shields.io/badge/renovate-enabled-brightgreen?logo=renovatebot)](renovate.json5)
 [![Quality gate](https://sonarcloud.io/api/project_badges/measure?project=drehtuer_dInfinityApp&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=drehtuer_dInfinityApp)
 [![Security rating](https://sonarcloud.io/api/project_badges/measure?project=drehtuer_dInfinityApp&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=drehtuer_dInfinityApp)
 [![Maintainability](https://sonarcloud.io/api/project_badges/measure?project=drehtuer_dInfinityApp&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=drehtuer_dInfinityApp)

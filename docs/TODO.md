@@ -18,9 +18,9 @@ Done apart from boxes that wait on other projects; none blocks anything.
       `v_2_4_20` shim in the `github/codeql` source tree does not mean a bundle
       ships it: the check is to put the entry back on a branch and read the
       **Analyse java-kotlin** job
-- [ ] *Optional:* a `DEPENDABOT_METADATA_TOKEN` secret, so the metadata commit
-      starts the checks without the *Approve workflows to run* banner
-      (`docs/build-setup.md`)
+- [ ] *Optional:* a `DEPENDENCY_METADATA_TOKEN` secret (Actions *and*
+      Dependabot), so the metadata commit starts the checks without the
+      *Approve workflows to run* banner (`docs/build-setup.md`)
 - [ ] **The emulator's readback aborts.** Every `render/filament` device test
   that reads a frame back (`AtlasTextureTest`, `PrintedNumbersDeviceTest`, …)
   kills the test process on the container's emulator: Filament's `blitLow`
