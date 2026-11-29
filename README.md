@@ -189,12 +189,16 @@ twelve-second cap, where it gives up rather than invent an answer. See
 ## Building
 
 Everything happens in the devcontainer — it carries the JDK, the Android SDK,
-Gradle and the linters, and nothing is expected on the host but Docker. Open
-the repository in a devcontainer-aware editor, or:
+the NDK and the linters, and nothing is expected on the host but Docker. It is
+built on the shared images from
+[drehtuer/BuildContainers](https://github.com/drehtuer/BuildContainers), and CI
+builds in the same one. Open the repository in a devcontainer-aware editor, or,
+from the host, with the
+[devcontainer CLI](https://github.com/drehtuer/BuildContainers#building-from-the-host):
 
 ```sh
-docker build -t dinfinity-dev .devcontainer
-docker run --rm -it -v "$PWD":/workspace -w /workspace dinfinity-dev \
+devcontainer up   --workspace-folder .
+devcontainer exec --workspace-folder . \
   ./gradlew build test lint detekt ktlintCheck assembleDebugAndroidTest
 ```
 

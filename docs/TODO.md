@@ -691,8 +691,8 @@ None blocks code (design decision log of 2026-09-17).
 ### Toolchain
 
 - [ ] Raise `dinfinity.robolectricSdk` from 36 to 37 when Robolectric supports
-      it; move the container's emulator above API 36 when an automated-test
-      image exists (decision 39)
+      it (decision 17). (The container's emulator is at API 37 now: the shared
+      build image carries an automated-test image there, decision 39.)
 - [ ] The devcontainer asks for `/dev/kvm` unconditionally — is that the right
       default (`docs/build-setup.md`)?
 - [ ] Check each new Jolt release's notes for changes to friction, contact

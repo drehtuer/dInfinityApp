@@ -7,49 +7,52 @@ Everything is built inside the devcontainer. Nothing is expected on the host
 but Docker: no JDK, no Android SDK, no Gradle. That is deliberate — a build
 that only works on one laptop is a build nobody else can reproduce.
 
+The container is built on the shared images from
+[drehtuer/BuildContainers](https://github.com/drehtuer/BuildContainers): CI
+builds in `ghcr.io/drehtuer/android`, and the devcontainer adds the NDK, CMake,
+markdownlint and the `dinfinity-*` commands on top of `android-emulator`, which
+is `android` plus the emulator. Both are pinned by digest, and Renovate moves
+the devcontainer and every workflow to a new digest in one pull request, so the
+toolchain a CI run used is the one the devcontainer has.
+
 ## What the container has
 
 | Tool | Version | Why |
 | --- | --- | --- |
-| Ubuntu | 26.04 LTS | Base image |
+| Ubuntu | 26.04 LTS | Base image (BuildContainers `base`) |
 | OpenJDK | 21 | Gradle and the Kotlin compiler |
-| Android SDK platform | API 37, base minor (`platforms;android-37.0`) | `compileSdk` / `targetSdk` |
-| Android build-tools | newest for API 37 | aapt2, d8, apksigner |
-| `adb` (platform-tools) | newest | Talking to a phone over WiFi debugging |
-| Android NDK + CMake | pinned: 30.0.16248370 and 4.1.2 | The physics engine is C++ compiled from source (`simulation/jolt`), so the NDK is not optional — it is only switched off for a quick image with no native code in it. The renderer does not need it: `render/filament` is Kotlin over Filament's prebuilt AAR. These two are *pinned* rather than resolved, unlike everything else in this table: see [The native build](#the-native-build). `cmake` and `ninja` are on `PATH`, so a native build can be driven by hand as well as by Gradle |
-| Android emulator + one system image | newest automated-test image, API 36 | The middle testing tier: faster to reach than a phone, and the only place a regression in the physics is caught before one (Step 5.1). See [The emulator](#the-emulator) |
-| Gradle | 9.7.1 | Also present as the wrapper in the repository |
+| Android SDK platform | API 37 (`platforms;android-37.0`, also 37.1 and 37.2) | `compileSdk` / `targetSdk` |
+| Android build-tools | 37.0.0 (`dinfinity.buildTools`), also 36.0.0 | aapt2, d8, apksigner |
+| `adb` (platform-tools) | newest at the image's build | Talking to a phone over WiFi debugging |
+| Android NDK + CMake | pinned: 30.0.16248370 and 4.1.2 | The physics engine is C++ compiled from source (`simulation/jolt`), so the NDK is not optional. The renderer does not need it: `render/filament` is Kotlin over Filament's prebuilt AAR. These two are *pinned* in `gradle.properties` (`dinfinity.ndk`, `dinfinity.cmake`), the one place both the devcontainer image and CI read them: see [The native build](#the-native-build). `cmake` and `ninja` are on `PATH`, so a native build can be driven by hand as well as by Gradle |
+| Android emulator + one system image | API 37 automated-test image (`google_atd`) | The middle testing tier: faster to reach than a phone, and the only place a regression in the physics is caught before one (Step 5.1). See [The emulator](#the-emulator) |
+| Gradle | the wrapper's | `./gradlew`; no separate Gradle is installed |
 | ktlint, detekt | via Gradle | Style and static analysis |
-| sonar-scanner | 7.3 | Coverage and quality gate |
-| Node + markdownlint-cli2 | 24 LTS, 0.23.2 | Markdown lint, so the documents are checked here and not only on CI. The LTS line, and the lint pinned to the version `markdownlint-cli2-action` ships — two machines that disagree about the rules are worse than one that never asks. Bump them together |
+| Node + markdownlint-cli2 | Node 26 (BuildContainers `base`), lint 0.23.2 | Markdown lint, so the documents are checked here and not only on CI. The lint is pinned to the version `markdownlint-cli2-action` ships — two machines that disagree about the rules are worse than one that never asks. Bump them together |
 
-The SDK packages are *resolved* at image build time from what Google's
-repository offers, not pinned by name — with one exception, the NDK and CMake,
-for the reason in [The native build](#the-native-build). Platform packages have been
-minor-versioned since Android 16 (`platforms;android-37.0`, `…-37.1`, …), and
-`compileSdk = 37` resolves to the *base* minor, `android-37.0`. So that is what
-the image installs, and CI too (`platforms;android-${api}.0`): installing a
-later minor would only make the build download the base one itself on first
-run, and using a later one would mean setting `compileSdkMinor` as well. The
-image asks for the base stable platform of the API in `ANDROID_API` and fails
-loudly, listing what is available, if that major does not exist yet.
+The SonarQube scanner is not in the image: CI runs it through
+`SonarSource/sonarqube-scan-action`, which brings its own.
+
+The platform and build-tools come from the shared image, which carries what all
+the apps there compile with. `compileSdk = 37` resolves to the *base* minor,
+`android-37.0` — platform packages have been minor-versioned since Android 16 —
+and CI installs exactly `platforms;android-${dinfinity.androidApi}.0` and
+`build-tools;${dinfinity.buildTools}` before building, which is a no-op while
+the image has them and a download, not a failure, the day it does not.
 
 ## First build
 
 With a devcontainer-aware editor, open the repository and let it build the
-container. Otherwise:
+container. From a terminal on the host — which is also how Claude Code, running
+on the host, builds — use the
+[devcontainer CLI](https://github.com/drehtuer/BuildContainers#building-from-the-host),
+which applies `devcontainer.json`: the image, the shared volumes and the
+user mapping.
 
 ```sh
-docker build -t dinfinity-dev .devcontainer
-docker run --rm -it \
-  -v "$PWD":/workspace -v dinfinity-gradle:/home/dev/.gradle \
-  -w /workspace dinfinity-dev bash
-```
-
-Inside the container:
-
-```sh
-./gradlew build test lint detekt ktlintCheck assembleDebugAndroidTest
+devcontainer up   --workspace-folder .
+devcontainer exec --workspace-folder . \
+  ./gradlew build test lint detekt ktlintCheck assembleDebugAndroidTest
 ```
 
 That is what "green" means. It compiles every module, runs the JVM and
@@ -64,47 +67,39 @@ quietly started meaning the new parameter. CI has a job of its own for it
 (*Device tests compile*), which is what caught it; putting it in the local
 command means finding it before the push rather than after.
 
-The first run downloads Gradle's dependencies into the `dinfinity-gradle`
-volume and takes a few minutes; later runs are seconds.
+The first run downloads Gradle's dependencies into the `gradle-cache` volume
+and takes a few minutes; later runs are seconds. That volume, and
+`android-user` at `~/.android`, are shared with the other repositories that use
+the build containers, so a dependency another app already fetched is not
+fetched again.
 
-### A quicker image
+### The CI image
 
-The full image is about 7 GB, and the NDK is ~2.5 GB of it. Only
-`simulation/jolt` needs it — Jolt is compiled from source on every build — so
-skipping it gives an image that is fine for doc or UI work and cannot build
-that module:
-
-```sh
-docker build --build-arg INSTALL_NDK=false -t dinfinity-dev .devcontainer
-```
-
-The default is `true`, because the physics engine is native and every real
-build of the app needs it.
-
-The emulator and its system image are another ~3 GB and come off the same
-way:
+CI builds in `ghcr.io/drehtuer/android` — the same layers as the devcontainer,
+without the emulator and its system image, which CI has no use for — and
+installs the pinned NDK and CMake at the start of each job
+(`.github/actions/setup-android-build`). To try a build the way CI runs it, with
+nothing from the devcontainer layer, start that image on a fresh clone:
 
 ```sh
-docker build --build-arg INSTALL_EMULATOR=false -t dinfinity-dev .devcontainer
+docker run --rm ghcr.io/drehtuer/android:latest bash -c \
+  'git clone -q https://github.com/drehtuer/dInfinityApp ~/app && cd ~/app &&
+   sdkmanager "ndk;30.0.16248370" "cmake;4.1.2" > /dev/null &&
+   ./gradlew build test coverageReport lint detekt ktlintCheck'
 ```
-
-Both off gives an image with no native toolchain and no device tier — enough
-for documentation, the JVM suites and the linters, which is most of a day.
 
 ### File ownership
 
-The container's `dev` user is uid 1000. If your host uid differs, pass it so
-files the build writes belong to you:
+Every build runs as the user `builder`, never as root: in CI, in the
+devcontainer, and through `devcontainer exec`. Its uid in the image is 1001,
+the GitHub runner's, so a CI job can write to its workspace; the devcontainer
+CLI changes it to your own uid when the container is created, so the files a
+build writes in your checkout belong to you. Run the image with a plain
+`docker run -v "$PWD":…` instead and the build output would belong to uid 1001
+— which is why the clone above happens inside the container.
 
-```sh
-docker build --build-arg USER_UID="$(id -u)" -t dinfinity-dev .devcontainer
-```
-
-The image takes that uid over from whoever already holds it — Ubuntu's base
-image ships its own `ubuntu` account at uid 1000 — and then asserts that `dev`
-really ended up with it. That check is there because the failure it catches is
-silent and total: if the account is not created, `USER dev` refers to nobody and
-the image cannot start at all, with `unable to find user dev`.
+`builder` has no general `sudo`. The one command it may run as root is
+`host-access` (below); anything else the build needs belongs in the image.
 
 ## Building the app
 
@@ -153,10 +148,11 @@ The container has what it needs, and so does CI: **NDK 30.0.16248370 and CMake
 `dinfinity.cmake`. Pinned rather than resolved, unlike the platform and
 build-tools, because this is the compiler that builds the physics engine and a
 solver built by a different compiler is a different solver — which is the one
-thing goal 4 in `docs/architecture.md` cannot have. The devcontainer takes the
-same two values as build arguments and the CI action reads them straight out of
-`gradle.properties`, so there is one number to change and three places that
-follow it.
+thing goal 4 in `docs/architecture.md` cannot have. The devcontainer image and
+the CI action both read them straight out of `gradle.properties`, so there is one
+number to change and three places that follow it. (The image reads only those
+two lines, in a stage of their own, so editing any other property does not throw
+away the cached 2.5 GB NDK layer.)
 
 Two ABIs are built: `arm64-v8a`, which is the phone and every Android device
 that matters, and `x86_64`, which is the emulator in this container. Both,
@@ -277,62 +273,53 @@ ten to a green suite.
 
 Without it the emulator interprets every instruction and takes minutes to boot,
 if it boots at all — so `dinfinity-emulator` refuses to start rather than
-appear to hang. The devcontainer passes the device through in `runArgs`; by
-hand it is:
+appear to hang. The devcontainer passes the device through in `runArgs`.
 
-```sh
-docker run --rm -it --device=/dev/kvm \
-  -v "$PWD":/workspace -v dinfinity-gradle:/home/dev/.gradle \
-  -v dinfinity-android:/home/dev/.android \
-  -w /workspace dinfinity-dev bash -lc 'dinfinity-post-create; exec bash'
-```
+The kernel checks the *numeric* group of `/dev/kvm`, and that number is the
+host's, which no image can know in advance. `sudo host-access` — the
+devcontainer's `postStartCommand`, and the one command `builder` may run as root
+— creates the group `kvm` with the host's number and puts `builder` in it, on
+every start. (The emulator separately reads `/etc/group` looking for the group by
+name, and reports `LINE_NOT_FOUND` rather than anything about permissions when
+it is missing; a group of that name is what host-access creates.)
 
-`dinfinity-post-create` is what the devcontainer runs on creation. Its job here
-is one line: the kernel checks the *numeric* group of `/dev/kvm`, and that
-number is the host's, which no image can know in advance — so the `kvm` group
-inside the container is moved onto it. (The emulator separately reads
-`/etc/group` looking for the group by name, and reports `LINE_NOT_FOUND`
-rather than anything about permissions when it is missing. Both are handled.)
-
-A shell that was already open when the group was renumbered keeps the
-membership it started with — group membership is fixed when a session begins
-and cannot be changed underneath it — so the emulator would fail in it with a
-complaint about `/etc/group` that is, by then, wrong. `dinfinity-emulator`
-checks whether it can actually open `/dev/kvm` rather than whether the file
-exists, and says to open a new terminal.
+A shell that was already open when the group was added keeps the membership it
+started with — group membership is fixed when a session begins and cannot be
+changed underneath it — so the emulator would fail in it with a complaint about
+`/etc/group` that is, by then, wrong. `dinfinity-emulator` checks whether it can
+actually open `/dev/kvm` rather than whether the file exists, and says to open a
+new terminal.
 
 **A host with no `/dev/kvm` cannot start the devcontainer at all** — Docker
 refuses a device that is not there. On such a machine, delete the `runArgs`
-line from `devcontainer.json` and build with `INSTALL_EMULATOR=false`.
+line from `devcontainer.json`; everything but the emulator still works.
 
-### Why the emulator is an API 36 test image
+### Why the emulator is an automated-test image
 
-The image is resolved at build time, like everything else in the SDK, but with
-a preference that matters: an **ATD** ("automated test device") image first,
-even if that means one API below `ANDROID_API`. An ATD image carries no
-launcher, no wallpaper and no Play services and is built to be driven headless.
+The system image comes with the shared `android-emulator` image, and it is an
+**ATD** ("automated test device") image: no launcher, no wallpaper and no Play
+services, built to be driven headless. Since that image carries one at API 37,
+the emulator runs at `targetSdk` itself — decision 39 asks for the newest API
+that has an ATD image, and until there was one at 37 that meant API 36.
 
-That is not a nicety. API 37's `google_apis` image crashes `surfaceflinger` in
-its `RegionSampling` thread under software rendering with no window, and takes
-the framework down with it; the install that follows fails with
+The full image is not an option. API 37's `google_apis` image crashes
+`surfaceflinger` in its `RegionSampling` thread under software rendering with
+no window, and takes the framework down with it; the install that follows fails
+with
 
 ```text
 adb: failed to install …: cmd: Can't find service: package
 ```
 
-which says nothing whatever about the cause. The ATD image at API 36 boots in
-half a minute and runs the suite in nine seconds.
-
-Testing one API below the target is a trade, and the same one this project has
-already made for Robolectric (`docs/architecture.md`, decision 17): API 36 is
-the app's own `minSdk`, so it is a device the app has to work on regardless,
-and the API it *targets* is covered by the phone. The fallback stops at
-`ANDROID_MIN_API`, so it can never slide further than that.
+which says nothing whatever about the cause. The API 37 ATD image boots in under
+twenty seconds and answers the package manager, which is what
+`dinfinity-await-device` waits for. `dinfinity-emulator` creates its AVD from
+whichever system image the container has (`$ANDROID_HOME/.system-image`).
 
 The AVD is built on a Pixel 9 profile — the closest the SDK ships to this
 project's reference device, and the same screen shape, which matters here
 because the tray *is* the screen (`docs/tables.md`). It lives in the
-`dinfinity-android` volume rather than in the image, so it survives a rebuild;
+`android-user` volume (`~/.android`) rather than in the image, so it survives a rebuild;
 if the image is rebuilt onto a different system image, the AVD is replaced
 rather than left to fail puzzlingly.
 
@@ -874,7 +861,7 @@ dinfinity-phone 192.168.1.42:39337   # a new address; it is remembered
 ```
 
 `dinfinity-phone` connects, waits until the phone can actually be installed on,
-and writes the address into the `dinfinity-android` volume, so every later
+and writes the address into the `android-user` volume, so every later
 session is the bare command. An address is only typed again when the phone has
 rebooted or wireless debugging has been switched off and on, because the port
 changes then.
@@ -909,8 +896,9 @@ installed and ran, and the JUnit XML came back `tests=3 failures=0 errors=0`.
 
 That run is also the one the emulator cannot stand in for: the phone is
 **API 37 on `arm64-v8a`**, the API the app targets and the ABI it ships, where
-the container's image is API 36 on x86_64. Both tiers run the same suite; only
-one of them runs it on what a user will hold.
+the container's image is an API 37 test image on x86_64, without Google's full
+system services. Both tiers run the same suite; only one of them runs it on what
+a user will hold.
 
 ### When both a phone and the emulator are attached
 
@@ -959,7 +947,7 @@ Notes:
   **Do not reach for `--network=host` to fix it here:** on Docker Desktop
   under WSL2 the container then shares the host's port 5037 with Windows' own
   adb server, and every `adb` command hangs instead of answering.
-- Keep the `dinfinity-android` volume mounted at `/home/dev/.android`: it holds
+- Keep the `android-user` volume mounted at `/home/builder/.android`: it holds
   the adb key the phone authorises and the remembered address, so you approve
   the connection once instead of on every container start.
 
@@ -1071,14 +1059,29 @@ Dependabot pull request is always aimed at `main`.
 | `dependency-metadata.yml` | PR opened by Renovate or Dependabot | Regenerates `gradle/verification-metadata.xml` for the bumped dependency and commits it to the branch |
 | `codeql.yml` | every PR, push to `main`, weekly | CodeQL over the workflow files. **Not** over the app's Kotlin: the extractor refuses Kotlin 2.4.20 and fails the build rather than degrading, so it is switched off until the bundle catches up — see the comment in the workflow. detekt, Android Lint and SonarQube cover Kotlin meanwhile |
 
-The JDK, the SDK packages and Gradle come from one composite action,
-`.github/actions/setup-android-build`, so CI and CodeQL cannot drift apart. It
-reads `dinfinity.androidApi`, `dinfinity.buildTools`, `dinfinity.ndk` and
-`dinfinity.cmake` straight out of `gradle.properties` — the same properties the
-Gradle build reads (the last two in `simulation/jolt`), so CI installs exactly
-what the build will ask for. The container image does not read the file: its
-`ANDROID_API`, `NDK_VERSION` and `CMAKE_VERSION` build arguments are kept in
-step with those properties by hand, and say so beside them.
+**Every job that builds runs in the build container** — `container:` with
+`ghcr.io/drehtuer/android`, pinned by digest, as the user `builder`: the build,
+the device-test compile, the dependency graph, the release and the metadata
+regeneration. That image is the devcontainer's own base minus the emulator, so
+a red CI build reproduces in the devcontainer with the same command. The jobs
+that build nothing — the documentation checks, which start mermaid-cli's own
+image, dependency review, Pages, and the CodeQL scan of the workflows — stay on
+the runner.
+
+Those jobs set `GRADLE_USER_HOME=/home/builder/.gradle`. Java takes `user.home`
+from `/etc/passwd`, not from the `$HOME` (`/github/home`) the runner exports, so
+without it Gradle would write its cache to one directory and `setup-gradle`
+would save and restore another — a cache that is never hit.
+
+The JDK comes from the image; the project's SDK packages and Gradle come from
+one composite action, `.github/actions/setup-android-build`, so every workflow
+sets up the same way. It reads `dinfinity.androidApi`, `dinfinity.buildTools`,
+`dinfinity.ndk` and `dinfinity.cmake` straight out of `gradle.properties` — the
+same properties the Gradle build (the last two in `simulation/jolt`) and the
+devcontainer image read — so CI installs exactly what the build will ask for.
+The platform and build-tools are in the image already; the NDK and CMake are
+downloaded at the start of the job, a few gigabytes that the shared image does
+not carry because no other app needs them.
 
 The SonarQube scan is part of the build job rather than a job of its own, so it
 reuses that build instead of paying for a second one. It is skipped when
@@ -1296,20 +1299,20 @@ Actions and touched nothing Gradle reads. Chasing the release buys ten days.
 So a new version arrives as a pull request to review, with the verification
 metadata regenerated beside it, rather than as a broken build.
 
-The Gradle wrapper is bumped deliberately, and the version it pins is the one
-in the tool table at the top of this document — the two are changed together or
-not at all. `AndroidGradlePluginVersion` was the only thing reading
+The Gradle wrapper is bumped deliberately. `AndroidGradlePluginVersion` was the
+only thing reading
 `gradle/wrapper/gradle-wrapper.properties`, and it read it by breaking the
 build, on CI only; no Dependabot pull request ever proposed a wrapper version
 here. Renovate does see it, and [`renovate.json5`](../renovate.json5) keeps it
 behind the **Dependency Dashboard** (the issue Renovate keeps open): a new Gradle
-release is listed there, and the pull request opens only when it is ticked. Add
-the tool-table change to that branch before merging it.
+release is listed there, and the pull request opens only when it is ticked.
 
 Renovate's configuration is [`renovate.json5`](../renovate.json5): weekly on
 Monday morning (Berlin), grouped the way the catalog moves — AndroidX, Kotlin
 and the build plugins, the test libraries, the Actions — with major versions in
-pull requests of their own, and the devcontainer base image monthly. Dependabot
+pull requests of their own, and the build container (the devcontainer's `FROM`
+and every workflow's `container:`) weekly, in one pull request, so the two are
+never on different digests. Dependabot
 is still on for alerts and security updates, which are repository settings, not
 a file.
 

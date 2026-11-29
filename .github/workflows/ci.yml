@@ -25,6 +25,10 @@ jobs:
     name: Build, test and analyse
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # The build container: JDK and SDK, as the user builder. The devcontainer
+    # is built on the same image (docs/build-setup.md, "Build environment").
+    container:
+      image: ghcr.io/drehtuer/android:latest@sha256:bb40dd3da627c901231473110385d357cda3fe8ed7f3a108c7dfb4d2df5d3e07
     permissions:
       contents: read
       # SonarQube decorates the pull request with its findings.
@@ -37,6 +41,10 @@ jobs:
     # is not in scope for that step's own condition.
     env:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      # Java takes user.home from /etc/passwd (/home/builder), not from $HOME
+      # (/github/home) as the runner sets it, so Gradle would use one directory
+      # and setup-gradle cache another. Named, both agree.
+      GRADLE_USER_HOME: /home/builder/.gradle
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -114,6 +122,15 @@ jobs:
     name: Device tests compile
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # The build container: JDK and SDK, as the user builder. The devcontainer
+    # is built on the same image (docs/build-setup.md, "Build environment").
+    container:
+      image: ghcr.io/drehtuer/android:latest@sha256:bb40dd3da627c901231473110385d357cda3fe8ed7f3a108c7dfb4d2df5d3e07
+    # Java takes user.home from /etc/passwd (/home/builder), not from $HOME
+    # (/github/home) as the runner sets it, so Gradle would use one directory
+    # and setup-gradle cache another. Named, both agree.
+    env:
+      GRADLE_USER_HOME: /home/builder/.gradle
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-android-build
@@ -123,8 +140,9 @@ jobs:
   # code. The checks that need no Node — that README.md indexes every document,
   # and that every relative link resolves — are Gradle tasks in `check`, so a
   # developer runs them without leaving the devcontainer. These two need Node
-  # and a headless browser, which the devcontainer does not carry for one
-  # linter and one diagram.
+  # and a headless browser; the devcontainer carries the linter but not the
+  # browser, so this job stays on the runner, where it can start mermaid-cli's
+  # own image.
   docs:
     name: Documentation
     runs-on: ubuntu-latest
@@ -198,6 +216,15 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     timeout-minutes: 30
+    # The build container: JDK and SDK, as the user builder. The devcontainer
+    # is built on the same image (docs/build-setup.md, "Build environment").
+    container:
+      image: ghcr.io/drehtuer/android:latest@sha256:bb40dd3da627c901231473110385d357cda3fe8ed7f3a108c7dfb4d2df5d3e07
+    # Java takes user.home from /etc/passwd (/home/builder), not from $HOME
+    # (/github/home) as the runner sets it, so Gradle would use one directory
+    # and setup-gradle cache another. Named, both agree.
+    env:
+      GRADLE_USER_HOME: /home/builder/.gradle
     permissions:
       contents: write
     steps:

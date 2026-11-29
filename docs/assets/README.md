@@ -27,14 +27,19 @@ approximation and not live text, which would render in whatever font the
 viewer happens to have. [../../tools/generate-logo.py](../../tools/generate-logo.py)
 produces every file above from the font.
 
-fontTools is not in the devcontainer image: this runs about once in the life of
-the project, so it is a one-off install rather than weight in every image.
+The devcontainer has no Python, and fontTools is not worth carrying in every
+image for a script that runs about once in the life of the project. So these
+scripts run in the shared `python` image from
+[drehtuer/BuildContainers](https://github.com/drehtuer/BuildContainers), with
+uv fetching what each one needs for that run only. From the repository root on
+the host, as your own user so the files it writes belong to you:
 
 ```sh
-sudo apt-get install -y python3-fonttools
-curl -sSL --proto '=https' -o /tmp/Archivo.ttf \
-  'https://github.com/google/fonts/raw/main/ofl/archivo/Archivo%5Bwdth,wght%5D.ttf'
-python3 tools/generate-logo.py /tmp/Archivo.ttf
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
+  -v "$PWD":/workspace -w /workspace ghcr.io/drehtuer/python:latest bash -c '
+    curl -sSL --proto "=https" -o /tmp/Archivo.ttf \
+      "https://github.com/google/fonts/raw/main/ofl/archivo/Archivo%5Bwdth,wght%5D.ttf" &&
+    uv run --no-project --with fonttools python tools/generate-logo.py /tmp/Archivo.ttf'
 ```
 
 The script instantiates the variable font at `wght=800`, so the outlines match
@@ -47,11 +52,11 @@ argument.
 The numbers on a die with no artwork are Archivo too, at weight 700, and they
 are generated the same way — by
 [../../tools/generate-font.py](../../tools/generate-font.py), into
-`core/glyphs/src/main/resources/glyphs/builtin-font.txt`. Same one-off install,
-same font file:
+`core/glyphs/src/main/resources/glyphs/builtin-font.txt`. Same image, same font
+file — the command above with the script's name changed:
 
 ```sh
-python3 tools/generate-font.py /tmp/Archivo.ttf
+    uv run --no-project --with fonttools python tools/generate-font.py /tmp/Archivo.ttf
 ```
 
 What it writes is the digits, three signs — `+`, the hyphen-minus `-` and the
@@ -126,12 +131,11 @@ asks for nothing, not even attribution; the sources are recorded here so the
 files can be made again from the originals and checked against them, not
 because a licence requires it.
 
-Pillow and numpy are not in the devcontainer image, for the reason fontTools
-is not: this runs about once.
+Pillow and numpy are not in any image, for the reason fontTools is not: this
+runs about once. Same `docker run` as for the logo, with:
 
 ```sh
-python3 -m pip install --target /tmp/pylib pillow numpy
-PYTHONPATH=/tmp/pylib python3 tools/generate-table-textures.py
+uv run --no-project --with pillow --with numpy python tools/generate-table-textures.py
 ```
 
 It takes no arguments: it downloads into `build/table-texture-sources` and

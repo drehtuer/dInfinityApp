@@ -1,33 +1,35 @@
 // devcontainer.json is JSONC: the comments below are part of the format.
+//
+// The image is the shared android-emulator image from drehtuer/BuildContainers
+// plus the NDK, CMake and markdownlint (Dockerfile). Its conventions — the user
+// builder, the shared cache volumes, `sudo host-access` — are described in
+// https://github.com/drehtuer/BuildContainers#using-an-image.
 {
   "name": "dInfinity",
   "build": {
     "dockerfile": "Dockerfile",
-    "args": {
-      "ANDROID_API": "37",
-      "INSTALL_NDK": "true",
-      // The compiler that builds the physics engine, pinned: a solver built by
-      // a different compiler is a different solver, and determinism is goal 4
-      // (docs/architecture.md). Keep in step with dinfinity.ndk and
-      // dinfinity.cmake in gradle.properties, which is what AGP reads.
-      "NDK_VERSION": "30.0.16248370",
-      "CMAKE_VERSION": "4.1.2",
-      "INSTALL_EMULATOR": "true",
-      "USER_UID": "1000"
-    }
+    // The repository root, so the Dockerfile can read the NDK and CMake pins
+    // from gradle.properties; Dockerfile.dockerignore lets nothing else in.
+    "context": ".."
   },
   // The emulator needs the host's KVM device to run at anything like a useful
   // speed. A host that has no /dev/kvm cannot start this container at all —
   // Docker refuses a device that is not there — so on such a machine delete
-  // this line and build with INSTALL_EMULATOR=false (docs/build-setup.md).
+  // this line (docs/build-setup.md, 'The emulator').
   "runArgs": ["--device=/dev/kvm"],
-  "remoteUser": "dev",
+  "remoteUser": "builder",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
   "workspaceFolder": "/workspace",
+  // Shared with every other repository that uses the build containers: one
+  // Gradle cache and one ~/.android (AVDs, adb keys, the debug keystore)
+  // instead of one per repository.
   "mounts": [
-    "source=dinfinity-gradle,target=/home/dev/.gradle,type=volume",
-    "source=dinfinity-android,target=/home/dev/.android,type=volume"
+    "source=gradle-cache,target=/home/builder/.gradle,type=volume",
+    "source=android-user,target=/home/builder/.android,type=volume"
   ],
   "postCreateCommand": "dinfinity-post-create",
+  // Puts builder into the host's kvm group; see post-create.sh.
+  "postStartCommand": "sudo host-access",
   "customizations": {
     "vscode": {
       "extensions": [

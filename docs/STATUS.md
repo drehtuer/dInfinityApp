@@ -4,7 +4,7 @@ Current state of the project in a few lines. Update it when a milestone moves, a
 decision is taken or something is blocked; prune anything no longer current.
 This is a snapshot, not a changelog — git history is the changelog.
 
-**Last updated:** 2026-11-06
+**Last updated:** 2026-11-29
 
 ## Where we are
 
@@ -16,6 +16,9 @@ This is a snapshot, not a changelog — git history is the changelog.
   total appears beside them, with printed numbers the right way round and an
   author's artwork where a set has some.
 - **Latest release:** `v0.3.0`, signed and published with its SHA-256.
+- **The build runs in the shared build containers** (decision 113): CI in
+  `ghcr.io/drehtuer/android`, the devcontainer on `android-emulator` plus the
+  NDK, both as `builder`, never root; the emulator is now an API 37 test image.
 - **`v0.3.0` is `main` at #416**: the realistic-rendering work
   (merged as #410, 2026-10-21): lighting from a photographed room (decision
   89), refracting resin (90), rounded edges drawn at the solver's radius (91),
