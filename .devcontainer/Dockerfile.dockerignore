@@ -1,0 +1,7 @@
+# The devcontainer image is built with the repository root as its context, so
+# that gradle.properties can be read. Only what .devcontainer/Dockerfile copies
+# is let through; everything else (build output, the Gradle cache in .gradle,
+# the git history) would only slow every build down.
+*
+!gradle.properties
+!.devcontainer/*.sh

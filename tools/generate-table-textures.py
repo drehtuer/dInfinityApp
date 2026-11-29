@@ -6,12 +6,12 @@ under which licence, and why it is cut the way it is. This is the recipe, so
 that the files in the built-in package can be made again from the originals
 rather than trusted as they are.
 
-Needs Pillow (with WebP) and numpy, which are not in the devcontainer image:
-like the font and logo scripts beside it, this runs about once in the life of
-the project, so it is a one-off install rather than weight in every image.
+Needs Pillow (with WebP) and numpy, which are not in any image: like the font
+and logo scripts beside it, this runs about once in the life of the project, so
+uv fetches them for the run, in the shared python image (docs/assets/README.md
+has the `docker run` around it):
 
-    python3 -m pip install --target /tmp/pylib pillow numpy
-    PYTHONPATH=/tmp/pylib python3 tools/generate-table-textures.py
+    uv run --no-project --with pillow --with numpy python tools/generate-table-textures.py
 
 It takes no arguments: the sources are downloaded into the repository's
 `build/table-texture-sources` (and read from there on a second run), and the

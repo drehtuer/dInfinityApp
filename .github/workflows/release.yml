@@ -19,6 +19,15 @@ jobs:
     name: Build and publish
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # The build container: JDK and SDK, as the user builder. The devcontainer
+    # is built on the same image (docs/build-setup.md, "Build environment").
+    container:
+      image: ghcr.io/drehtuer/android:latest@sha256:bb40dd3da627c901231473110385d357cda3fe8ed7f3a108c7dfb4d2df5d3e07
+    # Java takes user.home from /etc/passwd (/home/builder), not from $HOME
+    # (/github/home) as the runner sets it, so Gradle would use one directory
+    # and setup-gradle cache another. Named, both agree.
+    env:
+      GRADLE_USER_HOME: /home/builder/.gradle
     permissions:
       contents: write
     steps:
