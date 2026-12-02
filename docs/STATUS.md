@@ -4,7 +4,7 @@ Current state of the project in a few lines. Update it when a milestone moves, a
 decision is taken or something is blocked; prune anything no longer current.
 This is a snapshot, not a changelog — git history is the changelog.
 
-**Last updated:** 2026-11-29
+**Last updated:** 2026-12-02
 
 ## Where we are
 
@@ -65,8 +65,8 @@ This is a snapshot, not a changelog — git history is the changelog.
 
 - **The specification** — `README.md`, `docs/` and the clickable prototype in
   `design/`, cross-referenced both ways.
-- **The skeleton and CI** — devcontainer, convention plugins, every linter and
-  both test tiers on each pull request, SonarQube's gate, a function *and*
+- **The skeleton and CI** — devcontainer, convention plugins, every linter,
+  the prek hygiene hooks (`prek.yml`) and both test tiers on each pull request, SonarQube's gate, a function *and*
   branch coverage floor, SHA-256-pinned dependencies, signed immutable
   releases from a `vX.Y.Z` tag.
 - **Steps 1–3, 5.1 and the fairness half of 5.2** — a formula parsed, graphed
