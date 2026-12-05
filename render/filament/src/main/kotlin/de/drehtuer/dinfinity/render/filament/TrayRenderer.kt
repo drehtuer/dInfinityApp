@@ -37,7 +37,7 @@ import de.drehtuer.dinfinity.simulation.api.ThrowSpec
  *
  * Every line of this is a decision about when to draw what, and none of it is
  * a GPU — so it sits on the near side of [Stage] and is tested on a JVM
- * (`docs/architecture.md`, decision 47).
+ * (`docs/architecture.adoc`, decision 47).
  *
  * The class carries a function-count suppression for the reason [TrayLoop] and
  * [TrayDriver] do: most of these are one per thing that can happen to a
@@ -49,7 +49,7 @@ import de.drehtuer.dinfinity.simulation.api.ThrowSpec
 class TrayRenderer(
   /**
    * How far the camera leans over the table — the player's **Table view**
-   * setting (`docs/physics-and-rendering.md`, "Rendering (normal mode)").
+   * setting (`docs/physics-and-rendering.adoc`, "Rendering (normal mode)").
    *
    * Held here rather than in [FilamentDiceRenderer] because this is the thing
    * that outlives a surface: a rotation builds a new drawing renderer, and it
@@ -57,7 +57,7 @@ class TrayRenderer(
    * turn looking at the table from somewhere else.
    *
    * Read when the roll screen opens and never watched, like power saving and
-   * the rest (`docs/architecture.md`, decision 16).
+   * the rest (`docs/architecture.adoc`, decision 16).
    */
   private val tableView: TableView = TableView.Angled,
 ) : Renderer {
@@ -192,7 +192,7 @@ class TrayRenderer(
     clearBoard()
     // A throw is watched from the whole table. The dice can land anywhere in
     // it, and a camera left closed in on one corner would hide most of what
-    // was just rolled (`docs/physics-and-rendering.md`).
+    // was just rolled (`docs/physics-and-rendering.adoc`).
     view = TrayView.Whole
     drawing?.begin(spec, geometry, look)
   }
@@ -213,7 +213,7 @@ class TrayRenderer(
    *
    * What is left is the table they were thrown onto, not nothing: taking the
    * dice away is not the same as taking the table away, and a player who puts
-   * a result away is still sitting in front of one (`docs/TODO.md`, Step 4.1).
+   * a result away is still sitting in front of one (`docs/TODO.adoc`, Step 4.1).
    * A renderer that was never told about a table has nothing to fall back to,
    * and goes back to drawing nothing.
    */
@@ -233,7 +233,7 @@ class TrayRenderer(
   /**
    * Asks for the dice waiting to be thrown to be put on the table, dropping in
    * the ones that were not there a moment ago
-   * (`docs/physics-and-rendering.md`, "The dice waiting to be thrown").
+   * (`docs/physics-and-rendering.adoc`, "The dice waiting to be thrown").
    *
    * Returns the board to let fall, or null when there is none to ask for —
    * no table yet, or no dice, which is the empty table again. Nothing on
@@ -324,7 +324,7 @@ class TrayRenderer(
    * roll is ([RenderFrame.blended]). A board that has come to rest is shown as
    * *settled* and only once: it is dice on a table, not moving, and a surface
    * that arrives afterwards has to be given it back that way rather than
-   * mid-drop (`docs/physics-and-rendering.md`).
+   * mid-drop (`docs/physics-and-rendering.adoc`).
    */
   private fun draw() {
     val step = track.stepAt(trackSeconds)

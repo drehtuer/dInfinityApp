@@ -15,8 +15,60 @@ permissions:
   contents: read
 
 jobs:
+  # The documentation as it stood at this tag, attached to the release. The
+  # Pages site tracks main and has no versions; this archive is how someone
+  # running v1.2.0 reads the specification of v1.2.0, offline if need be. The
+  # same build as the site (tools/build-docs.sh), titled with the version and
+  # with its links into the source pointing at the tag rather than at main.
+  docs:
+    name: Documentation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The Kroki that draws the diagrams; docs.yml says why two containers.
+    # Same images and pins as tools/kroki.sh and docs.yml — bump together.
+    services:
+      kroki-mermaid:
+        image: yuzutech/kroki-mermaid:0.37.1@sha256:9298dda96596faee954ae734361061c04ef675247ae3eb9cf37b6c48ab3271d4
+      kroki:
+        image: yuzutech/kroki:0.37.1@sha256:e8860a4abf233b706e8979e54266599713f254a7e695ff927c85f0c7043e34ab
+        env:
+          KROKI_MERMAID_HOST: kroki-mermaid
+          KROKI_SAFE_MODE: secure
+        ports:
+          - 8000:8000
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: ./.github/actions/setup-docs
+
+      - name: Wait for Kroki to draw mermaid
+        run: tools/kroki.sh wait
+
+      - name: Build the documentation
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="$(cat version.txt)"
+          tools/build-docs.sh --version "${version}" --ref "${TAG}"
+          # Named like the APK beside it (.claude/CLAUDE.md, "APK names").
+          archive="dInfinityApp-${version}-docs.zip"
+          (cd build/site && zip -qr "../${archive}" .)
+          sha256sum "build/${archive}" | sed "s#build/##" > "build/${archive}.sha256"
+          cat "build/${archive}.sha256"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: documentation
+          path: |
+            build/dInfinityApp-*-docs.zip
+            build/dInfinityApp-*-docs.zip.sha256
+          if-no-files-found: error
+          retention-days: 1
+
   release:
     name: Build and publish
+    needs: docs
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -59,7 +111,7 @@ jobs:
       # them on. So the throwing is done on the reference device before the
       # tag (tools/fairness.sh), and this refuses a tag whose physics has no
       # passing hundred-thousand-roll run of its own in fairness/record.txt
-      # (docs/build-setup.md, "Fairness before a release").
+      # (docs/build-setup.adoc, "Fairness before a release").
       - name: Check the dice were shown fair
         run: ./gradlew --console=plain verifyFairnessRecord
 
@@ -136,13 +188,20 @@ jobs:
         if: ${{ always() }}
         run: rm -rf keystore/release.keystore keystore/keystore.properties
 
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: documentation
+          path: documentation
+
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
+          docs="documentation/dInfinityApp-${version}-docs.zip"
+          (cd documentation && sha256sum -c "dInfinityApp-${version}-docs.zip.sha256")
           gh release create "$TAG" \
             --title "dInfinity ${version}" \
             --generate-notes \
-            "${apk}" "${apk}.sha256"
+            "${apk}" "${apk}.sha256" "${docs}" "${docs}.sha256"

@@ -28,7 +28,7 @@ import org.robolectric.RobolectricTestRunner
  *
  * The screen's own tests say that each setting reports what was chosen; these
  * say where the two halves of a row end up, which is the thing the design and
- * the app disagreed about (`docs/architecture.md`, "Settings").
+ * the app disagreed about (`docs/architecture.adoc`, "Settings").
  */
 @RunWith(RobolectricTestRunner::class)
 class SettingRowTest {

@@ -32,7 +32,7 @@ import de.drehtuer.dinfinity.ui.common.SegmentedControl
  *
  * Apart from `SettingsScreen` because the list only grows, and a screen that
  * is one function of four hundred lines is a screen nobody reads before adding
- * the four hundred and first (`docs/TODO.md`, Step 4.10).
+ * the four hundred and first (`docs/TODO.adoc`, Step 4.10).
  *
  * Every one of them is stateless: the caller owns `AppSettings` and persists
  * the change, so each renders the same driven by the real repository or by a
@@ -48,7 +48,7 @@ import de.drehtuer.dinfinity.ui.common.SegmentedControl
  *
  * The app used to stack the three — name, sentence, control — which made every
  * setting three blocks tall and the screen twice the length the design draws.
- * The design wins (`docs/architecture.md`, "Settings").
+ * The design wins (`docs/architecture.adoc`, "Settings").
  *
  * **When the control cannot fit beside the text, it goes under it**, at the
  * left edge, and the row grows instead of either half shrinking. A browser can
@@ -222,7 +222,7 @@ internal fun AppearanceSection(
 
 /**
  * How far the camera leans over the table
- * (`docs/physics-and-rendering.md`, "Rendering (normal mode)").
+ * (`docs/physics-and-rendering.adoc`, "Rendering (normal mode)").
  *
  * Two positions and no slider: the shot either leans or it does not, and a
  * dial of degrees would be asking a player to art-direct a camera. Straight
@@ -231,7 +231,7 @@ internal fun AppearanceSection(
  *
  * It takes effect the next time the roll screen opens, like power saving, the
  * haptics and the sound, and for the same reason
- * (`docs/architecture.md`, decision 16).
+ * (`docs/architecture.adoc`, decision 16).
  */
 @Composable
 internal fun TableViewSection(
@@ -254,7 +254,7 @@ internal fun TableViewSection(
 
 /**
  * Whether a die landing is felt and heard
- * (`docs/physics-and-rendering.md`, "Haptics and sound").
+ * (`docs/physics-and-rendering.adoc`, "Haptics and sound").
  *
  * One section with two switches rather than two sections, because they are one
  * answer to one question — *should the dice make themselves felt* — and a
@@ -265,10 +265,10 @@ internal fun TableViewSection(
  * It is therefore the one setting that is a **section** of rows rather than a
  * row: the sentence is about both switches, so it sits above both rather than
  * beside either. The design has no sound switch at all, which is the open
- * question `docs/TODO.md` records under "Does the sound go?".
+ * question `docs/TODO.adoc` records under "Does the sound go?".
  *
  * Both take effect the next time the roll screen opens, like power saving,
- * and for the same reason (`docs/architecture.md`, decision 16).
+ * and for the same reason (`docs/architecture.adoc`, decision 16).
  */
 @Composable
 internal fun FeelSection(
@@ -298,7 +298,7 @@ internal fun FeelSection(
 
 /**
  * Which way division rounds unless a throw says otherwise
- * (`docs/dice-notation.md`, "Division rounding").
+ * (`docs/dice-notation.adoc`, "Division rounding").
  *
  * The per-throw override on the result sheet is not remembered; this is what
  * the next roll — and every outcome graph, which is computed before any throw
@@ -324,7 +324,7 @@ internal fun RoundingSection(
 }
 
 /**
- * The debugging tools (`docs/physics-and-rendering.md`, "Debug tooling").
+ * The debugging tools (`docs/physics-and-rendering.adoc`, "Debug tooling").
  *
  * Off on every install, and last on the screen, because it is not a feature: a
  * player has no use for a collision overlay and no use for a log of things
@@ -334,7 +334,7 @@ internal fun RoundingSection(
  * screen in the menu — and never a field on a screen a player uses. The
  * history still has no replay and still never shows a seed with this on,
  * because `HistoryEntry` has no seed on it and the exports have no column for
- * one (`docs/architecture.md`, decisions 13 and 56).
+ * one (`docs/architecture.adoc`, decisions 13 and 56).
  *
  * The overlay takes effect the next time the roll screen opens, like power
  * saving, the haptics and the sound, and for the same reason

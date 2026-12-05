@@ -2,7 +2,7 @@ package de.drehtuer.dinfinity.core.model
 
 /**
  * What a throw came to: the total, and every die that produced it
- * (`docs/dice-notation.md`, "Evaluation").
+ * (`docs/dice-notation.adoc`, "Evaluation").
  *
  * The result sheet shows the total large, then each group's subtotal and its
  * individual dice, then the modifiers, so nobody has to add anything up. Dice
@@ -11,7 +11,7 @@ package de.drehtuer.dinfinity.core.model
  *
  * The seed is not here. Determinism is for tests and bug reports, not a
  * feature: the app's history has no replay and never shows a seed
- * (`docs/architecture.md`, decision 13).
+ * (`docs/architecture.adoc`, decision 13).
  *
  * @param total what the formula evaluated to with these dice.
  * @param rounding the rounding this total was computed under. The sheet can
@@ -20,7 +20,7 @@ package de.drehtuer.dinfinity.core.model
  * @param groups one entry per [PlannedGroup], in formula order.
  * @param rethrows how many dice were picked up and thrown again because they
  *   came to rest cocked or stacked. Visible, honest, and counted — it is the
- *   last rung of the ladder in `docs/physics-and-rendering.md`, and a number
+ *   last rung of the ladder in `docs/physics-and-rendering.adoc`, and a number
  *   that climbs is a physics bug.
  * @param forcedSettles how many dice were still moving when the 12-second cap
  *   fired. Any value but zero is an anomaly, logged as one.
@@ -37,7 +37,7 @@ data class RollResult(
   val rolledAtEpochMs: Long = 0L,
   /**
    * The plain numbers the formula added or subtracted, signed, in the order
-   * they were written (`docs/dice-notation.md`, "Evaluation", step 7).
+   * they were written (`docs/dice-notation.adoc`, "Evaluation", step 7).
    *
    * Signed longs rather than text, because a model that carried `"+ 4"` would
    * be a model that had decided how a screen writes a plus.
@@ -103,7 +103,7 @@ data class RolledGroup(
  * @param instanceIndex the [DieInstance.index] this came from, so a tap on a
  *   die in the tray can highlight its line in the breakdown.
  * @param value the face value read off the die — the physics result, never a
- *   number chosen anywhere else (`docs/architecture.md`, goal 1).
+ *   number chosen anywhere else (`docs/architecture.adoc`, goal 1).
  * @param label what was printed on the face that landed up, for dice whose
  *   faces carry symbols rather than their value.
  * @param naturalMax the die showed its highest face. Statistics count these,
@@ -147,18 +147,18 @@ enum class DieNote {
 
   /**
    * This die exploded but the chain had reached the depth limit, so no further
-   * die was thrown (`docs/dice-notation.md`, "Limits").
+   * die was thrown (`docs/dice-notation.adoc`, "Limits").
    */
   ExplosionLimitReached,
 
   /**
    * This die called for another and the tray had nowhere to put it, so no
-   * further die was thrown (`docs/dice-notation.md`, "Limits").
+   * further die was thrown (`docs/dice-notation.adoc`, "Limits").
    *
    * The other way a chain stops. An added die is dropped into the floor the
    * settled dice leave clear, and a tray with no clear floor left cannot take
    * one — the alternative being a die dropped on the pile, which is the one
-   * thing this app does not do (`docs/physics-and-rendering.md`).
+   * thing this app does not do (`docs/physics-and-rendering.adoc`).
    */
   TrayFull,
 }

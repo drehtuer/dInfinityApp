@@ -529,7 +529,7 @@ class DiceMaterialTest {
   @Test
   fun `a glossy floor in its colour alone is the opaque surface, however smooth`() {
     // Dark glass, and any look as smooth: the floor is the plain surface at
-    // the look's roughness, walls and rim alike (`docs/architecture.md`,
+    // the look's roughness, walls and rim alike (`docs/architecture.adoc`,
     // decision 104, which withdrew the reflection of the dice in it).
     listOf(0.9, 0.75, 0.1, 0.0).forEach { roughness ->
       val glossy = PLAIN.copy(roughness = roughness, metallic = 0.1)

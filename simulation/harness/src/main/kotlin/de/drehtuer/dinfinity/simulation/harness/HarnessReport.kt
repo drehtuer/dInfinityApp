@@ -6,14 +6,14 @@ import de.drehtuer.dinfinity.simulation.api.UnreadReason
 import java.util.Locale
 
 /**
- * What a run of the device harness came to (`docs/TODO.md`, Step 5.1).
+ * What a run of the device harness came to (`docs/TODO.adoc`, Step 5.1).
  *
  * **The document is a type, not a string.** The runner that produces it is an
  * instrumented test and can only be exercised on a phone or the emulator, so
  * nothing about the *shape* of the document, the arithmetic over it or the
  * comparison against the targets is allowed to live there: all of it is here,
  * in a plain Kotlin module a JVM test can round-trip and assert on
- * (`docs/architecture.md`, decision 40). The device's only job is to roll the
+ * (`docs/architecture.adoc`, decision 40). The device's only job is to roll the
  * dice, time them, and hand the numbers over.
  *
  * @param facts what was run, and on what.
@@ -68,11 +68,11 @@ data class HarnessReport(
  *   written to. `20d20` and `100d4` are two runs of the same harness and two
  *   different questions.
  * @param shapeId the catalogue shape every die in the throw was
- *   (`docs/dice-sets.md`). One shape per run: a mixed throw is its own run
+ *   (`docs/dice-sets.adoc`). One shape per run: a mixed throw is its own run
  *   with its own label.
  * @param diceCount how many dice were in each throw.
  * @param dieScale how far down the capacity rule shrank them
- *   (`docs/tables.md`), recorded because the settle time of twenty dice at
+ *   (`docs/tables.adoc`), recorded because the settle time of twenty dice at
  *   full size and twenty at 0.4 are not the same measurement.
  * @param length what was asked for: a number of throws, or a length of time
  *   (soak mode). Recorded beside [rolls] rather than instead of it, because
@@ -107,7 +107,7 @@ data class RunFacts(
  *
  * @param model what the phone calls itself, or the emulator its AVD.
  * @param abi which of the two ABIs the physics was compiled for
- *   (`docs/build-setup.md`). The emulator is `x86_64` and the phone is
+ *   (`docs/build-setup.adoc`). The emulator is `x86_64` and the phone is
  *   `arm64-v8a`, and a divergence between them is a release blocker.
  * @param androidApi the API level it is running.
  * @param emulator true when this was the container's emulator rather than a
@@ -128,7 +128,7 @@ data class DeviceFacts(
      * A rule rather than a guess made on the phone: `android.os.Build` is the
      * only Android thing the instrumented runner touches, and what its values
      * *mean* is a judgement, so it is made here where a test can check it
-     * (`docs/architecture.md`, decision 40).
+     * (`docs/architecture.adoc`, decision 40).
      */
     fun of(
       model: String,
@@ -141,7 +141,7 @@ data class DeviceFacts(
      * The hardware names Android's own emulators report.
      *
      * `goldfish` is the old emulator kernel and `ranchu` the current one,
-     * which is what the container's AVD runs (`docs/build-setup.md`); the
+     * which is what the container's AVD runs (`docs/build-setup.adoc`); the
      * other two are Cuttlefish, which the same script would reach if it ever
      * pointed at one.
      */
@@ -153,7 +153,7 @@ data class DeviceFacts(
  * One roll's numbers.
  *
  * Everything but [wallMillis] is simulated time or a count, so it is the same
- * on every device and every ABI (`docs/physics-and-rendering.md`, "Timestep
+ * on every device and every ABI (`docs/physics-and-rendering.adoc`, "Timestep
  * and determinism"). [wallMillis] is the one figure that belongs to the phone.
  *
  * @param index which roll of the run this was.

@@ -6,7 +6,7 @@
 # libraries are optional and are not on this app's classpath. R8 sees the
 # references and stops; the classes are genuinely absent and genuinely never
 # reached, because `SafeExtractor` reads tar, zip and gzip and nothing else
-# (`docs/dice-sets.md`).
+# (`docs/dice-sets.adoc`).
 #
 # Listed one by one rather than silenced with a wildcard over the whole
 # library: a compressor that starts being referenced for some *other* reason

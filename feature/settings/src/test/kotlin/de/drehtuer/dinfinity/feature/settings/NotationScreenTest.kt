@@ -25,7 +25,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * The notation, looked up in the app (`docs/dice-notation.md`).
+ * The notation, looked up in the app (`docs/dice-notation.adoc`).
  *
  * Whether the reference is *true* is `NotationReferenceTest`'s job and it does
  * it against the real parser. What is left for here is that all of it reaches

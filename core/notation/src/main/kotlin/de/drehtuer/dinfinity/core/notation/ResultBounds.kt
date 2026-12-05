@@ -9,7 +9,7 @@ import java.math.BigInteger
  * How large a formula's result can get, worked out before a single die is
  * thrown.
  *
- * `docs/dice-notation.md` says a result has to fit in 64 bits and that
+ * `docs/dice-notation.adoc` says a result has to fit in 64 bits and that
  * overflow is a *parse-time* error. This is where that promise is kept: every
  * sub-expression is bounded here, so the evaluator can add and multiply in
  * plain `Long` arithmetic without a single overflow check, and a formula that

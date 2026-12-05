@@ -169,7 +169,7 @@ class SavedPresenterTest {
   fun `a move reorders the list at once and is written down when the finger lifts`() {
     // Live under the finger, on disk on release: a drag across a screenful of
     // rolls is one transaction rather than thirty
-    // (`docs/dice-notation.md`, "Saved rolls").
+    // (`docs/dice-notation.adoc`, "Saved rolls").
     given("first", "second", "third")
     val presenter = presenter()
 

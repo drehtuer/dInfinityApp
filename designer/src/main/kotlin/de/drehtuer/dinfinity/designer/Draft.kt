@@ -7,7 +7,7 @@ import de.drehtuer.dinfinity.core.model.Die
  *
  * Fractions rather than pixels, because a draft outlives the screen it was
  * drawn on: the canvas is whatever size the phone gave it, and the export is
- * 256 px per cell (`docs/face-designer.md`, "Export details"). A stroke stored
+ * 256 px per cell (`docs/face-designer.adoc`, "Export details"). A stroke stored
  * in pixels would be a stroke that moved when the phone was turned.
  */
 data class Dot(
@@ -49,7 +49,7 @@ sealed interface Mark {
  *
  * What tells them apart is what they *mean*: pips and numerals are mutually
  * exclusive on a face, so filling one has to be able to find the other and
- * take it off (`docs/face-designer.md`, "Fill all with eyes").
+ * take it off (`docs/face-designer.adoc`, "Fill all with eyes").
  */
 sealed interface Rings : Mark {
   /** The outlines, each closing itself, in fractions of the canvas. */
@@ -60,7 +60,7 @@ sealed interface Rings : Mark {
  * One stroke of the pen, as a path rather than as pixels.
  *
  * Vectors because the drawing is re-rendered at export resolution and because
- * a draft survives process death (`docs/face-designer.md`, "Drawing tools").
+ * a draft survives process death (`docs/face-designer.adoc`, "Drawing tools").
  * A bitmap would be neither.
  *
  * @param colorArgb the ink.
@@ -80,7 +80,7 @@ data class Stroke(
 
 /**
  * A region of one colour, which is what the bucket leaves behind
- * (`docs/face-designer.md`, "Drawing tools").
+ * (`docs/face-designer.adoc`, "Drawing tools").
  *
  * A vector drawing has no pixels to flood, so a fill is a *shape* added to the
  * drawing rather than a change to the ones already there: the boundary of the
@@ -99,7 +99,7 @@ data class Fill(
 }
 
 /**
- * A glyph of the built-in font, put down whole (`docs/face-designer.md`, "The
+ * A glyph of the built-in font, put down whole (`docs/face-designer.adoc`, "The
  * stamp").
  *
  * **Rings rather than one path, because a `0` has a hole in it.** A glyph is
@@ -166,7 +166,7 @@ data class Stamp(
 }
 
 /**
- * The pips of one face of a pipped d6 (`docs/face-designer.md`, "Fill all with
+ * The pips of one face of a pipped d6 (`docs/face-designer.adoc`, "Fill all with
  * eyes").
  *
  * One ring per pip and **one mark for the face**, for the same reason a
@@ -238,7 +238,7 @@ private fun cutRings(
  * Drawing after an undo drops the redo, which is what every drawing program
  * does and what a finger expects: the branch you left is not waiting for you.
  *
- * **Fills sink under the strokes** (`docs/face-designer.md`, "The fill
+ * **Fills sink under the strokes** (`docs/face-designer.adoc`, "The fill
  * bucket"). The list is kept with every [Fill] at the front, oldest first, and
  * every [Stroke] behind them, each in the order it arrived, so a later fill is
  * over an earlier fill and under all the ink. A bucket colours the paper, not
@@ -266,12 +266,12 @@ data class FaceDrawing(
    *
    * At the limit the drawing is returned unchanged rather than throwing: a
    * finger is already on the glass, and the screen's job is to have warned
-   * before this (`docs/face-designer.md`, "Constraints").
+   * before this (`docs/face-designer.adoc`, "Constraints").
    */
   fun draw(mark: Mark): FaceDrawing = if (full) this else step(sunk(marks + mark))
 
   /**
-   * Adds all of [pasted], in one step (`docs/face-designer.md`, "Copy and
+   * Adds all of [pasted], in one step (`docs/face-designer.adoc`, "Copy and
    * paste").
    *
    * It **merges** rather than replaces: the drawing already on the face stays
@@ -297,7 +297,7 @@ data class FaceDrawing(
    *
    * What pips and numerals need of each other: the two are mutually exclusive
    * on a face, so putting one on takes the other off
-   * (`docs/face-designer.md`, "Fill all with eyes"). One step rather than a
+   * (`docs/face-designer.adoc`, "Fill all with eyes"). One step rather than a
    * clear and a paste, because one press of a button is one press of undo —
    * a face that needed undoing twice to get back to where it was would be a
    * button that did two things.
@@ -348,7 +348,7 @@ data class FaceDrawing(
      *
      * A bound on storage and on export time rather than on anybody's
      * patience: two hundred strokes is a drawing, and the screen warns
-     * before it (`docs/face-designer.md`, "Constraints").
+     * before it (`docs/face-designer.adoc`, "Constraints").
      */
     const val MAX_MARKS: Int = 200
 
@@ -363,7 +363,7 @@ data class FaceDrawing(
 }
 
 /**
- * A die being drawn (`docs/face-designer.md`).
+ * A die being drawn (`docs/face-designer.adoc`).
  *
  * The die is copied from the catalogue or from an installed set, so the face
  * *values* are inherited and what is being drawn is only what a face looks
@@ -373,7 +373,7 @@ data class FaceDrawing(
  * somebody has drawn one face of is one entry, not twenty.
  *
  * @param finish what the die is made of and how round it is, once somebody
- *   has chosen (`docs/face-designer.md`, "Material, colour and edges"). Null until
+ *   has chosen (`docs/face-designer.adoc`, "Material, colour and edges"). Null until
  *   then, and the die is then what it was copied as ([shownFinish]).
  */
 data class Draft(
@@ -396,7 +396,7 @@ data class Draft(
    *
    * A die somebody made glass and drew nothing on is not blank: it is a die
    * with printed numbers and a material of its own, and **Roll it** throws it
-   * glass (`docs/face-designer.md`, "Material, colour and edges").
+   * glass (`docs/face-designer.adoc`, "Material, colour and edges").
    */
   val blank: Boolean get() = finish == null && faces.values.all(FaceDrawing::blank)
 

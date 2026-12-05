@@ -27,7 +27,7 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * Writing a finished throw down
- * (`docs/statistics.md`, "What is recorded").
+ * (`docs/statistics.adoc`, "What is recorded").
  *
  * Nothing has recorded a roll until now, so these are the tests that say what
  * "recorded" means: a history row, a face count for every die, a running
@@ -225,7 +225,7 @@ class RollRecordingTest {
   fun `corrections and forced settles are counted as anomalies`() =
     runTest {
       // A number that climbs is a physics bug, and it cannot climb if nobody
-      // writes it down (`docs/physics-and-rendering.md`).
+      // writes it down (`docs/physics-and-rendering.adoc`).
       recording.record(result = result().copy(rethrows = 2, forcedSettles = 1), plan = plan())
 
       assertEquals(
@@ -270,7 +270,7 @@ class RollRecordingTest {
   fun `a die thrown again by hand finishes the same roll, and counts one more throw`() =
     runTest {
       // `2d6` came up 6 and 3; the 3 was picked up and came down 5. One roll,
-      // one total, three throws of a d6 (`docs/statistics.md`).
+      // one total, three throws of a d6 (`docs/statistics.adoc`).
       recording.record(result = result(), plan = plan())
 
       recording.amend(result = thrownAgain(), plan = plan(), thrownAgain = setOf(1))
@@ -368,7 +368,7 @@ class RollRecordingTest {
   fun `and so do the numbers the formula added`() =
     runTest {
       // The whole chain, so the history's breakdown adds up to its total the
-      // way the result sheet's does (`docs/dice-notation.md`, "Evaluation").
+      // way the result sheet's does (`docs/dice-notation.adoc`, "Evaluation").
       val withFour = result().copy(formula = "2d6 + 4", total = 13, adjustments = listOf(4L))
 
       recording.record(result = withFour, plan = plan())

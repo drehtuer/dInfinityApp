@@ -20,7 +20,7 @@ import de.drehtuer.dinfinity.simulation.api.ThrowSpec
  * path: power-saving is this, stepped as fast as the processor allows with
  * nobody watching, which is the only way "the same seed gives the same result
  * with the renderer on and off" can be true rather than maintained
- * (`docs/architecture.md`, goal 1).
+ * (`docs/architecture.adoc`, goal 1).
  *
  * @param worlds how a world is opened. The default is Jolt; a test hands in
  *   its own and gets the same loop over a world it controls.
@@ -57,14 +57,14 @@ class JoltDiceSimulator(
     Passes.scripted(spec) { pass ->
       // Power-saving mode is not a second implementation, and this line is
       // why: it is the same throw the screen would have watched, stepped by
-      // nobody (`docs/physics-and-rendering.md`, "Power-saving mode"). Nothing
+      // nobody (`docs/physics-and-rendering.adoc`, "Power-saving mode"). Nothing
       // is listening: a headless run has nowhere to play an impact.
       start(pass, listening = false).use { live -> live.runToEnd() }
     }
 
   /**
    * Opens the world, spawns the dice and hands back the roll for a caller to
-   * step — the roll screen's way in (`docs/TODO.md`, Step 4.1).
+   * step — the roll screen's way in (`docs/TODO.adoc`, Step 4.1).
    *
    * The caller owns it and must close it: a [LiveRoll] holds a physics world,
    * and a world that is never closed is native memory that is never freed.
@@ -76,7 +76,7 @@ class JoltDiceSimulator(
    *   thing those two settings save: nothing is measured rather than measured
    *   and then muted. It changes nothing about the throw, which
    *   `ImpactRecorderTest` asserts on the same seed both ways
-   *   (`docs/physics-and-rendering.md`, "Impacts").
+   *   (`docs/physics-and-rendering.adoc`, "Impacts").
    */
   fun start(
     spec: ThrowSpec,
@@ -88,7 +88,7 @@ class JoltDiceSimulator(
     // There is no fallback and there deliberately is not one: the physics
     // result *is* the roll, so a bridge that will not open has to stop the roll
     // rather than quietly produce a number some other way
-    // (`docs/architecture.md`, goal 1). Why it would not open is in logcat
+    // (`docs/architecture.adoc`, goal 1). Why it would not open is in logcat
     // under `dinfinity.jolt`.
     val world = worlds.open(spec) ?: error("the physics bridge would not open (libdinfinity_jolt)")
 
@@ -105,7 +105,7 @@ class JoltDiceSimulator(
           // The dice already down are told to the *layout* and to nothing else.
           // No body is created for them, so this throw has nothing it could
           // shove; what they decide is where the new die is not dropped
-          // (`docs/physics-and-rendering.md`).
+          // (`docs/physics-and-rendering.adoc`).
           among = spec.among.map { it.at.position },
         )
       spec.dice.forEachIndexed { index, instance ->

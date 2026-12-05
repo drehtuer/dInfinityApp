@@ -15,7 +15,7 @@ import org.robolectric.shadows.ShadowLooper
 
 /**
  * The real player, put together from a real context
- * (`docs/physics-and-rendering.md`, "Impacts, haptics and sound").
+ * (`docs/physics-and-rendering.adoc`, "Impacts, haptics and sound").
  *
  * What is worth asserting here is the wiring rather than the noise: that both
  * settings off builds a player that holds nothing and starts no thread, that

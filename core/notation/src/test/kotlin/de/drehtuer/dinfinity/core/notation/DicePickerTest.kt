@@ -14,7 +14,7 @@ import kotlin.test.assertTrue
  * The claim under all of it: **a tap writes a formula somebody could have
  * typed, and never throws away one they did type.** The first half is what
  * keeps the graph, the breakdown and the statistics identical either way
- * (`docs/architecture.md`, decision 31); the second is what makes a mis-tap
+ * (`docs/architecture.adoc`, decision 31); the second is what makes a mis-tap
  * survivable.
  */
 class DicePickerTest {
@@ -187,7 +187,7 @@ class DicePickerTest {
   @Test
   fun `a set's own die is written braced, and a die plain notation names is not`() {
     // `d3` is what somebody would type for a set's d3, and resolves to exactly
-    // it; `skull-d6` has only the braced spelling (`docs/architecture.md`,
+    // it; `skull-d6` has only the braced spelling (`docs/architecture.adoc`,
     // decision 75).
     val offered = DicePicker.offeredBy(setOf("skull-d6", "d3")).associateBy(PickableDie::notation)
 

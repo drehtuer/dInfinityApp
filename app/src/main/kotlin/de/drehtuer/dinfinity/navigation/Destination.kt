@@ -24,7 +24,7 @@ enum class Destination(
    * screen's line is blank" are different things, and only the first is true
    * of the four screens reached from a row rather than from the list. A blank
    * string resource would also be a blank string for a translator to wonder
-   * about (`docs/architecture.md`, "Text a person reads").
+   * about (`docs/architecture.adoc`, "Text a person reads").
    */
   @field:StringRes val description: Int? = null,
   /**
@@ -38,12 +38,12 @@ enum class Destination(
    * Every one of them is optional and defaults to empty, so a destination can
    * always be reached by its bare route — from the menu, from a restored back
    * stack, from a test. A screen that could only be opened with an argument
-   * would be a screen the menu could not open (`docs/TODO.md`, Step 4.10).
+   * would be a screen the menu could not open (`docs/TODO.adoc`, Step 4.10).
    */
   val arguments: List<String> = emptyList(),
   /**
    * Whether this screen is listed only while `AppSettings.developerTools` is
-   * on (`docs/physics-and-rendering.md`, "Debug tooling").
+   * on (`docs/physics-and-rendering.adoc`, "Debug tooling").
    *
    * The *route* is always registered, because a route that came and went would
    * be a back stack that could not be restored. What the toggle governs is
@@ -60,7 +60,7 @@ enum class Destination(
     // The die is what makes the tray offer a way *back* to the face designer:
     // a throw that came from "Roll it" is a throw being looked at, and the
     // screen it came from is the screen to return to
-    // (`docs/face-designer.md`, "Flow", Roll it). Empty for every other way
+    // (`docs/face-designer.adoc`, "Flow", Roll it). Empty for every other way
     // in, which is every other way in.
     arguments = listOf(GraphArgument.FORMULA, DesignerArgument.DIE),
   ),
@@ -99,13 +99,13 @@ enum class Destination(
 
   /**
    * The debugging tools: the anomaly log and the two replays
-   * (`docs/physics-and-rendering.md`, "Debug tooling").
+   * (`docs/physics-and-rendering.adoc`, "Debug tooling").
    *
    * In the App section beside Settings, and **listed only while the developer
    * toggle is on** — which it is on no install until somebody turns it on. It
    * is a surface of its own rather than a flag that unhides fields elsewhere:
    * the history still has no replay and still never shows a seed with the
-   * toggle on (`docs/architecture.md`, decisions 13 and 56).
+   * toggle on (`docs/architecture.adoc`, decisions 13 and 56).
    */
   Developer(
     "developer",
@@ -116,7 +116,7 @@ enum class Destination(
   ),
 
   /**
-   * What the formula field understands (`docs/dice-notation.md`).
+   * What the formula field understands (`docs/dice-notation.adoc`).
    *
    * In the App section rather than under Play, because it is a thing to look
    * up rather than a thing to do — and because somebody reaching for it is
@@ -183,7 +183,7 @@ enum class Destination(
    * Every other destination is drawn **inside the safe area** by the graph,
    * once, so that a screen cannot forget the status bar — which is exactly
    * what Settings did, printing its title under the clock while the tray's
-   * menu button cleared it (`docs/architecture.md`, "One safe area, applied
+   * menu button cleared it (`docs/architecture.adoc`, "One safe area, applied
    * once").
    *
    * The tray is the exception and has to be: it is one full-bleed table with
@@ -206,7 +206,7 @@ enum class Destination(
    * everything the menu lists, the list it belongs to for the three screens
    * that are about *one* of something, and the tray from the menu itself. A
    * control that sometimes climbs and sometimes retraces is one nobody can
-   * predict (`docs/architecture.md`, "Navigation").
+   * predict (`docs/architecture.adoc`, "Navigation").
    *
    * A `when` over the entries rather than a constructor argument: an enum
    * entry cannot name another one before it exists, and half of these point
@@ -293,7 +293,7 @@ object DesignerArgument {
    * The die to draw on, by id. Empty opens on the usual one.
    *
    * What "Doodle this die" carries from the roll screen
-   * (`docs/face-designer.md`, "Quick mode"). Empty is the menu's way in, and
+   * (`docs/face-designer.adoc`, "Quick mode"). Empty is the menu's way in, and
    * an id nothing answers to opens on the usual die rather than on nothing —
    * a package can be removed while its result is still on the tray
    * (`designer`'s `OpeningDie`).

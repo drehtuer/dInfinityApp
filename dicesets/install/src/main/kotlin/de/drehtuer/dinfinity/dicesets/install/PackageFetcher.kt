@@ -10,7 +10,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Downloads a package, refusing anything that is not what it should be
- * (`docs/dice-sets.md`, "Installing from a URL or file"; `SECURITY.md`).
+ * (`docs/dice-sets.adoc`, "Installing from a URL or file"; `SECURITY.md`).
  *
  * Three rules, all of them about the fact that a stranger controls the other
  * end:
@@ -24,7 +24,7 @@ import java.util.concurrent.TimeUnit
  *   `.meta.json`, so an update is diffable and an install is reproducible.
  *
  * It reports how far it has got and can be stopped part-way
- * (`docs/dice-sets.md`, "Updates"). Both are the same loop that counts the
+ * (`docs/dice-sets.adoc`, "Updates"). Both are the same loop that counts the
  * bytes: nothing is polled and no thread is interrupted, so a download that
  * stops leaves no half-written file behind.
  */
@@ -42,7 +42,7 @@ class PackageFetcher(
       .build()
 
   /**
-   * How far a download has got (`docs/dice-sets.md`, "Updates").
+   * How far a download has got (`docs/dice-sets.adoc`, "Updates").
    *
    * [bytes] is what has actually arrived and is counted here. [total] is what
    * the server *said* the whole thing is, and may be absent, wrong or a lie —
@@ -70,7 +70,7 @@ class PackageFetcher(
       val sha256: String,
       /**
        * What the server said about the file, for an archive that has no
-       * commits to tell apart (`docs/dice-sets.md`, "Updates").
+       * commits to tell apart (`docs/dice-sets.adoc`, "Updates").
        *
        * Passed on verbatim and never parsed: an `ETag` is opaque by
        * definition, and a `Last-Modified` here is a header to compare rather

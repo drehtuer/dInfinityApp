@@ -7,7 +7,7 @@ import org.junit.Test
 
 /**
  * What the statistics screens say about the pictures they draw
- * (`docs/architecture.md`, "Accessibility").
+ * (`docs/architecture.adoc`, "Accessibility").
  *
  * Both charts on these screens draw two kinds of rectangle over one another and
  * tell them apart by colour alone — the fair line under a face's bar, and the

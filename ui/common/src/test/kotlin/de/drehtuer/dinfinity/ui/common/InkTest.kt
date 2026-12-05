@@ -49,7 +49,7 @@ class InkTest {
   fun `the deep accent is the ramp's 700 step, mixed from the one in use`() {
     // Not a pigment looked up: the player picks any colour they like, so the
     // step has to be mixed from it — and mixed against the ground it will be
-    // read on, which is what `AccentRamp` does (`docs/architecture.md`,
+    // read on, which is what `AccentRamp` does (`docs/architecture.adoc`,
     // "Settings").
     var accent: Color? = null
     var ground: Color? = null

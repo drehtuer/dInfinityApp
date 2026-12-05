@@ -12,7 +12,7 @@ package de.drehtuer.dinfinity.fixtures
  * Doubles go in **by their raw bits**, not formatted. A digest over `%.6f`
  * would agree about two numbers that differ in the twelfth place, and those
  * two numbers are a different roll a hundred steps later
- * (`docs/architecture.md`, decision 43). It also removes the locale from the
+ * (`docs/architecture.adoc`, decision 43). It also removes the locale from the
  * question entirely.
  *
  * FNV-1a, because this is a fingerprint and not a security boundary: 64 bits

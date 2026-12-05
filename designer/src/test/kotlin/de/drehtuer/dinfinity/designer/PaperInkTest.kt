@@ -4,7 +4,7 @@ import de.drehtuer.dinfinity.core.model.DieMaterial
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** The ink that reads on a paper (`docs/face-designer.md`, "The guide"). */
+/** The ink that reads on a paper (`docs/face-designer.adoc`, "The guide"). */
 class PaperInkTest {
   @Test
   fun `black on light paper and white on dark`() {

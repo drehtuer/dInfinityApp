@@ -21,7 +21,7 @@ import java.io.File
 import kotlin.math.abs
 
 /**
- * The renderer on a real GPU (`docs/TODO.md`, Step 3).
+ * The renderer on a real GPU (`docs/TODO.adoc`, Step 3).
  *
  * Everything a renderer *decides* is tested on a JVM, so what is left for a
  * device is the half a JVM cannot answer: does the native library load, does
@@ -47,7 +47,7 @@ class FilamentStageTest {
   fun theMaterialCompilesOnThisDevice() {
     // The one thing compiling at launch buys and costs: it works on whatever
     // driver is actually here, and it is found out here rather than at build
-    // time (`docs/architecture.md`, decision 46).
+    // time (`docs/architecture.adoc`, decision 46).
     FilamentStage(WIDTH, HEIGHT).use { stage ->
       assertEquals(WIDTH, stage.width)
     }
@@ -85,7 +85,7 @@ class FilamentStageTest {
     // comes back opaque black while the same scene draws correctly on the
     // Pixel 10a. Reading the frame *before* the post pass asks the question
     // this test is actually for — was anything drawn — on both tiers rather
-    // than on one (`docs/build-setup.md`).
+    // than on one (`docs/build-setup.adoc`).
     FilamentStage(WIDTH, HEIGHT, postProcessing = false).use { stage ->
       val renderer = FilamentDiceRenderer(stage)
       renderer.begin(spec(), geometry, look)
@@ -118,7 +118,7 @@ class FilamentStageTest {
     // shares the first one's surface. If screen-space refraction, the resin's
     // parameters or the clear coat over them were something this driver's
     // compiler refused, it is here that it would say so
-    // (`docs/physics-and-rendering.md`, "A die you can see into").
+    // (`docs/physics-and-rendering.adoc`, "A die you can see into").
     FilamentEngine().use { filament ->
       val solid = DiceMaterial.dieOf(StandardDice.d20.material, texturePath = null)
       val clear = DiceMaterial.dieOf(StandardDice.d20.material.copy(translucency = HALF_CLEAR), texturePath = null)
@@ -394,7 +394,7 @@ class FilamentStageTest {
     // What a rotation does: the swap chain and the viewport go, the engine and
     // the compiled material stay. Each stage has to draw on its own, and
     // closing one must not take the next one's engine with it
-    // (`docs/TODO.md`, Step 4.1).
+    // (`docs/TODO.adoc`, Step 4.1).
     FilamentEngine().use { filament ->
       repeat(SURFACES) {
         filament.stage(surface = null, width = WIDTH, height = HEIGHT).use { stage ->

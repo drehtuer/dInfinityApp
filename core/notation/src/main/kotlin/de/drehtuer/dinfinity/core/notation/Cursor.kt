@@ -9,7 +9,7 @@ package de.drehtuer.dinfinity.core.notation
  * character-level rules are where the awkward parts of the notation live:
  * whitespace is ignored *between* tokens but not inside one, so `3 d 6` is
  * three tokens and an error, while `3d6 + 1d20` is fine
- * (`docs/dice-notation.md`).
+ * (`docs/dice-notation.adoc`).
  */
 internal class Cursor(
   val text: String,
@@ -42,7 +42,7 @@ internal class Cursor(
   /**
    * Steps over [word] and says so, ignoring case, so `KH1` and `kh1` are one
    * thing. Set ids and the re-roll `r` are matched exactly instead
-   * (`docs/dice-notation.md`).
+   * (`docs/dice-notation.adoc`).
    */
   fun matchWord(word: String): Boolean =
     text.regionMatches(position, word, 0, word.length, ignoreCase = true).also {
@@ -58,7 +58,7 @@ internal class Cursor(
 
   /**
    * The `[a-z0-9][a-z0-9-]*` here as text, empty when there is none: a die or
-   * set id as a dice set writes it (`docs/dice-sets.md`), which may start
+   * set id as a dice set writes it (`docs/dice-sets.adoc`), which may start
    * with a digit. Only ever read between braces, where the `}` says where the
    * id ends and nothing has to guess.
    */

@@ -11,17 +11,17 @@ import de.drehtuer.dinfinity.core.probability.OutcomeGraph
 
 /**
  * What a formula is expected to come to, before a die has been thrown
- * (`docs/probability.md`; `docs/dice-notation.md`, "The live range").
+ * (`docs/probability.adoc`; `docs/dice-notation.adoc`, "The live range").
  *
  * The lowest, the highest and the average, which is the sentence a player
  * wants before they shake: *is the number I need even reachable, and how far
  * from the middle is it*. Shaking is the only way to throw now
- * (`docs/physics-and-rendering.md`, "Starting a roll"), so the screen has to
+ * (`docs/physics-and-rendering.adoc`, "Starting a roll"), so the screen has to
  * say what a shake is worth rather than leaving it on a button's label.
  *
  * Nothing here decides a number. It is arithmetic over the same plan the dice
  * will be thrown from, and the throw that follows ignores every word of it
- * (`docs/architecture.md`, goal 1).
+ * (`docs/architecture.adoc`, goal 1).
  *
  * @param range the lowest and highest the throw can come to. The same
  *   [RollRange] the counting plate draws mid-roll, asked of a throw that has
@@ -29,7 +29,7 @@ import de.drehtuer.dinfinity.core.probability.OutcomeGraph
  *   moments, not two calculations that could disagree.
  * @param mean the exact average, or null for a formula past what the outcome
  *   graph computes exactly. A range without an average is still worth having;
- *   nothing at all is not (`docs/probability.md`, limits).
+ *   nothing at all is not (`docs/probability.adoc`, limits).
  */
 data class Expectation(
   val range: RollRange,

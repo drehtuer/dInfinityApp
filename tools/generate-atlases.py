@@ -3,14 +3,14 @@
 Somebody starting a dice set has to draw on something, and the thing they have
 to draw on is not obvious: a die's artwork is one image per die, cut into a
 grid the *app* chooses from the face count (`core/model`'s `ShapeAtlas`, and
-docs/dice-sets.md, "Shape catalogue"). Guessing that grid and getting it wrong
+docs/dice-sets.adoc, "Shape catalogue"). Guessing that grid and getting it wrong
 produces an atlas that validates, installs and comes out sliced down the middle
 of every face.
 
 So `examples/textures/` carries one correctly sized, fully transparent PNG per
 catalogue shape, and this is what writes them. Transparent rather than ruled:
 the atlas is composited over the die's printed labels by its own alpha
-(docs/dice-sets.md, "Labels, and the artwork over them"), so an undrawn cell
+(docs/dice-sets.adoc, "Labels, and the artwork over them"), so an undrawn cell
 shows the number the app prints and a guide line drawn here would be a guide
 line on the die. The file is the grid; the editor's checkerboard is the ruler.
 
@@ -33,7 +33,7 @@ import zlib
 from pathlib import Path
 
 # The v1 shape catalogue: the name written as `shape = "…"` in a set file, and
-# how many entries its `faces` takes. Closed in v1 (docs/dice-sets.md).
+# how many entries its `faces` takes. Closed in v1 (docs/dice-sets.adoc).
 SHAPES = {
     "coin": 2,
     "elongated-square-bipyramid": 4,
@@ -51,7 +51,7 @@ SHAPES = {
 CELL_PIXELS = 256
 
 # PNG colour type 6 at 8 bits: RGBA, straight alpha, which is what the decoder
-# asks Android for (docs/dice-sets.md, "How an atlas reaches the tray").
+# asks Android for (docs/dice-sets.adoc, "How an atlas reaches the tray").
 BIT_DEPTH = 8
 COLOUR_TYPE_RGBA = 6
 BYTES_PER_PIXEL = 4

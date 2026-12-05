@@ -31,7 +31,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * The statistics screen cut to one session (`docs/statistics.md`, per session;
+ * The statistics screen cut to one session (`docs/statistics.adoc`, per session;
  * design option `6c`).
  *
  * Apart from `StatsScreenTest` because the session is a second axis across
@@ -172,7 +172,7 @@ class StatsSessionsTest {
   fun `a session with nothing in it is a filter that found nothing, not an empty history`() {
     // The mistake this exists to make impossible: telling somebody who has
     // rolled hundreds of times that they never have, because they picked a
-    // quiet campaign (`docs/statistics.md`).
+    // quiet campaign (`docs/statistics.adoc`).
     given(dieId = "d20", sides = 20, throws = 4, sum = 40)
     faces(dieId = "d20", sides = 20, counts = mapOf(20 to 4L))
     val presenter = show(sessions = twoSessions())

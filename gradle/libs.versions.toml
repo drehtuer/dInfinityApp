@@ -36,13 +36,13 @@ kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotl
 
 # TOML 1.0, and the only parser that reports the line and column of every key
 # it read — which is what a dice set's validation report is made of
-# (docs/dice-sets.md). Used through its DOM, never through a deserializer.
+# (docs/dice-sets.adoc). Used through its DOM, never through a deserializer.
 tomlj = { module = "org.tomlj:tomlj", version.ref = "tomlj" }
 
 # The renderer, and the compiler that turns its material source into shaders on
 # the device. Filament ships no default material, and compiling at launch keeps
 # the toolchain out of the devcontainer image and out of CI
-# (docs/architecture.md, decision 46).
+# (docs/architecture.adoc, decision 46).
 filament-android = { module = "com.google.android.filament:filament-android", version.ref = "filament" }
 filamat-android = { module = "com.google.android.filament:filamat-android", version.ref = "filament" }
 # Test-only: reads the shipped Radiance panorama on the JVM, so a test can work
@@ -50,7 +50,7 @@ filamat-android = { module = "com.google.android.filament:filamat-android", vers
 # check the app's own small decoder against an independent one (StudioLightTest,
 # RadianceTest). Never on the app's classpath.
 twelvemonkeys-imageio-hdr = { module = "com.twelvemonkeys.imageio:imageio-hdr", version.ref = "twelvemonkeys" }
-# JSON, for saved-roll collections (docs/dice-notation.md, "Export and
+# JSON, for saved-roll collections (docs/dice-notation.adoc, "Export and
 # import"). Used through its DOM — parseToJsonElement and buildJsonObject —
 # never through a deserializer, for the same reason tomlj is: a file from a
 # stranger is validated field by field with a message naming what is wrong,
@@ -82,7 +82,7 @@ androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref =
 androidx-room-testing = { module = "androidx.room:room-testing", version.ref = "room" }
 
 # The only network the app ever does: installing a dice set, a table or a
-# saved-roll collection from a URL the user typed (docs/dice-sets.md).
+# saved-roll collection from a URL the user typed (docs/dice-sets.adoc).
 okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
 okhttp-mockwebserver = { module = "com.squareup.okhttp3:mockwebserver3-junit4", version.ref = "okhttp" }
 # So the test server can speak https: the fetcher refuses anything else, and a

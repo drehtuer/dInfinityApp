@@ -14,7 +14,7 @@ import org.robolectric.RobolectricTestRunner
 import java.io.File
 
 /**
- * What a picked photo is called (`docs/tables.md`, "Your own photo").
+ * What a picked photo is called (`docs/tables.adoc`, "Your own photo").
  *
  * A content URI is a handle rather than a path, so the only name there is is
  * whichever one the provider publishes — and the cases worth testing are the

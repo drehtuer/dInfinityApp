@@ -5,12 +5,12 @@ import java.io.File
 
 /**
  * Where a drawing is between one sitting and the next
- * (`docs/face-designer.md`, "Drawing tools").
+ * (`docs/face-designer.adoc`, "Drawing tools").
  *
  * An interface so the designer screen can be tested without a disk, and so
  * *which thread the disk is touched on* stays a wiring decision rather than
  * something the presenter has to remember — the same seam `SetLibrary` draws
- * for the same reason (`docs/architecture.md`, "Threading").
+ * for the same reason (`docs/architecture.adoc`, "Threading").
  */
 interface Drafts {
   /** The drawing on [die], or a blank one when there is none. */
@@ -38,9 +38,9 @@ interface Drafts {
  * single file would be every drawing read and rewritten for every stroke.
  *
  * **Fifty drafts, and the one nobody has touched for longest makes room.**
- * `docs/face-designer.md` caps them to bound storage and export time. Refusing
+ * `docs/face-designer.adoc` caps them to bound storage and export time. Refusing
  * the fifty-first would be a dead end — there is no screen yet on which to
- * delete one ("My dice", `docs/TODO.md` 4.6) — and a cap that cannot be
+ * delete one ("My dice", `docs/TODO.adoc` 4.6) — and a cap that cannot be
  * reached is not a cap, so the oldest goes, which is the same answer the
  * history's fifty thousand rows already take.
  *
@@ -169,7 +169,7 @@ class DraftStore(
 
   companion object {
     /**
-     * How many drawings a device keeps (`docs/face-designer.md`,
+     * How many drawings a device keeps (`docs/face-designer.adoc`,
      * "Constraints").
      */
     const val MAX_DRAFTS: Int = 50

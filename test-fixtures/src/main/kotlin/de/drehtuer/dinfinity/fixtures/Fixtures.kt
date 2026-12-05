@@ -7,7 +7,7 @@ import java.util.Locale
  * resources so a fixture is written once and used everywhere.
  *
  * The dice-set fixtures are named for what they prove: `valid-*` must install,
- * `invalid-*` must be rejected with the error `docs/dice-sets.md` names.
+ * `invalid-*` must be rejected with the error `docs/dice-sets.adoc` names.
  */
 object Fixtures {
   /** A dice set that must pass validation. */
@@ -74,7 +74,7 @@ object Fixtures {
 
   /**
    * [case] as the line `cases.tsv` carries, which is how a recording run hands
-   * its results back to be pasted in (`docs/build-setup.md`).
+   * its results back to be pasted in (`docs/build-setup.adoc`).
    */
   fun goldenLine(
     case: GoldenCase,

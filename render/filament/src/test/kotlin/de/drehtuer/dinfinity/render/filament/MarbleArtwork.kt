@@ -14,7 +14,7 @@ import kotlin.math.sin
  * die's own numbers cut into it.
  *
  * The numbers are not drawn by hand. A face with artwork on it is not printed
- * (`docs/architecture.md`, decision 96), so a marble die has to carry its
+ * (`docs/architecture.adoc`, decision 96), so a marble die has to carry its
  * numbers in the picture — and they are taken from [DieNumbers], the field the
  * renderer prints a plain die with. A marble d4's corner numbers, a d20's
  * marked `6.` and `9.` and a d10's `0` therefore sit exactly where a plain die

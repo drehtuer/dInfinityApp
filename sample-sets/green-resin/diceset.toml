@@ -1,5 +1,5 @@
 # Green resin — a sample package for trying the app's import with
-# (sample-sets/README.md). The format is explained field by field in
+# (sample-sets/README.adoc). The format is explained field by field in
 # ../../examples/diceset.toml; this file only says what is particular to green resin.
 
 format = 1

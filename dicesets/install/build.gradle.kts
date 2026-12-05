@@ -25,10 +25,10 @@ dependencies {
 
 // A `ValidationMessage` is written where the validation happens, and that is a
 // module with no resources — by design, because nothing that reads a
-// stranger's file may depend on Android (`docs/dice-sets.md`). The sentences
+// stranger's file may depend on Android (`docs/dice-sets.adoc`). The sentences
 // end up on screen all the same, so they are a real gap; closing it means
 // giving every message a typed reason the screen phrases, which is a design
-// change rather than a string move (`docs/TODO.md`, "Open questions").
+// change rather than a string move (`docs/TODO.adoc`, "Open questions").
 tasks.named<de.drehtuer.dinfinity.build.VerifyTextIsAResourceTask>("verifyTextIsAResource") {
   exempt.addAll("AtlasDecoder.kt", "InstalledSets.kt")
 }

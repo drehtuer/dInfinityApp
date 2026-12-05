@@ -37,7 +37,7 @@ import kotlin.math.roundToInt
 /**
  * "Preparing the dice": what stands over the tray while the roll thread
  * compiles a dice material (`design/dInfinity.dc.html`, option `1za`;
- * `docs/physics-and-rendering.md`, "Preparing the dice").
+ * `docs/physics-and-rendering.adoc`, "Preparing the dice").
  *
  * The first launch after an install or an update compiles the material for
  * this phone's driver before anything can be drawn, and a translucent die or
@@ -45,7 +45,7 @@ import kotlin.math.roundToInt
  * Each is a few seconds of a tray that is black, or a roll that stands still,
  * for no reason the player can see — so this says what is happening, why it
  * will not happen again, and about how long is left
- * (`docs/architecture.md`, decision 95).
+ * (`docs/architecture.adoc`, decision 95).
  *
  * The bar is an estimate ([ShaderWork.Compiling.fraction]), because the
  * compiler says nothing until it is done: it advances with the clock against

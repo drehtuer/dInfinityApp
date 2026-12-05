@@ -6,14 +6,14 @@ import de.drehtuer.dinfinity.core.model.TableLook
 /**
  * Rolls dice. The one thing everything above the physics talks to.
  *
- * It is deliberately narrow and engine-agnostic: `docs/architecture.md` says
+ * It is deliberately narrow and engine-agnostic: `docs/architecture.adoc` says
  * the physics engine is the choice most likely to change, and the point of
  * this interface is that swapping it is contained to one module. Filament, the
  * roll screen and power-saving mode all sit on this and none of them knows
  * what is underneath.
  *
  * **The result of running this is the roll.** There is no other path to a
- * number, in any mode (`docs/architecture.md`, goal 1). Rendering is a passive
+ * number, in any mode (`docs/architecture.adoc`, goal 1). Rendering is a passive
  * observer of the same simulation; turning it off changes nothing about how a
  * roll is produced, which is what makes power-saving mode honest rather than a
  * second implementation that has to be kept in step.
@@ -25,7 +25,7 @@ interface DiceSimulator {
    * The same spec must produce the same outcome every time, on every device
    * and every ABI. That is not a nicety: it is what the golden determinism
    * suite asserts, what makes power-saving provably the same roll, and what
-   * makes a bug report reproducible (`docs/physics-and-rendering.md`).
+   * makes a bug report reproducible (`docs/physics-and-rendering.adoc`).
    */
   fun run(spec: ThrowSpec): SimulationOutcome
 }
@@ -37,15 +37,15 @@ interface DiceSimulator {
  * @param dice the dice to spawn, in throw order; their indices are what the
  *   outcome reports against.
  * @param dieScale how far down the capacity rule shrank them
- *   (`docs/tables.md`). Every die is spawned at the same scale.
+ *   (`docs/tables.adoc`). Every die is spawned at the same scale.
  * @param seed the roll's own seed. Recorded with the result and never shown:
  *   determinism is for tests and bug reports, not a feature
- *   (`docs/architecture.md`, decision 13).
+ *   (`docs/architecture.adoc`, decision 13).
  * @param table the tray's physics. Power-saving ignores the *look* of the
  *   selected table but still uses its friction and restitution, so the roll is
  *   identical to what normal mode would have produced.
  * @param shake the recorded and quantised motion of the phone, or empty for a
- *   tap-to-roll throw (`docs/physics-and-rendering.md`, "Shake input").
+ *   tap-to-roll throw (`docs/physics-and-rendering.adoc`, "Shake input").
  * @param among the dice already at rest in this tray, for a throw an explosion
  *   or a reroll added. **None of them is in this throw's world**: their faces
  *   are read and they are finished, so there is no body for them to be shoved
@@ -53,7 +53,7 @@ interface DiceSimulator {
  *   them — the clear floor the new die is dropped onto ([ClearSpace]) and the
  *   picture it lands in.
  * @param toss whether the hand tosses the dice when it stops shaking
- *   (`docs/physics-and-rendering.md`, "The hand lets go"; decision 105): a
+ *   (`docs/physics-and-rendering.adoc`, "The hand lets go"; decision 105): a
  *   moment after the last hard stroke of [shake], every die is thrown up and
  *   the way that stroke went ([Release]), and the hand drives them no more.
  *   False for a throw recorded before there was a toss, which replays as it
@@ -101,7 +101,7 @@ data class ThrowSpec(
  *
  * Quantised on purpose: raw sensor doubles would make a roll unreproducible
  * from its record, and a roll that cannot be replayed cannot be debugged
- * (`docs/physics-and-rendering.md`).
+ * (`docs/physics-and-rendering.adoc`).
  *
  * @param stepIndex which simulation step this sample belongs to, so the same
  *   record always feeds the same steps.
@@ -136,7 +136,7 @@ data class ShakeSample(
      * and a step holds one sample. So the bound is "every moment that could
      * have shaped this throw, and nothing else" — 1,440 samples, about 50 kB,
      * for a roll that cannot last longer than twelve seconds however long the
-     * hand does (`docs/physics-and-rendering.md`, "Shake input").
+     * hand does (`docs/physics-and-rendering.adoc`, "Shake input").
      */
     const val MAX_RECORDED: Int = SettleRule.HARD_CAP_STEPS
   }
@@ -164,7 +164,7 @@ data class ShakeSample(
  *   or standing on another die — keyed like [faces] and never in it. **The
  *   throw stops here rather than throwing them again**: they stay exactly
  *   where they lie, nothing touches them, and the player's next shake throws
- *   those and only those ([Passes.next], `docs/physics-and-rendering.md`,
+ *   those and only those ([Passes.next], `docs/physics-and-rendering.adoc`,
  *   "Avoiding stacked and cocked dice"). Empty for a throw that is finished.
  * @param unreadReasons why each die of [unread] could not be read, keyed like
  *   it. A reading for the harness, never an input to anything.
@@ -177,10 +177,10 @@ data class ShakeSample(
  * @param postRestCorrections dice touched **after** they had come to rest.
  *   This must always be zero. It is reported rather than assumed so that the
  *   device harness can assert it, and one occurrence is a bug, not a statistic
- *   (`docs/TODO.md`, Step 5.5).
+ *   (`docs/TODO.adoc`, Step 5.5).
  * @param stackedAtRest dice that came to rest standing on another die. The
  *   first failure the stacking ladder exists to prevent, and the target is
- *   zero (`docs/physics-and-rendering.md`, "Avoiding stacked and cocked
+ *   zero (`docs/physics-and-rendering.adoc`, "Avoiding stacked and cocked
  *   dice"). Counted at the end rather than judged during the roll, because a
  *   die standing on another *while it is still moving* is an ordinary moment
  *   of a throw and only the last one is a result.
@@ -188,14 +188,14 @@ data class ShakeSample(
  *   at any step of the roll. The solver resolves overlaps rather than
  *   forbidding them, so this is never exactly zero; what matters is that it
  *   stays small enough that nobody watching sees two solids share a corner
- *   (`docs/TODO.md`, Step 5.4). It comes from the engine's own contact
+ *   (`docs/TODO.adoc`, Step 5.4). It comes from the engine's own contact
  *   manifolds, which is the only place it exists — nothing upstream can work
  *   it out from positions.
  * @param restingAt where each die **still on the table** stopped, keyed like
  *   [faces]. A roll whose formula explodes or rerolls is not over when its
  *   dice stop: the throw that comes next has to be aimed at the floor this one
  *   left clear, and drawn among the dice it left standing there
- *   (`docs/physics-and-rendering.md`, "The dice an explosion or a reroll
+ *   (`docs/physics-and-rendering.adoc`, "The dice an explosion or a reroll
  *   adds"). It is therefore **empty** for a throw that left dice [unread]:
  *   the throw that follows is theirs, and reading a die is what lets it be
  *   lifted off the table to free the floor for them. And it is a **shorter**

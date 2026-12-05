@@ -11,7 +11,7 @@ import java.nio.file.Files
 
 /**
  * One test per way an archive can be hostile
- * (`docs/dice-sets.md`, "Installing from a URL or file"; `SECURITY.md`).
+ * (`docs/dice-sets.adoc`, "Installing from a URL or file"; `SECURITY.md`).
  *
  * The pattern in every refusal case is the same and is the point: the archive
  * is refused **and nothing is left behind**. A partially extracted attack is
@@ -222,7 +222,7 @@ class SafeExtractorTest {
     // an allowlist of one extension, writes one file and skips the other. It
     // is what lets a saved-roll collection come down the same path as a dice
     // set without either of them learning about the other
-    // (`docs/dice-notation.md`, "Export and import").
+    // (`docs/dice-notation.adoc`, "Export and import").
     val archive =
       Archives.tarGz(
         workspace,

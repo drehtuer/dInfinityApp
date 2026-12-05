@@ -12,7 +12,7 @@ plugins {
   id("dinfinity.quality")
 }
 
-// Signing keys live outside the repository (keystore/README.md). When
+// Signing keys live outside the repository (keystore/README.adoc). When
 // keystore.properties is absent — a fresh checkout, or a CI run that only has
 // to compile — debug builds fall back to the Android default debug key and
 // release builds come out unsigned, rather than failing the build.
@@ -93,7 +93,7 @@ android {
     //
     // Not a decision about what the app *could* speak — every string a screen
     // says is a resource, so a `values-de/` would work the day somebody writes
-    // one (`docs/architecture.md`, "Text a person reads"). This is about what
+    // one (`docs/architecture.adoc`, "Text a person reads"). This is about what
     // is shipped: AndroidX and Material carry translations into seventy-odd
     // languages, and packing all of them beside one English app is weight
     // nobody reads. Adding a language here is the same line as adding the
@@ -160,7 +160,7 @@ android {
     // one day does not quietly turn this off with it. `HardcodedText` only
     // reads layout XML, though, and every screen here is Compose — the check
     // that covers Kotlin is `verifyTextIsAResource` in `dinfinity.quality`
-    // (`docs/architecture.md`, "Text a person reads").
+    // (`docs/architecture.adoc`, "Text a person reads").
     error += setOf("HardcodedText", "MissingTranslation", "ExtraTranslation")
     // Off, on purpose. `NewerVersionAvailable` asks Maven Central on every run
     // whether anything newer exists, so a dependency publishing a release turns
@@ -175,7 +175,7 @@ android {
     // Keeping up to date is Dependabot's, which opens a pull request per bump
     // with the verification metadata regenerated beside it — a version arrives
     // as something to review rather than as a broken build
-    // (`docs/build-setup.md`).
+    // (`docs/build-setup.adoc`).
     //
     // All three of them, because turning one off hands the failure to the next.
     // `GradleDependency` asks the same question as `NewerVersionAvailable` —
@@ -220,7 +220,7 @@ androidComponents {
 configureDeviceTestVerification()
 
 // Every module's unit tests run against the same API, without every module
-// having to remember to say so (`docs/build-setup.md`).
+// having to remember to say so (`docs/build-setup.adoc`).
 generateRobolectricProperties(android)
 
 val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")

@@ -3,15 +3,15 @@
 # Runs the Step 5 physics harness on a device and prints its pass/fail table.
 #
 # Build, install, roll N times headlessly, pull the numbers back and score them
-# against the targets in `docs/TODO.md` (Steps 5.3 to 5.7). It works the same
+# against the targets in `docs/TODO.adoc` (Steps 5.3 to 5.7). It works the same
 # against the emulator that ships in this container and against the phone over
 # wireless debugging — which is the point of it: a regression should be caught
 # on the emulator, a minute away, before anybody reaches for a phone
-# (docs/build-setup.md).
+# (docs/build-setup.adoc).
 #
 # `--rendered` runs the other half of a frame: the same throws drawn through the
 # tray and Filament onto a real surface, from `render/filament`'s test APK, and
-# scored on the frame rows only (docs/TODO.md, Step 5.7).
+# scored on the frame rows only (docs/TODO.adoc, Step 5.7).
 #
 # Nothing here decides anything. The comparison and the table are Kotlin, in
 # `:simulation:harness`, and are tested on the JVM; the device renders the
@@ -180,11 +180,11 @@ fi
 # so a table there would be a flag that changed nothing it measures.
 [ -z "${table}" ] || [ "${rendered}" -eq 1 ] || fail "--table chooses what --rendered draws on; add --rendered"
 
-command -v adb > /dev/null 2>&1 || fail "there is no adb here; this runs inside the devcontainer (docs/build-setup.md)"
+command -v adb > /dev/null 2>&1 || fail "there is no adb here; this runs inside the devcontainer (docs/build-setup.adoc)"
 
 # Which device. Naming one is only necessary when both a phone and the emulator
 # are attached, which is a real and easy situation to be in — and an adb
-# command that does not choose fails outright when two are (docs/build-setup.md).
+# command that does not choose fails outright when two are (docs/build-setup.adoc).
 if [ -z "${device}" ]; then
   attached=()
   while read -r serial; do
@@ -301,7 +301,7 @@ arguments=(
 )
 # The roll count goes along either way and the device ignores it when a soak is
 # asked for, which is `RunLength.from`'s rule rather than this script's: one
-# place decides what a run was asked for (docs/architecture.md, decision 53).
+# place decides what a run was asked for (docs/architecture.adoc, decision 53).
 [ -n "${soak}" ] && arguments+=(-e harness.soak "${soak}")
 [ "${frames}" -eq 1 ] && arguments+=(-e harness.frames 1)
 [ -n "${label}" ] && arguments+=(-e harness.label "${label}")
@@ -321,7 +321,7 @@ adb -s "${device}" shell "rm -f ${remote_dir}/harness-*" > /dev/null 2>&1 || tru
 # `am instrument` rather than `connectedDebugAndroidTest`, and the verdict
 # comes from what the run wrote rather than from either of them: AGP cannot
 # pass a run on a device whose serial contains a colon, which is every phone
-# attached over wireless debugging (docs/architecture.md, decision 19).
+# attached over wireless debugging (docs/architecture.adoc, decision 19).
 set +e
 adb -s "${device}" shell am instrument -w "${arguments[@]}" "${package}/${runner}"
 instrumentation=$?

@@ -50,7 +50,7 @@ class TypesetterTest {
   @Test
   fun `a marked number is the number with a full stop after it`() {
     // The mark is a trailing dot rather than a bar underneath
-    // (`docs/dice-sets.md`, "Labels"), and it is written rather than drawn —
+    // (`docs/dice-sets.adoc`, "Labels"), and it is written rather than drawn —
     // so what comes out is exactly what `6.` comes out as.
     val marked = Typesetter.lay("6", middle.copy(marked = true))
     val written = Typesetter.lay("6.", middle)

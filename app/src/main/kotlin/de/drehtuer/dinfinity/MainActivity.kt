@@ -35,7 +35,7 @@ import kotlinx.coroutines.launch
 
 /**
  * The single activity. The app is one Compose tree; screens are navigation
- * destinations, not activities (`docs/architecture.md`).
+ * destinations, not activities (`docs/architecture.adoc`).
  */
 class MainActivity : ComponentActivity() {
   /**
@@ -59,7 +59,7 @@ class MainActivity : ComponentActivity() {
    * Only `https`. The links this app produces are the repository's and the one
    * a dice set recorded as where it came from — and the second of those came
    * off a file on disk, so it is not a string to hand an intent without
-   * looking at it first (`docs/dice-sets.md`).
+   * looking at it first (`docs/dice-sets.adoc`).
    */
   private fun open(url: String) {
     if (!url.startsWith("https://")) return
@@ -87,7 +87,7 @@ class MainActivity : ComponentActivity() {
 
   /**
    * Everything on screen, which is one Compose tree
-   * (`docs/architecture.md`, "Screens and the states behind them").
+   * (`docs/architecture.adoc`, "Screens and the states behind them").
    *
    * A method rather than the body of `onCreate`, because what it is is a list
    * of which presenter belongs to which destination, and that list only grows.
@@ -132,10 +132,10 @@ class MainActivity : ComponentActivity() {
     LaunchedEffect(settings.activeSessionId) { app.activeSession = settings.activeSessionId }
     // The same arrangement, for the set a plain `d20` comes from. `SetLibrary`
     // reads it while building a catalogue, which is not a place that can
-    // collect a flow (`docs/dice-sets.md`).
+    // collect a flow (`docs/dice-sets.adoc`).
     LaunchedEffect(settings.defaultSetId) { app.defaultSet = settings.defaultSetId }
     // And the table the tray is built on, for the same reason
-    // (`docs/tables.md`). A side effect of every composition rather than a
+    // (`docs/tables.adoc`). A side effect of every composition rather than a
     // launched one, so it has happened before any effect below asks for it:
     // the roll screen redraws on the chosen table when it changes, and a
     // launched effect here could run after that and leave it on the old one.
@@ -176,7 +176,7 @@ class MainActivity : ComponentActivity() {
       version = installedVersion(),
       onWelcomeSeen = { lifecycleScope.launch { repository.setWelcomeSeen() } },
       // The second press of back on the roll screen, inside two seconds
-      // (`docs/architecture.md`, "Navigation"). `finish` rather than anything
+      // (`docs/architecture.adoc`, "Navigation"). `finish` rather than anything
       // cleverer: an app that closes is closed, and the next launch opens on
       // the tray like the first one did.
       onLeave = { finish() },
@@ -210,7 +210,7 @@ class MainActivity : ComponentActivity() {
   }
 
   private companion object {
-    /** Where this came from (`README.md`). */
+    /** Where this came from (`README.adoc`). */
     val REPOSITORY: Uri = "https://github.com/drehtuer/dInfinityApp".toUri()
   }
 }

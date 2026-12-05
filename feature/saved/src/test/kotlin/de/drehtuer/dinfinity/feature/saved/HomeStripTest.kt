@@ -99,7 +99,7 @@ class HomeStripTest {
   fun `a tap fills the field, exactly as the saved-rolls list does`() {
     // It used to throw as well, which made the strip the one control in the
     // app that rolled without a hand. The throw is the shake that follows
-    // (`docs/physics-and-rendering.md`, "Starting a roll").
+    // (`docs/physics-and-rendering.adoc`, "Starting a roll").
     given(roll("fireball", formula = "8d6"))
     val picked = mutableListOf<Pair<String, SavedRollSource>>()
     show(onPick = { formula, source -> picked += formula to source })
@@ -127,7 +127,7 @@ class HomeStripTest {
   fun `and says so, rather than telling a screen reader it rolls`() {
     // The label was "Roll Fireball" while the tap threw. A label that
     // promises a throw and fills a field is worse than no label at all
-    // (`docs/architecture.md`, "Accessibility").
+    // (`docs/architecture.adoc`, "Accessibility").
     given(roll("fireball", name = "Fireball"))
     show()
 
@@ -140,7 +140,7 @@ class HomeStripTest {
   fun `a tap says which roll it was, not only what to throw`() {
     // Without it every throw is recorded as belonging to nothing, and the
     // saved-roll statistics screen can never have anything on it
-    // (`docs/statistics.md`, per saved roll and per group).
+    // (`docs/statistics.adoc`, per saved roll and per group).
     runBlocking { groupRepository.save(SavedRollGroup(id = "thorin", name = "Thorin")) }
     given(roll("fireball", groupId = "thorin", formula = "8d6"))
     val thrown = mutableListOf<Pair<String, SavedRollSource>>()
@@ -158,7 +158,7 @@ class HomeStripTest {
   fun `a tap carries the table the roll is pinned to`() {
     // The tray does not know what a saved roll is, so the pin that wins is
     // decided here — where the roll and its group are both in hand — and the
-    // throw carries the answer (`docs/tables.md`, "Selecting a table").
+    // throw carries the answer (`docs/tables.adoc`, "Selecting a table").
     given(roll("fireball", formula = "8d6").copy(tablePin = TablePin("builtin", "felt-black")))
     val thrown = mutableListOf<Pair<String, SavedRollSource>>()
     show(onPick = { formula, source -> thrown += formula to source })

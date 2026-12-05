@@ -134,7 +134,7 @@ class SavedStatsScreenTest {
    * The chart draws the totals rolled and lays the exact distribution across
    * them as a mark, and tells the two apart by colour alone — on a `Canvas`,
    * which hands a screen reader an empty rectangle
-   * (`docs/architecture.md`, "Accessibility").
+   * (`docs/architecture.adoc`, "Accessibility").
    */
   @Test
   fun `the chart says what it is a picture of`() {

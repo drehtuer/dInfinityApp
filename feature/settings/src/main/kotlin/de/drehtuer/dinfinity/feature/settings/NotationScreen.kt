@@ -27,8 +27,8 @@ import de.drehtuer.dinfinity.ui.common.Ink
 import de.drehtuer.dinfinity.ui.common.Rule
 
 /**
- * What you can type, looked up inside the app (`docs/dice-notation.md`;
- * `docs/TODO.md`, 4.10).
+ * What you can type, looked up inside the app (`docs/dice-notation.adoc`;
+ * `docs/TODO.adoc`, 4.10).
  *
  * The formula field is the app's one piece of syntax, and until now the only
  * place it was written down was the README — which is exactly where somebody
@@ -185,7 +185,7 @@ private fun Limits() {
 private const val SYNTAX_SHARE = 0.32f
 private const val MEANING_SHARE = 0.68f
 
-/** Handles for the tests (`docs/architecture.md`, "Testing"). */
+/** Handles for the tests (`docs/architecture.adoc`, "Testing"). */
 object NotationTestTags {
   const val SCREEN: String = "notation:screen"
   const val LIMITS: String = "notation:limits"

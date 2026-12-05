@@ -7,7 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * How large a photograph is allowed to end up (`docs/tables.md`, "Your own
+ * How large a photograph is allowed to end up (`docs/tables.adoc`, "Your own
  * photo").
  *
  * The whole of the security-relevant decision is here, and none of it needs a

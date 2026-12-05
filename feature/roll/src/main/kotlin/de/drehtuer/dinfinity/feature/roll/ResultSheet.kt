@@ -58,7 +58,7 @@ import kotlin.math.abs
  * A dropped die is struck through rather than removed. A player who wrote
  * `4d6dl1` wants to see the 1 it threw away — hiding it would leave four dice
  * on the table and three in the breakdown, which reads as the app having lost
- * one (`docs/dice-notation.md`).
+ * one (`docs/dice-notation.adoc`).
  *
  * The accent is spent on exactly one thing: a die that showed its highest
  * face. It is the one number in a breakdown anybody scans for.
@@ -71,7 +71,7 @@ internal fun ResultSheet(
   onRound: (Rounding) -> Unit = {},
   /**
    * Quick mode: the die under a long press, to be drawn on
-   * (`docs/face-designer.md`, "Quick mode").
+   * (`docs/face-designer.adoc`, "Quick mode").
    *
    * The id of the die rather than the die, because this module has no idea
    * what a dice set holds — which of them is installed and what it looks like
@@ -137,11 +137,11 @@ internal fun ResultSheet(
  * about the same formula, so they end the same way.
  *
  * Neither does the thing itself: where those go is the navigation graph's,
- * and that belongs to `:app` (`docs/architecture.md`, "Modules").
+ * and that belongs to `:app` (`docs/architecture.adoc`, "Modules").
  *
  * Both are on the sheet, which is an opaque surface of its own and keeps the
  * rule a plate keeps — accent never touches felt
- * (`docs/physics-and-rendering.md`, "What is drawn over the table").
+ * (`docs/physics-and-rendering.adoc`, "What is drawn over the table").
  */
 @Composable
 private fun Doing(
@@ -169,7 +169,7 @@ private fun Doing(
 
 /**
  * One number the formula adds or takes away
- * (`docs/dice-notation.md`, "Evaluation", step 7).
+ * (`docs/dice-notation.adoc`, "Evaluation", step 7).
  *
  * Its own row beside the groups because it is a thing the player wrote and a
  * thing that changed the total, which is the same claim every other row on
@@ -206,7 +206,7 @@ private fun AdjustmentRow(amount: Long) {
  * The dice do not move and are never thrown again. Changing this redoes the
  * arithmetic around subtotals that are already recorded, which is the only
  * honest way to offer it at all: a control that re-rolled to get a different
- * answer would be the app choosing the number (`docs/dice-notation.md`,
+ * answer would be the app choosing the number (`docs/dice-notation.adoc`,
  * "Division rounding").
  *
  * Nor is the choice remembered. It belongs to the throw in front of the
@@ -280,7 +280,7 @@ private fun GroupRow(
     }
 
     // A roll that could not have the set it asked for says so here rather than
-    // quietly giving the player different dice (`docs/dice-sets.md`).
+    // quietly giving the player different dice (`docs/dice-sets.adoc`).
     if (group.fellBack) {
       Text(
         text = stringResource(R.string.roll_group_fell_back, group.setId),
@@ -304,7 +304,7 @@ private fun GroupRow(
 }
 
 /**
- * Why this group stopped throwing dice (`docs/dice-notation.md`, "Limits").
+ * Why this group stopped throwing dice (`docs/dice-notation.adoc`, "Limits").
  *
  * The sheet's promise is that nothing has to be taken on trust, and an
  * explosion that stopped is the one thing the dice themselves cannot show: a
@@ -339,7 +339,7 @@ private fun ChainLimitLine(
 
 /**
  * One die as it landed, and the way to draw on it
- * (`docs/face-designer.md`, "Quick mode").
+ * (`docs/face-designer.adoc`, "Quick mode").
  *
  * Three states and no more: kept, kept and showing its highest face, or
  * dropped. Anything else a die has to say about itself is a note in the
@@ -359,7 +359,7 @@ private fun ChainLimitLine(
  * Which of the three states it is in is [DieReading]'s, and both the colour and
  * the words come from that one answer. The strike and the accent are marks only
  * an eye can read, so the same fact is said in the label a screen reader gets —
- * "18, highest face", "1, dropped" (`docs/architecture.md`, "Accessibility").
+ * "18, highest face", "1, dropped" (`docs/architecture.adoc`, "Accessibility").
  */
 @Composable
 private fun DieChip(

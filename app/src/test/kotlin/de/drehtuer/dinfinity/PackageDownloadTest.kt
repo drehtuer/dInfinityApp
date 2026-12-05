@@ -21,7 +21,7 @@ import java.io.File
 import java.nio.file.Files
 
 /**
- * Fetching a dice set from a stranger (`docs/dice-sets.md`; `SECURITY.md`).
+ * Fetching a dice set from a stranger (`docs/dice-sets.adoc`; `SECURITY.md`).
  *
  * Against a real HTTPS server, for the reason `PackageFetcherTest` gives: what
  * is worth asserting is about what a *server* can do, and a faked server would
@@ -157,7 +157,7 @@ class PackageDownloadTest {
     runTest {
       // A blocking read does not notice a cancelled job on its own, so the
       // fetcher is given `isActive` to ask between buffers
-      // (`docs/dice-sets.md`, "Updates"). What must hold whatever the timing
+      // (`docs/dice-sets.adoc`, "Updates"). What must hold whatever the timing
       // is: no half-written archive is left in the cache for the next install
       // to trip over, and nothing is reported as having arrived.
       server.enqueue(MockResponse.Builder().body(ARCHIVE).build())

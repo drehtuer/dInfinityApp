@@ -33,7 +33,7 @@ import kotlin.time.Duration.Companion.milliseconds
  * already true of a control the player is holding. What it does take is a
  * polite live region, so a screen reader reads it when it arrives rather than
  * when somebody swipes onto it — a notice nobody is told about is a notice
- * that did not happen (`docs/architecture.md`, "Accessibility").
+ * that did not happen (`docs/architecture.adoc`, "Accessibility").
  *
  * @param text what it says. A resource at the call site, like every other
  *   string a person reads.

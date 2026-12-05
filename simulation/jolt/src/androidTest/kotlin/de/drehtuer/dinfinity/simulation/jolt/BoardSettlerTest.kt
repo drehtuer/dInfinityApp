@@ -27,7 +27,7 @@ import kotlin.math.abs
 
 /**
  * The dice waiting to be thrown, dropped onto the board in a real Jolt world
- * (`docs/physics-and-rendering.md`, "The dice waiting to be thrown").
+ * (`docs/physics-and-rendering.adoc`, "The dice waiting to be thrown").
  *
  * What a JVM test cannot say: that a die let go from above actually comes down
  * inside the tray and stops there, that a die nothing touches is left exactly

@@ -8,7 +8,7 @@ import de.drehtuer.dinfinity.core.model.SavedRollGroup
 
 /**
  * A collection on its way out of the app
- * (`docs/dice-notation.md`, "Export and import").
+ * (`docs/dice-notation.adoc`, "Export and import").
  *
  * @param name what to call the file, extension and all.
  * @param json what is in it.

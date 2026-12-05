@@ -24,7 +24,7 @@ import de.drehtuer.dinfinity.core.model.Ground
  *
  * Eleven sp, tracked slightly, in a box with no corner. The app said all of
  * this in prose before, and did not say which set was the default **at all**
- * (`docs/design-handover.md`).
+ * (`docs/design-handover.adoc`).
  *
  * **All three of the design system's tag styles.** `.tag-accent` is filled
  * with `--color-accent-100` and lettered in `-800`, and those two steps used
@@ -88,7 +88,7 @@ enum class TagKind {
    * dark chip with pale letters; taking the override list literally would give
    * a near-white chip on a dark page. The first is almost certainly meant, and
    * it is written down as a question rather than assumed silently
-   * (`docs/design-handover.md`).
+   * (`docs/design-handover.adoc`).
    */
   Neutral,
 

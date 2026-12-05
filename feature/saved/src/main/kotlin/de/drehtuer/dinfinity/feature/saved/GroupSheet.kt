@@ -26,7 +26,7 @@ import de.drehtuer.dinfinity.ui.common.OptionFill
 import de.drehtuer.dinfinity.ui.common.Sheet
 
 /**
- * Naming a group (`docs/dice-notation.md`, "Saved rolls").
+ * Naming a group (`docs/dice-notation.adoc`, "Saved rolls").
  *
  * A dialog rather than a screen: a group is a name, a mark and which group it
  * sits in, and three fields do not deserve a destination of their own — nor a
@@ -165,7 +165,7 @@ private fun Marks(
  *
  * Only top-level groups are offered, and a group that already has groups
  * inside it is offered none at all — with the reason on screen, because a
- * chooser that is simply empty reads as a bug (`docs/dice-notation.md`: one
+ * chooser that is simply empty reads as a bug (`docs/dice-notation.adoc`: one
  * level, `D&D / Thorin`).
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -207,7 +207,7 @@ private fun Parents(
 }
 
 /**
- * The table every roll in this group lands on (`docs/tables.md`).
+ * The table every roll in this group lands on (`docs/tables.adoc`).
  *
  * "Default" is first and means *follow the app's table*. A roll that pins its
  * own wins over this one — most specific first — which is what the note under

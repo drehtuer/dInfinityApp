@@ -21,7 +21,7 @@ import kotlin.math.min
  * **It is a reading and never an input**, the same promise [RollDiagnostics]
  * makes: nothing here reaches the solver, so the same seed comes to the same
  * faces whether or not anybody is counting turns
- * (`docs/architecture.md`, decision 38).
+ * (`docs/architecture.adoc`, decision 38).
  *
  * A die thrown again by the player's shake is thrown in a world of its own,
  * with a count of its own (decision 70): its first throw's turns are not a

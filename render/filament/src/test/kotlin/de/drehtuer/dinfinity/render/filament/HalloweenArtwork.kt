@@ -19,7 +19,7 @@ import kotlin.math.sqrt
  * at one corner — so each sits opposite a blank one, as on the real die. A
  * blank face's cell is left wholly clear and its label is empty, so the app
  * prints nothing there and the glowing body is all it shows
- * (`docs/dice-sets.md`, "Labels, and the artwork over them"). Around the ink
+ * (`docs/dice-sets.adoc`, "Labels, and the artwork over them"). Around the ink
  * a drawn cell is clear too, so the body glows between the marks.
  *
  * Each face is a region in *face units*: `u` across and `v` down the square

@@ -10,7 +10,7 @@
 #
 # Headless and software-rendered, because there is no display in a container.
 # That is fine for what the emulator is for here — physics, determinism and the
-# instrumented suites (docs/TODO.md, Step 5.1). It is not fine for judging how
+# instrumented suites (docs/TODO.adoc, Step 5.1). It is not fine for judging how
 # the dice *look*, which needs the phone.
 set -euo pipefail
 
@@ -19,7 +19,7 @@ image_file="${ANDROID_HOME:?ANDROID_HOME is not set}/.system-image"
 
 if [ ! -r "${image_file}" ]; then
   echo "This image was built with INSTALL_EMULATOR=false, so there is no emulator in it." >&2
-  echo "Rebuild with --build-arg INSTALL_EMULATOR=true (docs/build-setup.md)." >&2
+  echo "Rebuild with --build-arg INSTALL_EMULATOR=true (docs/build-setup.adoc)." >&2
   exit 1
 fi
 image="$(cat "${image_file}")"
@@ -27,7 +27,7 @@ image="$(cat "${image_file}")"
 if [ ! -e /dev/kvm ]; then
   echo "There is no /dev/kvm in this container, so the emulator would run" >&2
   echo "interpreted and take many minutes to boot, if it booted at all." >&2
-  echo "Pass --device=/dev/kvm (docs/build-setup.md, 'The emulator')." >&2
+  echo "Pass --device=/dev/kvm (docs/build-setup.adoc, 'The emulator')." >&2
   exit 1
 fi
 
@@ -63,7 +63,7 @@ if ! avdmanager list avd --compact 2>/dev/null | grep -qx "${name}"; then
   # which says nothing at all about the real cause. A Pixel 9 is the closest
   # profile the SDK ships to this project's reference device, and its screen is
   # the same shape, which matters here: the tray *is* the screen
-  # (docs/tables.md).
+  # (docs/tables.adoc).
   echo no | avdmanager create avd \
     --name "${name}" \
     --package "${image}" \

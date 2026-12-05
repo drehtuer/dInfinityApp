@@ -22,7 +22,7 @@ import java.util.concurrent.RejectedExecutionException
 
 /**
  * The thread a roll happens on, and the surface it is drawn to
- * (`docs/architecture.md`, "Threading").
+ * (`docs/architecture.adoc`, "Threading").
  *
  * One thread owns the physics world, the Filament engine and the frame
  * callback that turns them — one fewer than the design first described, and
@@ -30,7 +30,7 @@ import java.util.concurrent.RejectedExecutionException
  * on every step, and the only thing the drawing side can do with them is draw
  * them: a lock-free double-buffer handing eighty transforms across a boundary
  * neither side wants, in exchange for overlapping a copy with a draw
- * (`docs/architecture.md`, decision 49).
+ * (`docs/architecture.adoc`, decision 49).
  *
  * What it is **not** is the main thread. Eighty convex bodies at 120 Hz is
  * real work and it does not belong where the UI is drawn.
@@ -59,27 +59,27 @@ class TrayDriver(
   /**
    * What watches the roll's diagnostics, and draws nothing itself — the debug
    * overlay behind the developer toggle
-   * (`docs/physics-and-rendering.md`, "Debug tooling").
+   * (`docs/physics-and-rendering.adoc`, "Debug tooling").
    *
    * Given here rather than switched on later, for the reason power saving,
    * the haptics and the sound are all read when the screen opens: an overlay
    * appearing under a roll in progress is not a setting taking effect
-   * (`docs/architecture.md`, decision 16).
+   * (`docs/architecture.adoc`, decision 16).
    */
   debug: DebugWatch = DebugWatch.NONE,
   /**
    * How far the camera leans over the table — the player's **Table view**
-   * setting (`docs/physics-and-rendering.md`, "Rendering (normal mode)").
+   * setting (`docs/physics-and-rendering.adoc`, "Rendering (normal mode)").
    *
    * Given here for the reason the overlay is: this driver is one visit to the
    * roll screen, so reading the setting when it is built is exactly what
    * "takes effect the next time the screen opens" means
-   * (`docs/architecture.md`, decision 16).
+   * (`docs/architecture.adoc`, decision 16).
    */
   tableView: TableView = TableView.Angled,
   /**
    * What lets the dice waiting to be thrown fall onto the table
-   * (`docs/physics-and-rendering.md`, "The dice waiting to be thrown").
+   * (`docs/physics-and-rendering.adoc`, "The dice waiting to be thrown").
    *
    * Run on this visit's board thread, never on the roll thread: a drop is a
    * few milliseconds of physics worked out in one go, and the roll thread is
@@ -111,7 +111,7 @@ class TrayDriver(
 
   /**
    * The board thread: one per visit, and the only place a board's drop is
-   * worked out (`docs/architecture.md`, "Threading").
+   * worked out (`docs/architecture.adoc`, "Threading").
    *
    * A single thread, so drops are worked out in the order they were asked for
    * and two are never in flight on two threads at once; its own, so a drop

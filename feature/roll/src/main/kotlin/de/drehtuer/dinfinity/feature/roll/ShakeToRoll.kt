@@ -10,11 +10,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 
 /**
- * Shake to roll (`docs/physics-and-rendering.md`, "Shake input").
+ * Shake to roll (`docs/physics-and-rendering.adoc`, "Shake input").
  *
  * **It is the only way to start a roll.** There is no button, no key and no
  * accessibility action that throws, and no setting that turns this off — with
- * it off nothing could roll at all (`docs/architecture.md`, decision 66).
+ * it off nothing could roll at all (`docs/architecture.adoc`, decision 66).
  *
  * Registered while the screen is resumed and let go when it is not — an
  * accelerometer left running behind a backgrounded app is a battery bill for
@@ -33,7 +33,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
  * throw — those dice are thrown already — so nothing is spawned and nothing
  * replaces the roll in progress; its moments simply join the ones driving it.
  * That is what a hand does at a table, and it is why the shake source is told
- * whether a roll is running (`docs/physics-and-rendering.md`, "Shake input").
+ * whether a roll is running (`docs/physics-and-rendering.adoc`, "Shake input").
  *
  * What it listens to is [ShakeInput.current]: the sensors, or a test's hand
  * standing in for them behind this same code ([ShakeInput]).
@@ -41,7 +41,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
  * @param listening false while something covers the whole tray — the
  *   first-launch welcome — so a shake then is not heard at all, rather than
  *   heard and thrown behind a screen nobody can see through
- *   (`docs/architecture.md`, decision 74). Turning it back on registers the
+ *   (`docs/architecture.adoc`, decision 74). Turning it back on registers the
  *   hand there and then, so the first shake after the welcome is a throw.
  * @param onThrown a shake that threw dice, told to the screen so it can get
  *   its controls off the table (decision 83). Not called for a shake that

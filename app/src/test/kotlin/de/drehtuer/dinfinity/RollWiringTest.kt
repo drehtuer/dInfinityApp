@@ -15,8 +15,8 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * The parts of the roll screen's wiring that decide something without an
- * engine underneath (`docs/tables.md`, "Selecting a table";
- * `docs/physics-and-rendering.md`, "Power-saving mode").
+ * engine underneath (`docs/tables.adoc`, "Selecting a table";
+ * `docs/physics-and-rendering.adoc`, "Power-saving mode").
  *
  * Building one opens nothing: the simulator, the roll thread and the feedback
  * are made when a visit or a picture first asks for them, so everything here

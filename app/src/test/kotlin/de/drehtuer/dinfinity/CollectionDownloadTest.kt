@@ -19,7 +19,7 @@ import java.io.File
 import java.nio.file.Files
 
 /**
- * The app's one outward request (`docs/dice-notation.md`, "Export and import";
+ * The app's one outward request (`docs/dice-notation.adoc`, "Export and import";
  * `SECURITY.md`).
  *
  * Against a real HTTPS server rather than a stubbed client, for the reason

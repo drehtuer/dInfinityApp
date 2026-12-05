@@ -2,7 +2,7 @@ package de.drehtuer.dinfinity.simulation.api
 
 /**
  * A roll the simulation had to finish for
- * (`docs/physics-and-rendering.md`, "Debug tooling").
+ * (`docs/physics-and-rendering.adoc`, "Debug tooling").
  *
  * **This is evidence, not a statistic.** A forced settle means the
  * twelve-second cap fired or a die was still cocked after its last re-throw; a
@@ -15,8 +15,8 @@ package de.drehtuer.dinfinity.simulation.api
  * It carries the [seed] and the [ThrowSpec] because reproducing the roll is the
  * whole point of writing it down. That is also why it never leaves the
  * developer toggle: a past roll in the app's own history is a record, has no
- * replay and never shows a seed (`docs/architecture.md`, decision 13, and
- * `docs/statistics.md`).
+ * replay and never shows a seed (`docs/architecture.adoc`, decision 13, and
+ * `docs/statistics.adoc`).
  *
  * @param atEpochMs when the roll landed.
  * @param thrown the throw that produced it, which replays it exactly.
@@ -77,7 +77,7 @@ data class Anomaly(
 /**
  * What the developer toggle remembers while the app is running: the throws
  * that went wrong, and the last throw of all
- * (`docs/physics-and-rendering.md`, "Debug tooling").
+ * (`docs/physics-and-rendering.adoc`, "Debug tooling").
  *
  * One seam rather than two, because the roll screen has exactly one thing to
  * say — *this throw landed and here is what it came to* — and which half of
@@ -91,7 +91,7 @@ data class Anomaly(
  * watching the app now, an entry is a bug to be reported rather than a number
  * to be trended, and the last throw carries a seed — which decision 13 says
  * has no place in anything the ordinary app can reach, database included
- * (`docs/architecture.md`; `docs/TODO.md`, Open questions).
+ * (`docs/architecture.adoc`; `docs/TODO.adoc`, Open questions).
  */
 interface DeveloperLog {
   /** Every anomaly this run has seen, oldest first. Empty on a working build. */
@@ -196,7 +196,7 @@ class DeveloperNotes(
 
 /**
  * What a replay is, said in one place so that both ends mean the same thing
- * (`docs/physics-and-rendering.md`, "Debug tooling").
+ * (`docs/physics-and-rendering.adoc`, "Debug tooling").
  *
  * **A throw is a [ThrowSpec], not a seed.** The dice, the table, the scale and
  * the shake that drove it are every bit as much a part of what came out as the
@@ -243,7 +243,7 @@ object Replay {
  * Plain lines rather than JSON: the reader is a person writing an issue, and
  * every field here is a number or a name. It is the one place a seed is
  * *written out anywhere*, which is why it is reached only from the developer
- * screen and never from the statistics export (`docs/statistics.md`).
+ * screen and never from the statistics export (`docs/statistics.adoc`).
  */
 object AnomalyReport {
   /** The header a report with nothing in it carries, which is the good case. */

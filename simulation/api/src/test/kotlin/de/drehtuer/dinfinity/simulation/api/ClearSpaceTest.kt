@@ -21,7 +21,7 @@ import kotlin.test.assertTrue
  * so it could not shove a settled die whatever this answered — what these
  * assert is the other half, that the picture is honest too, and that a chain
  * with nowhere left to land stops rather than dropping a die on the pile
- * (`docs/physics-and-rendering.md`, "The dice an explosion or a reroll adds").
+ * (`docs/physics-and-rendering.adoc`, "The dice an explosion or a reroll adds").
  */
 class ClearSpaceTest {
   private val tray = TableGeometry.referenceDevice()
@@ -65,7 +65,7 @@ class ClearSpaceTest {
   @Test
   fun `the same tray and the same dice always give the same point`() {
     // A grid rather than a search, for exactly this: a roll replays to itself,
-    // and an added die is part of the roll (`docs/physics-and-rendering.md`,
+    // and an added die is part of the roll (`docs/physics-and-rendering.adoc`,
     // "Timestep and determinism").
     val down = listOf(Vector3(-30.0, 10.0, 8.0), Vector3(40.0, -20.0, 8.0))
 
@@ -94,7 +94,7 @@ class ClearSpaceTest {
   @Test
   fun `the engine's cap on bodies ends a chain even with floor to spare`() {
     // Tiny dice leave plenty of room and the engine still will not take a
-    // hundred and first body (`docs/tables.md`, "Capacity rule").
+    // hundred and first body (`docs/tables.adoc`, "Capacity rule").
     val many = List(TableCapacity.MAX_DICE) { Vector3(0.0, 0.0, 1.0) }
 
     assertFalse(ClearSpace.roomForAnother(tray, TINY_RADIUS_MM, many))
@@ -104,7 +104,7 @@ class ClearSpaceTest {
   /**
    * Three sixes in one round earn three dice at once, and asking about each as
    * though the tray were still empty of the others would promise room that is
-   * not there (`docs/dice-notation.md`, "Evaluation").
+   * not there (`docs/dice-notation.adoc`, "Evaluation").
    */
   @Test
   fun `a die already promised takes the floor the next one would have needed`() {
@@ -174,7 +174,7 @@ class ClearSpaceTest {
     Die.standard(id = "d6", shape = DieShape.Cube, material = DieMaterial(sizeMm = sizeMm))
 
   private companion object {
-    /** A 16 mm d6, the size every worked number in `docs/tables.md` is for. */
+    /** A 16 mm d6, the size every worked number in `docs/tables.adoc` is for. */
     const val RADIUS_MM = 8.0
 
     /** Small enough that the floor never runs out before the body cap does. */

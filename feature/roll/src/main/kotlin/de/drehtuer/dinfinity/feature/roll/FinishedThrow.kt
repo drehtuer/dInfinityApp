@@ -19,13 +19,13 @@ import de.drehtuer.dinfinity.simulation.api.ThrowSpec
  *   it, so running it again gives this roll back. For a shake that is not the
  *   spec the dice were spawned from — the dice are spawned when the shake is
  *   confirmed and the moments arrive afterwards — which is the whole reason
- *   the two are not the same object (`docs/physics-and-rendering.md`, "Shake
+ *   the two are not the same object (`docs/physics-and-rendering.adoc`, "Shake
  *   input").
  *
  *   **This is as far as it goes.** A past roll is a record, not something to
  *   re-run: `HistoryEntry` has no seed on it to show and the exports have no
- *   column for one (`docs/architecture.md`, decision 13, and
- *   `docs/statistics.md`). [ThrowRecorder] is the seam, and what crosses it is
+ *   column for one (`docs/architecture.adoc`, decision 13, and
+ *   `docs/statistics.adoc`). [ThrowRecorder] is the seam, and what crosses it is
  *   the result, the plan, the [seed] and where the throw came from — never
  *   this. Reproducing a roll is for a bug report, on a developer's machine,
  *   from a roll that is still on screen.
@@ -36,7 +36,7 @@ data class FinishedThrow(
   val thrown: ThrowSpec,
   /**
    * The saved roll this throw came from, and the group it is in, or null for a
-   * formula somebody typed (`docs/statistics.md`, per saved roll and per
+   * formula somebody typed (`docs/statistics.adoc`, per saved roll and per
    * group).
    *
    * Without it every throw is recorded as belonging to nothing, and the
@@ -49,20 +49,20 @@ data class FinishedThrow(
   /**
    * The dice of the plan a hand picked up and threw again to make this
    * result, by `DieInstance.index` — empty for a roll finishing for the first
-   * time (`docs/physics-and-rendering.md`, "Picking a die up and throwing it
+   * time (`docs/physics-and-rendering.adoc`, "Picking a die up and throwing it
    * again").
    *
    * Not empty means **this is the same roll, finished again**: it was written
    * down when it first landed, and what is owed now is its new total and one
    * more throw of each of these dice — not a second roll in the history, and
-   * not every die counted twice (`docs/statistics.md`, "A die thrown again by
+   * not every die counted twice (`docs/statistics.adoc`, "A die thrown again by
    * hand").
    */
   val thrownAgain: Set<Int> = emptySet(),
 ) {
   /**
    * The roll's own seed, for reproducing the throw when a bug report needs it.
-   * Never shown and never exported (`docs/architecture.md`, decision 13).
+   * Never shown and never exported (`docs/architecture.adoc`, decision 13).
    *
    * Read off [thrown] rather than carried beside it, because a seed that could
    * disagree with the spec it belongs to would reproduce a different roll.

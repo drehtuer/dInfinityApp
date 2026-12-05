@@ -221,7 +221,7 @@ class ImportScreenTest {
   @Test
   fun `a roll whose dice are not installed comes in anyway, and is mentioned`() {
     // The set may be installed tomorrow; rewriting what somebody wrote would
-    // be worse than carrying it as written (`docs/dice-notation.md`).
+    // be worse than carrying it as written (`docs/dice-notation.adoc`).
     val presenter = show()
 
     presenter.offer(

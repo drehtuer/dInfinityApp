@@ -38,7 +38,7 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * What the statistics screen says to somebody who cannot see it
- * (`docs/architecture.md`, "Accessibility").
+ * (`docs/architecture.adoc`, "Accessibility").
  *
  * Three things here are drawn and not written: the fair line behind each bar
  * of the histogram, which cut of the list is on, and a back arrow that is a

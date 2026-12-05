@@ -6,7 +6,7 @@ import de.drehtuer.dinfinity.simulation.api.ThrowSpec
 
 /**
  * The renderer power-saving mode uses: it draws nothing, and creating it costs
- * nothing (`docs/physics-and-rendering.md`, "Power-saving mode").
+ * nothing (`docs/physics-and-rendering.adoc`, "Power-saving mode").
  *
  * "No Filament engine is created at all" is a claim about a whole dependency,
  * so it is kept here, in a module with no Android in it and nothing to create.

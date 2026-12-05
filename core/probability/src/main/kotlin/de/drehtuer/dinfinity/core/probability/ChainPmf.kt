@@ -6,7 +6,7 @@ package de.drehtuer.dinfinity.core.probability
  *
  * A chain is the unit `kh`/`kl`/`dh`/`dl` rank, which is why it is worked out
  * as one thing: `2d6!kh1` keeps the better of two chains, not the better of
- * two first throws (`docs/dice-notation.md`, "The order modifiers are applied
+ * two first throws (`docs/dice-notation.adoc`, "The order modifiers are applied
  * in"). The graph applies the modifiers in that same order, so the chart and
  * the dice agree about what the formula means.
  */
@@ -33,7 +33,7 @@ internal object ChainPmf {
   /**
    * How likely an exploding chain is to run all the way into the depth limit
    * and be cut off — the mass the graph is not quite exact about, and says so
-   * (`docs/probability.md`).
+   * (`docs/probability.adoc`).
    */
   fun truncatedMass(
     die: Pmf,

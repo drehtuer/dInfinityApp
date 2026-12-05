@@ -66,7 +66,7 @@ class TablesScreenTest {
    * The word "Chosen" on the row is drawn in the accent, and the row is a
    * merge root. `selected` puts the same fact in the semantics tree, so a
    * screen reader announces the state of the control rather than reading a
-   * colour it cannot see (`docs/architecture.md`, "Accessibility").
+   * colour it cannot see (`docs/architecture.adoc`, "Accessibility").
    */
   @Test
   fun `the one in use is marked in the semantics as well as in the accent`() {
@@ -282,7 +282,7 @@ class TablesScreenTest {
   @Test
   fun `drawing it twice with nothing changed draws the same screen`() {
     // The other side of every skip branch the Compose compiler emits, which is
-    // what a single-pass test can never reach (`docs/TODO.md`, "Coverage").
+    // what a single-pass test can never reach (`docs/TODO.adoc`, "Coverage").
     var draws by mutableStateOf(0)
     val presenter =
       TablesPresenter(

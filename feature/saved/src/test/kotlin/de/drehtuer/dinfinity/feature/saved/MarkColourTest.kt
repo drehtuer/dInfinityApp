@@ -14,7 +14,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * The colour a mark is actually printed in (`docs/dice-notation.md`, "Saved
+ * The colour a mark is actually printed in (`docs/dice-notation.adoc`, "Saved
  * rolls"): chosen by the player, then kept readable on the page it lands on.
  */
 @RunWith(RobolectricTestRunner::class)

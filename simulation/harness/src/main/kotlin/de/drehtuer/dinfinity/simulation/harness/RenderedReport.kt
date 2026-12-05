@@ -5,12 +5,12 @@ import java.util.Locale
 
 /**
  * What a rendered run came to, as the text `tools/harness.sh --rendered`
- * prints (`docs/build-setup.md`, "The physics harness").
+ * prints (`docs/build-setup.adoc`, "The physics harness").
  *
  * The device writes [text] into a file and the script prints it unchanged, for
  * the reason the plain harness does it that way: one renderer, here, under a
  * JVM test, and no second copy of the comparison in a shell script to drift
- * from it (`docs/architecture.md`, decision 53). The scorecard is the last
+ * from it (`docs/architecture.adoc`, decision 53). The scorecard is the last
  * thing in it, so its verdict line is the last line of the file.
  *
  * @param label what the run is called; its files are named after it.

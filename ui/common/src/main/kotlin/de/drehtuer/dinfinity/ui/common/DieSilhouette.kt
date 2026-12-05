@@ -23,7 +23,7 @@ import de.drehtuer.dinfinity.core.notation.Sides
  * grey blob nobody could tell from a d12.
  *
  * The real solids live in `simulation/api` and are what a roll is made of
- * (`docs/architecture.md`, decision 35). Nothing here is ever asked what a die
+ * (`docs/architecture.adoc`, decision 35). Nothing here is ever asked what a die
  * *is*.
  */
 @Composable

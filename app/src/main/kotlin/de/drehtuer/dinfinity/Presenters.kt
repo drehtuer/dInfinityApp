@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.emptyFlow
 
 /**
  * How to build every screen's state — all of them, in one place
- * (`docs/TODO.md`, 4.10).
+ * (`docs/TODO.adoc`, 4.10).
  *
  * **This exists so that a screen cannot be built and then never plugged in.**
  * It happened: the sessions screen was finished, tested and unreachable for a
@@ -44,7 +44,7 @@ import kotlinx.coroutines.flow.emptyFlow
  *
  * A factory per screen rather than an instance, because a presenter belongs to
  * a visit: it owns a scope, and some of them own a physics world
- * (`docs/architecture.md`, decision 49).
+ * (`docs/architecture.adoc`, decision 49).
  */
 data class Presenters(
   /** The tray. Owns a roll, and in the drawing case a scene and a world. */
@@ -69,10 +69,10 @@ data class Presenters(
   val savedStatistics: () -> SavedStatsPresenter,
   /** What is installed. */
   val diceSets: () -> SetsPresenter,
-  /** Which table the dice are thrown onto (`docs/tables.md`). */
+  /** Which table the dice are thrown onto (`docs/tables.adoc`). */
   val tables: () -> TablesPresenter,
   /**
-   * Drawing the faces of a die (`docs/face-designer.md`).
+   * Drawing the faces of a die (`docs/face-designer.adoc`).
    *
    * Takes the die to open on, by id, or empty for the usual one: quick mode
    * opens the same screen on the die a player long-pressed in the breakdown
@@ -81,7 +81,7 @@ data class Presenters(
    */
   val faceDesigner: (String) -> DesignerPresenter,
   /**
-   * The debugging tools (`docs/physics-and-rendering.md`, "Debug tooling").
+   * The debugging tools (`docs/physics-and-rendering.adoc`, "Debug tooling").
    *
    * A field here like every other screen, because a screen that can be built
    * and not plugged in is the thing this class exists to prevent — the

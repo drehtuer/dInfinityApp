@@ -8,14 +8,14 @@ import de.drehtuer.dinfinity.core.model.DieShape
  *
  * @param index the catalogue face this is, which is also the atlas cell it is
  *   painted from and the entry of a set file's `faces` list it scores
- *   (`docs/dice-sets.md`) — or [BARE] for a face that carries no value, one of
+ *   (`docs/dice-sets.adoc`) — or [BARE] for a face that carries no value, one of
  *   a long d4's ends ([SolidFaces.bareOf]).
  * @param normal which way the surface faces, outward, one unit long.
  * @param corners the corners on that surface, anticlockwise as seen from
  *   outside, at most one unit from the middle of the solid.
  * @param along which way `u` increases across the cell — the face's "right".
  * @param up which way the cell is drawn up: `+z` flattened onto the face
- *   (`docs/dice-sets.md`, "Up is `+z`").
+ *   (`docs/dice-sets.adoc`, "Up is `+z`").
  */
 data class SolidFace(
   val index: Int,
@@ -35,7 +35,7 @@ data class SolidFace(
    *
    * The furthest corner from [centre], so a triangle and a pentagon both touch
    * the edges of the cell they are drawn in and a strip of cells comes out at
-   * one size (`docs/dice-sets.md`, "Up is `+z`").
+   * one size (`docs/dice-sets.adoc`, "Up is `+z`").
    */
   val radius: Double = corners.maxOf { (it - centre).length }
 
@@ -71,7 +71,7 @@ data class SolidFace(
  * `ShapeGeometry` owns a solid's corners and the direction of each readable
  * position; what nothing owned until now was *which corners make up which
  * face*, and two answers to that would be two descriptions of one die — the
- * thing `docs/dice-sets.md` warns comes apart the first time either is
+ * thing `docs/dice-sets.adoc` warns comes apart the first time either is
  * touched. So the grouping is here, once: the corners furthest along a face's
  * normal are the corners on that face, and the order they come back in is the
  * order a polygon is wound.

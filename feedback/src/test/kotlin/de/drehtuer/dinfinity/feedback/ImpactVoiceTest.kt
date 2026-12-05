@@ -9,7 +9,7 @@ import org.junit.Test
 
 /**
  * "Sound pitch tracks impulse and die size" and "haptics fire on real impacts
- * only" (`docs/TODO.md`, Step 5.6), as far as either can be asserted without a
+ * only" (`docs/TODO.adoc`, Step 5.6), as far as either can be asserted without a
  * phone.
  */
 class ImpactVoiceTest {

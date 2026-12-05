@@ -3,7 +3,7 @@ package de.drehtuer.dinfinity.dicesets.format
 import de.drehtuer.dinfinity.core.model.TableLook
 
 /**
- * The numbers a package is held to (`docs/dice-sets.md`, `docs/tables.md`).
+ * The numbers a package is held to (`docs/dice-sets.adoc`, `docs/tables.adoc`).
  *
  * They are published in the documents, so a change here is a change there in
  * the same pull request (`.claude/CLAUDE.md`). They are also the first line of

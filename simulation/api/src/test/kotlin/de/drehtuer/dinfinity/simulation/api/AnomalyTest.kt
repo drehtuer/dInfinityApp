@@ -12,7 +12,7 @@ import kotlin.test.assertTrue
 
 /**
  * What the developer toggle keeps, and what a replay is
- * (`docs/physics-and-rendering.md`, "Debug tooling").
+ * (`docs/physics-and-rendering.adoc`, "Debug tooling").
  *
  * Both halves are plain Kotlin over a `ThrowSpec` and a `SimulationOutcome`,
  * so both are decided here rather than on a phone.
@@ -130,7 +130,7 @@ class AnomalyTest {
     assertEquals(shaken.geometry, other.geometry)
     assertEquals(shaken.dieScale, other.dieScale)
     // The shake above all: a throw replayed without the hand that made it is a
-    // different throw (`docs/physics-and-rendering.md`, "Shake input").
+    // different throw (`docs/physics-and-rendering.adoc`, "Shake input").
     assertEquals(shaken.shake, other.shake)
   }
 

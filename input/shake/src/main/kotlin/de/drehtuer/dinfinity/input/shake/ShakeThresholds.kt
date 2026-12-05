@@ -2,7 +2,7 @@ package de.drehtuer.dinfinity.input.shake
 
 /**
  * When a shake starts, when it stops, and how finely it is recorded
- * (`docs/physics-and-rendering.md`, "Shake input").
+ * (`docs/physics-and-rendering.adoc`, "Shake input").
  *
  * The numbers are published there, so a change here is a change there in the
  * same pull request (`.claude/CLAUDE.md`).
@@ -21,7 +21,7 @@ object ShakeThresholds {
    * It started at 0.35 g and was raised because ordinary handling was
    * registering. Whether it is now *too* hard to trigger is a question a
    * person answers with a phone in their hand, not a number anyone can derive
-   * (`docs/TODO.md`, Step 5.6).
+   * (`docs/TODO.adoc`, Step 5.6).
    */
   const val START_MM_PER_SECOND2: Double = 6_000.0
 
@@ -44,7 +44,7 @@ object ShakeThresholds {
    * record, because the record has to be written, stored and read back; a
    * quantised sample survives that unchanged. The grid is fine enough that
    * nobody could feel the difference and coarse enough that a roll replays
-   * exactly (`docs/physics-and-rendering.md`).
+   * exactly (`docs/physics-and-rendering.adoc`).
    */
   const val ACCELERATION_QUANTUM_MM_PER_SECOND2: Double = 1.0
 

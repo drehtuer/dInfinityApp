@@ -21,7 +21,7 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * The buckets statistics are filtered by
- * (`docs/statistics.md`, per session; design option 6c).
+ * (`docs/statistics.adoc`, per session; design option 6c).
  *
  * Against a real database, because the two things worth being certain of are
  * both about rows other tables point at: that deleting a session moves its

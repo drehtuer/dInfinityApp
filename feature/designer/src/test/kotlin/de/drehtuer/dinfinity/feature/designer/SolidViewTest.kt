@@ -24,7 +24,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * The Solid tab of the face designer (`docs/face-designer.md`, "The solid, not
+ * The Solid tab of the face designer (`docs/face-designer.adoc`, "The solid, not
  * just the face"; `design/dInfinityPhone.dc.html`).
  *
  * The picture itself is a `Canvas` draw lambda and the arithmetic under it is

@@ -5,7 +5,7 @@ import de.drehtuer.dinfinity.simulation.api.FrameRate
 
 /**
  * What the frames of a **rendered** run cost, gathered as they are drawn
- * (`docs/TODO.md`, Step 5.7; `docs/build-setup.md`, "The physics harness").
+ * (`docs/TODO.adoc`, Step 5.7; `docs/build-setup.adoc`, "The physics harness").
  *
  * The headless harness can only time the simulation half of a frame
  * ([FrameTimes.drawn] is false there). The rendered harness — an instrumented
@@ -14,7 +14,7 @@ import de.drehtuer.dinfinity.simulation.api.FrameRate
  * `FilamentDiceRenderer` drawing onto a real surface. It hands each frame to
  * this, and this is all it does with them: every number below, and every
  * judgement about which of them count, is here, where a JVM test reaches it
- * (`docs/architecture.md`, decisions 53 and 80).
+ * (`docs/architecture.adoc`, decisions 53 and 80).
  *
  * Three figures, because a frame is three things and only two of them can be
  * timed from where the test stands:
@@ -111,7 +111,7 @@ class RenderedFrames {
   /**
    * Everything above added up, or null when not one frame of a roll was drawn
    * — which is a run that measured nothing, not a run that was fast
-   * (`docs/architecture.md`, decision 57).
+   * (`docs/architecture.adoc`, decision 57).
    */
   fun summary(): RenderedSummary? {
     val frames = times().summary() ?: return null

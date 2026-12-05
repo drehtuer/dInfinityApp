@@ -22,7 +22,7 @@ import org.robolectric.RobolectricTestRunner
  * What the row itself has to get right is small — which die was pressed, and
  * whether it was pressed or held. What each of those *means* is
  * `DicePicker`'s, and is tested on the JVM without a phone in the picture
- * (`docs/dice-notation.md`, "Picking dice without typing").
+ * (`docs/dice-notation.adoc`, "Picking dice without typing").
  */
 @RunWith(RobolectricTestRunner::class)
 class PickerRowTest {
@@ -118,7 +118,7 @@ class PickerRowTest {
   @Test
   fun `a set's own die gets a button captioned with its id, and a tap asks for it`() {
     // The row used to stop at the standard dice because a set's own die had
-    // no spelling; braced notation gives it one (`docs/architecture.md`,
+    // no spelling; braced notation gives it one (`docs/architecture.adoc`,
     // decision 75).
     val skull = PickableDie("skull-d6", Sides.Named("skull-d6"), setRef = "brass", outline = Sides.Numeric(6))
     val added = mutableListOf<PickableDie>()
@@ -144,7 +144,7 @@ class PickerRowTest {
   }
 
   private companion object {
-    /** A d30, which the catalogue has no picture for (`docs/TODO.md`, After v1). */
+    /** A d30, which the catalogue has no picture for (`docs/TODO.adoc`, After v1). */
     const val UNKNOWN_SIDES = 30
   }
 }

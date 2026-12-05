@@ -5,7 +5,7 @@ import kotlin.time.Duration.Companion.seconds
 
 /**
  * What an install is allowed to cost before it is refused
- * (`docs/dice-sets.md`, "Installing from a URL or file"; `SECURITY.md`).
+ * (`docs/dice-sets.adoc`, "Installing from a URL or file"; `SECURITY.md`).
  *
  * Every one of these is a bound on something a stranger chose: how big the
  * archive is, how long the download takes, how much it expands to, how many

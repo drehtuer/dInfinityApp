@@ -11,7 +11,7 @@ import org.junit.Test
 import kotlin.math.cos
 import kotlin.math.sqrt
 
-/** How the hand tosses the dice when it lets go (`docs/physics-and-rendering.md`, "The hand lets go"). */
+/** How the hand tosses the dice when it lets go (`docs/physics-and-rendering.adoc`, "The hand lets go"). */
 class TossTest {
   @Test
   fun `every die is thrown up, high enough to leave the felt and under the lid`() {

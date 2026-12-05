@@ -6,7 +6,7 @@ import java.util.Locale
  * How much of a run there is: a number of throws, or a length of time.
  *
  * A soak is "the same runner given a duration rather than a roll count"
- * (`docs/TODO.md`, Step 5.1), and this is that sentence made into a type. The
+ * (`docs/TODO.adoc`, Step 5.1), and this is that sentence made into a type. The
  * device's loop asks [keepGoing] after every throw and asks nothing else, so
  * there is one runner rather than two and no place for a soak to quietly become
  * a different measurement from the run it is soaking.

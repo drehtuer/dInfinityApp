@@ -47,12 +47,12 @@ import kotlinx.coroutines.awaitCancellation
  * Nothing is drawn from here. This composable's whole job is to say "there is
  * somewhere to draw, this big" and, later, "there is not" — the roll thread
  * does the rest, and carries on rolling through both
- * (`docs/physics-and-rendering.md`).
+ * (`docs/physics-and-rendering.adoc`).
  *
  * @param describing what is on the tray, for a screen reader. There is nothing
  *   in the view hierarchy under a `Surface`, so without this the app's home
  *   screen is a rectangle with nothing in it at all. What the words are is
- *   [TrayReading]'s (`docs/architecture.md`, "Accessibility").
+ *   [TrayReading]'s (`docs/architecture.adoc`, "Accessibility").
  * @param view where the player is looking. Held by the caller rather than
  *   here, because the camera is put back to the whole tray when a throw
  *   starts and this composable is not what knows a throw has started: a view
@@ -73,7 +73,7 @@ import kotlinx.coroutines.awaitCancellation
  *   picks a die.
  * @param actions what a screen reader may do to the tray instead of the
  *   gestures it cannot make — clearing the table is one; throwing never is
- *   (`docs/architecture.md`, decision 66).
+ *   (`docs/architecture.adoc`, decision 66).
  */
 @Composable
 fun DiceTray(
@@ -123,7 +123,7 @@ fun DiceTray(
         // A resize is a new stage, because Filament fixes its swap chain and
         // viewport when one is made. The roll being drawn does not notice: the
         // scene is rebuilt from what the simulation has already said
-        // (`docs/architecture.md`, decision 49).
+        // (`docs/architecture.adoc`, decision 49).
         surface.onChanged { changedWidth, changedHeight ->
           size = changedWidth to changedHeight
           driver.surfaceAvailable(surface, changedWidth, changedHeight)
@@ -141,7 +141,7 @@ fun DiceTray(
         // showed: locking the Pixel 10a stops the screen without always taking
         // the surface away, so nothing fired, the old stage stayed, and the
         // roll thread went on drawing frames at a display that was off
-        // (`docs/TODO.md`, Step 4.1). Nothing above this composable was
+        // (`docs/TODO.adoc`, Step 4.1). Nothing above this composable was
         // watching — the whole app had one lifecycle observer and it was the
         // accelerometer's.
         //
@@ -153,7 +153,7 @@ fun DiceTray(
         // The roll is not stopped with it. A roll asks for frames whether or
         // not there is anywhere to draw, because the frame callback is what
         // steps it and a roll that stops being asked is a roll that never lands
-        // (`docs/physics-and-rendering.md`).
+        // (`docs/physics-and-rendering.adoc`).
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
           val (wide, high) = size
           // Not after the surface has been withdrawn: `onDestroyed` may have
@@ -178,7 +178,7 @@ fun DiceTray(
 
 /**
  * Pinch to look closer, **two fingers** to look elsewhere
- * (`docs/physics-and-rendering.md`, "Rendering").
+ * (`docs/physics-and-rendering.adoc`, "Rendering").
  *
  * The camera frames the whole tray and never moves off it on its own, so this
  * is the only thing that moves it. Where the view may go is [TrayView]'s to
@@ -189,7 +189,7 @@ fun DiceTray(
  * Fractions rather than pixels because the tray is measured in millimetres and
  * the screen in neither: a drag of half the width should move the view half a
  * screen's worth of table, whatever the phone's pixel density. Dragging *up*
- * the screen looks further up the tray, which is `+x` (`docs/tables.md`), and
+ * the screen looks further up the tray, which is `+x` (`docs/tables.adoc`), and
  * the sign is flipped for each because dragging content moves it with the
  * finger while the camera goes the other way. The centroid is flipped the same
  * way and for the same reason — it is a place on the same two axes.
@@ -208,7 +208,7 @@ fun DiceTray(
  * — reading it is a jump at the start of every pinch.
  *
  * **One finger picks a die up**, and a tap on the tray still does not roll
- * (`docs/architecture.md`, decisions 66, 68 and 76). A finger that comes down,
+ * (`docs/architecture.adoc`, decisions 66, 68 and 76). A finger that comes down,
  * stays within the touch slop and lifts again before a long press would have
  * fired is a tap, reported as fractions of the tray ([Fingers.onTap]); which
  * die it is on is `TrayPick`'s, whether that die may be picked is `PickUp`'s,

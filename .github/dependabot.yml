@@ -70,8 +70,39 @@ updates:
           - minor
           - patch
 
+  # The documentation toolchain in package-lock.json: Antora, asciidoctor-kroki
+  # and Asciidoctor.js. The last two are held to their current major, because
+  # both have to run on the Asciidoctor.js Antora bundles (2.2 under Antora
+  # 3.2): asciidoctor-kroki 1.x and later fail at render time against it, and
+  # the lint should parse documents the way the site does. Lift the hold when
+  # an Antora release moves to a newer Asciidoctor.js.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "05:00"
+      timezone: Europe/Berlin
+    labels:
+      - dependencies
+      - documentation
+    commit-message:
+      prefix: "docs"
+    ignore:
+      - dependency-name: "asciidoctor-kroki"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "asciidoctor"
+        update-types: ["version-update:semver-major"]
+    groups:
+      documentation:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+
   # The devcontainer's base image. Everything else in the image is resolved at
-  # build time from upstream (docs/build-setup.md), so this is the one pin.
+  # build time from upstream (docs/build-setup.adoc), so this is the one pin.
   - package-ecosystem: docker
     directory: /.devcontainer
     schedule:

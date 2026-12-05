@@ -71,7 +71,7 @@ class RollPresenterTest {
   fun `an exploding die is thrown into the tray the player is watching`() {
     // It used to be simulated into a tray nobody was looking at: a real throw,
     // in a world of its own, that the player never saw
-    // (`docs/dice-notation.md`, "Evaluation", step 5).
+    // (`docs/dice-notation.adoc`, "Evaluation", step 5).
     val rolls = RecordingRolls(faces = mapOf(0 to 5), then = listOf(mapOf(0 to 0)))
     val presenter = presenter(rolls)
 
@@ -129,7 +129,7 @@ class RollPresenterTest {
     // passive observer with no method that returns anything, so it cannot
     // reach a die — and an exploding chain asks for its dice in the same order
     // and throws them with the same seeds either way
-    // (`docs/architecture.md`, goal 1). The physics half of the claim is the
+    // (`docs/architecture.adoc`, goal 1). The physics half of the claim is the
     // golden suite's, on a device; this is the half above it, which is where
     // an explosion is decided.
     val eyes = CountingRenderer()
@@ -245,7 +245,7 @@ class RollPresenterTest {
     // The roll happens on the roll thread; Compose reads its state on the main
     // one. The default hand-off is a post to the main looper, and a result that
     // skipped it would be a race nobody sees until a phone is slow enough
-    // (`docs/architecture.md`, "Threading").
+    // (`docs/architecture.adoc`, "Threading").
     val rolls = RecordingRolls(faces = mapOf(0 to 0))
     val presenter =
       RollPresenter(
@@ -265,7 +265,7 @@ class RollPresenterTest {
   @Test
   fun `the tray is told about the table before anything is thrown`() {
     // Otherwise the screen opens on a black rectangle and stays that way until
-    // the first roll (`docs/TODO.md`, Step 4.1).
+    // the first roll (`docs/TODO.adoc`, Step 4.1).
     val tray = DirectTray()
 
     RollPresenter(
@@ -317,7 +317,7 @@ class RollPresenterTest {
   fun `tapping a saved roll that pins a table puts that table under the dice`() {
     // The tray is built when the screen opens, so a pinned table has to reach
     // it afterwards or the dice land on one table and are drawn on another
-    // (`docs/tables.md`, "Selecting a table").
+    // (`docs/tables.adoc`, "Selecting a table").
     val tray = DirectTray()
     val presenter = presenterOn(tray)
 
@@ -392,7 +392,7 @@ class RollPresenterTest {
     // so `roll` used to answer "nothing to throw" and a shake at a stalled
     // tray did nothing at all. The dice waited for a button instead, which
     // made them the one re-throw in the app a hand could not make
-    // (`docs/physics-and-rendering.md`, "Starting a roll").
+    // (`docs/physics-and-rendering.adoc`, "Starting a roll").
     val rolls = RecordingRolls(faces = mapOf(0 to 5, 1 to 5, 2 to 5, 3 to 5))
     val presenter =
       presenter(
@@ -582,7 +582,7 @@ class RollPresenterTest {
   @Test
   fun `a throw that lands is handed over to be written down`() {
     // Nothing recorded a roll before this: the statistics tables existed and
-    // were never written to (`docs/statistics.md`).
+    // were never written to (`docs/statistics.adoc`).
     val written = mutableListOf<FinishedThrow>()
     val presenter = presenter(RecordingRolls(faces = mapOf(0 to 5, 1 to 5)), { written += it })
 
@@ -645,7 +645,7 @@ class RollPresenterTest {
     // The throw went out with an empty shake — the dice are spawned when the
     // shake is confirmed — and the sensors reported into it while it ran. What
     // is handed over has to be the two joined back together, because only that
-    // rolls these dice again (`docs/physics-and-rendering.md`, "Shake input").
+    // rolls these dice again (`docs/physics-and-rendering.adoc`, "Shake input").
     val written = mutableListOf<FinishedThrow>()
     val rolls = RecordingRolls(faces = mapOf(0 to 5))
     val hand = hand(3)
@@ -784,7 +784,7 @@ class RollPresenterTest {
    * The real one hands the roll to its own thread and the result back from it.
    * What is under test here is *which* throw goes out and *what* comes back, so
    * the thread would only make the answer arrive later
-   * (`docs/architecture.md`, decision 40).
+   * (`docs/architecture.adoc`, decision 40).
    */
   private class DirectTray(
     /**
@@ -808,7 +808,7 @@ class RollPresenterTest {
      * Called with the roll open and not yet stepped, which is where a shake
      * actually arrives: the dice are spawned when the shake is confirmed and
      * the sensors go on reporting into a throw that is already running
-     * (`docs/physics-and-rendering.md`, "Shake input").
+     * (`docs/physics-and-rendering.adoc`, "Shake input").
      */
     private val whileRolling: () -> Unit = {},
   ) : Tray {

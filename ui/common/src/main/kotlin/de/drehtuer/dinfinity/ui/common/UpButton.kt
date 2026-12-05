@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
  * off — whatever path they took to get here — and it is not a second spelling
  * of the system's back button: one of them retraces steps and the other
  * climbs, and a control that sometimes does each is a control nobody can
- * predict (`docs/architecture.md`, "Navigation"). What "up" *is* for a given
+ * predict (`docs/architecture.adoc`, "Navigation"). What "up" *is* for a given
  * screen is the navigation graph's to say, which is why this takes a lambda
  * and knows nothing about destinations.
  *

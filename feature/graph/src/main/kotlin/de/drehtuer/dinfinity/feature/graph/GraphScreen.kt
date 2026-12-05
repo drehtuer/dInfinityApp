@@ -87,7 +87,7 @@ fun GraphScreen(
     ) {
       // The same live-validated field the tray has, squiggle and all. It is
       // `ui/common`'s, so the two screens cannot come to disagree about
-      // whether a formula is valid (`docs/architecture.md`, Modules).
+      // whether a formula is valid (`docs/architecture.adoc`, Modules).
       FormulaField(
         text = presenter.text,
         onChange = presenter::type,
@@ -106,7 +106,7 @@ fun GraphScreen(
 
         // Legal, and past what can be worked out exactly. Saying so is the
         // only honest answer: an approximated curve presented as the odds
-        // would be a number somebody bets on (`docs/probability.md`).
+        // would be a number somebody bets on (`docs/probability.adoc`).
         is GraphState.TooLarge ->
           Note(text = state.reason, tag = GraphTestTags.TOO_LARGE)
 
@@ -212,7 +212,7 @@ private fun Picked(picked: Reading?) {
  * "Roll this" hands it to the tray; "Save as roll" opens the editor with it
  * already typed. Neither does the thing itself — where those go is the
  * navigation graph's business, and that belongs to `:app`
- * (`docs/architecture.md`, Modules).
+ * (`docs/architecture.adoc`, Modules).
  */
 @Composable
 private fun Doing(

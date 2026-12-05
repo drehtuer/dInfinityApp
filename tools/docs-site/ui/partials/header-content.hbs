@@ -1,0 +1,34 @@
+{{!--
+  Overrides `partials/header-content.hbs` from Antora's default UI bundle
+  (antora-playbook.yml), which ships a demo navbar: Home, Products, Services
+  and a Download button, every one of them `href="#"` — placeholders for a
+  site with products to sell. This keeps the site title and puts the three
+  places a reader of this site actually wants next in the menu instead: the
+  clickable prototype (published beside the documents by tools/build-docs.sh),
+  the releases and the repository.
+
+  A supplemental file replaces its counterpart in the bundle rather than
+  patching it, and the bundle is the rolling HEAD artifact. When the site's
+  header looks wrong after an upstream change, diff this against the new
+  `partials/header-content.hbs` inside the zip; nothing else will say an
+  override has gone stale.
+--}}
+<header class="header">
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <a class="navbar-item" href="{{{or site.url siteRootPath}}}">{{site.title}}</a>
+      <button class="navbar-burger" aria-controls="topbar-nav" aria-expanded="false" aria-label="Toggle main menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    <div id="topbar-nav" class="navbar-menu">
+      <div class="navbar-end">
+        <a class="navbar-item" href="{{{siteRootPath}}}/design/dInfinity.dc.html">Prototype</a>
+        <a class="navbar-item" href="https://github.com/drehtuer/dInfinityApp/releases">Releases</a>
+        <a class="navbar-item" href="https://github.com/drehtuer/dInfinityApp">Source</a>
+      </div>
+    </div>
+  </nav>
+</header>

@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Reading a collection file (`docs/dice-notation.md`, "Export and import").
+ * Reading a collection file (`docs/dice-notation.adoc`, "Export and import").
  *
  * Every test here is a file somebody could send. The reader's contract is that
  * it either hands back a collection that is known to be sound or a list of
@@ -15,7 +15,7 @@ import kotlin.test.assertTrue
 class CollectionReaderTest {
   @Test
   fun `the example in the specification reads`() {
-    // Copied from docs/dice-notation.md. If this stops passing, one of the two
+    // Copied from docs/dice-notation.adoc. If this stops passing, one of the two
     // is wrong and the document is the one that says what shipped.
     val loaded =
       loaded(
@@ -329,7 +329,7 @@ class CollectionReaderTest {
   @Test
   fun `a set named inside braces is checked like any other`() {
     // `3{brass:skull-d6}` asks for brass as surely as `brass:1d20` does
-    // (`docs/dice-notation.md`, "A set's own dice").
+    // (`docs/dice-notation.adoc`, "A set's own dice").
     val loaded =
       loaded(
         collection(rolls = """{ "group": "a", "name": "Bones", "formula": "3{brass:skull-d6}kh1" }"""),
@@ -397,7 +397,7 @@ class CollectionReaderTest {
   @Test
   fun `the rolls arrive in the order the file has them in`() {
     // The file's own order is the whole of what a collection says about order
-    // (`docs/dice-notation.md`, "Export and import").
+    // (`docs/dice-notation.adoc`, "Export and import").
     val loaded =
       loaded(
         collection(

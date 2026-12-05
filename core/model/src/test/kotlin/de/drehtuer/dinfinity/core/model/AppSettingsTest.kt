@@ -42,7 +42,7 @@ class AppSettingsTest {
   @Test
   fun `a fresh install feels and hears the dice land`() {
     // Both default to on, because they are what makes a throw read as dice
-    // rather than as a number appearing (`docs/physics-and-rendering.md`).
+    // rather than as a number appearing (`docs/physics-and-rendering.adoc`).
     assertTrue(AppSettings().haptics)
     assertTrue(AppSettings().sound)
   }
@@ -58,7 +58,7 @@ class AppSettingsTest {
     // Off on every install, and nothing about the app changes until it is on:
     // it is a tool rather than a feature, and turning it on never puts a seed
     // or a replay anywhere the ordinary app can reach
-    // (`docs/architecture.md`, decisions 13 and 56).
+    // (`docs/architecture.adoc`, decisions 13 and 56).
     assertFalse(AppSettings().developerTools)
     assertTrue(AppSettings(developerTools = true).developerTools)
   }

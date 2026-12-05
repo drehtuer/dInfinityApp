@@ -14,7 +14,7 @@ import org.junit.Test
  * The sheet draws the answer as a colour and a strike, which is why it is
  * worth deciding somewhere a test can read: both the drawing and the words a
  * screen reader gets come from this one call, so they cannot come to disagree
- * (`docs/architecture.md`, "Accessibility").
+ * (`docs/architecture.adoc`, "Accessibility").
  */
 class DieReadingTest {
   @Test

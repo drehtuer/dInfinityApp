@@ -168,7 +168,7 @@ class DInfinityAppTest {
   @Test
   fun `a graph reached with no arguments is a graph with no formula`() {
     // Every argument is optional, so the menu can open this screen too
-    // (`docs/TODO.md`, Step 4.10).
+    // (`docs/TODO.adoc`, Step 4.10).
     val navigation = graphApp()
 
     compose.runOnIdle { navigation.navigate(Destination.Graph.route) }
@@ -225,7 +225,7 @@ class DInfinityAppTest {
   fun `a throw from the designer carries the die it was drawing, and nothing else does`() {
     // The die is what puts the way back on the tray, so a route that dropped
     // it would be a throw the player cannot get back from
-    // (`docs/face-designer.md`, "The way back"). It is left off every other
+    // (`docs/face-designer.adoc`, "The way back"). It is left off every other
     // way in rather than carried as an empty argument, because an empty
     // argument is a promise the tray would have to check.
     assertEquals("roll?formula=mine%3A1d20&die=d20", rollRoute("mine:1d20", drawing = "d20"))

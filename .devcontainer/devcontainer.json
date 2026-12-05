@@ -8,7 +8,7 @@
       "INSTALL_NDK": "true",
       // The compiler that builds the physics engine, pinned: a solver built by
       // a different compiler is a different solver, and determinism is goal 4
-      // (docs/architecture.md). Keep in step with dinfinity.ndk and
+      // (docs/architecture.adoc). Keep in step with dinfinity.ndk and
       // dinfinity.cmake in gradle.properties, which is what AGP reads.
       "NDK_VERSION": "30.0.16248370",
       "CMAKE_VERSION": "4.1.2",
@@ -19,8 +19,17 @@
   // The emulator needs the host's KVM device to run at anything like a useful
   // speed. A host that has no /dev/kvm cannot start this container at all —
   // Docker refuses a device that is not there — so on such a machine delete
-  // this line and build with INSTALL_EMULATOR=false (docs/build-setup.md).
-  "runArgs": ["--device=/dev/kvm"],
+  // this line and build with INSTALL_EMULATOR=false (docs/build-setup.adoc).
+  //
+  // host.docker.internal is the host, where tools/kroki.sh runs the Kroki
+  // server the documentation site draws its diagrams with — Docker is the one
+  // thing on the host, and this container has none (docs/build-setup.adoc,
+  // "The documentation site"). Docker Desktop names the host by itself; on a
+  // Linux engine the name has to be added.
+  "runArgs": ["--device=/dev/kvm", "--add-host=host.docker.internal:host-gateway"],
+  "containerEnv": {
+    "KROKI_SERVER_URL": "http://host.docker.internal:8000"
+  },
   "remoteUser": "dev",
   "workspaceFolder": "/workspace",
   "mounts": [
@@ -35,7 +44,7 @@
         "vscjava.vscode-gradle",
         "redhat.vscode-yaml",
         "DavidAnson.vscode-markdownlint",
-        "bierner.markdown-mermaid",
+        "asciidoctor.asciidoctor-vscode",
         "SonarSource.sonarlint-vscode"
       ],
       "settings": {

@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 /**
- * The saved rolls themselves (`docs/dice-notation.md`, "Saved rolls").
+ * The saved rolls themselves (`docs/dice-notation.adoc`, "Saved rolls").
  *
  * It hands out `core/model` types rather than rows, so the screens above never
  * see a column name and the storage below can change without them.
@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.map
  * The groups they live in are [SavedRollGroupRepository]'s, and the two are
  * apart rather than together because they were growing at different rates and
  * the one class had reached the size detekt allows. A screen that needs both
- * takes both; most need only one (`docs/TODO.md`, 4.3).
+ * takes both; most need only one (`docs/TODO.adoc`, 4.3).
  */
 class SavedRollRepository(
   private val database: DInfinityDatabase,
@@ -37,7 +37,7 @@ class SavedRollRepository(
    * rather than at the top. A new roll is a thing somebody has just made and
    * not yet placed, and putting it at the top would move everything they had
    * already placed down by one — the list is theirs, and the app does not get
-   * to reorder it on their behalf (`docs/dice-notation.md`, "Saved rolls").
+   * to reorder it on their behalf (`docs/dice-notation.adoc`, "Saved rolls").
    */
   suspend fun save(roll: SavedRoll) {
     val known = database.savedRolls().byId(roll.id) != null

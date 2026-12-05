@@ -6,7 +6,7 @@ import androidx.core.graphics.scale
 import java.io.ByteArrayOutputStream
 
 /**
- * The scaler that actually decodes pixels (`docs/tables.md`, "Your own photo").
+ * The scaler that actually decodes pixels (`docs/tables.adoc`, "Your own photo").
  *
  * **Nothing here decides how big anything is.** [PhotoScaling] has already said
  * what the target size is, which power of two to subsample by to reach it, and

@@ -19,14 +19,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The developer screen's state (`docs/physics-and-rendering.md`, "Debug
+ * The developer screen's state (`docs/physics-and-rendering.adoc`, "Debug
  * tooling").
  *
  * The replay is a lambda here, which is the point of it being one on the
  * presenter: every rule about what a replay *is* — which spec it runs, which
  * seed it carries, whether the answer is supposed to agree — is decided in
  * Kotlin and settled on a JVM with no engine anywhere near it
- * (`docs/architecture.md`, decision 40).
+ * (`docs/architecture.adoc`, decision 40).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class DeveloperPresenterTest {

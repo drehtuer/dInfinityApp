@@ -37,7 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
  * Two of the three carry a **known contrast shortfall that belongs to the
  * palette, not to this file**: a primary button's label measures 3.76:1 on its
  * own accent where body copy wants 4.5:1, and a ghost button's accent label is
- * 3:1 on the light ground. Both are recorded in `docs/TODO.md`, both clear the
+ * 3:1 on the light ground. Both are recorded in `docs/TODO.adoc`, both clear the
  * 3:1 that large text needs, and both would need a token that does not exist
  * yet — the design system has no "accent dark enough to print small words on
  * the ground" that also survives the player choosing another accent.

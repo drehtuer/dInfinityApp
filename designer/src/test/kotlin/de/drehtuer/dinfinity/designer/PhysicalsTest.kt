@@ -11,7 +11,7 @@ import java.io.File
 
 /**
  * What "My dice" is made of, between one sitting and the next
- * (`docs/dice-sets.md`, "Weight, translucency and size, as a person sets
+ * (`docs/dice-sets.adoc`, "Weight, translucency and size, as a person sets
  * them").
  *
  * The third record the personal package is built from, and the tests are the

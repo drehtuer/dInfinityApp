@@ -11,11 +11,11 @@ dependencies {
   api(project(":core:probability"))
 
   // The formula field, shared with the tray so the two cannot disagree about
-  // whether a formula is valid (`docs/architecture.md`, Modules).
+  // whether a formula is valid (`docs/architecture.adoc`, Modules).
   api(project(":ui:common"))
 
   // The graph is about the formula and nothing else: no simulator, no table.
   // `500d6` graphs perfectly well and is refused only when it reaches the tray
-  // (`docs/probability.md`).
+  // (`docs/probability.adoc`).
   testImplementation(project(":dicesets:builtin"))
 }

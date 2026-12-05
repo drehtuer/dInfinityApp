@@ -14,12 +14,12 @@ import de.drehtuer.dinfinity.render.filament.TrayThumbnails
 
 /**
  * The table picker's pictures, joined to the renderer that draws them
- * (`docs/tables.md`, "Thumbnails").
+ * (`docs/tables.adoc`, "Thumbnails").
  *
  * The two ends of the seam: `feature/tables` asks for a picture of a look and
  * knows nothing about a graphics engine; `render/filament` draws a frame and
  * knows nothing about a screen or a `Bitmap`. This is the join, in the one
- * module allowed to know both (`docs/architecture.md`, Modules) — the same
+ * module allowed to know both (`docs/architecture.adoc`, Modules) — the same
  * shape as `TablePhotoLibrary` behind `TablePhotos`.
  *
  * Three things happen here and nothing else. Which die stands on the table is
@@ -57,7 +57,7 @@ class RenderedTableThumbnails(
      * without the package being reinstalled. It is not enough for a
      * photograph: removing `photo-oak` and making another table out of another
      * photograph gives back the same id, and the picture kept under it would
-     * be of the table that is gone (`docs/tables.md`, "Your own photo").
+     * be of the table that is gone (`docs/tables.adoc`, "Your own photo").
      */
     fun keyOf(
       pin: TablePin,

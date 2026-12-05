@@ -23,7 +23,7 @@ import kotlinx.coroutines.launch
 
 /**
  * What every die has done (`design/dInfinity.dc.html`, option 1w;
- * `docs/statistics.md`).
+ * `docs/statistics.adoc`).
  *
  * The list is every die ever thrown, most recently used first, and choosing
  * one opens its histogram. That order is deliberate: a player comes here about
@@ -74,7 +74,7 @@ class StatsPresenter(
   }
 
   /**
-   * Cut the statistics to one session, or to none (`docs/statistics.md`, per
+   * Cut the statistics to one session, or to none (`docs/statistics.adoc`, per
    * session).
    *
    * A second subscription rather than a filter over the first, because the two
@@ -157,7 +157,7 @@ class StatsPresenter(
   }
 
   /**
-   * What every die has done, as a file (`docs/statistics.md`, "Export and
+   * What every die has done, as a file (`docs/statistics.adoc`, "Export and
    * reset").
    *
    * The faces are read once, here, rather than watched: the screen only ever
@@ -201,7 +201,7 @@ class StatsPresenter(
    * Nothing is reset without passing through here, and nothing reaches here
    * without a confirmation: forgetting a campaign's worth of natural 20s by
    * mis-tapping is not a thing that should be possible
-   * (`docs/statistics.md`, "Export and reset").
+   * (`docs/statistics.adoc`, "Export and reset").
    */
   fun reset() {
     val what = state.confirming ?: return
@@ -339,7 +339,7 @@ data class DieDetail(
 }
 
 /**
- * The order the all-dice list is in (`docs/statistics.md`, "Screens").
+ * The order the all-dice list is in (`docs/statistics.adoc`, "Screens").
  *
  * Recency is the default and stays it: a player comes to this screen about a
  * die they have just been rolling. The other two are the questions the screen
@@ -390,7 +390,7 @@ data class StatsState(
    * ever been rolled. A session with nothing in it is a filter that found
    * nothing, not an empty history — telling somebody who has rolled hundreds
    * of times that they never have, because they picked a quiet campaign, is
-   * the mistake this exists to make impossible (`docs/statistics.md`).
+   * the mistake this exists to make impossible (`docs/statistics.adoc`).
    */
   val allTime: List<DieRow> = emptyList(),
   val selected: DieDetail? = null,
@@ -456,7 +456,7 @@ data class StatsState(
    * no set — which is right on a screen and wrong in a file, where the set is
    * what makes a record checkable. The per-die rows are also the ones a
    * roll-up can be recomputed from; the reverse is not true, so the file keeps
-   * the half that can give back the other (`docs/statistics.md`).
+   * the half that can give back the other (`docs/statistics.adoc`).
    *
    * A set filter *is* honoured, because that one hides dice rather than
    * merging them.

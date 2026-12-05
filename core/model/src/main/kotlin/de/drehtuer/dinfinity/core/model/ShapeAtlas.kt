@@ -6,12 +6,12 @@ import kotlin.math.sqrt
 /**
  * How a die's texture is laid out: a fixed grid of square cells, face *i* in
  * cell *i*, reading left to right and top to bottom
- * (`docs/dice-sets.md`, "Shape catalogue").
+ * (`docs/dice-sets.adoc`, "Shape catalogue").
  *
  * The layout belongs to the app, not to the package. That is what makes a
  * hand-drawn atlas and a hand-authored one interchangeable: the face designer
  * writes exactly this grid, so a set drawn with a finger and a set drawn in
- * Photoshop are the same kind of file (`docs/face-designer.md`).
+ * Photoshop are the same kind of file (`docs/face-designer.adoc`).
  */
 object ShapeAtlas {
   /** A grid of cells, as wide as [columns] and as tall as [rows]. */

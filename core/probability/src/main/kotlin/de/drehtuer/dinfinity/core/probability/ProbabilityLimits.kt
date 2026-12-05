@@ -1,7 +1,7 @@
 package de.drehtuer.dinfinity.core.probability
 
 /**
- * What the outcome graph will and will not compute (`docs/probability.md`).
+ * What the outcome graph will and will not compute (`docs/probability.adoc`).
  *
  * The graph is exact, and exactness has a price: a distribution is an array
  * with an entry per reachable total, and some legal formulas reach a great

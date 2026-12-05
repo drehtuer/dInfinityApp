@@ -11,7 +11,7 @@
     to ask the player at runtime. Whether the phone actually ticks is still the
     player's: the effects go out under `VibrationAttributes.USAGE_TOUCH`, which
     Android's own touch-feedback setting governs, and the app has a switch of
-    its own beside it (docs/physics-and-rendering.md).
+    its own beside it (docs/physics-and-rendering.adoc).
   -->
   <uses-permission android:name="android.permission.VIBRATE" />
 

@@ -11,7 +11,7 @@ import kotlin.math.hypot
 
 /**
  * A drawing made against the kite both trapezohedra used to share, carried
- * onto the one its die has now (`SharedKite`; `docs/architecture.md`,
+ * onto the one its die has now (`SharedKite`; `docs/architecture.adoc`,
  * decision 86).
  *
  * The promise is the tray's: a format-1 drawing lands on the die exactly
@@ -109,7 +109,7 @@ class SharedKiteTest {
     /** A float canvas's worth, in fractions of a cell. */
     const val CLOSE = 1e-5
 
-    /** How near the growth figures in `docs/face-designer.md` are held. */
+    /** How near the growth figures in `docs/face-designer.adoc` are held. */
     const val FIGURE = 1e-3
 
     const val INK = 0xFF000000.toInt()

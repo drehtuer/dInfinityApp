@@ -94,7 +94,7 @@ class CellFit(
 
 /**
  * Putting a drawn face on the face it was drawn for
- * (`docs/face-designer.md`, "The solid, not just the face").
+ * (`docs/face-designer.adoc`, "The solid, not just the face").
  *
  * The canvas masks every cell into the same canonical outline — a triangle on
  * its point, a square on an edge, a kite with its short tip up ([FaceShapes])
@@ -121,7 +121,7 @@ object FaceOnSolid {
    * A canvas whose outline is not a polygon — the d2's disc — has no corners
    * to match, so it is laid on the face's own frame with its circle on the
    * face's circle, which is what the atlas does with every cell
-   * (`docs/dice-sets.md`, "Up is `+z`").
+   * (`docs/dice-sets.adoc`, "Up is `+z`").
    */
   fun basisOf(
     face: SolidFace,
@@ -161,11 +161,11 @@ object FaceOnSolid {
    * a d6, up to sixty degrees on a d20 and a hundred and fifty-four on a d10
    * — and the scale is the canvas's 0.48 radius against the cell's half,
    * which is the thin bare rim every shape used to come out with
-   * (`docs/face-designer.md`, "Export details").
+   * (`docs/face-designer.adoc`, "Export details").
    *
    * **It moves the drawing, not the atlas.** Which cell a face is, and how a
    * cell is read, are unchanged and cannot change: every set ever published
-   * is painted to that rule (`docs/dice-sets.md`, "Up is `+z`"). What was
+   * is painted to that rule (`docs/dice-sets.adoc`, "Up is `+z`"). What was
    * wrong was only where this app put its own ink.
    */
   fun cellFitOf(

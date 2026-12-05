@@ -32,7 +32,7 @@ import de.drehtuer.dinfinity.ui.common.Modernist
  * Everything it draws was decided before it was called: the bar heights, the
  * fractions the lines sit at, whether there is a mark at all. This file turns
  * those into pixels and turns a tap back into a total, and does not do
- * arithmetic about probability anywhere (`docs/probability.md`).
+ * arithmetic about probability anywhere (`docs/probability.adoc`).
  */
 @Composable
 internal fun GraphChart(
@@ -58,7 +58,7 @@ internal fun GraphChart(
 
   // A `Canvas` hands a screen reader an empty rectangle, and this one is the
   // whole point of the screen. What shape the distribution is is said in words
-  // (`docs/architecture.md`, "Accessibility").
+  // (`docs/architecture.adoc`, "Accessibility").
   val reading = ChartReading.of(bars, picked, rolled)?.spoken()
 
   Canvas(

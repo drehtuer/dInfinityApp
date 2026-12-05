@@ -4,7 +4,7 @@ import android.util.Log
 
 /**
  * Where a roll says how its hand let go, for somebody tuning the toss on a
- * phone (`docs/physics-and-rendering.md`, "The hand lets go").
+ * phone (`docs/physics-and-rendering.adoc`, "The hand lets go").
  *
  * **Off unless asked for**, and asked for from outside the app:
  * `adb shell setprop log.tag.dinfinity.toss DEBUG` turns it on for the next

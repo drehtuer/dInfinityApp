@@ -6,7 +6,7 @@ package de.drehtuer.dinfinity.simulation.harness
  *
  * Three figures and not a histogram, because those are the three Step 5 is
  * written in — "median under 2 s, p99 under 4 s, the cap never reached"
- * (`docs/TODO.md`, Step 5.5). The whole sample is still in the JSON document
+ * (`docs/TODO.adoc`, Step 5.5). The whole sample is still in the JSON document
  * one roll at a time, so anything else can be worked out afterwards from the
  * file rather than being guessed at now.
  *

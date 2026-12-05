@@ -7,7 +7,7 @@ import org.junit.Test
 
 /**
  * Which session new rolls are filed under when a fresh list arrives
- * (`docs/statistics.md`, per session).
+ * (`docs/statistics.adoc`, per session).
  *
  * The rule is one line inside a collector, and it was wrong in a way only a
  * slower machine found: a list that was already in flight when a session was

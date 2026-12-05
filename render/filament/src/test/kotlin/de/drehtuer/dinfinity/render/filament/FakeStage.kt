@@ -6,7 +6,7 @@ package de.drehtuer.dinfinity.render.filament
  * The renderer's own decisions — which meshes a throw needs, how big each die
  * is, which numbers its material takes, when the camera stops framing the tray
  * and starts framing the dice — are all made against this interface, so this is
- * where they can be asked about (`docs/architecture.md`, decision 40).
+ * where they can be asked about (`docs/architecture.adoc`, decision 40).
  */
 class FakeStage(
   override val width: Int = 320,

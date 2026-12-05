@@ -2,7 +2,7 @@ package de.drehtuer.dinfinity.dicesets.builtin
 
 /**
  * The sample sets the app carries to install on first launch
- * (`docs/dice-sets.md`, "Sets that come installed"; `sample-sets/README.md`).
+ * (`docs/dice-sets.adoc`, "Sets that come installed"; `sample-sets/README.adoc`).
  *
  * The archives are the ones committed in `sample-sets/`, copied into this
  * module's resources when it is built (`build.gradle.kts`), so there is one

@@ -5,7 +5,7 @@ import de.drehtuer.dinfinity.core.model.DieShape
 
 /**
  * Which die the face designer opens on
- * (`docs/face-designer.md`, "Flow" and "Quick mode").
+ * (`docs/face-designer.adoc`, "Flow" and "Quick mode").
  *
  * Two ways in and one rule. From the menu the designer opens on a die nobody
  * named, and from **"Doodle this die"** it opens on the die a player just
@@ -16,7 +16,7 @@ import de.drehtuer.dinfinity.core.model.DieShape
  * Here rather than in `:app`'s wiring because it is a decision with cases in
  * it — a named die that is no longer installed, a default set with no dice, a
  * set whose first die is a coin — and a decision in a wiring function is a
- * decision no unit test reaches (`docs/TODO.md`, "Coverage").
+ * decision no unit test reaches (`docs/TODO.adoc`, "Coverage").
  */
 object OpeningDie {
   /**

@@ -25,7 +25,7 @@ runs:
       run: |
         set -euo pipefail
         # One source of truth: the same properties the devcontainer image and
-        # the Gradle build read (docs/build-setup.md).
+        # the Gradle build read (docs/build-setup.adoc).
         api="$(grep '^dinfinity.androidApi=' gradle.properties | cut -d= -f2)"
         build_tools="$(grep '^dinfinity.buildTools=' gradle.properties | cut -d= -f2)"
         ndk="$(grep '^dinfinity.ndk=' gradle.properties | cut -d= -f2)"

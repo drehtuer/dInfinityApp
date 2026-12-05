@@ -5,7 +5,7 @@ package de.drehtuer.dinfinity.render.filament
  *
  * The far side of [Stage] can only say *a frame was drawn*; this is the one
  * thing it can hand back that something on this side can ask questions of, and
- * it is what a table thumbnail is made of (`docs/tables.md`, "Thumbnails").
+ * it is what a table thumbnail is made of (`docs/tables.adoc`, "Thumbnails").
  *
  * Reading pixels back means waiting for the GPU, which no frame of a roll ever
  * does. A still picture drawn once, off screen, can afford it.
@@ -43,7 +43,7 @@ class Snapshot(
    * renders correctly to a screen and hands back an empty buffer when asked
    * to read one. It is the same question the device suite asks, asked by the
    * code that ships, so a phone whose driver will not read a frame back shows
-   * the swatch rather than a black rectangle (`docs/tables.md`).
+   * the swatch rather than a black rectangle (`docs/tables.adoc`).
    */
   val uniform: Boolean
     get() {

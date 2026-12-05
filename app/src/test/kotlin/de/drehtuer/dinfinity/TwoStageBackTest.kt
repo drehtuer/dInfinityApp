@@ -17,7 +17,7 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * The words, the window and the way out, on the screen they belong to
- * (`docs/architecture.md`, "Navigation").
+ * (`docs/architecture.adoc`, "Navigation").
  *
  * The rule itself is proved in [LeavingTheAppTest], without a clock and
  * without a window. What is here is the half only a screen can answer: that a

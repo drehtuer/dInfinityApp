@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.dp
  * **Two of them are not in the sprite.** [PASTE] and [MIRROR] are controls the
  * prototype does not have at all, so they are drawn here in the sprite's idiom
  * and written down as something for the design to adopt rather than quietly
- * invented (`docs/design-handover.md`).
+ * invented (`docs/design-handover.adoc`).
  */
 internal object DesignerIcons {
   /** `#ic-pencil`. The three pens are this, each at the width it draws. */
@@ -72,7 +72,7 @@ internal object DesignerIcons {
   /**
    * A clipboard with its clip, in the sprite's idiom. **Not in the prototype**
    * — the paste is one of the four controls the design does not have
-   * (`docs/design-handover.md`).
+   * (`docs/design-handover.adoc`).
    */
   const val PASTE: String = "M8 4H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M9 2h6v4H9z"
 

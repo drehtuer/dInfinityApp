@@ -14,14 +14,14 @@ package de.drehtuer.dinfinity.simulation.api
  * of the hull the engine collides; a hundred steps of contacts later it is a
  * different face. Determinism is not a nicety here — it is what makes
  * power-saving mode provably the same roll, what the golden suite asserts, and
- * what makes a bug report reproducible (`docs/physics-and-rendering.md`,
+ * what makes a bug report reproducible (`docs/physics-and-rendering.adoc`,
  * "Timestep and determinism").
  *
  * Only the functions that are *allowed* to differ are here. `sqrt` is not: IEEE
  * 754 requires it to be correctly rounded, so it is already exact everywhere,
  * and so are the four arithmetic operators. Nothing downstream of the bridge
  * uses this — Jolt has its own answer to the same problem, which is being built
- * with `CROSS_PLATFORM_DETERMINISTIC=ON` (`docs/build-setup.md`).
+ * with `CROSS_PLATFORM_DETERMINISTIC=ON` (`docs/build-setup.adoc`).
  */
 object Exact {
   /** [StrictMath.sin], for the reason this object exists. */

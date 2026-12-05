@@ -23,7 +23,7 @@ import com.google.android.filament.Renderer as FilamentFrameRenderer
 /**
  * Everything Filament owns, and the only file in this module that talks to it.
  *
- * The same split `simulation/jolt` uses (`docs/architecture.md`, decision 40):
+ * The same split `simulation/jolt` uses (`docs/architecture.adoc`, decision 40):
  * every decision about how a roll looks — where the camera stands, what shape
  * a die is, which numbers its material takes, where it is between two
  * simulation steps — is made in Kotlin and tested on a JVM. What is left here
@@ -38,7 +38,7 @@ import com.google.android.filament.Renderer as FilamentFrameRenderer
  * surface and the viewport from its size, so both die with it. The engine, the
  * compiled material and the blank texture do not: they are [FilamentEngine],
  * they cost real time to make, and rebuilding them for every rotation is what
- * used to leave the tray black for a moment (`docs/TODO.md`, Step 4.1). A
+ * used to leave the tray black for a moment (`docs/TODO.adoc`, Step 4.1). A
  * stage given one shares it and leaves it alone; a stage given none makes one
  * of its own and gives it back in [close], which is what a test that wants a
  * stage and nothing else does.
@@ -147,8 +147,8 @@ class FilamentStage(
   /**
    * How a frame is turned into a picture: the tone mapper, the exposure, the
    * anti-aliasing and the shape of the key light's shadow
-   * (`docs/physics-and-rendering.md`, "Rendering (normal mode)";
-   * `docs/architecture.md`, decision 89). Every number is
+   * (`docs/physics-and-rendering.adoc`, "Rendering (normal mode)";
+   * `docs/architecture.adoc`, decision 89). Every number is
    * [TrayLighting]'s, where the reasons for it are and a JVM can check the
    * ones that are arithmetic; this only hands them to Filament.
    */
@@ -176,7 +176,7 @@ class FilamentStage(
     // casting. Filament's own notes on variance shadows ask for every receiver
     // to be a caster too, and this tray is the one thing that must not cast.
     // PCF reads a plain depth map that holds only what casts — the dice — and
-    // is the shadow the tray had before (`docs/physics-and-rendering.md`,
+    // is the shadow the tray had before (`docs/physics-and-rendering.adoc`,
     // "Rendering (normal mode)"; `StudioLightDeviceTest` measures the felt by
     // the walls).
     view.setShadowType(View.ShadowType.PCF)
@@ -255,7 +255,7 @@ class FilamentStage(
     // looking: with occlusion the felt carries the band, without it the felt
     // is clean **and the die keeps the cast shadow it always had**, which is
     // the thing that was doing the work all along
-    // (`docs/physics-and-rendering.md`, "Rendering").
+    // (`docs/physics-and-rendering.adoc`, "Rendering").
     view.ambientOcclusionOptions = View.AmbientOcclusionOptions().apply { enabled = false }
   }
 
@@ -304,7 +304,7 @@ class FilamentStage(
       .material(0, instance)
       // The dice cast; the tray does not. Everything receives, including the
       // tray — a die's shadow on the felt is the whole point of having one
-      // (`docs/physics-and-rendering.md`, "What is drawn over the table").
+      // (`docs/physics-and-rendering.adoc`, "What is drawn over the table").
       .castShadows(casts)
       .receiveShadows(true)
       .build(engine, entity)
@@ -410,7 +410,7 @@ class FilamentStage(
    * Filament's own record of the last few frames: hands [each] frame's id and
    * how long the GPU took over it, in nanoseconds.
    *
-   * For the rendered harness and nothing else (`docs/build-setup.md`, "The
+   * For the rendered harness and nothing else (`docs/build-setup.adoc`, "The
    * physics harness"). It reads a history Filament keeps anyway and changes
    * nothing about a frame. The window is short and is read whole, so a frame
    * arrives more than once, and a duration the GPU has not finished — or that

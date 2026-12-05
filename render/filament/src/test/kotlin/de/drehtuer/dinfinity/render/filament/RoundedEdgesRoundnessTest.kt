@@ -17,7 +17,7 @@ import kotlin.math.sqrt
 
 /**
  * The rounded die at every rounding a set may ask for, not only the default
- * (`edge_rounding`; `docs/architecture.md`, decision 94).
+ * (`edge_rounding`; `docs/architecture.adoc`, decision 94).
  *
  * `RoundedEdgesTest` holds the construction to the solver's at 3 %. Here it is
  * held to the same promises at the two ends of the range and in the middle —

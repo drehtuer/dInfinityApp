@@ -7,7 +7,7 @@ package de.drehtuer.dinfinity.core.probability
  * There is no shortcut here. `2d20kh1` is not "a d20 shifted"; it is a
  * genuinely different distribution, and half the reason the outcome graph
  * exists is to show a player what advantage actually does to their odds
- * (`docs/probability.md`).
+ * (`docs/probability.adoc`).
  *
  * The method is a dynamic program over the die's distinct values taken from
  * the highest down. Going down is what makes it cheap: the dice assigned so

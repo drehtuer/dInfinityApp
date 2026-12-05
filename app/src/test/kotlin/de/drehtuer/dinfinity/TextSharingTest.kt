@@ -11,13 +11,13 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * Handing the anomaly log to whatever shares text
- * (`docs/physics-and-rendering.md`, "Debug tooling").
+ * (`docs/physics-and-rendering.adoc`, "Debug tooling").
  *
  * The one export in the app that carries a seed, and the reason it is its own
  * object rather than a third method on [NumbersSharing]: those files are built
  * from types that have no seed on them, and a `share(anything)` that could be
  * handed either would be the place the two got mixed up
- * (`docs/architecture.md`, decision 13).
+ * (`docs/architecture.adoc`, decision 13).
  */
 @RunWith(RobolectricTestRunner::class)
 class TextSharingTest {

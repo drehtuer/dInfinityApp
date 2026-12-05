@@ -15,7 +15,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * Making a table out of a photograph, joined up
- * (`docs/tables.md`, "Your own photo").
+ * (`docs/tables.adoc`, "Your own photo").
  *
  * The three halves the table picker cannot have, each of them the
  * Android-shaped end of something that is otherwise plain: the [scaler], which
@@ -31,7 +31,7 @@ import kotlinx.coroutines.withContext
  *
  * In `app/` for the reason `PackageFileReading` is: this is where a content URI
  * has already become a way of opening a stream, and where every "the app's own
- * wiring" decision already lives (`docs/architecture.md`, Modules).
+ * wiring" decision already lives (`docs/architecture.adoc`, Modules).
  *
  * **Nothing here decides whether a photo is acceptable.** It scales, writes,
  * and turns whatever the validator said into lines a screen can show. A photo

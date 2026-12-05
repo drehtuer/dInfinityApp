@@ -4,7 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * "All my d20s" (`docs/statistics.md`, per standard die type; design `5c`).
+ * "All my d20s" (`docs/statistics.adoc`, per standard die type; design `5c`).
  *
  * The pooled fair line is the whole of what is being tested, and the case it
  * exists for is dice that were not thrown equally often. A line drawn from the

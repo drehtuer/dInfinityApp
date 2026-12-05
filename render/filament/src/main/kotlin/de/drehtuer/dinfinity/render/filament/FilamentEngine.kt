@@ -24,15 +24,15 @@ import java.nio.ByteOrder
  * samples.
  *
  * The material is the reason this class exists. It is compiled *on the device*,
- * for the driver that is actually there (`docs/architecture.md`, decision 46),
+ * for the driver that is actually there (`docs/architecture.adoc`, decision 46),
  * and that costs real time — long enough that rebuilding it for every rotation
  * left the tray visibly black while it happened. The engine is not free either.
  * Neither depends on which surface is being drawn to, so neither is given up
- * with one (`docs/TODO.md`, Step 4.1).
+ * with one (`docs/TODO.adoc`, Step 4.1).
  *
  * **One thread owns this**, the same one that owns the stages made from it and
  * the physics world they draw: Filament is not thread-safe and a graphics
- * context belongs where it was made (`docs/architecture.md`, "Threading").
+ * context belongs where it was made (`docs/architecture.adoc`, "Threading").
  *
  * Filament hands out native handles rather than objects the garbage collector
  * knows about, so what is made here is destroyed in [close]. A stage made from
@@ -42,7 +42,7 @@ import java.nio.ByteOrder
  *   the package it belongs to and the path inside it. Given to the engine
  *   rather than to a stage because artwork belongs to a *package*: it is
  *   decoded once and drawn on every throw of every visit, so it is kept where
- *   the compiled material is kept (`docs/dice-sets.md`, "Textures"). The
+ *   the compiled material is kept (`docs/dice-sets.adoc`, "Textures"). The
  *   default draws nothing, which is what a device test with no packages on
  *   disk wants.
  * @param artworkStamp which version of a key's atlas is on disk, so that a
@@ -62,7 +62,7 @@ import java.nio.ByteOrder
  *   what a device test that measures the fold wants.
  * @param compiling what is told when a material has to be compiled because
  *   [materials] did not have it ([ShaderListener]) — the roll screen's
- *   "Preparing the dice" (`docs/architecture.md`, decision 95). Never told
+ *   "Preparing the dice" (`docs/architecture.adoc`, decision 95). Never told
  *   about a packet read back from disk. The default tells nobody.
  */
 class FilamentEngine(
@@ -266,7 +266,7 @@ class FilamentEngine(
    * and wrapping one puts the far edge of the atlas a pixel away from the near
    * one — which draws a sliver of the `1` cell along the edge of the `20`. The
    * table's textures do repeat, which is why this is a second sampler rather
-   * than a change to the first (`docs/tables.md`, "Table looks").
+   * than a change to the first (`docs/tables.adoc`, "Table looks").
    */
   val glyphSampler: TextureSampler =
     TextureSampler(
@@ -333,7 +333,7 @@ class FilamentEngine(
    * work is done on the roll thread, the first time the tray is drawn,
    * rather than with the engine, so a screen that never draws the tray —
    * power saving, the table picker before it needs a picture — pays nothing
-   * (`docs/physics-and-rendering.md`, "Rendering (normal mode)").
+   * (`docs/physics-and-rendering.adoc`, "Rendering (normal mode)").
    */
   val room: IndirectLight by roomLight
 
@@ -528,7 +528,7 @@ class FilamentEngine(
      *
      * Every other target is shader code compiled to be thrown away, and on
      * the Pixel 10a `ALL` roughly tripled the time `libfilamat` took
-     * (`docs/physics-and-rendering.md`, "Rendering (normal mode)"). `ALL` stays for a backend
+     * (`docs/physics-and-rendering.adoc`, "Rendering (normal mode)"). `ALL` stays for a backend
      * this list does not know, which costs time but never draws nothing.
      */
     fun targetOf(backend: Engine.Backend): MaterialBuilder.TargetApi =
@@ -576,7 +576,7 @@ class FilamentEngine(
         // model is a wrap of the direct lights around the back of a thin
         // object; it cannot refract, has no clear coat, and shows nothing
         // of what is behind the die — which is the whole of what makes
-        // resin read as resin (`docs/architecture.md`, decision 90).
+        // resin read as resin (`docs/architecture.adoc`, decision 90).
         .shading(MaterialBuilder.Shading.LIT)
         // Opaque for both. A refracting surface is *not* blended: Filament
         // draws it after everything opaque, into the same depth buffer,
@@ -624,7 +624,7 @@ class FilamentEngine(
         .uniformParameter(MaterialBuilder.UniformType.FLOAT, "metallic")
         .apply { if (variant == DiceMaterial.Variant.TABLE) tableParameters() else diceParameters() }
         .platform(MaterialBuilder.Platform.MOBILE)
-        // The driver that is actually here (`docs/architecture.md`,
+        // The driver that is actually here (`docs/architecture.adoc`,
         // decision 46), and no other ([targetOf]).
         .targetApi(target)
         .optimization(MaterialBuilder.Optimization.PERFORMANCE)

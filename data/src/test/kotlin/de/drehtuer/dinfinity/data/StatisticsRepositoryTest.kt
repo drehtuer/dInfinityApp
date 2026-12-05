@@ -20,7 +20,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * Writing a finished roll down (`docs/statistics.md`).
+ * Writing a finished roll down (`docs/statistics.adoc`).
  *
  * Against a real Room database in memory rather than against a fake DAO: the
  * things worth testing here — that the history and the aggregates agree, that
@@ -292,7 +292,7 @@ class StatisticsRepositoryTest {
   fun `a die from a set that was uninstalled keeps its rows`() =
     runTest {
       repository.record(FinishedRoll(result(20, listOf(die(0, 20))), sources(1, setId = "gone"), RollContext("t")))
-      // Uninstalling a set deletes its folder, not its history (docs/statistics.md).
+      // Uninstalling a set deletes its folder, not its history (docs/statistics.adoc).
       assertEquals(
         1,
         database

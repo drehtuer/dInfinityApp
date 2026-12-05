@@ -32,8 +32,8 @@ import java.util.concurrent.Executor
 
 /**
  * The screen over a throw that left dice nobody could read
- * (`docs/physics-and-rendering.md`, "Avoiding stacked and cocked dice";
- * `docs/architecture.md`, decision 70).
+ * (`docs/physics-and-rendering.adoc`, "Avoiding stacked and cocked dice";
+ * `docs/architecture.adoc`, decision 70).
  *
  * The roll used to throw them again by itself, and the player on the Pixel
  * 10a saw dice go back into the air with nobody's hand on them. Now the throw
@@ -108,7 +108,7 @@ class ThrowAgainTest {
   fun `in power-saving mode the wait is the same wait, and the shake still answers it`() {
     // No frames and no tray to look at, so the plate and the prompt are the
     // whole of what the player is told — and the shake is the whole of what
-    // they do (`docs/physics-and-rendering.md`, "Power-saving mode").
+    // they do (`docs/physics-and-rendering.adoc`, "Power-saving mode").
     val rolls = PassingRolls(listOf(oneCocked, allRead))
     val tray = PowerSavingTray(on = Executor { it.run() })
     compose.setContent { RollScreen(presenter = rollPresenter(tray, rolls)) }

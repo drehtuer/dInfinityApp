@@ -9,7 +9,7 @@ import kotlin.test.assertTrue
 
 /**
  * A table's pictures, held to the rules a die's atlas is held to
- * (`docs/tables.md`, "Textures"; `docs/dice-sets.md`, "Textures").
+ * (`docs/tables.adoc`, "Textures"; `docs/dice-sets.adoc`, "Textures").
  *
  * Every one of them is a file a stranger wrote, named by a path a stranger
  * wrote, so each key gets the same path check, size cap and header read before

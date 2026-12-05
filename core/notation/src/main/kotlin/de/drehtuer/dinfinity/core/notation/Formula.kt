@@ -2,7 +2,7 @@ package de.drehtuer.dinfinity.core.notation
 
 /**
  * A parsed formula: the tree, and the label that followed it
- * (`docs/dice-notation.md`).
+ * (`docs/dice-notation.adoc`).
  *
  * [text] is kept beside the tree because every error range, every breakdown
  * heading and the result sheet's own title quote the formula as the player
@@ -26,7 +26,7 @@ data class Formula(
    * The rounding control on the result sheet is offered only for a throw it
    * could change, which is a throw with a division in it: `Down`, `Nearest` and
    * `Up` all give the same answer to `3d6 + 4`, and three buttons that do
-   * nothing are worse than no buttons (`docs/dice-notation.md`, "Division
+   * nothing are worse than no buttons (`docs/dice-notation.adoc`, "Division
    * rounding").
    */
   val divides: Boolean get() = divides(root)
@@ -52,7 +52,7 @@ data class Formula(
  *
  * Every node carries the character range it was parsed from, so an error, a
  * squiggle or a highlight can point at the part of the formula that caused it
- * rather than at the whole line (`docs/dice-notation.md`, "Error messages").
+ * rather than at the whole line (`docs/dice-notation.adoc`, "Error messages").
  */
 sealed interface FormulaNode {
   /** The half-open character range of [Formula.text] this node was parsed from. */
@@ -123,7 +123,7 @@ sealed interface Sides {
 
   /**
    * `d%` and `d100` alike: a tens d10 and a units d10 from the same set,
-   * thrown as a pair (`docs/dice-notation.md`, "d100 and d%").
+   * thrown as a pair (`docs/dice-notation.adoc`, "d100 and d%").
    */
   data object Percentile : Sides
 
@@ -135,7 +135,7 @@ sealed interface Sides {
    *
    * Exact, and nothing else: `{d100}` is a set's real hundred-face die if it
    * has one, never the percentile pair, and `{d6}` is the die whose id is
-   * `d6` (`docs/dice-notation.md`, "A set's own dice"). The parser checks
+   * `d6` (`docs/dice-notation.adoc`, "A set's own dice"). The parser checks
    * only that [id] is shaped like an id; whether any set has it is
    * `DieResolver`'s question.
    */

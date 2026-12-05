@@ -2,13 +2,13 @@ package de.drehtuer.dinfinity.core.model
 
 /**
  * A die's artwork after it has been decoded: pixels, and nothing that knows
- * how they got there (`docs/dice-sets.md`, "Textures").
+ * how they got there (`docs/dice-sets.adoc`, "Textures").
  *
  * The decode itself is Android's — `BitmapFactory` is the only thing in the
  * app allowed to look at a stranger's PNG — so what crosses back out of it is
  * this: a width, a height and a flat run of bytes. That is what lets every
  * *decision* about an atlas be made and tested on a JVM, which is the same
- * line `Stage` and `PhysicsWorld` draw (`docs/architecture.md`, decisions 40
+ * line `Stage` and `PhysicsWorld` draw (`docs/architecture.adoc`, decisions 40
  * and 55).
  *
  * **Straight alpha, not premultiplied.** The material blends the artwork over
@@ -56,7 +56,7 @@ class AtlasImage(
    * "Clear" is a threshold rather than exactly nought, because a drawing
    * program that has been asked for a transparent region will happily leave a
    * pixel at an alpha of one, and a cell nobody drew in is a cell nobody drew
-   * in (`docs/dice-sets.md`, "Textures").
+   * in (`docs/dice-sets.adoc`, "Textures").
    */
   fun cellIsEmpty(
     faces: Int,
@@ -96,7 +96,7 @@ class AtlasImage(
    *
    * What decides whether a face is printed at all: a face an author drew on
    * carries the drawing and nothing else, and only a face left clear carries
-   * its label (`docs/dice-sets.md`, "Labels, and the artwork over them").
+   * its label (`docs/dice-sets.adoc`, "Labels, and the artwork over them").
    */
   fun drawnCells(faces: Int): Set<Int> = (0 until faces).filterNot { cellIsEmpty(faces, it) }.toSet()
 

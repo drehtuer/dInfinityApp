@@ -2,7 +2,7 @@ package de.drehtuer.dinfinity.feature.roll
 
 /**
  * Which of the two pull-ups has the bottom edge of the roll screen
- * (`docs/physics-and-rendering.md`, "What is drawn over the table").
+ * (`docs/physics-and-rendering.adoc`, "What is drawn over the table").
  *
  * There are two of them now — the result ([PullUpResult]) and the saved rolls
  * ([PullUpSavedRolls]) — and they both come up from the same edge. Left to

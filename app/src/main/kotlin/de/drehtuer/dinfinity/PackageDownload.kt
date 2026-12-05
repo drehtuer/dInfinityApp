@@ -10,7 +10,7 @@ import java.io.File
 
 /**
  * Fetching a dice set from a link
- * (`docs/dice-sets.md`, "Installing from a URL or file"; `SECURITY.md`).
+ * (`docs/dice-sets.adoc`, "Installing from a URL or file"; `SECURITY.md`).
  *
  * The sibling of [CollectionDownload], and deliberately the same shape: the
  * rules a stranger's server is held to are the interesting part, and they are
@@ -34,7 +34,7 @@ import java.io.File
  *
  * It lives in `:app` rather than in `feature/sets` because it is the platform
  * half — a cache directory and an HTTP client — and the presenter takes it as
- * a function (`docs/architecture.md`).
+ * a function (`docs/architecture.adoc`).
  */
 class PackageDownload(
   private val cacheDir: File,

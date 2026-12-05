@@ -1,5 +1,5 @@
 # The native half of the physics bridge: Jolt, plus the thin executor that
-# Kotlin drives it through (`docs/architecture.md`, decisions 37 and 40).
+# Kotlin drives it through (`docs/architecture.adoc`, decisions 37 and 40).
 #
 # Everything that decides anything about a roll is Kotlin. This library owns a
 # world, steps it, and answers questions about it — which is the whole reason
@@ -12,7 +12,7 @@ cmake_minimum_required(VERSION 3.22.1)
 # slower version of the same roll: it is too slow to step 120 Hz on a phone, so
 # the emulator and device tiers would be judging something the release build
 # never does. Nobody steps into Jolt with a debugger; the bridge's own bugs are
-# in the Kotlin above it (`docs/architecture.md`, decision 41).
+# in the Kotlin above it (`docs/architecture.adoc`, decision 41).
 set(CMAKE_BUILD_TYPE Distribution CACHE STRING "Jolt's optimised configuration" FORCE)
 
 project(dinfinity_jolt CXX)
@@ -29,7 +29,7 @@ set(CMAKE_SHARED_LINKER_FLAGS_DISTRIBUTION "${CMAKE_SHARED_LINKER_FLAGS_RELEASE}
 set(CMAKE_EXE_LINKER_FLAGS_DISTRIBUTION "${CMAKE_EXE_LINKER_FLAGS_RELEASE}")
 
 # Jolt at a pinned tag, verified by checksum rather than by name. Every other
-# dependency in this project is pinned by SHA-256 (`docs/architecture.md`,
+# dependency in this project is pinned by SHA-256 (`docs/architecture.adoc`,
 # decision 28) and the engine that decides every roll is a poor place to make
 # an exception: a tag is a label somebody can move, a digest is not.
 #
@@ -43,7 +43,7 @@ set(JOLT_VERSION "5.3.0")
 set(JOLT_SHA256 "e7f9621e480646c434150e1fbe3a9410f4ec4b04ffe54791e0678326b741b918")
 
 # CROSS_PLATFORM_DETERMINISTIC is the reason this engine was chosen at all
-# (`docs/architecture.md`, decision 37). Without it the golden determinism
+# (`docs/architecture.adoc`, decision 37). Without it the golden determinism
 # suite asserts nothing and power-saving mode stops being provably the same
 # roll.
 set(CROSS_PLATFORM_DETERMINISTIC ON CACHE BOOL "" FORCE)
@@ -58,7 +58,7 @@ set(TARGET_VIEWER OFF CACHE BOOL "" FORCE)
 # 30) warns that the second overrides the first, and Jolt builds with -Werror.
 # Both flags do the same job — keeping the compiler from reassociating
 # floating-point arithmetic — so silencing the overlap costs nothing they exist
-# for (`docs/build-setup.md`, "The native build").
+# for (`docs/build-setup.adoc`, "The native build").
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-overriding-option")
 
 FetchContent_Declare(

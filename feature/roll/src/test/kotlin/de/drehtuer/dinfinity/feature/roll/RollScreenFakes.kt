@@ -319,7 +319,7 @@ internal class LandingRolls(
  *
  * What a throw that leaves dice unread looks like from above the physics: an
  * outcome with [SimulationOutcome.unread] in it, and then, after a shake, a
- * throw of only those dice (`docs/architecture.md`, decision 70). Every throw
+ * throw of only those dice (`docs/architecture.adoc`, decision 70). Every throw
  * it is asked for is kept, so a test can ask what the shake threw.
  */
 internal class PassingRolls(
@@ -364,7 +364,7 @@ internal class PassingRolls(
  *
  * A shake is the only way to start a roll, and Robolectric has no hand, so
  * every test that wants dice in the air goes through this — which reaches the
- * presenter by the very calls the sensors make (`docs/architecture.md`,
+ * presenter by the very calls the sensors make (`docs/architecture.adoc`,
  * decision 66).
  */
 class ShakingHand : ExternalResource() {

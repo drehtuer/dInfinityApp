@@ -3,7 +3,7 @@
 # Everything the project needs to build, test and analyse itself. Nothing is
 # expected on the host except Docker (see .claude/CLAUDE.md, "Environment").
 # A phone is attached over WiFi debugging with the adb in this image, so the
-# on-device suites run from inside the container too — see docs/build-setup.md.
+# on-device suites run from inside the container too — see docs/build-setup.adoc.
 
 FROM ubuntu:26.04
 
@@ -11,9 +11,14 @@ ARG ANDROID_API=37
 ARG CMDLINE_TOOLS=13114758
 ARG GRADLE_VERSION=9.7.1
 ARG SONAR_SCANNER_VERSION=7.3.0.5189
-# Node exists for one reason: markdown lint. It runs on CI and used to have
-# nowhere to run here, so `./gradlew check` said nothing about the documents
-# and pull requests went green locally and failed on CI over a blank line.
+# Node exists for the documents. markdownlint-cli2 is installed below, for the
+# three files that stay Markdown; the AsciiDoc toolchain — Antora,
+# asciidoctor-kroki and Asciidoctor.js — comes from package-lock.json, put in
+# node_modules by `npm ci` when the container is created (post-create.sh), so
+# CI and this image install it from one pin. Before Node was here,
+# `./gradlew check` said nothing about the documents and pull requests went
+# green locally and failed on CI over a blank line. Keep NODE_VERSION in step
+# with `.github/actions/setup-docs`.
 #
 # The LTS line rather than "Current". Current is two versions ahead and drops
 # out of support within months; nothing here needs what it added, and a build
@@ -33,13 +38,13 @@ ARG INSTALL_NDK=true
 # Pinned rather than resolved, unlike the platform and build-tools above: this
 # is the compiler that builds the physics engine, and a solver built by a
 # different compiler is a different solver — which goal 4 in
-# docs/architecture.md cannot have. Keep in step with `dinfinity.ndk` and
+# docs/architecture.adoc cannot have. Keep in step with `dinfinity.ndk` and
 # `dinfinity.cmake` in gradle.properties, which is what AGP reads.
 ARG NDK_VERSION=30.0.16248370
 ARG CMAKE_VERSION=4.1.2
 # The emulator and one system image are another ~3 GB. They are the middle
 # testing tier: faster to reach than a phone and the only place a regression in
-# the physics can be caught before one (docs/TODO.md, Step 5.1).
+# the physics can be caught before one (docs/TODO.adoc, Step 5.1).
 ARG INSTALL_EMULATOR=true
 # The oldest API the emulator may fall back to, which is the app's own minSdk —
 # keep in step with `dinfinity.minSdk` in gradle.properties. See the emulator
@@ -161,7 +166,7 @@ RUN BUILD_TOOLS_VERSION="$(cat "${ANDROID_HOME}/.build-tools-version")" \
 # seconds.
 #
 # Testing one API below the target is a trade, and the same one the project has
-# already made for Robolectric (docs/architecture.md, decision 17): API 36 is
+# already made for Robolectric (docs/architecture.adoc, decision 17): API 36 is
 # the app's own minSdk, so it is a device the app must work on in any case, and
 # the API it *targets* is covered by the phone. The floor stops that trade
 # sliding any further than one release.
@@ -212,7 +217,7 @@ RUN BUILD_TOOLS_VERSION="$(cat "${ANDROID_HOME}/.build-tools-version")" \
  && unzip -q /tmp/gradle.zip -d /opt \
  && mv "/opt/gradle-${GRADLE_VERSION}" "${GRADLE_HOME}" \
  && rm /tmp/gradle.zip \
-# ── Node, for markdown lint ──────────────────────────────────────────────
+# ── Node, for the documentation ──────────────────────────────────────────
 # Checksummed rather than trusted to https alone, because this one arrives with
 # a package manager attached and installs more of the internet on first use.
  && curl --proto '=https' --proto-redir '=https' -fsSL -o /tmp/node.tar.xz \

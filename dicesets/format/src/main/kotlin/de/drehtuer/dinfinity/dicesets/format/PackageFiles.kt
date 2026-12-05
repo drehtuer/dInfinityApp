@@ -13,7 +13,7 @@ import java.io.File
  * Every path handed to an implementation has already been through
  * [ReferencedFile.parse], so it is relative, has no `..` in it and stays
  * inside the package. Implementations may still refuse anything they do not
- * like — belt and braces is the point (`docs/dice-sets.md`, "Runtime
+ * like — belt and braces is the point (`docs/dice-sets.adoc`, "Runtime
  * isolation").
  */
 interface PackageFiles {

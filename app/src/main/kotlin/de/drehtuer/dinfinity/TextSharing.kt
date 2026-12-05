@@ -7,11 +7,11 @@ import android.content.Intent
  * Handing a piece of text to whatever the phone shares text with.
  *
  * One caller: the developer screen's anomaly log
- * (`docs/physics-and-rendering.md`, "Debug tooling"). It is kept apart from
+ * (`docs/physics-and-rendering.adoc`, "Debug tooling"). It is kept apart from
  * [NumbersSharing] and [CollectionSharing] deliberately, and the difference is
  * not the mechanism — it is **what is in it**. Those two carry a record and a
  * collection, neither of which has a seed in it and neither of which could
- * grow one (`docs/architecture.md`, decision 13). This one carries seeds, and
+ * grow one (`docs/architecture.adoc`, decision 13). This one carries seeds, and
  * a `share(anything)` that could be handed either would be the place the two
  * got mixed up.
  *

@@ -2,13 +2,13 @@ package de.drehtuer.dinfinity.dicesets.install
 
 /**
  * What unpacking an archive is allowed to cost, and what it may write
- * (`docs/dice-sets.md`, "Installing from a URL or file"; `SECURITY.md`).
+ * (`docs/dice-sets.adoc`, "Installing from a URL or file"; `SECURITY.md`).
  *
  * The same three bounds [SafeExtractor] has always applied, named so that
  * something other than a dice set can be unpacked by the same code under
  * bounds of its own. A saved-roll collection is one file of JSON rather than a
  * folder of textures, so it is unpacked under a far smaller cap and an
- * allowlist of one extension (`docs/dice-notation.md`, "Export and import").
+ * allowlist of one extension (`docs/dice-notation.adoc`, "Export and import").
  *
  * A value rather than an interface over [InstallLimits], because there is
  * nothing here to implement: the defaults *are* what a dice set gets, and a

@@ -30,7 +30,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The Material menu, the body colour and the Edges slider on the designer's
- * second step (`docs/face-designer.md`, "Material, colour and edges";
+ * second step (`docs/face-designer.adoc`, "Material, colour and edges";
  * `design/dInfinityPhone.dc.html`).
  */
 @RunWith(RobolectricTestRunner::class)

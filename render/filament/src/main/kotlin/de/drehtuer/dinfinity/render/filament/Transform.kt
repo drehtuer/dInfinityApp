@@ -13,7 +13,7 @@ import de.drehtuer.dinfinity.simulation.api.Vector3
  * turned the wrong way — three mistakes that look identical on a device.
  *
  * So it is here, in Kotlin, with tests, rather than left to the one file that
- * talks to Filament (`docs/architecture.md`, decision 40).
+ * talks to Filament (`docs/architecture.adoc`, decision 40).
  */
 object Transform {
   /** How many numbers a 4×4 matrix is. */

@@ -9,7 +9,7 @@ import kotlin.math.sqrt
  * There is a small vector type here rather than a dependency because this
  * module has to stay plain Kotlin: it is where the table's geometry and the
  * rules for reading a die live, and every one of those has to be testable on
- * the JVM without a physics engine or an emulator (`docs/architecture.md`).
+ * the JVM without a physics engine or an emulator (`docs/architecture.adoc`).
  */
 data class Vector3(
   val x: Double,
@@ -86,7 +86,7 @@ data class Quaternion(
    * turned halfway, and it turns at an even rate rather than rushing the
    * middle. That is what makes 120 Hz physics look smooth on a panel running
    * at some other rate — the renderer is shown the last two simulation states
-   * and asks this where the die is *now* (`docs/physics-and-rendering.md`).
+   * and asks this where the die is *now* (`docs/physics-and-rendering.adoc`).
    *
    * It takes the short way round. A rotation has two quaternions, `q` and
    * `-q`, and blending towards the wrong one sends a die the long way about
@@ -284,7 +284,7 @@ data class Quaternion(
  * Public because a mesh is built out of it: a face's texture frame and the
  * winding of its triangles are both cross products, and `render/filament`
  * has to agree with this module about which way "outward" is or it will draw
- * dice inside out (`docs/architecture.md`, decision 35).
+ * dice inside out (`docs/architecture.adoc`, decision 35).
  */
 fun cross(
   a: Vector3,

@@ -56,7 +56,7 @@ data class GuideMark(
 
 /**
  * What the guide shows on one cell of a die being drawn
- * (`docs/face-designer.md`, "Flow"): a single number in the middle of the
+ * (`docs/face-designer.adoc`, "Flow"): a single number in the middle of the
  * face, the value that face scores, drawn faintly so somebody can trace it or
  * turn it off.
  */

@@ -6,7 +6,7 @@
 # drawn through the real renderer onto a surface the size of the Pixel 10a's
 # screen (`RenderGalleryTest`). Nothing is scored: the PNGs are for a person to
 # compare before and after a rendering change
-# (docs/physics-and-rendering.md, "Rendering (normal mode)").
+# (docs/physics-and-rendering.adoc, "Rendering (normal mode)").
 #
 # It installs only `render/filament`'s test APK, which is its own application,
 # so the app on the phone and everything saved in it are left alone.

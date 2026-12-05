@@ -9,7 +9,7 @@ import kotlinx.coroutines.launch
 
 /**
  * The designer's drafts, written off the thread that drew them
- * (`docs/face-designer.md`, "Drawing tools").
+ * (`docs/face-designer.adoc`, "Drawing tools").
  *
  * The presenter saves after every stroke, every undo and every clear, because
  * a draft that is only written when somebody remembers to is a draft that is
@@ -29,7 +29,7 @@ import kotlinx.coroutines.launch
  *
  * It lives in `:app` for the reason the app's other platform halves do: which
  * thread the disk is touched on is a wiring decision, and `designer/` should
- * not have to carry one (`docs/architecture.md`, "Threading").
+ * not have to carry one (`docs/architecture.adoc`, "Threading").
  */
 class SavedDrafts(
   private val store: DraftStore,

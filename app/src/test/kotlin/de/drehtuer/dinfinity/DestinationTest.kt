@@ -16,7 +16,7 @@ import org.robolectric.RobolectricTestRunner
 /**
  * Robolectric because a destination's name and line are now resources rather
  * than literals: what has to be true is that each one *resolves*, and only a
- * real `Resources` can say so (`docs/architecture.md`, "Text a person reads").
+ * real `Resources` can say so (`docs/architecture.adoc`, "Text a person reads").
  */
 @RunWith(RobolectricTestRunner::class)
 class DestinationTest {
@@ -24,11 +24,11 @@ class DestinationTest {
 
   @Test
   fun `every screen in the plan has a destination`() {
-    // Step 4 of docs/TODO.md lists ten screens and the menu lists all ten.
+    // Step 4 of docs/TODO.adoc lists ten screens and the menu lists all ten.
     // Saved-roll statistics is the eleventh row: it belongs to Step 4.7 rather
     // than being a step of its own, and the prototype's menu has it. Notation
     // is the twelfth and the last of the prototype's rows the app had no
-    // screen for (`docs/TODO.md`, Step 4.10).
+    // screen for (`docs/TODO.adoc`, Step 4.10).
     assertEquals(12, Destination.inTheMenu.size)
     assertTrue(Destination.SavedRollStats in Destination.inTheMenu)
     assertTrue(Destination.Notation in Destination.inTheMenu)
@@ -39,7 +39,7 @@ class DestinationTest {
     // Off on every install, so it is not one of the twelve above — and the
     // route exists either way, because a route that came and went would be a
     // back stack that could not be restored
-    // (`docs/physics-and-rendering.md`, "Debug tooling").
+    // (`docs/physics-and-rendering.adoc`, "Debug tooling").
     assertTrue(Destination.Developer.developerOnly)
     assertFalse(Destination.Developer in Destination.inTheMenu)
     assertTrue(Destination.Developer in Destination.inTheMenu(developerTools = true))
@@ -157,7 +157,7 @@ class DestinationTest {
   @Test
   fun `a screen about one of something climbs to the list of them, not to the menu`() {
     // The three that are not in the menu are not in it for this reason: they
-    // are about one roll, one import, one set (`docs/architecture.md`,
+    // are about one roll, one import, one set (`docs/architecture.adoc`,
     // "Navigation").
     assertEquals(Destination.SavedRolls, Destination.SavedRollEditor.up)
     assertEquals(Destination.SavedRolls, Destination.CollectionImport.up)

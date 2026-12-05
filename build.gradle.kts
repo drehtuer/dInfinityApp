@@ -50,13 +50,13 @@ val verifyModuleGraph = tasks.register("verifyModuleGraph") {
 
 /**
  * `.claude/CLAUDE.md` requires every document in `docs/` to be linked from the
- * table in `README.md`. That rule is easier to enforce than to remember.
+ * table in `README.adoc`. That rule is easier to enforce than to remember.
  */
 val verifyDocsIndex = tasks.register("verifyDocsIndex") {
   group = "verification"
-  description = "Checks that README.md links every document in docs/, plus SECURITY.md and LICENSE."
+  description = "Checks that README.adoc links every document in docs/, plus SECURITY.md and LICENSE."
 
-  val readme = layout.projectDirectory.file("README.md").asFile
+  val readme = layout.projectDirectory.file("README.adoc").asFile
   val docsDir = layout.projectDirectory.dir("docs").asFile
 
   inputs.file(readme)
@@ -65,20 +65,22 @@ val verifyDocsIndex = tasks.register("verifyDocsIndex") {
 
   doLast {
     val text = readme.readText()
+    // An AsciiDoc link names its target right before the `[` of its text:
+    // `xref:docs/tables.adoc[...]`, `link:SECURITY.md[...]`.
     val unlinked = docsDir.listFiles()
       .orEmpty()
-      .filter { it.isFile && it.extension == "md" }
+      .filter { it.isFile && it.extension == "adoc" }
       .map { "docs/${it.name}" }
       .plus(listOf("SECURITY.md", "LICENSE"))
-      .filterNot { text.contains("($it)") }
+      .filterNot { text.contains(":$it[") }
       .sorted()
     if (unlinked.isNotEmpty()) {
       error(
-        "README.md does not link:\n" + unlinked.joinToString("\n") { "  - $it" } +
+        "README.adoc does not link:\n" + unlinked.joinToString("\n") { "  - $it" } +
           "\nAdd them to the Documentation table (see .claude/CLAUDE.md)."
       )
     }
-    logger.lifecycle("Documentation index: README.md links every document in docs/, SECURITY.md and LICENSE.")
+    logger.lifecycle("Documentation index: README.adoc links every document in docs/, SECURITY.md and LICENSE.")
   }
 }
 
@@ -143,22 +145,17 @@ val verifySourcesTracked = tasks.register("verifySourcesTracked") {
 }
 
 /**
- * A relative link that points at nothing is a broken document, and the ones
- * that break are exactly the ones nobody clicks: a renamed file, a moved
- * heading, a `docs/` link written from the wrong directory. All three happened
- * while the design links were being repointed away from claude.ai.
- *
- * Only relative links are checked. External URLs need the network and would
- * turn an offline build into a failing one.
- */
-/**
  * Runs markdown lint, the same one CI runs, against the same
  * `.markdownlint-cli2.jsonc`.
  *
- * It is here because it used to be only on CI: there was no node in the
- * devcontainer, so `./gradlew check` said nothing at all about the documents
- * and a pull request could be green locally and fail on CI over a blank line.
- * Three did.
+ * The documentation is AsciiDoc (`asciidocLint`), but three files have to stay
+ * Markdown because something other than a reader opens them by name:
+ * `SECURITY.md` (GitHub's security policy), `.claude/CLAUDE.md` (Claude Code's
+ * instructions) and `examples/README.md` (part of a dice set, whose format
+ * admits `.md` and not `.adoc`). They are still linted.
+ *
+ * It is here because it used to be only on CI, and a pull request could be
+ * green locally and fail on CI over a blank line. Three did.
  *
  * **It is skipped, loudly, when there is no `markdownlint-cli2` on PATH**
  * rather than failing. Not everything that builds this project is the
@@ -169,7 +166,7 @@ val verifySourcesTracked = tasks.register("verifySourcesTracked") {
  */
 val markdownLint = tasks.register("markdownLint") {
   group = "verification"
-  description = "Lints every Markdown document, as CI does."
+  description = "Lints the Markdown files that are not documentation pages, as CI does."
 
   val rootDir = layout.projectDirectory.asFile
   val path = providers.environmentVariable("PATH").orElse("")
@@ -206,28 +203,101 @@ val markdownLint = tasks.register("markdownLint") {
   }
 }
 
-val verifyDocsLinks = tasks.register("verifyDocsLinks") {
+/**
+ * Parses every AsciiDoc document the way CI does, with Asciidoctor.js — the
+ * same Asciidoctor the documentation site is rendered with, from
+ * `package-lock.json` — and fails on a warning: a heading out of sequence, an
+ * unterminated block, a duplicate anchor. A warning that does not fail is a
+ * warning nobody reads, and GitHub renders a broken document without a word.
+ *
+ * Skipped, loudly, until `npm ci` has put Asciidoctor in `node_modules`, for
+ * the same reason `markdownLint` is skipped without its linter: CI runs the
+ * check regardless.
+ */
+val asciidocLint = tasks.register("asciidocLint") {
   group = "verification"
-  description = "Checks that every relative Markdown link points at something that exists."
+  description = "Parses every AsciiDoc document and fails on a warning, as CI does."
 
   val rootDir = layout.projectDirectory.asFile
   outputs.upToDateWhen { false }
 
   doLast {
-    val ignored = setOf("build", ".git", ".gradle", "node_modules")
-    val markdown = rootDir.walkTopDown()
-      .onEnter { it == rootDir || (it.name !in ignored && !it.name.startsWith(".")) }
-      .filter { it.isFile && it.extension == "md" }
-      .toList()
+    // A local function: one at the top of the script would drag the script
+    // object into the task, which the configuration cache cannot store.
+    fun documentationFiles(extension: String): List<File> {
+      val ignored = setOf("build", ".git", ".gradle", "node_modules")
+      return rootDir.walkTopDown()
+        .onEnter { it == rootDir || (it.name !in ignored && !it.name.startsWith(".")) }
+        .filter { it.isFile && it.extension == extension }
+        .toList()
+    }
+    val asciidoctor = rootDir.resolve("node_modules/.bin/asciidoctor")
+    if (!asciidoctor.canExecute()) {
+      logger.warn(
+        "asciidocLint: no Asciidoctor in node_modules, so the documents are unchecked here. " +
+          "Run `npm ci`; CI checks them regardless.",
+      )
+      return@doLast
+    }
+    val documents = documentationFiles("adoc").map { it.relativeTo(rootDir).path }.sorted()
+    val process =
+      ProcessBuilder(
+        listOf(asciidoctor.absolutePath, "--failure-level=WARN", "--out-file", "/dev/null") + documents,
+      ).directory(rootDir)
+        .redirectErrorStream(true)
+        .start()
+    val said = process.inputStream.bufferedReader().readText()
+    if (process.waitFor() != 0) {
+      logger.lifecycle(said)
+      throw GradleException("AsciiDoc lint found problems; the lines above say which")
+    }
+    logger.lifecycle("AsciiDoc: ${documents.size} documents, clean.")
+  }
+}
 
-    // [text](target) — skipping images is not wanted; a missing image is a
-    // broken document too. Anchors, absolute URLs and mailto: are not ours.
-    val link = Regex("""\[[^]]*]\(([^)\s]+)(?:\s+"[^"]*")?\)""")
-    val problems = markdown.flatMap { file ->
-      link.findAll(file.readText())
-        .map { it.groupValues[1] }
-        .filterNot { it.startsWith("http://") || it.startsWith("https://") }
-        .filterNot { it.startsWith("#") || it.startsWith("mailto:") }
+/**
+ * A relative link that points at nothing is a broken document, and the ones
+ * that break are exactly the ones nobody clicks: a renamed file, a moved
+ * heading, a `docs/` link written from the wrong directory. All three happened
+ * while the design links were being repointed away from claude.ai.
+ *
+ * Only relative links are checked. External URLs need the network and would
+ * turn an offline build into a failing one. Anchors are checked where the
+ * site is built (`tools/build-docs.sh`), which is the one place the ids exist.
+ */
+val verifyDocsLinks = tasks.register("verifyDocsLinks") {
+  group = "verification"
+  description = "Checks that every relative link in the documentation points at something that exists."
+
+  val rootDir = layout.projectDirectory.asFile
+  outputs.upToDateWhen { false }
+
+  doLast {
+    // A local function: one at the top of the script would drag the script
+    // object into the task, which the configuration cache cannot store.
+    fun documentationFiles(extension: String): List<File> {
+      val ignored = setOf("build", ".git", ".gradle", "node_modules")
+      return rootDir.walkTopDown()
+        .onEnter { it == rootDir || (it.name !in ignored && !it.name.startsWith(".")) }
+        .filter { it.isFile && it.extension == extension }
+        .toList()
+    }
+
+    // AsciiDoc: `xref:`, `link:`, `image:`, `image::` and `include::` name
+    // their target right before the `[`; `<<file.adoc#id,text>>` is the other
+    // spelling of an xref. Markdown: [text](target), images included — a
+    // missing image is a broken document too.
+    val asciidoc = Regex("""\b(?:xref|link|image|include)::?([^\s\[\]]+)\[|<<([^>,#\s]+\.adoc)""")
+    val markdown = Regex("""\[[^]]*]\(([^)\s]+)(?:\s+"[^"]*")?\)""")
+    val documents = documentationFiles("adoc") + documentationFiles("md")
+    // Absolute URLs, anchors, mailto: and attribute references are not ours.
+    val notOurs = Regex("""^(?:[a-z][a-z0-9+.-]*:|#|\{)""")
+
+    val problems = documents.flatMap { file ->
+      val pattern = if (file.extension == "adoc") asciidoc else markdown
+      pattern.findAll(file.readText())
+        .map { match -> match.groupValues.drop(1).first { it.isNotEmpty() } }
+        .filterNot { notOurs.containsMatchIn(it) }
         .map { it.substringBefore('#') }
         .filter { it.isNotEmpty() }
         .filterNot { file.parentFile.resolve(it).exists() }
@@ -239,7 +309,7 @@ val verifyDocsLinks = tasks.register("verifyDocsLinks") {
         "Broken relative links:\n" + problems.sorted().joinToString("\n") { "  - $it" }
       )
     }
-    logger.lifecycle("Documentation links: ${markdown.size} files, every relative link resolves.")
+    logger.lifecycle("Documentation links: ${documents.size} files, every relative link resolves.")
   }
 }
 
@@ -383,7 +453,15 @@ subprojects {
 }
 
 tasks.named("check") {
-  dependsOn(verifyModuleGraph, verifyDocsIndex, verifyDocsLinks, markdownLint, verifySourcesTracked, verifyCoverage)
+  dependsOn(
+    verifyModuleGraph,
+    verifyDocsIndex,
+    verifyDocsLinks,
+    markdownLint,
+    asciidocLint,
+    verifySourcesTracked,
+    verifyCoverage,
+  )
   // build-logic is a separate, included build: nothing here reaches its tasks
   // unless it is asked for by name, so its linter and its own unit tests would
   // never run. `verifyTextIsAResource`'s scan lives there, and a check nobody

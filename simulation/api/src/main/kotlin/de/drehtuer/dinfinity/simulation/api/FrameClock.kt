@@ -2,14 +2,14 @@ package de.drehtuer.dinfinity.simulation.api
 
 /**
  * Turns the time a frame actually took into whole simulation steps
- * (`docs/physics-and-rendering.md`, "The simulation clock").
+ * (`docs/physics-and-rendering.adoc`, "The simulation clock").
  *
  * The physics runs at a fixed [SettleRule.TIMESTEP_SECONDS] and a display does
  * not run at anything in particular — 60 Hz, 120 Hz, whatever the panel and
  * the thermal state between them decide this second. Stepping the world by the
  * frame time would make the roll depend on the phone's mood, and a roll that
  * depends on the phone's mood is not the same roll twice
- * (`docs/architecture.md`, goal 1).
+ * (`docs/architecture.adoc`, goal 1).
  *
  * So the frame time is never handed to the solver. It is accumulated here, cut
  * into whole steps of the one size there is, and the remainder is carried to
@@ -22,7 +22,7 @@ package de.drehtuer.dinfinity.simulation.api
  * taken, never how big they are or in what order, so a roll stepped from a
  * clock and the same roll run flat out on a background thread take the same
  * steps and come to the same faces. That is what makes power-saving mode the
- * same roll rather than a second implementation (`docs/physics-and-rendering.md`,
+ * same roll rather than a second implementation (`docs/physics-and-rendering.adoc`,
  * "Power-saving mode").
  *
  * @param maxStepsPerFrame the catch-up limit; see [MAX_STEPS_PER_FRAME].
@@ -54,7 +54,7 @@ class FrameClock(
    * comes to the same faces, it simply gets there later in wall-clock terms.
    * What this counts is therefore not a correctness problem but a *smoothness*
    * one, and Step 5.7 is where a number here stops being acceptable
-   * (`docs/TODO.md`).
+   * (`docs/TODO.adoc`).
    */
   var droppedSteps: Int = 0
     private set
@@ -93,7 +93,7 @@ class FrameClock(
   companion object {
     /**
      * The most steps one frame may take — the published figure
-     * (`docs/physics-and-rendering.md`, "Timestep and determinism").
+     * (`docs/physics-and-rendering.adoc`, "Timestep and determinism").
      *
      * A limit is needed because the alternative is unbounded: the app comes
      * back from the background, or the first frame after a roll starts arrives

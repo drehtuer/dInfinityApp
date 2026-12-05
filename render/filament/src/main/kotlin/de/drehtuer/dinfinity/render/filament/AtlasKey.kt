@@ -5,7 +5,7 @@ import de.drehtuer.dinfinity.core.model.DieShape
 import de.drehtuer.dinfinity.core.model.ShapeAtlas
 
 /**
- * How a surface names the artwork it wants (`docs/dice-sets.md`, "Textures").
+ * How a surface names the artwork it wants (`docs/dice-sets.adoc`, "Textures").
  *
  * A die's `texture` is relative to *its own package's folder* — two sets may
  * both ship `textures/d20.png` and they are two different pictures — so the
@@ -13,7 +13,7 @@ import de.drehtuer.dinfinity.core.model.ShapeAtlas
  * and it is a plain string because the seam it crosses is
  * `(String) -> Texture?`: what a die wants is decided on this side of [Stage],
  * and finding the folder and decoding the file happens on the other, in `:app`
- * over `dicesets/install` (`docs/architecture.md`, decision 40).
+ * over `dicesets/install` (`docs/architecture.adoc`, decision 40).
  *
  * The separator is `::` rather than `/`. A set id is a slug and cannot contain
  * one (`DiceSet.IdPattern`), so a key can always be taken apart again — and,
@@ -23,7 +23,7 @@ import de.drehtuer.dinfinity.core.model.ShapeAtlas
  * A table look's pictures are keyed the same way: their package is the one
  * the validator read the look out of (`TableLook.packageId`), so the bundled
  * felt is `builtin::tables/felt-albedo.webp` and a table can only ever name its
- * own package's files (`docs/tables.md`, "Textures").
+ * own package's files (`docs/tables.adoc`, "Textures").
  */
 object AtlasKey {
   /** What separates the package from the path inside it. */
@@ -59,7 +59,7 @@ object AtlasKey {
  * made per throw and dropped is a leak the JVM cannot see, so each is made
  * once, held against its key, and destroyed in [close] by whoever owns this —
  * which is [FilamentEngine], because artwork belongs to a *package* and
- * outlives any one surface or visit (`docs/architecture.md`, decision 50).
+ * outlives any one surface or visit (`docs/architecture.adoc`, decision 50).
  *
  * **A miss is remembered too.** A die naming an atlas that will not decode is
  * a die that prints its labels, and asking the disk about it again on every

@@ -6,7 +6,7 @@ import org.junit.Test
 
 /**
  * How fast the list scrolls under a row held near its edge, without a finger
- * (`docs/dice-notation.md`, "Saved rolls").
+ * (`docs/dice-notation.adoc`, "Saved rolls").
  */
 class SavedEdgeScrollTest {
   private fun speed(

@@ -2,7 +2,7 @@ package de.drehtuer.dinfinity.core.model
 
 /**
  * A named formula with an icon, rolled with one tap
- * (`docs/dice-notation.md`, "Saved rolls").
+ * (`docs/dice-notation.adoc`, "Saved rolls").
  *
  * The formula is stored as text and re-validated every time it is displayed,
  * because the dice set it names might have been uninstalled since. A saved
@@ -17,9 +17,9 @@ package de.drehtuer.dinfinity.core.model
  * @param sortOrder where the player dragged it in its group's list, low
  *   first. It is the only thing that orders the list: there is no pinning, no
  *   favourites and no recency, because a list that reorders itself between two
- *   fights is a list nobody can point at (`docs/dice-notation.md`).
+ *   fights is a list nobody can point at (`docs/dice-notation.adoc`).
  * @param tablePin the table this roll is always thrown on, or `null` to follow
- *   the group's pin and then the app default (`docs/tables.md`).
+ *   the group's pin and then the app default (`docs/tables.adoc`).
  * @param useCount how often it has been rolled. It feeds the per-roll
  *   statistics and nothing else — ordering is [sortOrder]'s alone.
  */
@@ -45,12 +45,12 @@ data class SavedRoll(
  * campaign actually looks like.
  *
  * The active group also sets the default statistics session
- * (`docs/statistics.md`).
+ * (`docs/statistics.adoc`).
  *
  * @param parentId the group above this one, or `null` for a top-level group.
  *   A group whose parent has a parent is invalid and is refused at import.
  * @param tablePin the table every roll in this group is thrown on, unless the
- *   roll pins its own (`docs/tables.md`).
+ *   roll pins its own (`docs/tables.adoc`).
  */
 data class SavedRollGroup(
   val id: String,
@@ -83,7 +83,7 @@ data class TablePin(
 
 /**
  * Which saved roll a throw came from, and the table it lands on
- * (`docs/statistics.md`, per saved roll and per group; `docs/tables.md`).
+ * (`docs/statistics.adoc`, per saved roll and per group; `docs/tables.adoc`).
  *
  * The group is carried beside the roll rather than looked up later, because
  * which group a roll belongs to is a fact about the roll and not about which
@@ -105,7 +105,7 @@ data class SavedRollSource(
 
 /**
  * The table a throw of [roll] lands on, most specific pin first
- * (`docs/tables.md`, "Selecting a table").
+ * (`docs/tables.adoc`, "Selecting a table").
  *
  * The roll's own pin, then the pin of the group it lives in, then `null` for
  * the app default. Written once, here, rather than at each of the two places a

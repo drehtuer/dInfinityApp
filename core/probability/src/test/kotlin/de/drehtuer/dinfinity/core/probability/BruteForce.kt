@@ -11,7 +11,7 @@ import de.drehtuer.dinfinity.core.notation.ThrowOutcome
 /**
  * The distribution of a formula, obtained by rolling it every possible way.
  *
- * This is the golden reference `docs/probability.md` asks for, and it is
+ * This is the golden reference `docs/probability.adoc` asks for, and it is
  * deliberately built out of [RollEvaluator] rather than out of a second piece
  * of probability theory. A second derivation could agree with the first and
  * both be wrong about what the app actually does; this cannot. It walks every

@@ -8,7 +8,7 @@ import kotlin.math.sin
  *
  * The square is a cell of a die's texture atlas, so it runs `0..1` on both
  * axes with `(0, 0)` at the **top left** — image coordinates, the same way
- * `TextureCoordinate` counts (`docs/dice-sets.md`, "Shape catalogue"). Font
+ * `TextureCoordinate` counts (`docs/dice-sets.adoc`, "Shape catalogue"). Font
  * space has y up; [Typesetter] is where the two meet, so that nothing further
  * down has to remember which way round it is.
  *
@@ -72,10 +72,10 @@ object Typesetter {
    * The mark on a number that could be read as another number on the same die.
    *
    * A trailing full stop rather than the bar underneath this used to draw
-   * (`docs/dice-sets.md`, "Labels"): a bar is a second horizontal in a system
+   * (`docs/dice-sets.adoc`, "Labels"): a bar is a second horizontal in a system
    * whose dice already have edges, and a dot is the one mark that cannot be
    * confused with the die. It is in the built-in font like any other character
-   * (`docs/assets/README.md`), so nothing here draws a shape of its own.
+   * (`docs/assets/README.adoc`), so nothing here draws a shape of its own.
    */
   const val MARK: String = "."
 

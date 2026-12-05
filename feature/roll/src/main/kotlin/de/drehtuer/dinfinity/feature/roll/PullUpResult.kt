@@ -22,7 +22,7 @@ import de.drehtuer.dinfinity.ui.common.Rule
 /**
  * What the dice came to, as a sheet that comes up from the bottom edge and can
  * be pushed back down (`design/dInfinity.dc.html`, options 1e–1g;
- * `docs/physics-and-rendering.md`, "What is drawn over the table").
+ * `docs/physics-and-rendering.adoc`, "What is drawn over the table").
  *
  * It used to be a plate in the column of controls: a band across the middle of
  * the tray that nothing could move, so a die that landed under it stayed under

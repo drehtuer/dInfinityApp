@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Make the built-in tables' textures from their CC0 sources.
 
-docs/assets/README.md, "Table textures", says where each source comes from,
+docs/assets/README.adoc, "Table textures", says where each source comes from,
 under which licence, and why it is cut the way it is. This is the recipe, so
 that the files in the built-in package can be made again from the originals
 rather than trusted as they are.
@@ -19,7 +19,7 @@ pictures are written into the built-in package.
 
 What it prints at the end is each picture's size and each colour picture's
 linear mean. The tray scales a look's colour by one over that mean
-(`color_mode = "average"`, docs/tables.md, "Textures"), so a mean far from
+(`color_mode = "average"`, docs/tables.adoc, "Textures"), so a mean far from
 mid-grey is worth knowing about: under a sixteenth, the tray stops scaling.
 """
 

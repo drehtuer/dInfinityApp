@@ -1,7 +1,7 @@
 package de.drehtuer.dinfinity.simulation.api
 
 /**
- * When a die has stopped, and when a roll has (`docs/physics-and-rendering.md`,
+ * When a die has stopped, and when a roll has (`docs/physics-and-rendering.adoc`,
  * "Settling and reading the result").
  *
  * The thresholds are in simulated time, never wall time. That is what makes
@@ -37,7 +37,7 @@ object SettleRule {
    * headless harness throws thousands of rolls with no screen to walk away
    * from, and a roll that never settles there would hang the run rather than
    * fail it. Those give up at this and report that they did
-   * (`docs/build-setup.md`, "The physics harness").
+   * (`docs/build-setup.adoc`, "The physics harness").
    */
   const val HARD_CAP_SECONDS: Double = 12.0
 
@@ -61,7 +61,7 @@ object SettleRule {
    * The window opens at [WATCH_SPEED_MM_PER_SECOND], which is deliberately
    * well above the resting threshold: a bias applied here is of the order of
    * the energy the die still has, so it reads as the die finishing its tumble
-   * rather than as a kick (`docs/physics-and-rendering.md`, rung 2).
+   * rather than as a kick (`docs/physics-and-rendering.adoc`, rung 2).
    */
   fun isSettling(motion: DieMotion): Boolean = !isStill(motion) && motion.speedMmPerSecond < WATCH_SPEED_MM_PER_SECOND
 
@@ -113,7 +113,7 @@ class RestTracker(
    * How many steps the die at [index] has been still for — its rest timer.
    *
    * Read by the debug overlay, which draws the timer filling
-   * (`docs/physics-and-rendering.md`, "Debug tooling"). Reading it cannot
+   * (`docs/physics-and-rendering.adoc`, "Debug tooling"). Reading it cannot
    * change it, which is the whole of why the overlay is allowed to exist.
    */
   fun stillSteps(index: Int): Int = stillFor[index]

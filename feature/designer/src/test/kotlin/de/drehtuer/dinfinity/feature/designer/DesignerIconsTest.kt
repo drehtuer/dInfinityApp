@@ -28,7 +28,7 @@ import java.io.File
  *
  * The two glyphs that are **not** in the sprite are checked the other way
  * round — that they parse, and that nobody has quietly claimed the prototype
- * has them (`docs/design-handover.md`).
+ * has them (`docs/design-handover.adoc`).
  */
 @RunWith(RobolectricTestRunner::class)
 // A real bitmap to draw into, for the reason `FaceInkTest` asks for one: the

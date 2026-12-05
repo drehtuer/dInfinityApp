@@ -23,7 +23,7 @@ import org.robolectric.RobolectricTestRunner
  * Two things are worth holding. It prints the words it was given — **not an
  * uppercased copy of them**, because uppercasing in Kotlin is what would
  * change what a screen reader says, and that decision is the designer's
- * (`docs/TODO.md`, Open questions). And it follows the accent the player
+ * (`docs/TODO.adoc`, Open questions). And it follows the accent the player
  * chose, rather than the design system's own red, which a hard-coded colour
  * would not.
  */
@@ -50,7 +50,7 @@ class SectionKickerTest {
     // Two of them are: `COUNTING` is the label of a readout and is the ink at
     // 65 %, and the roll screen's two asking plates want the accent's 700 step
     // because a 10 dp line is small text
-    // (`docs/physics-and-rendering.md`, "What is drawn over the table").
+    // (`docs/physics-and-rendering.adoc`, "What is drawn over the table").
     compose.setContent {
       SectionKicker("Counting", color = Ink.muted, modifier = Modifier.testTag("kicker:muted"))
       SectionKicker("Could not settle", color = Ink.accentDeep, modifier = Modifier.testTag("kicker:deep"))

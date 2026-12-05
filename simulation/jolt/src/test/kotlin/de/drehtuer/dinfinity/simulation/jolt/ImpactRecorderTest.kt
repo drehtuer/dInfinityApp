@@ -20,7 +20,7 @@ import kotlin.math.PI
 
 /**
  * What a roll reports about where the dice hit something, tested where it is
- * decided (`docs/physics-and-rendering.md`, "Impacts").
+ * decided (`docs/physics-and-rendering.adoc`, "Impacts").
  *
  * The claim worth asserting rather than believing is the last one in the file:
  * **listening changes nothing.** An impact is a reading of a step that has

@@ -33,7 +33,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The four plates that sit across the bottom of the tray
- * (`docs/physics-and-rendering.md`, "What is drawn over the table").
+ * (`docs/physics-and-rendering.adoc`, "What is drawn over the table").
  *
  * What is worth asserting is that each of them says the thing it exists to
  * say, and that the one button left on any of them reaches the presenter: a
@@ -61,7 +61,7 @@ class TrayPlatesTest {
   fun `a chain that is still open marks the top of the range`() {
     // The ceiling is what the throw can reach *without* earning another die,
     // so a `+` is the honest way to say it is not the end of it
-    // (`RollRange.more`, `docs/dice-notation.md`).
+    // (`RollRange.more`, `docs/dice-notation.adoc`).
     compose.setContent { CountingPlate(progress(read = 3, of = 8, lowest = 12, highest = 48, more = true)) }
 
     compose.onNodeWithTag(RollTestTags.COUNTING_MORE, useUnmergedTree = true).assertExists()
@@ -77,7 +77,7 @@ class TrayPlatesTest {
   @Test
   fun `the counting plate is one sentence to a screen reader, not four figures`() {
     // A row of numbers an eye takes in at a glance is four disconnected
-    // fragments read aloud (`docs/architecture.md`, "Accessibility").
+    // fragments read aloud (`docs/architecture.adoc`, "Accessibility").
     compose.setContent { CountingPlate(progress(read = 14, of = 20, lowest = 34, highest = 68)) }
 
     compose.onNodeWithTag(RollTestTags.COUNTING).assertContentDescriptionEquals("14 of 20 dice read · 34 to 68")
@@ -155,8 +155,8 @@ class TrayPlatesTest {
   fun `an earned throw is asked for and has no button to press`() {
     // An exploding six earns another throw; the app does not make it, and
     // there is nothing here to press that would
-    // (`docs/dice-notation.md`, "Evaluation";
-    // `docs/physics-and-rendering.md`, "Starting a roll").
+    // (`docs/dice-notation.adoc`, "Evaluation";
+    // `docs/physics-and-rendering.adoc`, "Starting a roll").
     compose.setContent { EarnedPlate(waiting = 3) }
 
     compose.onNodeWithTag(RollTestTags.SHAKE_AGAIN).assertIsDisplayed()
@@ -229,7 +229,7 @@ class TrayPlatesTest {
   fun `a roll that could not settle names the dice and offers the one way out that is not a shake`() {
     // `Throw those 3 again` is gone with every other throw button: the dice
     // go back in the air with a shake. Cancelling is not throwing, so it
-    // stays (`docs/physics-and-rendering.md`, "Starting a roll").
+    // stays (`docs/physics-and-rendering.adoc`, "Starting a roll").
     var cancelled = 0
     compose.setContent { StalledPlate(unsettled = 3, read = 17, onCancel = { cancelled++ }) }
 
@@ -270,7 +270,7 @@ class TrayPlatesTest {
   @Test
   fun `a formula with no average keeps its range`() {
     // `OutcomeGraph` declines past a point; the ends do not
-    // (`docs/probability.md`, limits).
+    // (`docs/probability.adoc`, limits).
     compose.setContent {
       ReadyPlate(expected = Expectation(range = RollRange(lowest = 30, highest = 3_000), mean = null))
     }

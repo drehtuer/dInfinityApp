@@ -73,7 +73,7 @@ private fun typography(): Typography {
   // at Material's sizes and weights rather than this scale. The card title's
   // 17 sp at 800 was then being faked with an `ExtraBold` override at each call
   // site, which is the symptom of a missing slot rather than a style
-  // (`docs/design-handover.md`).
+  // (`docs/design-handover.adoc`).
   //
   // The scale has seven steps and Material has fifteen slots, so the extra
   // eight are the nearest step rather than new sizes: a design system with one
@@ -220,7 +220,7 @@ fun DInfinityTheme(
   // `onSurfaceVariant` for its secondary copy, or `error` for a delete, was
   // getting those — in a system whose whole point is one red on grey. Found by
   // going through the screens against the prototype
-  // (`docs/design-handover.md`).
+  // (`docs/design-handover.adoc`).
   val scheme =
     (if (darkTheme) darkColorScheme() else lightColorScheme())
       .copy(

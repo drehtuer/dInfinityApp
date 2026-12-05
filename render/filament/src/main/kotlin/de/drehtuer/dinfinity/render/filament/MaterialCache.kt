@@ -8,7 +8,7 @@ import java.security.MessageDigest
 /**
  * Compiled dice materials kept on disk between launches.
  *
- * Compiling the material on the device (`docs/architecture.md`, decision 46)
+ * Compiling the material on the device (`docs/architecture.adoc`, decision 46)
  * took the Pixel 10a about eight seconds of a black tray on *every* cold start:
  * nine-tenths of the CPU in those seconds was `libfilamat`. The packet it
  * produces depends only on the material source and the builder settings that

@@ -120,7 +120,7 @@ fun SettingsScreen(
  *
  * On or off and nothing else — no "automatic", no battery threshold. A roll
  * that silently stopped rendering because the battery dipped would be a
- * surprise in the middle of a game (`docs/architecture.md`, decision 16).
+ * surprise in the middle of a game (`docs/architecture.adoc`, decision 16).
  */
 @Composable
 private fun PowerSection(

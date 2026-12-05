@@ -44,7 +44,7 @@ interface Speaker : AutoCloseable {
 }
 
 /**
- * Plays a roll's impacts (`docs/physics-and-rendering.md`, "Haptics and
+ * Plays a roll's impacts (`docs/physics-and-rendering.adoc`, "Haptics and
  * sound").
  *
  * **One player, and the clock is a parameter.** A watched tray hands over each
@@ -52,7 +52,7 @@ interface Speaker : AutoCloseable {
  * over the whole finished throw with about a second. Both arrive here, both go
  * through [ImpactTrack], and there is no second implementation to keep in step
  * with the first — which is the same argument `LiveRoll` makes about the two
- * modes one level down (`docs/architecture.md`, decision 48).
+ * modes one level down (`docs/architecture.adoc`, decision 48).
  *
  * Every decision in it is plain Kotlin and every effect is behind [Buzzer] or
  * [Speaker], so it is tested on a JVM with a fake of each and a scheduler that
@@ -61,7 +61,7 @@ interface Speaker : AutoCloseable {
  * @param haptics whether the phone ticks. Read when the roll screen opens and
  *   not watched, like power saving and the shake: a roll that started buzzing
  *   half way through is not a setting taking effect
- *   (`docs/architecture.md`, decision 16).
+ *   (`docs/architecture.adoc`, decision 16).
  * @param sound whether there is a noise, on the same terms.
  * @param later how a cue is held until its moment. The default plays everything
  *   at once, which is right for a watched tray — every cue it is given is
@@ -118,7 +118,7 @@ class ImpactFeedback(
    * Dice hitting each other sound like dice rather than like the table they
    * are on, whatever the table is made of — so they take the plastic preset,
    * which is what a set of acrylic dice is. The table decides everything else,
-   * which is what a `sound` preset means (`docs/tables.md`).
+   * which is what a `sound` preset means (`docs/tables.adoc`).
    */
   private fun soundOf(impact: Impact): TableSound = if (impact.struck == Struck.Die) TableSound.Plastic else table
 }

@@ -3,7 +3,7 @@ package de.drehtuer.dinfinity.core.model
 /**
  * The proportions of [DieShape.ElongatedSquareBipyramid], the long d4: a
  * square prism lying on one of its four long faces, with a short pyramid on
- * each end (`docs/dice-sets.md`, "The d4"; `docs/architecture.md`, decision
+ * each end (`docs/dice-sets.adoc`, "The d4"; `docs/architecture.adoc`, decision
  * 109).
  *
  * Like the coin's, these are decisions rather than a name, and three places

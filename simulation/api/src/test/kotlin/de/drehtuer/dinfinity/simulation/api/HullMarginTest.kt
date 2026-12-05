@@ -8,7 +8,7 @@ import kotlin.test.assertEquals
  * The radius the solver rounds a die by, which the renderer draws it with.
  *
  * Pinned because it moves every roll: a different radius is a different die
- * under every golden and every fairness figure (`docs/physics-and-rendering.md`,
+ * under every golden and every fairness figure (`docs/physics-and-rendering.adoc`,
  * "Dice bodies").
  */
 class HullMarginTest {

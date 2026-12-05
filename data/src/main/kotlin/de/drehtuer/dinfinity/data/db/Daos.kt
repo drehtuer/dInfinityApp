@@ -7,13 +7,13 @@ import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 /**
- * Past rolls, to read (`docs/statistics.md`, "History").
+ * Past rolls, to read (`docs/statistics.adoc`, "History").
  *
  * Reading and changing are two interfaces over one table, split when this one
  * reached detekt's function ceiling. The line is not arbitrary: it is the same
  * one the repositories above already draw, where `HistoryRepository` reads and
  * `StatisticsRepository` writes. Raising the threshold would have hidden that
- * the split was overdue (`docs/TODO.md`, 4.3 says the same about
+ * the split was overdue (`docs/TODO.adoc`, 4.3 says the same about
  * `SavedRollRepository`).
  */
 @Dao
@@ -80,7 +80,7 @@ interface RollHistoryWritingDao {
   /**
    * The roll at [id], finished again: a die of it was picked up by hand and
    * thrown again, so it has a new total and a breakdown with the old face
-   * struck through in it (`docs/statistics.md`, "A die thrown again by hand").
+   * struck through in it (`docs/statistics.adoc`, "A die thrown again by hand").
    *
    * The one change a row ever takes to what it says about the roll. It is
    * still one roll — one row, one total — and nothing else about it moves:
@@ -102,7 +102,7 @@ interface RollHistoryWritingDao {
    *
    * Only the history is pruned; the aggregates are never touched, so a
    * campaign's natural-20 count survives the rolls that produced it
-   * (`docs/statistics.md`).
+   * (`docs/statistics.adoc`).
    */
   @Query(
     "DELETE FROM roll_history WHERE id NOT IN " +
@@ -189,7 +189,7 @@ interface DieStatsDao {
     dieId: String,
   ): Flow<List<DieStatsRow>>
 
-  /** The same die, cut to the one session (`docs/statistics.md`, per session). */
+  /** The same die, cut to the one session (`docs/statistics.adoc`, per session). */
   @Query(
     "SELECT * FROM die_stats WHERE set_id = :setId AND die_id = :dieId " +
       "AND session_id = :sessionId ORDER BY face_value",
@@ -278,7 +278,7 @@ data class FaceTotal(
   val total: Long,
 )
 
-/** Running totals and streaks (`docs/statistics.md`, per die). */
+/** Running totals and streaks (`docs/statistics.adoc`, per die). */
 @Dao
 interface DieSummaryDao {
   @Upsert
@@ -303,7 +303,7 @@ interface DieSummaryDao {
   suspend fun deleteAll(): Int
 }
 
-/** Groups of saved rolls (`docs/dice-notation.md`, "Saved rolls"). */
+/** Groups of saved rolls (`docs/dice-notation.adoc`, "Saved rolls"). */
 @Dao
 interface SavedRollGroupDao {
   /**
@@ -344,7 +344,7 @@ interface SavedRollGroupDao {
    *
    * Asked before a group is given a parent of its own: a group with children
    * that moved inside another would be three levels deep, which is the one
-   * shape `docs/dice-notation.md` says does not exist.
+   * shape `docs/dice-notation.adoc` says does not exist.
    */
   @Query("SELECT COUNT(*) FROM saved_roll_group WHERE parent_id = :id")
   suspend fun countChildren(id: String): Int
@@ -366,7 +366,7 @@ interface SavedRollGroupDao {
   suspend fun delete(id: String)
 }
 
-/** Saved rolls (`docs/dice-notation.md`, "Saved rolls"). */
+/** Saved rolls (`docs/dice-notation.adoc`, "Saved rolls"). */
 @Dao
 interface SavedRollDao {
   /**
@@ -375,7 +375,7 @@ interface SavedRollDao {
    * The ordering is in SQL rather than in Kotlin because it is what the list
    * *is*. Nothing about use or recency comes into it: a list that reorders
    * itself between two fights is a list nobody can point at
-   * (`docs/dice-notation.md`, "Saved rolls"). `name` only settles two rolls
+   * (`docs/dice-notation.adoc`, "Saved rolls"). `name` only settles two rolls
    * that somehow share a place, which an import or a restore can produce.
    */
   @Query(
@@ -430,7 +430,7 @@ interface SavedRollDao {
   )
 }
 
-/** Sessions, the buckets statistics are filtered by (`docs/statistics.md`). */
+/** Sessions, the buckets statistics are filtered by (`docs/statistics.adoc`). */
 @Dao
 interface SessionDao {
   /** Every session, newest first. A session is not renamed to the top. */
@@ -469,7 +469,7 @@ interface SessionDao {
    *
    * The natural-max count reads the stored breakdown rather than joining
    * anything, because a breakdown means what it meant then — the set that
-   * threw it may be long uninstalled (`docs/statistics.md`, "Storage").
+   * threw it may be long uninstalled (`docs/statistics.adoc`, "Storage").
    */
   @Query(
     """
@@ -490,7 +490,7 @@ data class SessionTally(
 )
 
 /**
- * The installed-set registry (`docs/dice-sets.md`, design `5a`).
+ * The installed-set registry (`docs/dice-sets.adoc`, design `5a`).
  *
  * Small on purpose. Everything about what a package *is* comes from the folder
  * it lives in; this is only what the player has said about it.

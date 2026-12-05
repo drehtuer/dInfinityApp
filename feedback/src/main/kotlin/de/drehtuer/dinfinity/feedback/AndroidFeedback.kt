@@ -10,7 +10,7 @@ import android.os.HandlerThread
  *
  * The one place the three Android things in this module are named together, so
  * that everything above it takes an `Impacts` and nothing above it knows there
- * is a vibrator involved (`docs/architecture.md`, decision 40).
+ * is a vibrator involved (`docs/architecture.adoc`, decision 40).
  *
  * The thread is the interesting part. In normal mode every cue is due now and
  * it does nothing but move the work off the roll thread — which matters, because
@@ -18,7 +18,7 @@ import android.os.HandlerThread
  * `AudioTrack.play` is not free. In power-saving mode it is what "played back
  * over about a second" is made of: the roll finished in eighty milliseconds and
  * the cues are posted forward across the second after it
- * (`docs/physics-and-rendering.md`, "Power-saving mode").
+ * (`docs/physics-and-rendering.adoc`, "Power-saving mode").
  */
 object AndroidFeedback {
   /** The thread cues wait on. Named so it is obvious in a trace. */

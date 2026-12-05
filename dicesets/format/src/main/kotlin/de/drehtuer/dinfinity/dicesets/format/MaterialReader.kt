@@ -7,7 +7,7 @@ import org.tomlj.TomlTable
  * Reads the material and physics keys a `[defaults]` table or a `[[die]]`
  * entry may carry, clamping each into its range.
  *
- * Clamping with a warning rather than rejecting, because `docs/dice-sets.md`
+ * Clamping with a warning rather than rejecting, because `docs/dice-sets.adoc`
  * says so and because it is the kinder rule: a set with a slightly too bouncy
  * d20 still works, and the author is told. A value that is not a number at
  * all is a different matter — a `NaN` reaching the solver is not a bouncy die,
@@ -52,10 +52,10 @@ internal class MaterialReader(
       friction = bounded(table, "friction", where, DieMaterial.FrictionRange) ?: inherited.friction,
       // A share of `size_mm` rather than millimetres, so a die made bigger
       // keeps its look; it is the solver's convex radius, clamped and warned
-      // about like every other physics value (`docs/dice-sets.md`).
+      // about like every other physics value (`docs/dice-sets.adoc`).
       edgeRounding = bounded(table, "edge_rounding", where, DieMaterial.EdgeRoundingRange) ?: inherited.edgeRounding,
       // A per cent like `translucency`, and a look like it: nothing the
-      // solver reads (`docs/dice-sets.md`, `glow`).
+      // solver reads (`docs/dice-sets.adoc`, `glow`).
       glow = percentage(table, "glow", where) ?: inherited.glow,
       glowColorArgb = colour(table, "glow_color", where) ?: inherited.glowColorArgb,
     )
@@ -66,7 +66,7 @@ internal class MaterialReader(
    * `translucency` and `glow` are the material keys an author writes in per
    * cent rather than in the unit the renderer wants, because "18 % translucent"
    * is how anybody describes a die and "0.18" is how nobody does
-   * (`docs/dice-sets.md`). The clamping, the warning and the refusal of a
+   * (`docs/dice-sets.adoc`). The clamping, the warning and the refusal of a
    * value that is not a number are [bounded]'s, so the two cannot disagree
    * about what a bad number means.
    */

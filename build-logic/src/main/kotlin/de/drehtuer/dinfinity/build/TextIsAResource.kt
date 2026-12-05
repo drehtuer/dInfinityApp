@@ -7,7 +7,7 @@ package de.drehtuer.dinfinity.build
  * cannot help here: it reads layout XML, and this app has no layouts. Every
  * screen is Compose, so `Text("Roll")` is an ordinary function call that no
  * resource-aware check ever sees. That is what this stands in for
- * (`docs/architecture.md`, "Text a person reads").
+ * (`docs/architecture.adoc`, "Text a person reads").
  *
  * It is a heuristic over source text rather than a type-resolved analysis, so
  * it is deliberately narrow: it looks only at the handful of places that put

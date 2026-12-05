@@ -43,7 +43,7 @@ ktlint {
  * Android Lint's `HardcodedText` is enabled everywhere this project has an
  * `android` block, and it cannot see any of this: it reads layout XML, and
  * every screen here is Compose. So the rule is enforced by a check of its own
- * (`docs/architecture.md`, "Text a person reads").
+ * (`docs/architecture.adoc`, "Text a person reads").
  */
 val verifyTextIsAResource =
   tasks.register<VerifyTextIsAResourceTask>("verifyTextIsAResource") {
@@ -60,7 +60,7 @@ val verifyTextIsAResource =
  * JSX — where it cannot see any Kotlin. Every screen in this app had drifted
  * away from the zero corner radius the system states in as many words, and
  * nothing noticed until the prototype and the app were opened side by side
- * (`docs/design-handover.md`).
+ * (`docs/design-handover.adoc`).
  */
 val verifyDesignSystem =
   tasks.register<VerifyDesignSystemTask>("verifyDesignSystem") {

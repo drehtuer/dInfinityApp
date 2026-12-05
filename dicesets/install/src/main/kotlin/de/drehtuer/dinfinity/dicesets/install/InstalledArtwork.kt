@@ -8,7 +8,7 @@ import de.drehtuer.dinfinity.dicesets.format.ValidationCode
 
 /**
  * A die's artwork, fetched from the package it belongs to
- * (`docs/dice-sets.md`, "Textures").
+ * (`docs/dice-sets.adoc`, "Textures").
  *
  * The renderer knows a die has a texture and knows the texture's path is
  * relative to *its set's folder*; it does not know where that folder is, and
@@ -96,7 +96,7 @@ class InstalledArtwork(
    * under it: the face designer rebuilds "My dice" every time *Roll it* is
    * pressed, under the same id and the same path. Comparing this with what it
    * was when the picture was decoded is how the renderer knows to decode it
-   * again (`docs/dice-sets.md`, "Textures"). Nothing is read or validated
+   * again (`docs/dice-sets.adoc`, "Textures"). Nothing is read or validated
    * here, so it is cheap enough to ask for every die; the path still goes
    * through [ReferencedFile] and [PackageFiles] first, as [read]'s does.
    */

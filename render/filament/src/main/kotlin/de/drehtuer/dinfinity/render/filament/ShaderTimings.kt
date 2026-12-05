@@ -36,7 +36,7 @@ data class ShaderTimings(
 
   companion object {
     /**
-     * The Pixel 10a's figures (`docs/physics-and-rendering.md`, "Preparing the
+     * The Pixel 10a's figures (`docs/physics-and-rendering.adoc`, "Preparing the
      * dice"). The opaque and resin materials were measured there — about 2.4 s
      * and 2 s; the table one has not been timed alone and is assumed to cost
      * what resin does, which is the material it is closest to in size. The
@@ -85,7 +85,7 @@ data class ShaderTimings(
  * Android empties on every update ([MaterialCache]) — and an update is exactly
  * when the figure is wanted. This file belongs somewhere that survives one and
  * that a backup does not carry to a different phone, which is
- * `noBackupFilesDir` (`docs/architecture.md`, "Storage layout").
+ * `noBackupFilesDir` (`docs/architecture.adoc`, "Storage layout").
  *
  * Like the material cache, **nothing about the disk is allowed to matter**: a
  * file that is missing, unreadable or garbled reads as the defaults, and one

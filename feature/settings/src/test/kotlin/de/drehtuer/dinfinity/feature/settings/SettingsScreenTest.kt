@@ -128,7 +128,7 @@ class SettingsScreenTest {
   }
 
   /**
-   * Four across, not five (`docs/architecture.md`, "Settings").
+   * Four across, not five (`docs/architecture.adoc`, "Settings").
    *
    * Six swatches at the old size wrapped 5 + 1 and orphaned one; seven — the
    * six presets and the player's own — come out 4 + 3 on a four-column grid.
@@ -172,7 +172,7 @@ class SettingsScreenTest {
    * Light blue is 2.41:1 on paper and the theme deepens it before anything is
    * drawn in it, but a swatch that answers a tap with a different colour is a
    * control nobody can aim. The clamp is explained in the sentence above the
-   * grid instead (`docs/architecture.md`, "Settings").
+   * grid instead (`docs/architecture.adoc`, "Settings").
    */
   @Test
   fun `the hex is the colour that was chosen rather than the colour that is painted`() {
@@ -269,7 +269,7 @@ class SettingsScreenTest {
   @Test
   fun `there is no switch that turns shaking off, because a shake is the only way to roll`() {
     // A switch here would be a way to leave the app with no way to roll at all
-    // (`docs/architecture.md`, decision 66).
+    // (`docs/architecture.adoc`, decision 66).
     compose.setContent { SettingsScreen(settings = AppSettings(), onAccentSelected = {}) }
 
     compose.onNodeWithText("Shake").assertDoesNotExist()
@@ -345,7 +345,7 @@ class SettingsScreenTest {
   @Test
   fun `the debugging tools are off, and the switch says so`() {
     // Off on every install, and the default of the type rather than of the
-    // screen (`docs/physics-and-rendering.md`, "Debug tooling").
+    // screen (`docs/physics-and-rendering.adoc`, "Debug tooling").
     compose.setContent { SettingsScreen(settings = AppSettings(), onAccentSelected = {}) }
 
     compose.onNodeWithTag(SettingsTestTags.DEVELOPER).performScrollTo().assertIsOff()
@@ -460,7 +460,7 @@ class SettingsScreenTest {
    * The design draws every setting as one row — name and sentence on the left,
    * the segmented control on the right, centred against the text — and the app
    * drew the control underneath, which made the screen twice as long as it is
-   * drawn (`docs/architecture.md`, "Settings").
+   * drawn (`docs/architecture.adoc`, "Settings").
    *
    * At a real phone's width, because Robolectric's own screen is 320 dp and no
    * phone the app ships on is: below about 300 dp the row legitimately stacks,

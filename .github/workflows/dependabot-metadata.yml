@@ -95,7 +95,7 @@ jobs:
           # Falls back to GITHUB_TOKEN when the Dependabot secret is absent.
           # The secret is worth having only because it is a *different*
           # credential: GitHub holds runs caused by GITHUB_TOKEN for approval so
-          # that a workflow cannot set itself off again (docs/build-setup.md).
+          # that a workflow cannot set itself off again (docs/build-setup.adoc).
           GH_TOKEN: ${{ secrets.DEPENDABOT_METADATA_TOKEN || github.token }}
           BRANCH: ${{ github.event.pull_request.head.ref }}
           REPOSITORY: ${{ github.repository }}

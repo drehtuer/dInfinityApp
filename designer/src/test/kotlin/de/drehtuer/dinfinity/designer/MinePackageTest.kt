@@ -14,7 +14,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The package a drawing becomes (`docs/face-designer.md`, "Export details").
+ * The package a drawing becomes (`docs/face-designer.adoc`, "Export details").
  *
  * Every test here ends at the same place: the real `DiceSetValidator`, over the
  * real files. A package the app built and could not install is a bug caught
@@ -23,7 +23,7 @@ import org.junit.Test
 class MinePackageTest {
   @Test
   fun `a package drawn on every catalogue shape validates`() {
-    // The claim `docs/dice-sets.md` makes about the designer: what it writes
+    // The claim `docs/dice-sets.adoc` makes about the designer: what it writes
     // is a normal dice set. Every solid in the catalogue, in one package,
     // through the same validator a download goes through.
     val drawings = DieShape.entries.map { shape -> Drawings.drawn(Drawings.die(shape), 0) }
@@ -122,7 +122,7 @@ class MinePackageTest {
     val set = validate(listOf(Drawings.drawn(Drawings.die(DieShape.Cube), 0)))
 
     // A folder whose `diceset.toml` gives a different id is refused
-    // (`docs/dice-sets.md`, "Runtime isolation"), so the exporter has exactly
+    // (`docs/dice-sets.adoc`, "Runtime isolation"), so the exporter has exactly
     // one name to get right.
     assertEquals(MinePackage.ID, set.id)
     assertEquals("mine", set.id)
@@ -140,7 +140,7 @@ class MinePackageTest {
   fun `a set of drawn dice is only ever warned about, never rejected`() {
     // A personal set has whichever dice somebody drew and no obligation to
     // have a d12. The validator says so as a warning and installs it
-    // (`docs/dice-sets.md`, "Validation").
+    // (`docs/dice-sets.adoc`, "Validation").
     val result =
       DiceSetValidator.validate(
         PackageFiles.of(

@@ -12,7 +12,7 @@ import de.drehtuer.dinfinity.core.model.Hex
 
 /**
  * The twelve colours a saved roll's mark can be tagged with
- * (`docs/dice-notation.md`, "Saved rolls"; `design/dInfinityPhone.dc.html`,
+ * (`docs/dice-notation.adoc`, "Saved rolls"; `design/dInfinityPhone.dc.html`,
  * the saved-roll editor).
  *
  * They span the hue circle rather than sampling the interface's own palette,

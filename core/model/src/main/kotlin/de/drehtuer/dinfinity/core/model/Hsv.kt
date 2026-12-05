@@ -16,14 +16,14 @@ import kotlin.math.roundToInt
  * module that first needed it, and the reason is that **three screens pick a
  * colour now** — the face designer's ink, Settings' accent and a saved roll's
  * tag — and the one control all three draw lives in `ui/common`, which may not
- * depend on a feature's engine (`docs/architecture.md`, Modules). This is the
+ * depend on a feature's engine (`docs/architecture.adoc`, Modules). This is the
  * arithmetic under that control, and it is plain Kotlin so a JVM test can hold
  * it rather than a Robolectric one.
  *
  * **A colour here is always opaque.** Alpha is forced rather than offered: a
  * half-transparent stroke on a die face is a stroke whose colour depends on
  * what is behind it, and what is behind it is the die's own material, which
- * the set decides and the designer never sees (`docs/face-designer.md`,
+ * the set decides and the designer never sees (`docs/face-designer.adoc`,
  * "Export details"). A picker that could quietly produce ink nobody can see is
  * a picker that will.
  *

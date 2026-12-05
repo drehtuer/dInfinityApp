@@ -30,7 +30,7 @@ import java.nio.file.Files
 
 /**
  * A face somebody drew reaches the die that is thrown — all of it, where the
- * die shows it (`docs/face-designer.md`, "Export details"; `docs/dice-sets.md`,
+ * die shows it (`docs/face-designer.adoc`, "Export details"; `docs/dice-sets.adoc`,
  * "Textures").
  *
  * **This is the check that was missing, and it is why a device session found
@@ -43,7 +43,7 @@ import java.nio.file.Files
  * *mesh samples them*.
  *
  * They did not. A cell is sampled in the face's own frame, with the face's up
- * taken as `+z` flattened onto it (`docs/dice-sets.md`, "Up is `+z`"), and
+ * taken as `+z` flattened onto it (`docs/dice-sets.adoc`, "Up is `+z`"), and
  * the canvas masks every cell into one canonical outline — a triangle on its
  * point, a square on an edge, a kite with its short tip up. Those are not the
  * same polygon: a d20's is turned by up to 60°, a d10's by up to 154°, and
@@ -82,7 +82,7 @@ class DrawnFaceReachesTheDieTest {
   @Test
   fun `and the cells nobody drew are clear, so those faces print their labels`() {
     // The documented half of the behaviour, which is not the bug: a clear
-    // cell is a face that shows its number, deliberately (`docs/dice-sets.md`,
+    // cell is a face that shows its number, deliberately (`docs/dice-sets.adoc`,
     // "Labels, and the artwork over them").
     val die = builtin("d20")
     val atlas = atlasOf(filled(die, face = 7))

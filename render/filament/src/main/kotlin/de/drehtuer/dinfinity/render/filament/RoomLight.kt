@@ -4,7 +4,7 @@ import de.drehtuer.dinfinity.simulation.api.Vector3
 import kotlin.math.sqrt
 
 /**
- * The room a tray is lit by, as numbers (`docs/physics-and-rendering.md`,
+ * The room a tray is lit by, as numbers (`docs/physics-and-rendering.adoc`,
  * "Rendering").
  *
  * Two directional lights and nothing else leave every surface facing away from
@@ -47,7 +47,7 @@ object RoomLight {
    * all: its JNI sizes a level's buffer with the region's height shifted by
    * the level a second time, so a level-one upload of 16 × 16 × 6 is checked
    * against 3,072 bytes instead of 6,144 and refused
-   * (`docs/physics-and-rendering.md`, "Rendering (normal mode)").
+   * (`docs/physics-and-rendering.adoc`, "Rendering (normal mode)").
    */
   const val LEVELS: Int = 6
 

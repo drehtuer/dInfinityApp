@@ -3,7 +3,7 @@
 // It does three things and no more: unpack a float array, call one method on
 // `dinfinity::World`, pack a float array. There is no logic here to test,
 // which is the point — everything that could be wrong about a roll lives in
-// Kotlin, on the JVM, where a test can reach it (`docs/architecture.md`,
+// Kotlin, on the JVM, where a test can reach it (`docs/architecture.adoc`,
 // decision 40).
 //
 // Arrays rather than objects on purpose. A roll is 1,440 steps of up to eighty

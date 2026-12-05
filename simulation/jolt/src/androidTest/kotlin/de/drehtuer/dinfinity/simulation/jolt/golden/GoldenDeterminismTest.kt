@@ -14,7 +14,7 @@ import org.junit.runner.RunWith
 
 /**
  * The golden determinism suite where the dice actually roll
- * (`docs/physics-and-rendering.md`, "Timestep and determinism").
+ * (`docs/physics-and-rendering.adoc`, "Timestep and determinism").
  *
  * The same cases as `GoldenCasesTest`, run through the engine on whatever ABI
  * this device is. The claim is exact and deliberately unforgiving: the same
@@ -30,7 +30,7 @@ import org.junit.runner.RunWith
  *
  * Every run logs its results as the lines `cases.tsv` carries, matched or not,
  * so re-recording after a deliberate change is one run and a copy rather than
- * ten failures read one at a time (`docs/build-setup.md`, "Re-recording the
+ * ten failures read one at a time (`docs/build-setup.adoc`, "Re-recording the
  * golden cases").
  */
 @RunWith(AndroidJUnit4::class)

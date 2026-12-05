@@ -5,7 +5,7 @@ import kotlin.math.abs
 
 /**
  * One moment where a die hit something hard enough to be worth hearing
- * (`docs/physics-and-rendering.md`, "Impacts").
+ * (`docs/physics-and-rendering.adoc`, "Impacts").
  *
  * It is a *reading* of the roll and never an input to it. Nothing here reaches
  * the solver, nothing here is consulted by the correction ladder, and the same
@@ -15,7 +15,7 @@ import kotlin.math.abs
  * It carries everything a player of it needs, so that nothing downstream has to
  * go back to the throw to find out what hit what: which step, which die, what
  * it struck, how hard, and how big the die was. Pitch tracks the last two
- * (`docs/TODO.md`, Step 5.6).
+ * (`docs/TODO.adoc`, Step 5.6).
  *
  * @param stepIndex which fixed 1/120 s step this happened on. Simulated time,
  *   so a recorded roll replays its impacts at the same moments on every device.
@@ -26,7 +26,7 @@ import kotlin.math.abs
  *   the only measure of "how hard" the bridge can give without a wider wire
  *   format ([ImpactRule]).
  * @param dieSizeMm how wide the die is, at the scale the capacity rule threw it
- *   (`docs/tables.md`). A small die rings higher.
+ *   (`docs/tables.adoc`). A small die rings higher.
  */
 data class Impact(
   val stepIndex: Int,
@@ -82,7 +82,7 @@ enum class Struck {
  *
  * All of it is arithmetic over two numbers the bridge already reports — the
  * speed before and after a step — so it is decided in Kotlin and tested on a
- * JVM, like everything else about a roll (`docs/architecture.md`, decision 40).
+ * JVM, like everything else about a roll (`docs/architecture.adoc`, decision 40).
  * Nothing was added to the JNI wire format: a velocity *vector* per die per
  * step would be three more floats across the boundary a hundred and forty
  * thousand times a roll, to say something the scalar already says.
@@ -92,7 +92,7 @@ enum class Struck {
  * sliding die takes away less than that again. So the part of a change that
  * gravity does *not* explain is the part something else did — which is what an
  * impact is. That is also why a die sliding and a die at rest report nothing
- * (`docs/TODO.md`, Step 5.6: "haptics fire on real impacts only").
+ * (`docs/TODO.adoc`, Step 5.6: "haptics fire on real impacts only").
  */
 object ImpactRule {
   /**
@@ -165,7 +165,7 @@ object ImpactRule {
 
 /**
  * Something that plays a roll's impacts — the listening counterpart of
- * `Renderer` (`docs/physics-and-rendering.md`, "Haptics and sound").
+ * `Renderer` (`docs/physics-and-rendering.adoc`, "Haptics and sound").
  *
  * The same sentence holds as for drawing: nothing here returns anything the
  * simulation could act on, so hearing a roll cannot change it. There is one
@@ -176,7 +176,7 @@ object ImpactRule {
 interface Impacts {
   /**
    * Which table these impacts happen on, so the right sound set is ready
-   * before the first one arrives (`docs/tables.md`, "Table looks").
+   * before the first one arrives (`docs/tables.adoc`, "Table looks").
    *
    * Said when the tray is told about its table, and again whenever the look
    * changes. A package names one of five presets rather than shipping audio.
@@ -192,7 +192,7 @@ interface Impacts {
    * handed over with [REPLAY_SECONDS], which is power-saving mode: there are
    * no frames to pace it, so the impacts the dice actually made are replayed
    * over about a second rather than in real time
-   * (`docs/physics-and-rendering.md`, "Power-saving mode").
+   * (`docs/physics-and-rendering.adoc`, "Power-saving mode").
    */
   fun play(
     impacts: List<Impact>,

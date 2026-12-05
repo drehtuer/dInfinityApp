@@ -10,7 +10,7 @@ import kotlin.math.roundToInt
 
 /**
  * A synthetic hand for the harness: a short shake that ends in a throw
- * (`docs/physics-and-rendering.md`, "The hand lets go"; decision 105).
+ * (`docs/physics-and-rendering.adoc`, "The hand lets go"; decision 105).
  *
  * Four strokes along one line — back, forth, back, forth — each pushed and braked
  * as hard as a shake is ([PUSH_MM_PER_SECOND2], over the shake detector's

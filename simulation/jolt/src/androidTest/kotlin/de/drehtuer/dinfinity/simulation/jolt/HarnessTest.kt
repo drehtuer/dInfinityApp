@@ -23,7 +23,7 @@ import java.util.concurrent.locks.LockSupport
 
 /**
  * The Step 5 harness: N rolls, headless, and a JSON document of what they did
- * (`docs/TODO.md`, Step 5.1).
+ * (`docs/TODO.adoc`, Step 5.1).
  *
  * **Almost nothing happens here.** The run is asked for in instrumentation
  * arguments, which `HarnessRequest` parses; the throw is worked out by
@@ -32,7 +32,7 @@ import java.util.concurrent.locks.LockSupport
  * is built by `HarnessJson`. All of that is plain Kotlin in
  * `:simulation:harness`, tested on the JVM, because a harness whose own
  * arithmetic can only be checked by running it on a phone is a harness nobody
- * can trust (`docs/architecture.md`, decision 40).
+ * can trust (`docs/architecture.adoc`, decision 40).
  *
  * What is left — and the only reason this file needs a device at all — is
  * rolling the dice, holding a stopwatch, and writing two files.
@@ -62,14 +62,14 @@ import java.util.concurrent.locks.LockSupport
  * question, which is the whole of what soak mode is. The third changes how a
  * roll is stepped and nothing about what it comes to: the same seed comes to
  * the same faces paced or flat out, because `FrameClock` decides when steps are
- * taken and never how big they are (`docs/physics-and-rendering.md`, "The
+ * taken and never how big they are (`docs/physics-and-rendering.adoc`, "The
  * simulation clock").
  *
  * ### What it asserts
  *
  * Every target in `HarnessTargets`, and it **fails** when one is missed. Two
  * of them are missed today and known to be missed — the correction rate and
- * `100d4` running out of the cap (`docs/TODO.md`, Steps 5.3 and 5.5). That is
+ * `100d4` running out of the cap (`docs/TODO.adoc`, Steps 5.3 and 5.5). That is
  * the plan being behind the check, which is the right way round; the bound
  * that records where the engine has actually got to lives in `JoltBridgeTest`,
  * where it belongs.
@@ -109,7 +109,7 @@ class HarnessTest {
    * One loop for both kinds of run: what a roll count and a soak differ in is
    * the answer to `RunLength.keepGoing`, which is asked after each throw and is
    * the only thing here that knows there are two kinds
-   * (`docs/architecture.md`, decision 53). The throw under way when a soak's
+   * (`docs/architecture.adoc`, decision 53). The throw under way when a soak's
    * time runs out is finished rather than cut short — a settle time that was
    * interrupted is the longest one in the sample and is not a fact about dice.
    *
@@ -262,7 +262,7 @@ class HarnessTest {
           model = Build.MODEL,
           // The ABI the physics was actually compiled for on this device, and
           // the first thing to look at when two tiers disagree about a seed
-          // (`docs/TODO.md`, Step 5.2).
+          // (`docs/TODO.adoc`, Step 5.2).
           abi = Build.SUPPORTED_ABIS.firstOrNull() ?: "unknown",
           androidApi = Build.VERSION.SDK_INT,
           hardware = Build.HARDWARE,

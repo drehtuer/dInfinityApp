@@ -5,8 +5,8 @@ import kotlin.math.max
 import kotlin.math.pow
 
 /**
- * How light brighter than white becomes a pixel (`docs/physics-and-rendering.md`,
- * "Highlights past white are bent, not cut"; `docs/architecture.md`, decision 108).
+ * How light brighter than white becomes a pixel (`docs/physics-and-rendering.adoc`,
+ * "Highlights past white are bent, not cut"; `docs/architecture.adoc`, decision 108).
  *
  * The tone mapper is linear ([FilamentEngine.colorGrading] says why), and a
  * linear mapper stops dead at one: a metal die's highlight at 1.8 of white and

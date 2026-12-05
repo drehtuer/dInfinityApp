@@ -9,8 +9,8 @@ import de.drehtuer.dinfinity.core.model.LongDieShape
  * faces, and how big the solid is for its nominal size.
  *
  * Two things depend on this and nothing else may re-derive them. Reading a die
- * asks which position is nearest up (`docs/physics-and-rendering.md`); the
- * table's capacity rule asks how much floor a die covers (`docs/tables.md`).
+ * asks which position is nearest up (`docs/physics-and-rendering.adoc`); the
+ * table's capacity rule asks how much floor a die covers (`docs/tables.adoc`).
  * Both have to agree with the mesh the renderer draws and the hull the solver
  * collides, which is why these are closed forms rather than measurements of a
  * model somebody exported.
@@ -19,7 +19,7 @@ import de.drehtuer.dinfinity.core.model.LongDieShape
  * orientation downwards, and anticlockwise around each ring starting from the
  * `+x` side. That is a choice, not a law, but it is a *fixed* choice: it is
  * the order a set file's `faces` list is read in and the order the texture
- * atlas fills its cells (`docs/dice-sets.md`, "Shape catalogue"). Changing it
+ * atlas fills its cells (`docs/dice-sets.adoc`, "Shape catalogue"). Changing it
  * would silently repaint every die of every set ever published.
  */
 object ShapeGeometry {
@@ -67,7 +67,7 @@ object ShapeGeometry {
    *
    * What pairs the faces of a die that is numbered the way a real one is: 2
    * across from 5 on a d6, 1 across from 20 on a d20
-   * (`docs/dice-sets.md`, "Numbering"). It is read off the same directions
+   * (`docs/dice-sets.adoc`, "Numbering"). It is read off the same directions
    * the die is scored from rather than written down as a table per shape,
    * because a table would be a second description of the face order and the
    * two would come apart the first time either was touched.
@@ -89,7 +89,7 @@ object ShapeGeometry {
    * Every catalogue solid has its furthest corners on one sphere of radius
    * one, so the hull is simply those corners times the die's own bounding
    * radius — which is the same number the table's capacity rule shares the
-   * floor out by (`docs/tables.md`). The long d4's points are on that sphere
+   * floor out by (`docs/tables.adoc`). The long d4's points are on that sphere
    * and its prism corners inside it ([LongDieShape]).
    *
    * That radius is half the die's `size_mm`, whatever shape it is: a 16 mm die
@@ -97,7 +97,7 @@ object ShapeGeometry {
    * multiplied by the solid's circumradius-per-edge, which is the convention a
    * dice maker quotes but is not the one anybody means — a d12 with 16 mm
    * edges is 45 mm across, and dice that size under ordinary gravity fall
-   * slowly enough to look weightless (`docs/dice-sets.md`, "Size").
+   * slowly enough to look weightless (`docs/dice-sets.adoc`, "Size").
    */
   fun hullOf(
     die: de.drehtuer.dinfinity.core.model.Die,

@@ -15,7 +15,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * Turning the drawings into an installed dice set, which is what **Save to
- * set** and **Roll it** both need (`docs/face-designer.md`, "Save to set").
+ * set** and **Roll it** both need (`docs/face-designer.adoc`, "Save to set").
  *
  * It lives in `:app` for the reason `SavedDrafts` does: it is the platform
  * half of something `feature/designer` should not have to carry — a disk, a
@@ -39,7 +39,7 @@ import kotlinx.coroutines.withContext
  * in the sheet ([PersonalSets]). A drawing saved into a named set is written
  * into that set's own drafts as well as the designer's, so the set keeps the
  * drawing it was given while the canvas goes on being the canvas
- * (`docs/architecture.md`, decision 79).
+ * (`docs/architecture.adoc`, decision 79).
  */
 internal class DrawnSets(
   private val library: SetLibrary,

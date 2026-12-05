@@ -184,7 +184,7 @@ class FormulaFieldTest {
   @Test
   fun `the key says Done on every field, and never Go`() {
     // No field's key throws anything: a shake is the only way to start a roll
-    // (`docs/architecture.md`, decision 66), so the key promises no more than
+    // (`docs/architecture.adoc`, decision 66), so the key promises no more than
     // putting the keyboard away.
     compose.setContent { FormulaField(text = "3d6", onChange = {}, onDone = {}) }
 
@@ -220,7 +220,7 @@ class FormulaFieldTest {
   @Test
   fun `a recomposition around it that changes nothing leaves it alone`() {
     // Every parameter is a branch that says "nothing changed, skip it", and
-    // three screens share this one (`docs/TODO.md`, Coverage).
+    // three screens share this one (`docs/TODO.adoc`, Coverage).
     var tick by mutableStateOf(0)
     compose.setContent {
       Column {
@@ -289,7 +289,7 @@ class FormulaFieldTest {
 
   @Test
   fun `the cross says what it does, and is big enough to press`() {
-    // A drawing has no words (`docs/architecture.md`, "Accessibility"), and
+    // A drawing has no words (`docs/architecture.adoc`, "Accessibility"), and
     // an 18 dp mark is not a thumb's worth ("Touch targets").
     compose.setContent { FormulaField(text = "3d6", onChange = {}) }
 

@@ -23,7 +23,7 @@ import org.robolectric.RobolectricTestRunner
 /**
  * The bottom edge of the roll screen, which two pull-ups share
  * (`design/dInfinity.dc.html`, options 1c and 1e–1g;
- * `docs/physics-and-rendering.md`, "What is drawn over the table").
+ * `docs/physics-and-rendering.adoc`, "What is drawn over the table").
  *
  * Its own class rather than more of [RollScreenTest], because it is its own
  * question: the result arrives on its own and the saved rolls are pulled up
@@ -45,11 +45,11 @@ class RollScreenEdgesTest {
     // The slot is how the roll screen is handed saved rolls without knowing
     // what one is. What it hands back is the formula *and* which roll put it
     // there, so the throw that follows can be recorded as that roll's
-    // (`docs/statistics.md`, per saved roll and per group).
+    // (`docs/statistics.adoc`, per saved roll and per group).
     //
     // **It used to throw.** That made the strip the one control in the app
     // that rolled without a hand, and a saved roll brushed by a thumb was
-    // dice already on the table (`docs/physics-and-rendering.md`, "Starting
+    // dice already on the table (`docs/physics-and-rendering.adoc`, "Starting
     // a roll").
     lateinit var presenter: RollPresenter
     val tray = DirectTray()

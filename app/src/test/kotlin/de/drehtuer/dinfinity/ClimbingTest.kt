@@ -13,7 +13,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * A chevron climbs; it does not retrace (`docs/architecture.md`,
+ * A chevron climbs; it does not retrace (`docs/architecture.adoc`,
  * "Navigation").
  *
  * The interesting cases are the ones where climbing and going back are

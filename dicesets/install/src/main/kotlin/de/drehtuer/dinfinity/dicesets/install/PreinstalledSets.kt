@@ -9,8 +9,8 @@ import java.util.zip.ZipInputStream
 
 /**
  * The sample sets the app carries, installed once as if the player had picked
- * each archive with the file picker (`docs/dice-sets.md`, "Sets that come
- * installed"; `docs/architecture.md`, decision 107).
+ * each archive with the file picker (`docs/dice-sets.adoc`, "Sets that come
+ * installed"; `docs/architecture.adoc`, decision 107).
  *
  * Installed, not bundled: once one is in `dicesets/` it is the player's like
  * any other set — it can be switched off, and it can be removed. So what has

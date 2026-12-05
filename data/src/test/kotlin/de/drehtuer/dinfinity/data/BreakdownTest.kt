@@ -11,7 +11,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * A roll's breakdown, as it is stored (`docs/statistics.md`, "Storage").
+ * A roll's breakdown, as it is stored (`docs/statistics.adoc`, "Storage").
  *
  * The property that matters is not "it round-trips" but **what it carries**: a
  * breakdown means what it meant then, so everything the history screen shows
@@ -32,7 +32,7 @@ class BreakdownTest {
   fun `a braced group keeps its braces, and the set it named`() {
     // The heading a history entry draws is the notation as written, so
     // `3{brass:skull-d6}kh1` has to come back as exactly that
-    // (`docs/dice-notation.md`, "A set's own dice").
+    // (`docs/dice-notation.adoc`, "A set's own dice").
     val group =
       RolledGroup(
         id = 0,
@@ -216,7 +216,7 @@ class BreakdownTest {
   @Test
   fun `the numbers a formula added are written down with it`() {
     // Without them a past roll of `4d6dl1 + 4` shows rows adding to fifteen
-    // under a total of nineteen (`docs/dice-notation.md`, "Evaluation").
+    // under a total of nineteen (`docs/dice-notation.adoc`, "Evaluation").
     val withFour = fourD6DropLowest().copy(total = 19, adjustments = listOf(4L))
 
     val read = Breakdown.read(Breakdown.of(withFour))
