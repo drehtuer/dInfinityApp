@@ -23,7 +23,7 @@ class AtlasKeyTest {
   @Test
   fun `a path with no package names nothing`() {
     // What a table look's floor and wall textures are today: a path with no
-    // package to resolve it against (`docs/TODO.md`, "Open questions").
+    // package to resolve it against (`docs/TODO.adoc`, "Open questions").
     assertNull(AtlasKey.split("tables/felt.png"))
     assertNull(AtlasKey.split("felt.png"))
     assertNull(AtlasKey.split(""))

@@ -26,7 +26,7 @@ import kotlinx.coroutines.launch
  * reads, the editor says what it is *worth* — the mean and the range, exactly,
  * from `core/probability`. That is the number a player is actually choosing
  * between when they write `2d6 + 3` or `1d12 + 2`, and it is free to compute
- * because nothing has to be thrown to know it (`docs/probability.md`).
+ * because nothing has to be thrown to know it (`docs/probability.adoc`).
  *
  * Saving is refused while the formula does not read. A saved roll that cannot
  * be thrown is a button that fails when it is pressed, and the failure would
@@ -73,7 +73,7 @@ class EditorPresenter(
    *
    * Empty when nothing has ever been thrown, which is a blank field — the
    * right answer for a fresh install and for anybody who has cleared the
-   * history (`docs/statistics.md`, "Export and reset").
+   * history (`docs/statistics.adoc`, "Export and reset").
    */
   private val lastRolled: suspend () -> String = { "" },
 ) {
@@ -173,7 +173,7 @@ class EditorPresenter(
       colorArgb = state.colourArgb,
       // Carried rather than recomputed: the editor is not where the list's
       // order is decided, and a roll saved from here has to come back where
-      // the player dragged it (`docs/dice-notation.md`, "Saved rolls").
+      // the player dragged it (`docs/dice-notation.adoc`, "Saved rolls").
       sortOrder = state.sortOrder,
       tablePin = state.tablePin,
     )
@@ -215,7 +215,7 @@ class EditorPresenter(
 
 /**
  * Every table any installed set offers, plus following whatever is pinned
- * above (`docs/tables.md`, "Selecting a table").
+ * above (`docs/tables.adoc`, "Selecting a table").
  *
  * Shared by the roll editor and the group sheet, because the two offer the
  * same list and the `null` at the front means the same thing in both: *follow
@@ -234,7 +234,7 @@ data class TableChoice(
   val name: String?,
 )
 
-/** The mean and the range of a formula, exactly (`docs/probability.md`). */
+/** The mean and the range of a formula, exactly (`docs/probability.adoc`). */
 data class Odds(
   val mean: Double,
   val lowest: Int,

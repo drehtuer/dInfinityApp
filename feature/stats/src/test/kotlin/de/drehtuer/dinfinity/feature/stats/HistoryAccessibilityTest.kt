@@ -38,7 +38,7 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * What the history says to somebody who cannot see it
- * (`docs/architecture.md`, "Accessibility").
+ * (`docs/architecture.adoc`, "Accessibility").
  *
  * Two things on this screen are drawn and not written: a total with a natural
  * maximum in it prints in the accent — the one thing a player scanning their

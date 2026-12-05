@@ -12,7 +12,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * A table's thumbnail on a real GPU (`docs/tables.md`, "Thumbnails").
+ * A table's thumbnail on a real GPU (`docs/tables.adoc`, "Thumbnails").
  *
  * Everything a thumbnail *decides* — how big it is, what tray it is a tray of,
  * where the camera stands, which face of the die is up, which looks are kept —
@@ -44,7 +44,7 @@ class TableThumbnailDeviceTest {
     // on the emulator's software backend that blit never reaches a readable
     // headless swap chain. Reading the frame *before* it asks the question
     // this test is for — was a tray drawn with a die on it — on both tiers
-    // rather than on one (`docs/build-setup.md`).
+    // rather than on one (`docs/build-setup.adoc`).
     FilamentEngine().use { filament ->
       val drawn = mutableListOf<Snapshot>()
       thumbnails(filament, postProcessing = false).of("builtin/felt-green", look, d20, drawn::add)

@@ -12,7 +12,7 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * What the outcome graph says to somebody who cannot see it
- * (`docs/architecture.md`, "Accessibility").
+ * (`docs/architecture.adoc`, "Accessibility").
  *
  * This is the screen where an unlabelled drawing is worst: the numbers beside
  * the chart say the mean and the deviation, and the chart says the *shape* —

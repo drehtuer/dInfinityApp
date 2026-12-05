@@ -15,7 +15,7 @@ import org.junit.Test
 
 /**
  * The Material menu and the Edges control, behind the screen
- * (`docs/face-designer.md`, "Material, colour and edges").
+ * (`docs/face-designer.adoc`, "Material, colour and edges").
  */
 class DesignerFinishTest {
   @Test
@@ -147,7 +147,7 @@ class DesignerFinishTest {
     val d4 = DesignerPresenter(BuiltinDiceSet.set.dice.first { it.shape == DieShape.ElongatedSquareBipyramid })
 
     // 3 % of a 16 mm die is 0.48 mm, and the long d4's points are blunt enough
-    // to take all of it (`docs/physics-and-rendering.md`, "Rounded edges").
+    // to take all of it (`docs/physics-and-rendering.adoc`, "Rounded edges").
     assertEquals(0.48, cube.state.roundedMm, 1e-9)
     assertEquals(0.48, d4.state.roundedMm, 1e-9)
     cube.rounded(0.06)

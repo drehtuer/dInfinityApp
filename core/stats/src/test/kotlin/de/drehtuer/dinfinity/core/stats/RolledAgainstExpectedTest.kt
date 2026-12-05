@@ -9,7 +9,7 @@ import kotlin.test.assertTrue
 
 /**
  * What a saved roll actually did, against what it was supposed to do
- * (design options `8b` and `9e`; `docs/statistics.md`).
+ * (design options `8b` and `9e`; `docs/statistics.adoc`).
  *
  * This is the screen where the app's central claim can be checked — that the
  * result comes from physics rather than from a generator — so the tests are

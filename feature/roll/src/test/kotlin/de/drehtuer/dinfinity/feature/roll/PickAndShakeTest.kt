@@ -33,8 +33,8 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * A finger on a die, and the shake that throws it
- * (`docs/physics-and-rendering.md`, "Picking a die up and throwing it again";
- * `docs/architecture.md`, decisions 68 and 76).
+ * (`docs/physics-and-rendering.adoc`, "Picking a die up and throwing it again";
+ * `docs/architecture.adoc`, decisions 68 and 76).
  *
  * The finger is a real tap on the tray, at the point the camera draws the die
  * — worked out with the same `TrayPick` the screen reads the finger with — and

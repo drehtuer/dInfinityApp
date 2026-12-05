@@ -6,7 +6,7 @@ import kotlin.math.max
 
 /**
  * How often each face of one die came up over a fairness run, and how many
- * throws never came up at all (`docs/physics-and-rendering.md`, "Are the dice
+ * throws never came up at all (`docs/physics-and-rendering.adoc`, "Are the dice
  * fair").
  *
  * **A throw that gives up is counted, not crashed on.** A die that is still
@@ -97,7 +97,7 @@ class FaceTally(
      * The share of throws allowed to give up: one in ten thousand.
      *
      * Over three times the worst the Pixel 10a has shown — three coins in a
-     * hundred thousand, then one (`docs/TODO.md`, Step 5.2) — so a run that
+     * hundred thousand, then one (`docs/TODO.adoc`, Step 5.2) — so a run that
      * passes says the backstop is still a backstop, and one that fails says it
      * has become part of the roll.
      */

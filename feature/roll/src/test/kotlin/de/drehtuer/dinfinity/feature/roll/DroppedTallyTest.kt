@@ -6,7 +6,7 @@ import org.junit.Test
 
 /**
  * The visit's dropped steps, added up from snapshots alone
- * (`docs/TODO.md`, Step 5.6 — is the first throw of a session different?).
+ * (`docs/TODO.adoc`, Step 5.6 — is the first throw of a session different?).
  */
 class DroppedTallyTest {
   @Test

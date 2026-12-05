@@ -9,7 +9,7 @@ import org.junit.Test
 
 /**
  * Two presses to leave, and the second one has two seconds to arrive
- * (`docs/architecture.md`, "Navigation").
+ * (`docs/architecture.adoc`, "Navigation").
  *
  * A plain JVM test with no Robolectric and no waiting: the rule takes the time
  * as an argument, so the press that arrives a millisecond too late is a number

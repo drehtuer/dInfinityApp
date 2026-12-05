@@ -190,7 +190,7 @@ private class SilentTray : Tray {
    * The app's own tests have no frame clock, so a tray that only accepted a
    * roll would never finish one — and a throw that cannot finish is a throw
    * whose *recording* cannot be tested, which is exactly the thing that was
-   * broken between two modules (`docs/statistics.md`).
+   * broken between two modules (`docs/statistics.adoc`).
    */
   override fun roll(
     start: (Renderer) -> WatchedRoll,
@@ -272,7 +272,7 @@ internal class TestApp : AutoCloseable {
  * cannot finish is a throw whose *recording* cannot be tested either — and
  * whether a throw is recorded as the saved roll it came from is exactly the
  * kind of thing that goes wrong between two modules rather than inside one
- * (`docs/statistics.md`).
+ * (`docs/statistics.adoc`).
  */
 private object LandingRolls : Rolls {
   override fun start(
@@ -327,7 +327,7 @@ private fun designerPresenter(
 )
 
 /**
- * The debugging tools (`docs/physics-and-rendering.md`, "Debug tooling").
+ * The debugging tools (`docs/physics-and-rendering.adoc`, "Debug tooling").
  *
  * A log of its own per set of presenters, so a test that turns the toggle on
  * gets an empty one rather than whatever the application has collected.

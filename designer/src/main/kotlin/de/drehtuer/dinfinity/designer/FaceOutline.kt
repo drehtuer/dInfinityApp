@@ -4,7 +4,7 @@ import de.drehtuer.dinfinity.core.model.DieShape
 
 /**
  * The shape of one cell, which the canvas masks the drawing into
- * (`docs/face-designer.md`, "Flow"; design option `8d`).
+ * (`docs/face-designer.adoc`, "Flow"; design option `8d`).
  *
  * A cell is a face of the solid seen flat on, so the outline follows from the
  * shape and nothing else — and it is that face's own polygon, so a drawing that
@@ -46,7 +46,7 @@ enum class FaceOutline {
    * shape and a mask has to be the face's own polygon to fit it. One kite drawn
    * for both left the exporter growing the drawing until it covered the face —
    * 1.20 times on a d10 and 1.37 on a d18, with the long tip clipped off
-   * (`docs/face-designer.md`, "Export details").
+   * (`docs/face-designer.adoc`, "Export details").
    */
   EnneagonalKite,
   ;

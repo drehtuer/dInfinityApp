@@ -7,7 +7,7 @@ import kotlin.test.assertTrue
 
 /**
  * Turning tallies into the bars a screen draws
- * (`docs/statistics.md`, "Screens").
+ * (`docs/statistics.adoc`, "Screens").
  *
  * The interesting cases are all about the fair line, which is the thing that
  * makes a histogram an answer rather than a picture.

@@ -53,7 +53,7 @@ import java.util.zip.ZipInputStream
 
 /**
  * "My dice", from a drawing to a file somebody can upload
- * (`design/dInfinity.dc.html`, option `8c`; `docs/face-designer.md`).
+ * (`design/dInfinity.dc.html`, option `8c`; `docs/face-designer.adoc`).
  *
  * The whole way through, with the real rasteriser and the real validator: a
  * draft on disk, the package built from it, the licence gate, the zip. The
@@ -200,7 +200,7 @@ class MineExportTest {
   fun `my dice carries the steppers, and a run of taps accumulates`() {
     // The design of 2026-09-17: 0.1 g a tap, each one reading the live value
     // so a rapid run adds up rather than fighting the last frame
-    // (`docs/dice-sets.md`, "Weight, translucency and size, as a person sets
+    // (`docs/dice-sets.adoc`, "Weight, translucency and size, as a person sets
     // them").
     draw()
     val presenter = detail(MinePackage.ID)

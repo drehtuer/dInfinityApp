@@ -2,7 +2,7 @@ package de.drehtuer.dinfinity.core.model
 
 /**
  * Light, dark, or whatever the phone is doing
- * (`design/dInfinity.dc.html`, option 1q; `README.md`).
+ * (`design/dInfinity.dc.html`, option 1q; `README.adoc`).
  *
  * Three choices and no fourth. "Automatic at sunset" is a fourth, and a dice
  * app that changed colour halfway through an evening's game would be doing

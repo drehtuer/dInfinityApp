@@ -11,7 +11,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * What a photograph becomes once it is a table (`docs/tables.md`, "Your own
+ * What a photograph becomes once it is a table (`docs/tables.adoc`, "Your own
  * photo").
  *
  * The ids matter more than they look: one is written into a TOML file, becomes

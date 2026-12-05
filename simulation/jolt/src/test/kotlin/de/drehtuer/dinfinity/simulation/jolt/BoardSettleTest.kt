@@ -24,7 +24,7 @@ import org.junit.Test
 
 /**
  * A board's drop, run against a world the test controls
- * (`docs/physics-and-rendering.md`, "The dice waiting to be thrown").
+ * (`docs/physics-and-rendering.adoc`, "The dice waiting to be thrown").
  *
  * The rules here are what the board *does not* do as much as what it does:
  * it never nudges a die, never re-throws one and never takes one off — it is

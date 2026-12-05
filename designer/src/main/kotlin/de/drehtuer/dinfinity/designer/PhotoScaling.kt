@@ -21,7 +21,7 @@ data class PhotoSize(
 
 /**
  * What a photograph has to be cut down to before it may be a table
- * (`docs/tables.md`, "Your own photo").
+ * (`docs/tables.adoc`, "Your own photo").
  *
  * **This is the security-relevant half of "use a photo", and it is all
  * arithmetic.** A phone camera produces something like 4080×3072 — twelve

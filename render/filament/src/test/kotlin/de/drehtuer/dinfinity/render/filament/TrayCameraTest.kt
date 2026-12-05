@@ -71,7 +71,7 @@ class TrayCameraTest {
   @Test
   fun `straight down stands the camera over the middle of the tray`() {
     // The setting's default position: no lean at all, every die square to the
-    // screen, and no wall in shot (`docs/physics-and-rendering.md`).
+    // screen, and no wall in shot (`docs/physics-and-rendering.adoc`).
     val shot = TrayCamera.framingTheTray(geometry, PORTRAIT, tiltDegrees = STRAIGHT_DOWN)
     val down = Vector3(0.0, 0.0, -1.0)
 

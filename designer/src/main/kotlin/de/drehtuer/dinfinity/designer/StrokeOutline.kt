@@ -7,7 +7,7 @@ import kotlin.math.sin
 
 /**
  * A stroke of the pen as the closed shapes its ink covers
- * (`docs/face-designer.md`, "What the Solid view shows").
+ * (`docs/face-designer.adoc`, "What the Solid view shows").
  *
  * The flat canvas draws a stroke as a line of a width, which is what a
  * `Canvas` can do and what a stroke is. The Solid tab cannot: a width laid on

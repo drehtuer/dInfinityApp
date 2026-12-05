@@ -31,7 +31,7 @@ import java.io.IOException
  * A key this version no longer reads is left where it is rather than
  * cleaned up. `shake_to_roll` is the one so far: an install from before shake
  * became the only way to roll still has it, and nothing reads it any more
- * (`docs/architecture.md`, decision 66). Ignoring it costs a few bytes;
+ * (`docs/architecture.adoc`, decision 66). Ignoring it costs a few bytes;
  * deleting it would be a migration for nothing.
  *
  * Every key is written on every change rather than only the one that moved.

@@ -4,7 +4,7 @@ import java.io.File
 
 /**
  * Where an installed package lives, and how a new version of it gets there
- * (`docs/dice-sets.md`, "Installing from a URL or file").
+ * (`docs/dice-sets.adoc`, "Installing from a URL or file").
  *
  * Its own type rather than three methods on [MineSets], because it is the one
  * part of writing the personal package that is about *files* rather than about

@@ -85,7 +85,7 @@ class RollRangeTest {
   @Test
   fun `arithmetic around a group moves both ends of the range with it`() {
     // `(3 + 5) / 2` and `(18 + 5) / 2`, rounded down as the default rounding
-    // says (`docs/dice-notation.md`, "Division rounding").
+    // says (`docs/dice-notation.adoc`, "Division rounding").
     assertEquals(RollRange(4L, 11L), bounds("(3d6 + 5) / 2"))
   }
 
@@ -115,7 +115,7 @@ class RollRangeTest {
   fun `an exploding group counts its re-rolls at their lowest, and says it can go higher`() {
     // Eight sixes, and the eight throws they earn coming up one apiece.
     // Letting the forced chains run instead gave `8 to 1008` — twenty-one sixes
-    // each, attainable and useless (`docs/dice-notation.md`).
+    // each, attainable and useless (`docs/dice-notation.adoc`).
     assertEquals(RollRange(8L, 56L, more = true), bounds("8d6!"))
   }
 
@@ -157,7 +157,7 @@ class RollRangeTest {
   fun `a chain with no table left under it has nothing left to add`() {
     // The tray is the other end of a chain, and an honest one: a die that
     // cannot be dropped anywhere is a die that is not coming
-    // (`docs/tables.md`, "Capacity rule").
+    // (`docs/tables.adoc`, "Capacity rule").
     assertEquals(RollRange(6L, 6L), bounds("1d6!", values = listOf(6), room = { false }))
   }
 
@@ -177,7 +177,7 @@ class RollRangeTest {
   fun `a percentile pair is bounded as a pair, not as two dice`() {
     // `00` and `0` are the two lowest faces in the set and they read as 100,
     // so pushing both halves down would hand back the highest result there is
-    // (`docs/dice-notation.md`, "d100 and d%").
+    // (`docs/dice-notation.adoc`, "d100 and d%").
     assertEquals(RollRange(1L, 100L), bounds("1d100"))
   }
 

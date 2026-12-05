@@ -31,7 +31,7 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * What the roll screen says to somebody who cannot see it
- * (`docs/architecture.md`, "Accessibility").
+ * (`docs/architecture.adoc`, "Accessibility").
  *
  * The two things this screen carries in colour alone are a die that showed its
  * highest face and a die that was dropped — one printed in the accent, one

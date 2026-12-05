@@ -13,7 +13,7 @@ import de.drehtuer.dinfinity.render.filament.AtlasKey
  * `dicesets/install` knows both and knows nothing about a tray. This is the
  * join, and it is in `:app` for the same reason `RollWiring` is: naming
  * `dicesets/install` from `render/filament` would be a renderer that can read
- * the disk (`docs/architecture.md`, decision 40).
+ * the disk (`docs/architecture.adoc`, decision 40).
  *
  * It is asked once per key per engine, because the cache on the other side
  * remembers both a picture and the absence of one ([AtlasKey]'s `AtlasCache`),
@@ -47,7 +47,7 @@ class DieArtwork(
    * own names no file — two packages may both ship it.
    *
    * A table's pictures come through here too, keyed by the package the look
-   * was read from (`docs/tables.md`, "Textures"), and the bundled package's
+   * was read from (`docs/tables.adoc`, "Textures"), and the bundled package's
    * are answered by [InstalledArtwork] from its resources.
    *
    * Everything else that goes wrong — a package that is not installed, a path

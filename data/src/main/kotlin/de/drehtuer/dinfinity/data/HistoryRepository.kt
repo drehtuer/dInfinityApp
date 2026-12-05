@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 /**
- * Past rolls, to read (`docs/statistics.md`, "History").
+ * Past rolls, to read (`docs/statistics.adoc`, "History").
  *
  * Apart from [StatisticsRepository], which writes them, because they are two
  * different jobs with two different shapes: writing a roll is one transaction
@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.map
  * What comes out of here is deliberately **less** than what is in the row. A
  * past roll is a record, not something to re-run: there is no replay action,
  * the seed is never shown, and the way to be sure of that is for the type the
- * screens see not to have one (`docs/architecture.md`, decision 13).
+ * screens see not to have one (`docs/architecture.adoc`, decision 13).
  */
 class HistoryRepository(
   private val database: DInfinityDatabase,
@@ -36,7 +36,7 @@ class HistoryRepository(
     database.rollHistory().forSavedRoll(savedRollId).map { rows -> rows.map(RollHistoryRow::asEntry) }
 
   /**
-   * A copy of the history, taken now (`docs/statistics.md`, "Export and reset").
+   * A copy of the history, taken now (`docs/statistics.adoc`, "Export and reset").
    *
    * @param sessionId only this session's rolls, or null for every session.
    * @param savedRollId only this saved roll's throws, or null for all of them.
@@ -55,7 +55,7 @@ class HistoryRepository(
       .map(RollHistoryRow::asEntry)
 
   /**
-   * Forgets every roll made in one session (`docs/statistics.md`, "Export and
+   * Forgets every roll made in one session (`docs/statistics.adoc`, "Export and
    * reset").
    *
    * **The session itself stays**, and so does every per-die record. This
@@ -96,7 +96,7 @@ class HistoryRepository(
  * No seed and no inputs: they are in the row and they stay there. Reproducing
  * a stored roll is a developer action rather than a feature, and a type that
  * cannot carry them is a better guarantee of that than a rule somebody has to
- * remember (`docs/statistics.md`, "Storage").
+ * remember (`docs/statistics.adoc`, "Storage").
  *
  * @param groups the breakdown as it was stored — the labels the faces carried,
  *   which dice were dropped, which showed a natural maximum. It is read out of
@@ -104,7 +104,7 @@ class HistoryRepository(
  *   after the set that threw it is uninstalled.
  * @param anomalies corrections, re-throws and forced settles. Zero for almost
  *   every roll; a number that climbs is a physics bug
- *   (`docs/physics-and-rendering.md`).
+ *   (`docs/physics-and-rendering.adoc`).
  */
 data class HistoryEntry(
   val id: Long,
@@ -117,7 +117,7 @@ data class HistoryEntry(
   val groups: List<StoredGroup>,
   /**
    * The numbers the formula added or took away, signed, as they were written
-   * down (`docs/dice-notation.md`, "Evaluation", step 7).
+   * down (`docs/dice-notation.adoc`, "Evaluation", step 7).
    *
    * Empty both for a formula that added nothing and for a roll recorded before
    * these were stored. Nothing tells those apart, and nothing should: the

@@ -16,7 +16,7 @@ import kotlin.random.Random
 
 /**
  * Where the dice start, which is rung 1 of the correction ladder and the rung
- * that does the real work (`docs/physics-and-rendering.md`, "Avoiding stacked
+ * that does the real work (`docs/physics-and-rendering.adoc`, "Avoiding stacked
  * and cocked dice").
  *
  * Dice that never land on each other never have to be nudged apart, so this is
@@ -106,7 +106,7 @@ class SpawnLayout(
 
   /**
    * Where the die an explosion or a reroll added is dropped
-   * (`docs/physics-and-rendering.md`, "The dice an explosion or a reroll adds").
+   * (`docs/physics-and-rendering.adoc`, "The dice an explosion or a reroll adds").
    *
    * Not the grid, because the grid deals the whole floor out to the throw and
    * this throw is one die arriving in a tray somebody has already rolled in.
@@ -212,7 +212,7 @@ class SpawnLayout(
    * the direction would bunch towards the corners of a cube, and the magnitude
    * would sometimes come out near zero — a die let go with no spin lands from
    * the orientation it started in, which is not a roll
-   * (`docs/physics-and-rendering.md`, "Starting a roll").
+   * (`docs/physics-and-rendering.adoc`, "Starting a roll").
    */
   private fun randomSpin(
     random: Random,
@@ -299,7 +299,7 @@ class SpawnLayout(
      * a turn at the spin it was thrown with, so it arrived barely rotated and
      * the felt took the rest. Measured on the Pixel 10a as part of the change
      * that took the middle die from 0.89 turns after landing to 1.69
-     * (`Tumble`, `docs/physics-and-rendering.md`).
+     * (`Tumble`, `docs/physics-and-rendering.adoc`).
      */
     const val DROP_HEIGHT_MM: Double = 60.0
 
@@ -347,7 +347,7 @@ class SpawnLayout(
      * Raised again from 75 when the owner found the dice short of spin on the
      * Pixel 10a. On its own it moved the middle die from 1.55 turns after
      * landing to 1.67; what carries the spin through the landing is the dice's
-     * restitution (`DieMaterial`, `docs/physics-and-rendering.md`, "How hard
+     * restitution (`DieMaterial`, `docs/physics-and-rendering.adoc`, "How hard
      * the dice are thrown"). Still under the 200 rad/s body cap.
      */
     const val SPAWN_SPIN_RADIANS_PER_SECOND: Double = 120.0

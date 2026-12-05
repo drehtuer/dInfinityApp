@@ -9,7 +9,7 @@ import java.io.File
 
 /**
  * Finding the collection in a repository somebody else keeps
- * (`docs/dice-notation.md`, "Export and import").
+ * (`docs/dice-notation.adoc`, "Export and import").
  *
  * A dice set is a folder and a collection is a *file*, so the one thing that
  * has to be decided before a repository can be imported from is which file.
@@ -18,7 +18,7 @@ import java.io.File
  * > **A repository holds one collection, at its root, named the way the app
  * > names one — `<something>.dinfinity.json`.**
  *
- * That is the same shape `docs/dice-sets.md` gives a package — a well-known
+ * That is the same shape `docs/dice-sets.adoc` gives a package — a well-known
  * name marking the thing — and it is a rule somebody can follow without
  * reading anything: export from the app, commit the file the app wrote, push.
  * At the root rather than anywhere, because a repository of stat blocks is

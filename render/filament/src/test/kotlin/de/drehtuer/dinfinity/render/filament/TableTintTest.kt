@@ -7,7 +7,7 @@ import org.junit.Test
 
 /**
  * The arithmetic that keeps a dyed felt the colour its look names, and an oak
- * as rough as its look says (`docs/tables.md`, "Textures").
+ * as rough as its look says (`docs/tables.adoc`, "Textures").
  */
 class TableTintTest {
   @Test

@@ -15,14 +15,14 @@ import javax.imageio.ImageIO
 
 /**
  * Decoding a photograph, on the device Robolectric provides
- * (`docs/tables.md`, "Your own photo").
+ * (`docs/tables.adoc`, "Your own photo").
  *
  * What this can say is the part [PhotoScalingTest] cannot: that the picture is
  * really opened **twice** — bounds first, pixels second — that a source which
  * fails on either pass costs nothing, and that the two passes join up into
  * bytes. What it cannot say is anything about the pixels, because Robolectric's
  * encoder does not make a real WebP; that is the phone's to answer
- * (`docs/TODO.md`, 4.5).
+ * (`docs/TODO.adoc`, 4.5).
  */
 @RunWith(RobolectricTestRunner::class)
 class BitmapPhotoTest {

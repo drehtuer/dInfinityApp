@@ -28,7 +28,7 @@ import de.drehtuer.dinfinity.ui.common.Modernist
 
 /**
  * The active group's saved rolls, on the tray
- * (`design/dInfinity.dc.html`, option 9a; `docs/dice-notation.md`:
+ * (`design/dInfinity.dc.html`, option 9a; `docs/dice-notation.adoc`:
  * "the home screen shows the active group as tiles").
  *
  * **A tap here fills the field and stops**, exactly as a tap on the
@@ -37,7 +37,7 @@ import de.drehtuer.dinfinity.ui.common.Modernist
  * a thumb was dice already on the table, and the throw nobody watched was the
  * throw that counted. A saved roll is a named formula, not a roll waiting to
  * happen; the throw is the shake that follows, which is the only way to throw
- * anything (`docs/physics-and-rendering.md`, "Starting a roll").
+ * anything (`docs/physics-and-rendering.adoc`, "Starting a roll").
  *
  * Tiles rather than rows, and one line of them: the tray is the screen, and
  * every millimetre this takes is table a player is not looking at. Long-press
@@ -46,7 +46,7 @@ import de.drehtuer.dinfinity.ui.common.Modernist
  * Handed to the roll screen as a slot rather than built by it. A feature module
  * that knew what a saved roll was would be one feature module depending on
  * another, which is the same rule the menu button follows
- * (`docs/architecture.md`, "Screens and the states behind them").
+ * (`docs/architecture.adoc`, "Screens and the states behind them").
  */
 @Composable
 fun HomeStrip(
@@ -74,9 +74,9 @@ fun HomeStrip(
           // Which roll, which group it is in and the table it lands on. The
           // first two so the throw that follows can be recorded as that
           // roll's — a throw that belongs to nothing is one the saved-roll
-          // statistics can never count (`docs/statistics.md`) — and the third
+          // statistics can never count (`docs/statistics.adoc`) — and the third
           // because the pin that wins was decided where the roll and its
-          // group were both in hand (`docs/tables.md`).
+          // group were both in hand (`docs/tables.adoc`).
           onPick(entry.roll.formula, entry.source)
         },
         onEdit = { onEdit(entry.roll.id) },

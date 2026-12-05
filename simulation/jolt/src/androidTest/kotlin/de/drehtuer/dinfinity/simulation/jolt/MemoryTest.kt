@@ -15,7 +15,7 @@ import org.junit.runner.RunWith
 
 /**
  * Five hundred rolls leave no more memory behind than one does
- * (`docs/TODO.md`, Step 5.7).
+ * (`docs/TODO.adoc`, Step 5.7).
  *
  * **The interesting half is native.** A `LiveRoll` holds a physics world, and a
  * world is a handle into a solver the garbage collector knows nothing about —

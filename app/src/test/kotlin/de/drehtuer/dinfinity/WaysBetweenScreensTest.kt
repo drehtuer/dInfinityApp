@@ -44,7 +44,7 @@ import org.robolectric.RobolectricTestRunner
  * feature module can test that it calls the lambda, and only here can it be
  * seen that the lambda goes where the button says — with the formula, the roll
  * or the total it was handed, and with the back stack the design asks for
- * (`docs/architecture.md`, "Navigation").
+ * (`docs/architecture.adoc`, "Navigation").
  */
 @RunWith(RobolectricTestRunner::class)
 class WaysBetweenScreensTest {

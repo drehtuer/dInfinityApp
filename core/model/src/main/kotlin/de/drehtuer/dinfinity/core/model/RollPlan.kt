@@ -2,7 +2,7 @@ package de.drehtuer.dinfinity.core.model
 
 /**
  * A formula resolved to the actual dice that will be thrown
- * (`docs/architecture.md`, "Data flow of a roll").
+ * (`docs/architecture.adoc`, "Data flow of a roll").
  *
  * `:core:notation` parses a formula, resolves every `dice` node against the
  * installed sets and produces one of these; `:simulation:api` checks it
@@ -10,7 +10,7 @@ package de.drehtuer.dinfinity.core.model
  * arithmetic — the formula string is the arithmetic, and it is re-parsed to
  * score the dice once they land, which is also what lets the result sheet
  * recompute a total under a different rounding without touching the dice
- * (`docs/dice-notation.md`, "Division rounding").
+ * (`docs/dice-notation.adoc`, "Division rounding").
  *
  * @param formula the formula as typed, or as assembled by the dice picker.
  *   Picked dice and typed dice produce the same plan, which is why the graph,
@@ -29,7 +29,7 @@ data class RollPlan(
   /**
    * How many dice the table has to make room for: the dice thrown plus the
    * dice a *first* explosion could add, since those land in the same tray
-   * (`docs/tables.md`, capacity rule).
+   * (`docs/tables.adoc`, capacity rule).
    */
   val capacityDiceCount: Int
     get() = groups.sumOf { group -> group.dice.size * if (group.explodes) 2 else 1 }
@@ -66,7 +66,7 @@ data class PlannedGroup(
  * @param requestedSetId the set the formula asked for. Different from [setId]
  *   when the default set lacks this die and the built-in set supplied it
  *   instead — which happens per die, so a set with no d12 still rolls
- *   `1d20 + 1d12` (`docs/dice-notation.md`, "Evaluation").
+ *   `1d20 + 1d12` (`docs/dice-notation.adoc`, "Evaluation").
  * @param role what this die contributes; see [DieRole].
  */
 data class DieInstance(
@@ -85,7 +85,7 @@ data class DieInstance(
  * What a die contributes to its group.
  *
  * A d100 is two d10s, because a hundred-sided ball does not roll honestly in a
- * tray (`docs/architecture.md`, decision 7). The pair is marked here so the
+ * tray (`docs/architecture.adoc`, decision 7). The pair is marked here so the
  * evaluator can add them as tens + units, with `00` + `0` reading as 100.
  */
 enum class DieRole {

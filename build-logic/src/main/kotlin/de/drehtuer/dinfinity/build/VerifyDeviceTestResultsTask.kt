@@ -23,7 +23,7 @@ import java.io.File
  * serial. The lookup misses, the run is declared failed, and
  * `connectedAndroidTest` fails however green the tests were. Every device
  * attached over WiFi debugging has a colon in its serial, which is how this
- * project attaches its phone (`docs/build-setup.md`), so the task can never
+ * project attaches its phone (`docs/build-setup.adoc`), so the task can never
  * pass on its own.
  *
  * The XML report itself is correct, so it is the source of truth here. The
@@ -71,7 +71,7 @@ abstract class VerifyDeviceTestResultsTask : DefaultTask() {
       if (expectResults.get()) {
         throw GradleException(
           "No instrumented test results in $directory. The tests never ran — check that a " +
-            "device is attached (`adb devices`), see docs/build-setup.md.",
+            "device is attached (`adb devices`), see docs/build-setup.adoc.",
         )
       }
       logger.lifecycle("No instrumented tests in ${modulePath.get()}.")

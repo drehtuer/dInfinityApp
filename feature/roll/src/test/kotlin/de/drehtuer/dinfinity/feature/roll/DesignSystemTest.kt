@@ -35,7 +35,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * That this screen is drawn in the design system rather than in Material's
- * defaults (`design/_ds/modernist-.../styles.css`, `design/README.md`).
+ * defaults (`design/_ds/modernist-.../styles.css`, `design/README.adoc`).
  *
  * The real theme lives in `:app` and a feature module cannot reach it, so what
  * stands in for it here is a `MaterialTheme` with the same two properties the

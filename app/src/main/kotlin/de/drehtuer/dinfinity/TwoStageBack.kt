@@ -18,7 +18,7 @@ import de.drehtuer.dinfinity.ui.common.ModernistToast
 
 /**
  * System back on the roll screen: the first press arms and says so, the second
- * within two seconds leaves (`docs/architecture.md`, "Navigation").
+ * within two seconds leaves (`docs/architecture.adoc`, "Navigation").
  *
  * Drawn **only over the roll screen**, because that is the only screen where
  * back means "leave". Everywhere else back is the graph's own, which goes to

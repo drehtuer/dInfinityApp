@@ -2,7 +2,7 @@
 #
 # Throws every catalogue shape a hundred thousand times on the reference
 # device and writes what it came to into fairness/record.txt — the record a
-# release is checked against (docs/build-setup.md, "Fairness before a release").
+# release is checked against (docs/build-setup.adoc, "Fairness before a release").
 #
 # CI has no device to throw dice on, so it cannot run FairnessTest. What it can
 # do is refuse a tag whose physics has no passing run of its own

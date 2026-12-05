@@ -70,7 +70,7 @@ import de.drehtuer.dinfinity.ui.common.TOUCH_TARGET
 
 /**
  * Drawing the faces of a die (`design/dInfinity.dc.html`, options `1v`, `4c`
- * and `8d`; `docs/face-designer.md`).
+ * and `8d`; `docs/face-designer.adoc`).
  *
  * One face at a time on a square canvas, with the face's outline masked in and
  * its number under the drawing as something to trace or turn off. The strip at
@@ -141,7 +141,7 @@ fun DesignerScreen(
 
 /**
  * The three steps, as one control that says where the player is and takes
- * them anywhere (`docs/face-designer.md`, "Flow").
+ * them anywhere (`docs/face-designer.adoc`, "Flow").
  *
  * The design system's segmented control, as the two tabs are: a choice of a
  * fixed few, butted together, the one in front inverted. **Back** and
@@ -201,7 +201,7 @@ private fun Turning(
 
 /**
  * The two ways of looking at the die being drawn
- * (`docs/face-designer.md`, "The solid, not just the face").
+ * (`docs/face-designer.adoc`, "The solid, not just the face").
  *
  * A segmented control rather than a Material tab row: this system's answer to
  * a choice of a fixed few is a single box with its options butted together,
@@ -245,7 +245,7 @@ private fun Editor(
 
 /**
  * The title, which face is in front of the player, the taking-back, and the
- * menu (`docs/design-handover.md`: "undo and redo belong in the app bar with
+ * menu (`docs/design-handover.adoc`: "undo and redo belong in the app bar with
  * *face N of M* beside the title").
  *
  * **Undo and redo are up here rather than in the tool row**, and that is the
@@ -398,7 +398,7 @@ private fun Footer(
 }
 
 /**
- * Where the drawings go (`docs/face-designer.md`, "Save to set").
+ * Where the drawings go (`docs/face-designer.adoc`, "Save to set").
  *
  * It lists the sets that can be **written to**, which is a set this phone
  * built and never one somebody installed — "My dice" and every set named
@@ -406,7 +406,7 @@ private fun Footer(
  * called this and put the drawing in it". The id the name will come to is
  * said under the field while it is typed, because the id is what notation
  * calls the set and the rule that makes it is not one anybody should have to
- * guess (`docs/architecture.md`, decision 79).
+ * guess (`docs/architecture.adoc`, decision 79).
  *
  * **It stays open on the answer.** A save that was refused has a reason worth
  * reading and one that worked has a set worth naming; "something happened" is
@@ -471,12 +471,12 @@ private fun SaveSheet(
 }
 
 /**
- * Which sentence a save came to (`docs/face-designer.md`, "Save to set").
+ * Which sentence a save came to (`docs/face-designer.adoc`, "Save to set").
  *
  * Plain Kotlin rather than a composable that looks three strings up, which is
  * the line this module draws everywhere: what can be *wrong* is which of the
  * three is said, and that is a `when` a unit test reads
- * (`docs/architecture.md`, "The decision, then the drawing"). Every one of
+ * (`docs/architecture.adoc`, "The decision, then the drawing"). Every one of
  * them takes the set's name, so the one that has no set to name is handed an
  * empty string it does not print.
  */
@@ -515,7 +515,7 @@ internal fun wordOf(done: SaveResult): String =
   }
 
 /**
- * **New set…**, and the name field it opens (`docs/face-designer.md`, "Save
+ * **New set…**, and the name field it opens (`docs/face-designer.adoc`, "Save
  * to set").
  *
  * Its own composable so the sheet stays short enough to read; the decisions
@@ -557,7 +557,7 @@ private fun NewSetChoice(
 }
 
 /**
- * Which die is being drawn on (`docs/face-designer.md`, "Flow").
+ * Which die is being drawn on (`docs/face-designer.adoc`, "Flow").
  *
  * Every die of every usable set, so somebody else's d18 can be drawn on as
  * readily as the bundled d6. Above the canvas rather than below it, because it
@@ -678,7 +678,7 @@ private fun Warning(state: DesignerState) {
 }
 
 /**
- * What the next touch does, as six pictures (`docs/design-handover.md`: "six
+ * What the next touch does, as six pictures (`docs/design-handover.adoc`: "six
  * 44 × 44 dp bordered buttons, the chosen one inverted").
  *
  * Six because that is how many there are: three pens, the eraser, the bucket
@@ -734,7 +734,7 @@ private fun Tools(
 }
 
 /**
- * What the stamp will put down, and how big (`docs/face-designer.md`, "The
+ * What the stamp will put down, and how big (`docs/face-designer.adoc`, "The
  * stamp"; `design/dInfinity.dc.html`, option `1v`).
  *
  * Only while the stamp is in hand, which is what the prototype does: it is two
@@ -805,7 +805,7 @@ private fun StampBar(
 }
 
 /**
- * Copying a face and putting it down on another (`docs/face-designer.md`,
+ * Copying a face and putting it down on another (`docs/face-designer.adoc`,
  * "Copy and paste").
  *
  * The turn and the mirror are the **screen's** state rather than the
@@ -987,9 +987,9 @@ internal fun Swatch(
 
 /**
  * Which face is in front of the player, and the taps that letter them all
- * (`docs/face-designer.md`, "Flow", "The stamp" and "Fill all with eyes").
+ * (`docs/face-designer.adoc`, "Flow", "The stamp" and "Fill all with eyes").
  *
- * **Each face is the face, not a word for it** (`docs/design-handover.md`:
+ * **Each face is the face, not a word for it** (`docs/design-handover.adoc`:
  * "the face strip should be 52 × 52 dp thumbnails"). A strip of twenty `3`s
  * and `17`s tells somebody which face they are going to, and a strip of twenty
  * *drawings* tells them which they have drawn — which is the question the
@@ -1198,7 +1198,7 @@ private const val NANOS_A_SECOND = 1_000_000_000f
  */
 private val SWATCH = 26.dp
 
-/** How big a face of the strip is drawn (`docs/design-handover.md`: 52 × 52 dp). */
+/** How big a face of the strip is drawn (`docs/design-handover.adoc`: 52 × 52 dp). */
 private val THUMBNAIL = 52.dp
 
 /** The twelve the design shows (`design/dInfinity.dc.html`, option `4c`). */

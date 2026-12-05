@@ -40,7 +40,7 @@ import de.drehtuer.dinfinity.ui.common.SectionKicker
 
 /*
  * The five things that can sit across the bottom of the tray
- * (`docs/physics-and-rendering.md`, "What is drawn over the table").
+ * (`docs/physics-and-rendering.adoc`, "What is drawn over the table").
  *
  * One plate, five states, and they are mutually exclusive because they are
  * five answers to the same question — what is the roll doing and what, if
@@ -57,7 +57,7 @@ import de.drehtuer.dinfinity.ui.common.SectionKicker
  *
  * Only one of the five carries a button, and it is `Cancel the roll`. Throwing
  * is a shake — there is no Roll button, no `Throw it` and no `Throw those
- * again` (`docs/physics-and-rendering.md`, "Starting a roll").
+ * again` (`docs/physics-and-rendering.adoc`, "Starting a roll").
  */
 
 /**
@@ -79,7 +79,7 @@ import de.drehtuer.dinfinity.ui.common.SectionKicker
  *
  * It says the whole thing once to a screen reader rather than four times: a
  * row of figures an eye takes in at a glance is four disconnected fragments
- * read aloud (`docs/architecture.md`, "Accessibility").
+ * read aloud (`docs/architecture.adoc`, "Accessibility").
  */
 @Composable
 internal fun CountingPlate(
@@ -217,7 +217,7 @@ internal fun ProgressRule(
  * (`design/dInfinityPhone.dc.html`, the hint block over the tray).
  *
  * **This is what stands where the Roll button stood.** Shaking is the only way
- * to throw (`docs/physics-and-rendering.md`, "Starting a roll"), so the one
+ * to throw (`docs/physics-and-rendering.adoc`, "Starting a roll"), so the one
  * thing the screen owes a player before they shake is the shape of the throw:
  * the lowest it can come to, the highest, and the average in between. A button
  * said "Roll"; this says what rolling would get them.
@@ -252,12 +252,12 @@ internal fun ReadyPlate(
  *
  * Said once to a screen reader rather than three times, for the reason the
  * counting plate is: a row of figures an eye takes in at a glance is a handful
- * of loose numbers read aloud (`docs/architecture.md`, "Accessibility").
+ * of loose numbers read aloud (`docs/architecture.adoc`, "Accessibility").
  *
  * The average is missing for a formula past what the outcome graph computes
  * exactly. The range is still drawn — a throw whose ends are known and whose
  * middle is not is better described by the ends than by nothing
- * (`docs/probability.md`, limits).
+ * (`docs/probability.adoc`, limits).
  */
 @Composable
 internal fun Expected(
@@ -301,13 +301,13 @@ internal fun Expected(
  *
  * **The app does not throw the die an explosion earned.** A six earns another
  * throw and a throw is something a hand does, so the dice that are down stay
- * down and this says so (`docs/dice-notation.md`, "Evaluation").
+ * down and this says so (`docs/dice-notation.adoc`, "Evaluation").
  *
  * No buttons at all. It had two — one to throw the earned die and one to stop
  * the chain — and both are gone: throwing is a shake now, and `Stop the chain`
  * put the roll away with no total, which is a roll thrown away rather than a
  * roll finished. What is left is a sentence, which is all this ever was
- * (`docs/physics-and-rendering.md`, "Starting a roll").
+ * (`docs/physics-and-rendering.adoc`, "Starting a roll").
  *
  * @param range where the roll can still come out, carried over from the
  *   counting plate the moment before. **This is the plate a chain waits on**,
@@ -346,8 +346,8 @@ internal fun EarnedPlate(
  * up and throws it again. So the dice that were read stay read, the unread
  * ones lie exactly where they fell — the heap is on the tray for the player to
  * see — and the next shake throws those and only those
- * (`docs/physics-and-rendering.md`, "Avoiding stacked and cocked dice";
- * `docs/architecture.md`, decision 70).
+ * (`docs/physics-and-rendering.adoc`, "Avoiding stacked and cocked dice";
+ * `docs/architecture.adoc`, decision 70).
  *
  * No button, like the earned plate: the only way to throw is a shake, and
  * typing a new formula is the way out of a roll somebody does not want.
@@ -385,7 +385,7 @@ internal fun UnreadPlate(
  * numbers used to disappear.
  *
  * One sentence to a screen reader, for the reason every other row of figures
- * on this screen is (`docs/architecture.md`, "Accessibility").
+ * on this screen is (`docs/architecture.adoc`, "Accessibility").
  */
 @Composable
 private fun StillToCome(range: RollRange) {
@@ -412,7 +412,7 @@ private fun StillToCome(range: RollRange) {
  * There is no total and there is not going to be one for this throw: some of
  * its dice never stopped. Reading them off whatever face they were nearest is
  * the one thing this app may not do, so it says what happened and hands them
- * back (`docs/physics-and-rendering.md`).
+ * back (`docs/physics-and-rendering.adoc`).
  *
  * Handing them back is a shake, not a button. `Throw those N again` was the
  * last throw in the app that a hand could not make, and it is gone; `Cancel

@@ -72,7 +72,7 @@ fun EditorScreen(
    *
    * A lambda rather than a destination: this module does not know what the
    * navigation graph is, and the rule that the chevron *climbs* rather than
-   * retraces belongs to the graph (`docs/architecture.md`, "Navigation").
+   * retraces belongs to the graph (`docs/architecture.adoc`, "Navigation").
    *
    * It matters more here than anywhere else, because this is the one screen
    * with no menu button: the editor is about a roll rather than a subject, so
@@ -253,7 +253,7 @@ private fun Buttons(
  * Emoji rather than an icon pack: the model already says an icon is "an emoji
  * or a name from the built-in icon pack", there is no pack yet, and a set of
  * characters every phone already draws is a better answer than a set of
- * drawings nobody has made (`docs/dice-notation.md`).
+ * drawings nobody has made (`docs/dice-notation.adoc`).
  */
 @Composable
 private fun Icons(
@@ -299,7 +299,7 @@ private fun Icons(
  * which is what makes a free colour safe here: `AccentRamp.clamp` pushes any
  * colour off the ground it is read against until it clears 3:1, so the
  * guarantee is a property of every colour rather than a list of twelve —
- * which is the same answer the accent reached (`docs/architecture.md`,
+ * which is the same answer the accent reached (`docs/architecture.adoc`,
  * decision 22), and `markColour` is where it is applied.
  *
  * The hex under the swatches is a **readout, not a field**. It used to be
@@ -508,7 +508,7 @@ private fun Groups(
  *
  * "Default" is first and means *follow whatever is pinned above* — the group's
  * table, then the app's. A pin here wins over both while this roll is the one
- * being thrown (`docs/tables.md`).
+ * being thrown (`docs/tables.adoc`).
  */
 @Composable
 private fun Tables(

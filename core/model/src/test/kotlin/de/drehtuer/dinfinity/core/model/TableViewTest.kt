@@ -16,7 +16,7 @@ class TableViewTest {
   fun `a new install looks straight down`() {
     // The default, and the reason the setting exists: a leaning shot on a tall
     // phone spends a large share of the frame on the wooden rim
-    // (`docs/physics-and-rendering.md`, "Rendering (normal mode)").
+    // (`docs/physics-and-rendering.adoc`, "Rendering (normal mode)").
     assertEquals(TableView.StraightDown, TableView.Default)
     assertEquals(TableView.StraightDown, AppSettings().tableView)
   }

@@ -16,7 +16,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Past rolls (`design/dInfinity.dc.html`, option 1x;
- * `docs/statistics.md`, "History").
+ * `docs/statistics.adoc`, "History").
  *
  * It watches rather than reads, so a roll thrown on the tray appears here
  * without anybody asking — which also means the screen has nothing to refresh
@@ -56,7 +56,7 @@ class HistoryPresenter(
   }
 
   /**
-   * Show a different slice of the history (`docs/statistics.md`).
+   * Show a different slice of the history (`docs/statistics.adoc`).
    *
    * The open breakdown is closed with it. A row that was open in one filter is
    * not the row under the finger in the next, and a list that changed
@@ -87,7 +87,7 @@ class HistoryPresenter(
   }
 
   /**
-   * What this filter matches, as a file (`docs/statistics.md`, "Export and reset").
+   * What this filter matches, as a file (`docs/statistics.adoc`, "Export and reset").
    *
    * **Everything the filter matches, not the page on screen.** The list is
    * capped at [HistoryRepository.PAGE] because nobody scrolls two hundred
@@ -120,7 +120,7 @@ class HistoryPresenter(
 
   /**
    * Forgets the rolls this list is filtered to
-   * (`docs/statistics.md`, "Export and reset").
+   * (`docs/statistics.adoc`, "Export and reset").
    *
    * Only ever a session's or a saved roll's, never everything: those are the
    * two resets the specification lists, and "forget the entire history" is a
@@ -178,7 +178,7 @@ class HistoryPresenter(
 }
 
 /**
- * Which rolls the history is showing (`docs/statistics.md`; design `1x`).
+ * Which rolls the history is showing (`docs/statistics.adoc`; design `1x`).
  *
  * The two ways a player asks the question. *Which of these did I roll on
  * Tuesday* is a session, and *how has Fireball been going* is a saved roll —

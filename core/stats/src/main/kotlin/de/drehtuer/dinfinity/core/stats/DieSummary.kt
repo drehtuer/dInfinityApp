@@ -5,7 +5,7 @@ import kotlin.math.sqrt
 
 /**
  * Everything known about one die, in the few numbers it takes to answer the
- * questions players actually ask (`docs/statistics.md`).
+ * questions players actually ask (`docs/statistics.adoc`).
  *
  * Every face is equally likely and nobody needs telling. What a player wants
  * is "how many natural 20s have I rolled this campaign" and "is this d20
@@ -18,7 +18,7 @@ import kotlin.math.sqrt
  * old mean to get wrong.
  *
  * @param sides the die's face count, so "all my d20s" can be rolled up across
- *   sets without joining anything (`docs/statistics.md`, per standard type).
+ *   sets without joining anything (`docs/statistics.adoc`, per standard type).
  * @param highestStreak how many times in a row it has just shown its highest
  *   face. Highest is the die's own highest *value*, so a d6 labelled
  *   `1,2,3,1,2,3` has a highest of 3.
@@ -59,7 +59,7 @@ data class DieSummary(
 
 /**
  * How often one face value of one die has come up
- * (`docs/statistics.md`, per die).
+ * (`docs/statistics.adoc`, per die).
  *
  * Keyed by face *value*, not by face index: a d6 labelled `1,2,3,1,2,3` has
  * three tallies, not six, and its histogram is the d3 it really is.

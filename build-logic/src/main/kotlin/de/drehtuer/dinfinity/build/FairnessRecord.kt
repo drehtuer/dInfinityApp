@@ -4,7 +4,7 @@ import java.io.File
 import java.security.MessageDigest
 
 /**
- * The physics a fairness run measured, as one number (`docs/build-setup.md`,
+ * The physics a fairness run measured, as one number (`docs/build-setup.adoc`,
  * "Fairness before a release").
  *
  * A SHA-256 over every file that decides how a die lands — its relative path
@@ -83,7 +83,7 @@ data class FairnessRecord(
     }
 
   companion object {
-    /** What a release asks for: the hundred thousand a shape `docs/TODO.md` Step 5.2 fixes. */
+    /** What a release asks for: the hundred thousand a shape `docs/TODO.adoc` Step 5.2 fixes. */
     const val LEAST_ROLLS: Int = 100_000
 
     const val FINGERPRINT = "fingerprint"

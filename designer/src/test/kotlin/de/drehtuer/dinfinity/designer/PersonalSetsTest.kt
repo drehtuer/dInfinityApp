@@ -20,7 +20,7 @@ import java.io.File
 
 /**
  * More than one personal set: the model, and the step to it from a phone that
- * had only "My dice" (`docs/architecture.md`, decision 79).
+ * had only "My dice" (`docs/architecture.adoc`, decision 79).
  *
  * Nothing here needs a device. The painter is handed in, and what is under
  * test is what the records and the folders say.

@@ -58,11 +58,11 @@ import de.drehtuer.dinfinity.ui.common.Plate
  * @param menu the way to the menu, drawn in the top corner over the tray. It
  *   is handed in because the navigation graph is `:app`'s and a screen that
  *   knew about another screen would be a feature module depending on one
- *   (`docs/architecture.md`, Modules).
+ *   (`docs/architecture.adoc`, Modules).
  *
  * Not all of the screen's pieces yet: the squiggle under a bad formula, the
  * power-saving path and the first-launch state are still to come
- * (`docs/TODO.md`, Step 4.1).
+ * (`docs/TODO.adoc`, Step 4.1).
  */
 @Composable
 fun RollScreen(
@@ -74,7 +74,7 @@ fun RollScreen(
    *
    * The dice sets are the screen's own; saved rolls and sessions are handed
    * in, because this module does not know what either of those is
-   * (`docs/architecture.md`, "Modules").
+   * (`docs/architecture.adoc`, "Modules").
    */
   whatIsThere: WhatIsThere = WhatIsThere(),
   onWelcomeSeen: () -> Unit = {},
@@ -88,19 +88,19 @@ fun RollScreen(
    *
    * The formula and nothing else: `:feature:roll` may not depend on
    * `:feature:saved`, so what a saved roll *is* and where the editor lives are
-   * `:app`'s (`docs/architecture.md`, "Modules"). It is the same callback the
+   * `:app`'s (`docs/architecture.adoc`, "Modules"). It is the same callback the
    * outcome graph's "Save as roll" is, pointed at the same editor.
    */
   onSaveAsRoll: (formula: String) -> Unit = {},
   /**
    * Quick mode: draw on the die a long press picked out of the breakdown
-   * (`docs/face-designer.md`, "Quick mode").
+   * (`docs/face-designer.adoc`, "Quick mode").
    *
    * The die's id and nothing else. Which die that names, and what the face
    * designer opens on when it names nothing any more, is `:app`'s to decide
    * with the catalogue in hand (`designer`'s `OpeningDie`) — a screen that
    * knew about another screen would be one feature module depending on
-   * another (`docs/architecture.md`, "Modules").
+   * another (`docs/architecture.adoc`, "Modules").
    */
   onDoodle: (String) -> Unit = {},
   /**
@@ -119,7 +119,7 @@ fun RollScreen(
   // Typed in rather than set some other way: a formula arriving from a saved
   // roll or from the graph goes through the same `type` a keystroke does, so
   // it is validated, checked against the table and shown identically
-  // (`docs/architecture.md`, "Screens and the states behind them").
+  // (`docs/architecture.adoc`, "Screens and the states behind them").
   LaunchedEffect(openWith) { if (openWith.isNotBlank()) presenter.type(openWith) }
 
   // Which of the two menus along the top is open, if either, whether a throw
@@ -247,7 +247,7 @@ private fun OffTheEdge(
  * it and is not meant to: a throw the player walked away from never landed,
  * so there is nothing to score. The thread and the Filament engine underneath
  * are not given up with them — rebuilding those is a black tray on the way
- * back (`docs/architecture.md`, decision 50).
+ * back (`docs/architecture.adoc`, decision 50).
  *
  * The tray is closed here rather than in [DiceTray], which is where it used
  * to be. That composable is on the screen only when there is something to
@@ -271,11 +271,11 @@ private fun WhileTheScreenIsUp(
 
 /**
  * What the roll is doing underneath, for whoever turned the toggle on
- * (`docs/physics-and-rendering.md`, "Debug tooling").
+ * (`docs/physics-and-rendering.adoc`, "Debug tooling").
  *
  * Over the tray and under the welcome. It draws what the roll is doing and
  * cannot change it, which is the same promise the renderer makes
- * (`docs/architecture.md`, decision 38).
+ * (`docs/architecture.adoc`, decision 38).
  */
 @Composable
 private fun TheDebugOverlay(
@@ -299,7 +299,7 @@ private fun TheDebugOverlay(
  * A result is read and then pushed out of the way. While it was a plate in that
  * column there was no way to see the felt under it, which with the
  * straight-down table view is where a die may well have landed
- * (`docs/physics-and-rendering.md`, "What is drawn over the table").
+ * (`docs/physics-and-rendering.adoc`, "What is drawn over the table").
  *
  * Nothing at all in every other state: a roll that has not landed has no total
  * to carry, and what those states say is the [Outcome] plate's.
@@ -398,7 +398,7 @@ private fun rememberEdges(landed: Boolean): Edges {
  * Held by the screen rather than by the welcome because it decides more than
  * whether the welcome is drawn: while it covers the tray the shake is not
  * listened to at all, so no roll can start and no result can land behind it
- * (`docs/architecture.md`, decision 74).
+ * (`docs/architecture.adoc`, decision 74).
  */
 private class WelcomeState(
   /** True while the welcome covers the tray. */
@@ -447,8 +447,8 @@ private fun rememberWelcome(
  * Its d20 is **put on the table, not thrown**: `1d20` is typed into the field
  * and the welcome gets out of the way, and the throw is the shake the player
  * makes. A welcome that rolled for them would be teaching the one thing this
- * app does not do (`docs/physics-and-rendering.md`, "Starting a roll"). There
- * is no demonstration path and no canned number (`docs/architecture.md`,
+ * app does not do (`docs/physics-and-rendering.adoc`, "Starting a roll"). There
+ * is no demonstration path and no canned number (`docs/architecture.adoc`,
  * goal 1).
  */
 @Composable
@@ -492,7 +492,7 @@ private const val FIRST_ROLL = "1d20"
  * place a die can land and not be seen.
  *
  * **Nothing left in it throws.** A shake is the throw
- * (`docs/physics-and-rendering.md`, "Starting a roll").
+ * (`docs/physics-and-rendering.adoc`, "Starting a roll").
  *
  * @param lifted how much of the bottom edge the two pull-ups have between
  *   them, in pixels. The plate rides above both of them.
@@ -526,7 +526,7 @@ private fun WhatTheRollIsDoing(
  * (`design/dInfinity.dc.html`, option 1c).
  *
  * Handed in as a slot, so this module does not have to know what a saved roll
- * is (`docs/architecture.md`, "Modules").
+ * is (`docs/architecture.adoc`, "Modules").
  *
  * @param lifted the result sheet's parked height. The saved rolls' grip sits
  *   directly above it rather than under it, so the two grips stack on the
@@ -556,7 +556,7 @@ private fun TheSavedRolls(
       // the one control in the app that rolled without a hand — tap a saved
       // roll and the dice were already down. Every other way in fills the
       // field and waits for a shake, and now so does this
-      // (`docs/physics-and-rendering.md`, "Starting a roll").
+      // (`docs/physics-and-rendering.adoc`, "Starting a roll").
       if (from == null) presenter.type(formula) else presenter.typeSaved(formula, from)
     }
   }
@@ -581,7 +581,7 @@ private fun TheSavedRolls(
  *
  * The column fills the width but draws nothing of its own, so the felt
  * between the plates is still felt and still takes a pinch
- * (`docs/physics-and-rendering.md`, "What is drawn over the table").
+ * (`docs/physics-and-rendering.adoc`, "What is drawn over the table").
  *
  * **After a throw the formula's tab is folded into the shut dice pull-down**
  * ([Controls.stowed], decision 83): the tab slides out through the edge it
@@ -654,7 +654,7 @@ private fun AlongTheTop(
         // plate's.
         wrong = state is RollState.Invalid || state is RollState.TooMany,
         // The keyboard's key puts the editor away and does nothing else. A
-        // shake is the only thing that throws (`docs/architecture.md`,
+        // shake is the only thing that throws (`docs/architecture.adoc`,
         // decision 66), so finishing a formula is finishing a formula.
         onDone = { onControls(controls.editing(false)) },
       )
@@ -683,7 +683,7 @@ private fun AlongTheTop(
  *
  * No surface at all in that mode, rather than one nothing draws to: a surface
  * is a buffer the compositor keeps, and the claim the mode makes is that none
- * of it exists (`docs/architecture.md`, decision 38). Something has to say so,
+ * of it exists (`docs/architecture.adoc`, decision 38). Something has to say so,
  * because an empty screen with a total arriving on it is what a broken
  * renderer looks like ([PowerSavingPanel]).
  *
@@ -699,7 +699,7 @@ private fun TheTableOrANoticeThatThereIsNone(
 ) {
   // Neither the table nor the panel throws anything when touched, and
   // neither carries an accessibility action that would: a shake is the only
-  // way to start a roll (`docs/architecture.md`, decision 66). The one
+  // way to start a roll (`docs/architecture.adoc`, decision 66). The one
   // action the table has clears it, which a screen reader cannot do with two
   // taps of its own.
   //
@@ -723,7 +723,7 @@ private fun TheTableOrANoticeThatThereIsNone(
       geometry = presenter.geometry,
       modifier = Modifier.fillMaxSize(),
       // A surface has nothing under it for a screen reader to find, so what is
-      // on the table is said here or nowhere at all (`docs/architecture.md`,
+      // on the table is said here or nowhere at all (`docs/architecture.adoc`,
       // "Accessibility").
       describing = TrayReading.of(presenter.state, presenter.picked.size).spoken(),
       // Where the camera is pointed belongs to the presenter, because a new
@@ -775,7 +775,7 @@ private val EDGE = 14.dp
  * Every branch of it is on a [Plate]. That is not decoration: this is the one
  * place on the screen where the accent is printed — a refusal, a die that
  * showed its highest face — and accent never touches felt
- * (`docs/physics-and-rendering.md`, "What is drawn over the table").
+ * (`docs/physics-and-rendering.adoc`, "What is drawn over the table").
  *
  * @param expected what the formula in the field is worth, for the state where
  *   nothing has been thrown yet ([ReadyPlate]).
@@ -798,7 +798,7 @@ private fun Outcome(
 
     // A roll that could not finish. It says so and offers the dice back rather
     // than reading them off whatever face they were nearest, which is the one
-    // thing this app may not do (`docs/physics-and-rendering.md`).
+    // thing this app may not do (`docs/physics-and-rendering.adoc`).
     is RollState.Stalled ->
       StalledPlate(
         unsettled = state.unsettled,
@@ -812,7 +812,7 @@ private fun Outcome(
 
     // An exploding die earns a throw rather than taking one, so the screen
     // asks for it. Without this the roll simply appears to stop
-    // (`docs/dice-notation.md`, "Evaluation").
+    // (`docs/dice-notation.adoc`, "Evaluation").
     is RollState.ShakeAgain -> EarnedPlate(waiting = state.waiting, range = progress?.range)
 
     // Dice that landed cocked or on another die are not thrown again by the
@@ -822,7 +822,7 @@ private fun Outcome(
 
     // While the dice are in the air the dice are not what to look at: each one
     // is read and taken off the table as it lands, so this is what is left to
-    // follow (`docs/TODO.md`, Step 5.5).
+    // follow (`docs/TODO.adoc`, Step 5.5).
     is RollState.Rolling if progress != null -> CountingPlate(requireNotNull(progress))
 
     is RollState.Rolling ->
@@ -833,7 +833,7 @@ private fun Outcome(
       )
 
     // A refusal is a sentence, not a silence: it says how many dice were asked
-    // for and how many would fit (`docs/tables.md`).
+    // for and how many would fit (`docs/tables.adoc`).
     is RollState.TooMany ->
       Message(
         text = state.reason,
@@ -1066,7 +1066,7 @@ object RollTestTags {
 
   fun dieAt(instanceIndex: Int): String = "roll:sheet:die:$instanceIndex"
 
-  /** "Doodle this die", offered by a long press on one (`docs/face-designer.md`, "Quick mode"). */
+  /** "Doodle this die", offered by a long press on one (`docs/face-designer.adoc`, "Quick mode"). */
   fun doodleOf(instanceIndex: Int): String = "roll:sheet:die:$instanceIndex:doodle"
 }
 

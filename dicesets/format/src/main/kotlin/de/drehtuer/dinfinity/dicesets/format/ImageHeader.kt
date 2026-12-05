@@ -41,7 +41,7 @@ private fun littleEndian(
 /**
  * The size of a picture, read out of the first few bytes of it.
  *
- * `docs/dice-sets.md` requires the dimensions to be known *before* anything is
+ * `docs/dice-sets.adoc` requires the dimensions to be known *before* anything is
  * decoded, and this is that: a PNG's `IHDR` or a WebP's header, read straight
  * out of the array. An image claiming to be thirty thousand pixels square is
  * refused without a decoder ever seeing it, which is the only way to refuse it

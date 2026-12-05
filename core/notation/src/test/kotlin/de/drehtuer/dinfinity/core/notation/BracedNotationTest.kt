@@ -16,7 +16,7 @@ import kotlin.test.assertTrue
 
 /**
  * A set's own dice, named in braces: `3{skull-d6}kh1`, `3{brass:skull-d6}kh1`,
- * `3{skull:d6}kh1` (`docs/dice-notation.md`, "A set's own dice").
+ * `3{skull:d6}kh1` (`docs/dice-notation.adoc`, "A set's own dice").
  *
  * Decision 31 left these to the picker because a slug and a modifier are made
  * of the same characters; the braces close the id before the modifiers start.
@@ -89,7 +89,7 @@ class BracedNotationTest {
 
   @Test
   fun `an id may start with a digit, which a plain setref cannot`() {
-    // Set and die ids may start with a digit (`docs/dice-sets.md`); between
+    // Set and die ids may start with a digit (`docs/dice-sets.adoc`); between
     // braces nothing has to guess where a number ends.
     val node = parsed("2{3dice:6-sided}").diceNodes.single()
 

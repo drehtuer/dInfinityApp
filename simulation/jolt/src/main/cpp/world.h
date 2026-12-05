@@ -4,7 +4,7 @@
 // advances them by a fixed step, and reports what they are doing; every
 // judgement — when a die has stopped, whether it may be touched, what it read,
 // whether to throw it again — is made in Kotlin, where it can be tested on the
-// JVM without a device (`docs/architecture.md`, decision 40).
+// JVM without a device (`docs/architecture.adoc`, decision 40).
 //
 // Units are centimetres, grams and seconds. That is not a whim: at metre scale
 // a die's inertia tensor falls under a hard-coded "near zero" test inside Jolt
@@ -36,12 +36,12 @@ enum ContactFlags : std::uint32_t {
   kSupportedByDie = 1u << 2,
   /// Touching another die at all, whichever way the contact points. A reading
   /// for the harness: it says what a cocked die leans on, and the solver never
-  /// sees it (`docs/physics-and-rendering.md`, "Why a die was thrown again").
+  /// sees it (`docs/physics-and-rendering.adoc`, "Why a die was thrown again").
   kTouchingDie = 1u << 3,
 };
 
 /// The tray, in simulation units. Its mesh is fixed; only friction and
-/// restitution come from the selected table (`docs/tables.md`).
+/// restitution come from the selected table (`docs/tables.adoc`).
 struct TraySpec {
   float half_long;
   float half_short;
@@ -124,7 +124,7 @@ class World {
   /// overlaps rather than forbidding them, so the depth exists only for the
   /// instant the manifold is reported and cannot be recovered from positions
   /// afterwards. Nothing in a roll reads it; the Step 5 harness does
-  /// (`docs/TODO.md`, Step 5.4).
+  /// (`docs/TODO.adoc`, Step 5.4).
   float DeepestDiePenetration() const;
 
   /// Adds `v` to a die's velocity — rung 2 of the ladder. Whether this die may
@@ -132,7 +132,7 @@ class World {
   void ApplyBias(int index, float x, float y, float z);
 
   /// Picks one die up and throws it again, leaving every other die where it
-  /// is. The visible last resort, not a nudge (`docs/physics-and-rendering.md`).
+  /// is. The visible last resort, not a nudge (`docs/physics-and-rendering.adoc`).
   void Respawn(int index, const Placement& placement);
 
   /// Writes `kBodyStride` floats describing the body Jolt actually built for
@@ -140,7 +140,7 @@ class World {
   ///
   /// Nothing in a roll reads this. It exists because a die is only fair if the
   /// solid the engine collides is the solid the arithmetic describes, and
-  /// there is no other way to ask which one it got (`docs/TODO.md`, Step 5.2).
+  /// there is no other way to ask which one it got (`docs/TODO.adoc`, Step 5.2).
   void ReadBody(int index, float* out) const;
 
   /// Writes up to `capacity` of the hull's face planes as normal-xyz then

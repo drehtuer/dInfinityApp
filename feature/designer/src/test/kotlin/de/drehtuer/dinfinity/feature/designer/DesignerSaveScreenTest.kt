@@ -38,7 +38,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The footer, the Save sheet, and the screen actually putting ink down
- * (`docs/face-designer.md`, "Save to set" and "Flow", Roll it).
+ * (`docs/face-designer.adoc`, "Save to set" and "Flow", Roll it).
  *
  * Apart from [DesignerScreenTest] because it is a different subject: that one
  * is about the furniture — which tools are offered and which are reachable —
@@ -66,7 +66,7 @@ class DesignerSaveScreenTest {
     // There is one writable set on a real phone today, which is exactly why
     // this is worth asserting: a sheet that always saves into the first set
     // would look right until the second one existed
-    // (`docs/face-designer.md`, "Save to set").
+    // (`docs/face-designer.adoc`, "Save to set").
     val sets = OneSet(writable = listOf(OneSet.MINE, OneSet.OTHER))
     show(d6, sets = sets)
 
@@ -85,7 +85,7 @@ class DesignerSaveScreenTest {
     // There is one writable set today and it is a list all the same: what the
     // sheet answers is *which set*, and a screen that answers it by not
     // asking is one that has to be rebuilt for the second personal set
-    // (`docs/face-designer.md`, "Save to set").
+    // (`docs/face-designer.adoc`, "Save to set").
     show(d6, sets = OneSet())
 
     compose.onNodeWithTag(DesignerTestTags.SAVE).performClick()
@@ -182,7 +182,7 @@ class DesignerSaveScreenTest {
   fun `Roll it throws the die in the set the drawing was just saved into`() {
     // The whole of device feedback 1: the formula used to be a bare `1d6`,
     // which resolves to whichever set a plain `d6` means — never the personal
-    // one — so the tray drew a plain die (`docs/face-designer.md`).
+    // one — so the tray drew a plain die (`docs/face-designer.adoc`).
     val thrown = mutableListOf<String>()
     show(d6, notationOf = { "1${it.id}" }, sets = OneSet(), onRoll = thrown::add)
 
@@ -368,7 +368,7 @@ class DesignerSaveScreenTest {
     companion object {
       val MINE = WritableSet(id = "mine", name = "My dice")
 
-      /** A second personal set, one somebody named (`docs/architecture.md`, decision 79). */
+      /** A second personal set, one somebody named (`docs/architecture.adoc`, decision 79). */
       val OTHER = WritableSet(id = "props", name = "Props")
     }
   }

@@ -262,7 +262,7 @@ class RollEvaluatorTest {
   fun `the numbers a formula adds are reported, so the sheet can itemise them`() {
     // Before this the modifier was visible only in the formula line, so a
     // breakdown of `3d6 + 4` showed rows adding to eleven under a total of
-    // fifteen (`docs/dice-notation.md`, "Evaluation", step 7).
+    // fifteen (`docs/dice-notation.adoc`, "Evaluation", step 7).
     val result = score("3d6 + 4", listOf(3, 4, 4))
 
     assertEquals(listOf(4L), result.adjustments)

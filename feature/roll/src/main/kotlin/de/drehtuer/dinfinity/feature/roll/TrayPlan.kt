@@ -8,7 +8,7 @@ import de.drehtuer.dinfinity.simulation.api.Vector3
 
 /**
  * Where a point in the tray goes on a **plan** of it — the arithmetic behind
- * the debug overlay (`docs/physics-and-rendering.md`, "Debug tooling").
+ * the debug overlay (`docs/physics-and-rendering.adoc`, "Debug tooling").
  *
  * A plan, looked at from straight above, and deliberately not the camera's
  * view. The tray is drawn in perspective from a tilted camera
@@ -22,7 +22,7 @@ import de.drehtuer.dinfinity.simulation.api.Vector3
  * Fractions rather than pixels, because the panel's size is the screen's
  * business and this is the tray's. `0,0` is the top-left corner of the plan.
  *
- * The axes are the tray's own (`docs/physics-and-rendering.md`,
+ * The axes are the tray's own (`docs/physics-and-rendering.adoc`,
  * "Coordinates"): the long side is `+x` and points up the screen, `+y` points
  * to its **left**, and the floor is `z = 0`. With `+x` up and `+z` out of the
  * glass, right-handedness leaves `+y` nowhere else — [TrayCamera]'s `right` is
@@ -36,7 +36,7 @@ object TrayPlan {
    * Points outside the tray are kept outside rather than clamped: a die beyond
    * the wall is the bug somebody turned the overlay on to see, and an overlay
    * that quietly tidied it back inside would be hiding exactly that
-   * (`docs/TODO.md`, Step 5.4 — no tunnelling).
+   * (`docs/TODO.adoc`, Step 5.4 — no tunnelling).
    */
   fun spot(
     position: Vector3,
@@ -53,7 +53,7 @@ object TrayPlan {
    *
    * The die's nominal size at the scale it was thrown, not the diameter of its
    * bounding sphere: it is a footprint to find a die by, not a picture of the
-   * solid (`docs/architecture.md`, decision 36).
+   * solid (`docs/architecture.adoc`, decision 36).
    */
   fun width(
     acrossMm: Double,
@@ -86,7 +86,7 @@ object TrayPlan {
           // Standing on another die first: it is the one thing on the plan
           // somebody turned the overlay on to find, and a stacked die that has
           // also come to rest must not be drawn as an ordinary settled one
-          // (`docs/physics-and-rendering.md`, rung 2).
+          // (`docs/physics-and-rendering.adoc`, rung 2).
           die.stacked -> PlanTint.Trouble
           die.atRest -> PlanTint.Still
           else -> PlanTint.Moving
@@ -141,7 +141,7 @@ object TrayPlan {
 
   /**
    * How many dice are in each of the three states
-   * (`docs/architecture.md`, "Accessibility").
+   * (`docs/architecture.adoc`, "Accessibility").
    *
    * The plan says which die is which by tinting its box, and a tint is the one
    * thing a `Canvas` cannot hand to a screen reader — or to anybody who cannot

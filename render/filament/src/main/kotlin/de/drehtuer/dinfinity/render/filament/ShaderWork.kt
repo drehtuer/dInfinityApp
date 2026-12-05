@@ -7,11 +7,11 @@ import kotlin.math.ceil
 
 /**
  * Whether the roll thread is compiling one of the dice materials right now,
- * and how far it has probably got (`docs/physics-and-rendering.md`, "Preparing
+ * and how far it has probably got (`docs/physics-and-rendering.adoc`, "Preparing
  * the dice").
  *
  * The material is compiled on the phone, for its own driver
- * (`docs/architecture.md`, decision 46), and kept in a cache Android empties on
+ * (`docs/architecture.adoc`, decision 46), and kept in a cache Android empties on
  * every update ([MaterialCache]) — so the first launch after an install or an
  * update spends a few seconds in `libfilamat` with nothing on the tray, and a
  * translucent die or a table drawn from pictures pays the same again the

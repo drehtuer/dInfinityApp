@@ -38,7 +38,7 @@ import kotlinx.coroutines.withContext
 import de.drehtuer.dinfinity.feature.stats.R as StatsR
 
 /**
- * How this application builds every screen (`docs/TODO.md`, 4.10).
+ * How this application builds every screen (`docs/TODO.adoc`, 4.10).
  *
  * Apart from `MainActivity` because it is a different list: the activity is
  * about being an activity — a window, a theme, a link to the repository — and
@@ -112,7 +112,7 @@ internal class ScreenWiring(
    *
    * Which one is active lives in the settings rather than on this screen,
    * because the roll screen and the history both read it
-   * (`docs/statistics.md`).
+   * (`docs/statistics.adoc`).
    */
   private fun sessions() =
     SessionsPresenter(
@@ -128,7 +128,7 @@ internal class ScreenWiring(
    *
    * The sessions and the saved rolls are given rather than reached for,
    * because which of each exist is the application's to know
-   * (`docs/statistics.md`).
+   * (`docs/statistics.adoc`).
    */
   private fun past() =
     HistoryPresenter(
@@ -140,7 +140,7 @@ internal class ScreenWiring(
 
   /**
    * What each saved roll has come to, against what it should
-   * (`docs/statistics.md`; design options `8b` and `9e`).
+   * (`docs/statistics.adoc`; design options `8b` and `9e`).
    *
    * About the active group, because a saved roll belongs to one and the roll
    * somebody wants is one they have been using.
@@ -156,7 +156,7 @@ internal class ScreenWiring(
     )
 
   /**
-   * Drawing the faces of a die (`docs/face-designer.md`).
+   * Drawing the faces of a die (`docs/face-designer.adoc`).
    *
    * Opened on [wanted] when quick mode named a die — "Doodle this die", off a
    * long press in the breakdown — and otherwise on the default set's **d6**.
@@ -174,11 +174,11 @@ internal class ScreenWiring(
     val fromDefault = catalogue.set(catalogue.defaultSetId)?.dice.orEmpty()
     return DesignerPresenter(
       // Null only when nothing at all is installed, which no install is: the
-      // bundled set cannot be removed (`docs/dice-sets.md`).
+      // bundled set cannot be removed (`docs/dice-sets.adoc`).
       die = OpeningDie.of(choosable = everything, fromDefaultSet = fromDefault, wanted = wanted) ?: everything.first(),
       choosable = everything,
       // So a drawing outlives the screen it was made on, and each die keeps
-      // its own (`docs/face-designer.md`, "Drawing tools").
+      // its own (`docs/face-designer.adoc`, "Drawing tools").
       drafts = app.drafts,
       notationOf = { die -> spellingOf(die, catalogue) },
       // What turns the drawings into a package, and what lets **Roll it**
@@ -197,7 +197,7 @@ internal class ScreenWiring(
   }
 
   /**
-   * Which table the dice are thrown onto (`docs/tables.md`).
+   * Which table the dice are thrown onto (`docs/tables.adoc`).
    *
    * Every look from every usable package, which is what the catalogue already
    * holds — a dice set never brings its own table along, so there is no
@@ -217,10 +217,10 @@ internal class ScreenWiring(
 
   /**
    * Pictures of the tables, or null where none can be drawn
-   * (`docs/tables.md`, "Thumbnails").
+   * (`docs/tables.adoc`, "Thumbnails").
    *
    * The renderer is the roll screen's — one engine on one thread serves every
-   * screen that wants a picture (`docs/architecture.md`, decision 60) — and it
+   * screen that wants a picture (`docs/architecture.adoc`, decision 60) — and it
    * is handed the size a row actually gives a thumbnail, because how much room
    * that is belongs to the screen rather than to the renderer.
    *
@@ -240,13 +240,13 @@ internal class ScreenWiring(
   }
 
   /**
-   * The debugging tools (`docs/physics-and-rendering.md`, "Debug tooling").
+   * The debugging tools (`docs/physics-and-rendering.adoc`, "Debug tooling").
    *
    * The replay is handed in as a function rather than a simulator, so this
    * screen cannot open a physics world and cannot run one on the thread
    * Compose draws on. `Dispatchers.Default` because a replay is a solver
    * running flat out for up to twelve simulated seconds, and that is not work
-   * for the main thread (`docs/architecture.md`, "Threading").
+   * for the main thread (`docs/architecture.adoc`, "Threading").
    */
   private fun developer() =
     DeveloperPresenter(
@@ -255,7 +255,7 @@ internal class ScreenWiring(
       scope = scope,
     )
 
-  /** What is installed, and what may be done to it (`docs/dice-sets.md`). */
+  /** What is installed, and what may be done to it (`docs/dice-sets.adoc`). */
   private fun diceSets() =
     SetsPresenter(
       library = app.setLibrary,
@@ -264,7 +264,7 @@ internal class ScreenWiring(
       // neither of which a screen that lists dice sets should have to carry.
       download = PackageDownload(app.cacheDir)::fetch,
       // Which of the two questions a set needs is decided by what its install
-      // recorded, not by reading its link again (`docs/dice-sets.md`).
+      // recorded, not by reading its link again (`docs/dice-sets.adoc`).
       latestCommit = { source, commit ->
         latestOf(source, commit, commits = CommitLookup()::latest, stamps = ArchiveLookup()::latest)
       },
@@ -289,7 +289,7 @@ internal class ScreenWiring(
 }
 
 /**
- * The dice a drawing may be started from (`docs/face-designer.md`, "Flow":
+ * The dice a drawing may be started from (`docs/face-designer.adoc`, "Flow":
  * any catalogue shape or any installed die).
  *
  * Every die of every usable set, so somebody else's d18 can be drawn on as
@@ -307,7 +307,7 @@ internal class ScreenWiring(
  * Excluding the view of the drawings from the list of things to draw on says
  * what was meant and leaves nothing to a list's order. Every set named in
  * the face designer is a view of drawings in exactly the same way, so
- * [personal] is all of them (`docs/architecture.md`, decision 79).
+ * [personal] is all of them (`docs/architecture.adoc`, decision 79).
  */
 internal fun basesIn(
   catalogue: DiceCatalog,
@@ -324,7 +324,7 @@ internal fun basesIn(
  * Through the same picker the roll screen's row uses, so **Roll it** and a tap
  * on the row write the same thing. A set's own `skull-d6` comes back braced,
  * `1{skull-d6}` or `1{brass:skull-d6}`; only a die no installed set has comes
- * back null (`docs/architecture.md`, decision 75).
+ * back null (`docs/architecture.adoc`, decision 75).
  *
  * **Which set to name is decided by what would resolve**, not by where the die
  * came from — because the designer's row has no answer to "where from": it
@@ -339,7 +339,7 @@ internal fun basesIn(
  *   bare `1d20` means whichever set is the default, which is not the set the
  *   drawing was just saved into, so the artwork would be on a die nobody
  *   threw. A die found this way is always spelled with its set — that is the
- *   point of asking for it (`DrawnSets`; `docs/face-designer.md`, "Flow",
+ *   point of asking for it (`DrawnSets`; `docs/face-designer.adoc`, "Flow",
  *   Roll it).
  */
 internal fun spellingOf(

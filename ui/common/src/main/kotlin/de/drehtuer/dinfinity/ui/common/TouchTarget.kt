@@ -4,7 +4,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * The smallest thing worth pressing (`docs/architecture.md`, "Touch targets").
+ * The smallest thing worth pressing (`docs/architecture.adoc`, "Touch targets").
  *
  * 48 dp is Android's own figure and WCAG 2.2's success criterion 2.5.8 at level
  * AA. Every screen in the app has controls whose *label* is one character — a

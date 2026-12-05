@@ -17,21 +17,21 @@ import java.util.concurrent.CountDownLatch
  *
  * The difference matters because it is the same cost either way. Compiling the
  * material happens on the device, for the driver that is actually there
- * (`docs/architecture.md`, decision 46), and it costs long enough to watch.
+ * (`docs/architecture.adoc`, decision 46), and it costs long enough to watch.
  * Keeping the engine across surfaces is what stopped a rotation showing a black
  * tray; keeping it across visits is what stops leaving the roll screen and
  * coming back showing the same one, which is what it did.
  *
  * **The thread has to be kept as well as the engine, not instead of it.**
  * Filament insists every call comes from the thread that made the engine
- * (`docs/architecture.md`, decision 49), so an engine that outlived its thread
+ * (`docs/architecture.adoc`, decision 49), so an engine that outlived its thread
  * would be an engine nothing is allowed to touch. The two are kept together or
  * not at all, which is why they are one object.
  *
  * What is *not* kept is anything belonging to a roll: the physics world, the
  * scene and the stage all go when the visit does. A throw the player walked
  * away from never landed, and there is nothing to score
- * (`docs/physics-and-rendering.md`).
+ * (`docs/physics-and-rendering.adoc`).
  *
  * One of these belongs to the application, not to a screen. [close] is for
  * tests and for symmetry; a process that is ending does not need it.
@@ -39,7 +39,7 @@ import java.util.concurrent.CountDownLatch
  * @param artwork where a die's decoded atlas comes from ([AtlasKey]). It is
  *   handed on to the engine and to nothing else: the artwork of a package is
  *   kept for as long as the engine is, for the same reason the compiled
- *   material is (`docs/dice-sets.md`, "Textures").
+ *   material is (`docs/dice-sets.adoc`, "Textures").
  * @param artworkStamp which version of an atlas is on disk ([AtlasCache]).
  * @param materials where the engine keeps its compiled material between
  *   launches ([MaterialCache]); the default keeps nothing.
@@ -63,7 +63,7 @@ class RollThread(
   /**
    * Whether a dice material is being compiled on this thread right now, and
    * how far it has probably got — the roll screen's "Preparing the dice"
-   * (`docs/architecture.md`, decision 95).
+   * (`docs/architecture.adoc`, decision 95).
    *
    * Written on the roll thread, readable from any. It belongs to the thread
    * rather than to a visit because the engine does: a material compiled while

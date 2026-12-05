@@ -18,7 +18,7 @@ import java.nio.file.Files
 
 /**
  * Installing from a forge, end to end, against a real server
- * (`docs/dice-sets.md`, "Installing from a URL or file" and "Updates").
+ * (`docs/dice-sets.adoc`, "Installing from a URL or file" and "Updates").
  *
  * What is being tested is the thing the two halves only do together: the
  * commit a ref resolved to ends up written beside the package, so that "check

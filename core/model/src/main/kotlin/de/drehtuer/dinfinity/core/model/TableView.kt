@@ -2,7 +2,7 @@ package de.drehtuer.dinfinity.core.model
 
 /**
  * How far the camera leans over the table
- * (`docs/physics-and-rendering.md`, "Rendering (normal mode)").
+ * (`docs/physics-and-rendering.adoc`, "Rendering (normal mode)").
  *
  * [StraightDown] is the default, and it is the default because of what a phone
  * showed: at 411 × 923 dp the leaning shot spends a large share of the frame on
@@ -19,7 +19,7 @@ package de.drehtuer.dinfinity.core.model
  * Read when the roll screen opens rather than watched, like power saving, the
  * shake, the haptics, the sound and the rounding: a camera that moved under a
  * roll in progress would not be a setting taking effect
- * (`docs/architecture.md`, decision 16).
+ * (`docs/architecture.adoc`, decision 16).
  *
  * @param id the stable key written to storage. Never rename one: an unknown id
  *   read back falls to [Default].

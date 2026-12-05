@@ -2,7 +2,7 @@ package de.drehtuer.dinfinity.simulation.api
 
 /**
  * One throw, and the throws of the dice it could not read that follow it
- * (`docs/physics-and-rendering.md`, "Avoiding stacked and cocked dice").
+ * (`docs/physics-and-rendering.adoc`, "Avoiding stacked and cocked dice").
  *
  * A throw is counted when its dice stop: every die showing a face is read, and
  * a die that came to rest cocked or standing on another one is **not thrown
@@ -12,7 +12,7 @@ package de.drehtuer.dinfinity.simulation.api
  * [ThrowSpec.among] an explosion's die is thrown with. Then they are counted,
  * and whatever still cannot be read waits for the shake after that, until
  * every die has a face. A roll that threw itself again was the app's hand on
- * the dice; this is the player's (`docs/architecture.md`, decision 70).
+ * the dice; this is the player's (`docs/architecture.adoc`, decision 70).
  *
  * This is the bookkeeping of that, and nothing else: which die of the first
  * throw each die of a later pass is, the faces read so far, the throw the next

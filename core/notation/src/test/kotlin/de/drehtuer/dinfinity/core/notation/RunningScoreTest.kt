@@ -12,7 +12,7 @@ import kotlin.test.assertTrue
 
 /**
  * Scoring a throw that is not finished, which is what an explosion makes every
- * throw (`docs/dice-notation.md`, "Evaluation", step 5).
+ * throw (`docs/dice-notation.adoc`, "Evaluation", step 5).
  *
  * The dice an explosion or a reroll adds are thrown into the tray on screen,
  * one at a time, and each takes a second and a half of real time to land. So
@@ -92,7 +92,7 @@ class RunningScoreTest {
     // The other end of a chain, and the honest one: an added die is dropped
     // into clear floor, and a tray with none left cannot take one. The
     // alternative is a die dropped onto a settled pile
-    // (`docs/tables.md`, "Capacity rule").
+    // (`docs/tables.adoc`, "Capacity rule").
     val scored = assertIs<Scoring.Scored>(score("1d6!", values = listOf(6), room = { false }))
 
     assertEquals(6L, scored.result.total, "a six that could not explode is still a six")
@@ -152,7 +152,7 @@ class RunningScoreTest {
     // Three sixes in one throw earn three dice, and they are all owed the
     // instant the dice stop. Asking for them one at a time asked the player for
     // three shakes where a table asks for one
-    // (`docs/dice-notation.md`, "Evaluation").
+    // (`docs/dice-notation.adoc`, "Evaluation").
     val owed = pending("4d6!", values = listOf(6, 2, 6, 6))
 
     assertEquals(3, owed.size, "three sixes earn three dice")

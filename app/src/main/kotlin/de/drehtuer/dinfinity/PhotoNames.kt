@@ -6,7 +6,7 @@ import android.provider.OpenableColumns
 
 /**
  * What a picked file is called, as far as the system will say
- * (`docs/tables.md`, "Your own photo").
+ * (`docs/tables.adoc`, "Your own photo").
  *
  * A content URI is a handle rather than a path, so the only name there is is
  * whichever one the provider chooses to publish. It is asked for one thing

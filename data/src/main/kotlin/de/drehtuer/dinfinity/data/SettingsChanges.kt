@@ -26,56 +26,56 @@ suspend fun SettingsRepository.setAccentColor(accent: AccentChoice) = update { i
 /** Light, dark, or whatever the phone is doing. */
 suspend fun SettingsRepository.setAppearance(appearance: Appearance) = update { it.copy(appearance = appearance) }
 
-/** Turns drawing the dice off, or back on (`docs/physics-and-rendering.md`). */
+/** Turns drawing the dice off, or back on (`docs/physics-and-rendering.adoc`). */
 suspend fun SettingsRepository.setPowerSaving(on: Boolean) = update { it.copy(powerSaving = on) }
 
 /**
  * Whether the phone ticks when a die hits something
- * (`docs/physics-and-rendering.md`, "Haptics and sound").
+ * (`docs/physics-and-rendering.adoc`, "Haptics and sound").
  *
  * With sound, off means a roll records no impacts at all rather than recording
  * them and throwing them away.
  */
 suspend fun SettingsRepository.setHaptics(on: Boolean) = update { it.copy(haptics = on) }
 
-/** Whether a die hitting something makes a noise (`docs/physics-and-rendering.md`). */
+/** Whether a die hitting something makes a noise (`docs/physics-and-rendering.adoc`). */
 suspend fun SettingsRepository.setSound(on: Boolean) = update { it.copy(sound = on) }
 
-/** Which way division rounds unless a throw says otherwise (`docs/dice-notation.md`). */
+/** Which way division rounds unless a throw says otherwise (`docs/dice-notation.adoc`). */
 suspend fun SettingsRepository.setRounding(rounding: Rounding) = update { it.copy(rounding = rounding) }
 
 /**
  * How far the camera leans over the table
- * (`docs/physics-and-rendering.md`, "Rendering (normal mode)").
+ * (`docs/physics-and-rendering.adoc`, "Rendering (normal mode)").
  *
  * Takes effect the next time the roll screen opens, like power saving and the
  * rest: a camera that moved under a roll in progress would not be a setting
- * taking effect (`docs/architecture.md`, decision 16).
+ * taking effect (`docs/architecture.adoc`, decision 16).
  */
 suspend fun SettingsRepository.setTableView(view: TableView) = update { it.copy(tableView = view) }
 
 /**
  * Turns the debugging tools on, or off
- * (`docs/physics-and-rendering.md`, "Debug tooling").
+ * (`docs/physics-and-rendering.adoc`, "Debug tooling").
  *
  * Off on every install. What it turns on is a separate surface — an overlay, a
  * log and a replay — and never a seed or a replay anywhere the ordinary app
- * can reach (`docs/architecture.md`, decision 13).
+ * can reach (`docs/architecture.adoc`, decision 13).
  */
 suspend fun SettingsRepository.setDeveloperTools(on: Boolean) = update { it.copy(developerTools = on) }
 
 /** The player has been past the first-launch screen, and will not see it again. */
 suspend fun SettingsRepository.setWelcomeSeen() = update { it.copy(welcomeSeen = true) }
 
-/** The group of saved rolls the app is in (`docs/dice-notation.md`). */
+/** The group of saved rolls the app is in (`docs/dice-notation.adoc`). */
 suspend fun SettingsRepository.setActiveGroup(groupId: String) = update { it.copy(activeGroupId = groupId) }
 
-/** The session new rolls are filed under (`docs/statistics.md`). */
+/** The session new rolls are filed under (`docs/statistics.adoc`). */
 suspend fun SettingsRepository.setActiveSession(sessionId: String) = update { it.copy(activeSessionId = sessionId) }
 
 /**
  * The set plain notation resolves against first
- * (`docs/dice-sets.md`, design `6a`).
+ * (`docs/dice-sets.adoc`, design `6a`).
  *
  * Stored whatever it names. Whether that set is actually installed is a
  * question for the moment a formula is resolved, not for the moment somebody
@@ -86,7 +86,7 @@ suspend fun SettingsRepository.setDefaultSet(setId: String) = update { it.copy(d
 
 /**
  * The table every roll happens on, unless something more specific pins one
- * (`docs/tables.md`, "Selecting a table").
+ * (`docs/tables.adoc`, "Selecting a table").
  *
  * Null puts it back to whatever the bundled package ships first, which is
  * where a new install starts.

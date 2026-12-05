@@ -16,7 +16,7 @@ import de.drehtuer.dinfinity.ui.common.Modernist
 import androidx.compose.ui.graphics.drawscope.Stroke as DrawStroke
 
 // Putting the die on the screen: a silhouette, the faces turned towards the
-// viewer, and what is drawn on each of them (`docs/face-designer.md`, "The
+// viewer, and what is drawn on each of them (`docs/face-designer.adoc`, "The
 // solid, not just the face").
 //
 // Apart from `SolidView` for the reason `FaceInk` is apart from
@@ -24,7 +24,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke as DrawStroke
 // layout and nothing to decide. Which faces are there at all, where their
 // corners landed and what order they go down in was settled in `designer`'s
 // `SolidStage` before any of it reached a `DrawScope`, which is the line this
-// module draws everywhere (`docs/architecture.md`, decision 55).
+// module draws everywhere (`docs/architecture.adoc`, decision 55).
 
 /**
  * One face of the die: its paper, what is drawn on it, and its edge.
@@ -44,7 +44,7 @@ internal fun DrawScope.drawFace(
   if (selected) drawPath(path = polygon, color = colours.tint)
   // Clipped to the face rather than trusted to stay inside it: the canvas is a
   // square and the outline it is masked into is not, so a mark near a corner
-  // of the canvas belongs to no face (`docs/face-designer.md`). To the face's
+  // of the canvas belongs to no face (`docs/face-designer.adoc`). To the face's
   // sharp polygon rather than its flat part, because a drawing that runs to
   // the edge runs round the bend on the tray.
   clipPath(pathOf(listOf(face.reach), size)) {
@@ -122,7 +122,7 @@ internal fun pathOf(
  *
  * The screen's own paper and ink rather than colours of this file's: a die on
  * this stage is a drawing of a die on a page, and the page is the app's
- * (`docs/design-handover.md`).
+ * (`docs/design-handover.adoc`).
  *
  * Not a `data class`: it is five colours a draw lambda is handed, never a value
  * anything compares, copies or prints.

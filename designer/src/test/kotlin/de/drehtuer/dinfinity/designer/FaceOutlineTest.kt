@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The shape a cell is masked into (`docs/face-designer.md`; design `8d`).
+ * The shape a cell is masked into (`docs/face-designer.adoc`; design `8d`).
  *
  * A cell is a face of the solid seen flat on, so the outline follows from the
  * shape. The one worth spelling out is the trapezohedron's, which people

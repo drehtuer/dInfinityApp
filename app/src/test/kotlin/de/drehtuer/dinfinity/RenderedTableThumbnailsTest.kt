@@ -23,7 +23,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The join between a screen that wants a picture of a table and a renderer
- * that draws one (`docs/tables.md`, "Thumbnails").
+ * that draws one (`docs/tables.adoc`, "Thumbnails").
  *
  * Robolectric with native graphics, because the one thing this class does that
  * is not plumbing is turn a run of bytes into a bitmap — and a channel order
@@ -104,7 +104,7 @@ class RenderedTableThumbnailsTest {
   fun `a table that reuses an id is not shown the old table's picture`() {
     // A photograph removed and another made: `photo-oak` is free again, and a
     // picture filed under the pin alone would be of the table that has gone
-    // (`docs/tables.md`, "Your own photo").
+    // (`docs/tables.adoc`, "Your own photo").
     val pictures = thumbnails()
 
     pictures.of(pin, look) {}

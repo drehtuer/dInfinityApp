@@ -125,7 +125,7 @@ class JoltWorld private constructor(
 
   /**
    * The body the solver actually built for die [index]
-   * (`docs/physics-and-rendering.md`, "Are the dice fair").
+   * (`docs/physics-and-rendering.adoc`, "Are the dice fair").
    *
    * Nothing in a roll reads this, and nothing should: it is not a fact about
    * the throw, it is a fact about the die. A die is only fair if the solid the
@@ -264,10 +264,10 @@ class JoltWorld private constructor(
  * The one place millimetres become the unit the solver works in.
  *
  * The app is in millimetres because that is the unit a die is quoted in and the
- * unit the table's capacity rule is worked out in (`docs/tables.md`). The
+ * unit the table's capacity rule is worked out in (`docs/tables.adoc`). The
  * solver runs in centimetres and grams, which makes a 16 mm die 1.6 units
  * across and 4.9 units heavy — squarely inside the range Jolt's tolerances
- * were written for (`docs/architecture.md`, decision 41).
+ * were written for (`docs/architecture.adoc`, decision 41).
  *
  * Metres would have been the obvious choice and it is the wrong one. At that
  * scale a die's inertia tensor is about 2·10⁻⁷, and Jolt tests a tensor for
@@ -309,7 +309,7 @@ object JoltWorldFactory : WorldFactory {
 }
 
 /**
- * What the solver made of a die (`docs/physics-and-rendering.md`, "Are the
+ * What the solver made of a die (`docs/physics-and-rendering.adoc`, "Are the
  * dice fair").
  *
  * Read from the engine rather than computed, which is the whole point: the

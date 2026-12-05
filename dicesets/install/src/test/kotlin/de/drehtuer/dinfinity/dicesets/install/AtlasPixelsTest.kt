@@ -62,7 +62,7 @@ class AtlasPixelsTest {
   fun `a truncated png is refused rather than drawn`() {
     // A sound IHDR with the image behind it cut off: the header check in
     // `dicesets/format` passes it and only a decoder finds out
-    // (`docs/dice-sets.md`, "Validation").
+    // (`docs/dice-sets.adoc`, "Validation").
     val decoded = AtlasDecoder.platform.decode(bytes(TRUNCATED), "brass/textures/d6.png", faces = 6)
 
     assertNull(decoded.drawn)

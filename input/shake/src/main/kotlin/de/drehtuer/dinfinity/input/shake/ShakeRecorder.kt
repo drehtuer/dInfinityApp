@@ -6,7 +6,7 @@ import kotlin.math.roundToLong
 
 /**
  * Turns the phone's motion into the record a roll is driven by, and can be
- * replayed from (`docs/physics-and-rendering.md`, "Shake input").
+ * replayed from (`docs/physics-and-rendering.adoc`, "Shake input").
  *
  * Two things happen here and both matter.
  *

@@ -19,7 +19,7 @@ import com.google.android.filament.Renderer as FilamentFrameRenderer
 
 /**
  * The last pass of every frame anybody looks at: the graded frame, bent past
- * white by [ToneCurve] and written to the screen (`docs/architecture.md`,
+ * white by [ToneCurve] and written to the screen (`docs/architecture.adoc`,
  * decision 108).
  *
  * The tray's own view keeps everything it had — the multisampling, the
@@ -129,7 +129,7 @@ internal class TonePass(
   /**
    * Lays [glow]'s blurred mask over the frame from now on, at
    * [Glow.HALO_STRENGTH] while [on], and not at all while not
-   * (`docs/physics-and-rendering.md`, "A die that glows").
+   * (`docs/physics-and-rendering.adoc`, "A die that glows").
    */
   fun haloFrom(
     glow: GlowPass,

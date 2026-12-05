@@ -18,7 +18,7 @@ import com.google.android.filament.filamat.MaterialBuilder
  * copy of the opaque scene with its mip chain, made only on frames that
  * have a refracting die in them. What it cannot show is one translucent
  * die through another: the picture it looks into holds the opaque scene
- * only (`docs/physics-and-rendering.md`, "A die you can see into").
+ * only (`docs/physics-and-rendering.adoc`, "A die you can see into").
  *
  * **Solid, not thin.** A die is a lump, not a soap bubble: a ray goes in
  * at one face and out at another, displaced, and loses colour all the way.

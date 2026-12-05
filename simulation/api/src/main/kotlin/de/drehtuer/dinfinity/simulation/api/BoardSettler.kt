@@ -5,7 +5,7 @@ import de.drehtuer.dinfinity.core.model.TableLook
 
 /**
  * Lets the dice waiting to be thrown fall onto the table and tumble to a stop
- * (`docs/physics-and-rendering.md`, "The dice waiting to be thrown").
+ * (`docs/physics-and-rendering.adoc`, "The dice waiting to be thrown").
  *
  * A die the player adds is dropped from above and comes down under real
  * physics, among the dice already on the board — which it may knock, because
@@ -19,10 +19,10 @@ import de.drehtuer.dinfinity.core.model.TableLook
  * is held by the shape of this interface rather than by a promise: a
  * [BoardTrack] is positions and orientations and nothing else, and the only
  * thing that turns an orientation into a number (`FaceReader`) is never handed
- * one (`docs/architecture.md`, decision 67).
+ * one (`docs/architecture.adoc`, decision 67).
  *
  * Blocking, and slow enough to keep off any thread that draws: it is called on
- * a board thread of its own (`docs/architecture.md`, "Threading").
+ * a board thread of its own (`docs/architecture.adoc`, "Threading").
  */
 fun interface BoardSettler {
   /** Every die of [request], step by step, until they have all stopped. */
@@ -82,7 +82,7 @@ data class BoardRequest(
  * @param index which die of the formula this is, so the picture knows which
  *   die to draw where.
  * @param die what it is — its shape and its material.
- * @param dieScale how far the capacity rule shrank it (`docs/tables.md`).
+ * @param dieScale how far the capacity rule shrank it (`docs/tables.adoc`).
  * @param placement where it starts and how it is moving: a die already
  *   standing starts where it stands at rest, a die still in the air keeps the
  *   momentum it had, and a die being added is meant to be let go from above

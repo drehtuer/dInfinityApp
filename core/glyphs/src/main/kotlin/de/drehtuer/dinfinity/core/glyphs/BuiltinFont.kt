@@ -2,10 +2,10 @@ package de.drehtuer.dinfinity.core.glyphs
 
 /**
  * The font a die is printed with when it has no artwork
- * (`docs/physics-and-rendering.md`, "Rendering").
+ * (`docs/physics-and-rendering.adoc`, "Rendering").
  *
  * It is real Archivo, converted to outlines by `tools/generate-font.py` — the
- * same source and the same reason as the mark (`docs/assets/README.md`). Live
+ * same source and the same reason as the mark (`docs/assets/README.adoc`). Live
  * text would render in whatever font the device happens to have, and a traced
  * approximation would be somebody's guess at a typeface; neither is a thing to
  * print a number on a die with.

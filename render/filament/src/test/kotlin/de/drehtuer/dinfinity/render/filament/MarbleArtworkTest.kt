@@ -23,7 +23,7 @@ import kotlin.math.abs
  * set file asks for the dice they were drawn for.
  *
  * The PNGs are committed so that the package can be downloaded and installed
- * as it stands (`sample-sets/README.md`); this is what stops them drifting
+ * as it stands (`sample-sets/README.adoc`); this is what stops them drifting
  * from the generator, or from the printing their numbers are copied from. To
  * write them again:
  *

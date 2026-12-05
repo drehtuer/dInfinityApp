@@ -14,7 +14,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Whether the dice are fair (`docs/TODO.md`, Step 5.2).
+ * Whether the dice are fair (`docs/TODO.adoc`, Step 5.2).
  *
  * **This is where the app's central claim is checked.** The result comes from
  * physics rather than from a generator, and the only way to know whether that
@@ -22,7 +22,7 @@ import org.junit.Test
  *
  * Headless: no renderer, no frame clock, no screen. The simulation is the same
  * one a watched roll steps — the only difference is who asks for the steps
- * (`docs/physics-and-rendering.md`, "Power-saving mode"), so a fairness result
+ * (`docs/physics-and-rendering.adoc`, "Power-saving mode"), so a fairness result
  * here is a fairness result for the app.
  *
  * ### Running it
@@ -40,7 +40,7 @@ import org.junit.Test
  * ```
  *
  * A rounder (or sharper) die than the built-in one is thrown by giving its
- * `edge_rounding` as a share of its size (`docs/architecture.md`,
+ * `edge_rounding` as a share of its size (`docs/architecture.adoc`,
  * decision 94):
  *
  * ```sh
@@ -64,7 +64,7 @@ import org.junit.Test
  * Both are over the throws that were read. A throw that runs out the
  * twelve-second backstop has no face; it is counted as a **give-up**, printed
  * with its seed, and fails the run only past [FaceTally.GIVE_UP_SHARE] of the
- * throws (`docs/physics-and-rendering.md`, "Are the dice fair").
+ * throws (`docs/physics-and-rendering.adoc`, "Are the dice fair").
  *
  * **One shape is held to the worst-face bound alone**, and which one is a
  * decision rather than a rule — see [HELD_TO_THE_FACE_BOUND].
@@ -171,7 +171,7 @@ class FairnessTest {
    * that are not independent break the assumption chi-squared rests on, in both
    * directions, and a harness resting on a broken assumption is a harness that
    * cannot say anything. It is also a bug in its own right and has its own task
-   * (`docs/TODO.md`, Step 5.2).
+   * (`docs/TODO.adoc`, Step 5.2).
    *
    * SplitMix64, because it is the standard answer to exactly this — a seed
    * sequence that is a counter — and because it is four lines nobody has to
@@ -201,7 +201,7 @@ class FairnessTest {
    *
    * Looked up rather than computed: the table is short — one entry per
    * catalogue shape — and a distribution function written for eight numbers is
-   * ninety lines nobody will check. `docs/TODO.md` Step 5.2 fixes the p-value,
+   * ninety lines nobody will check. `docs/TODO.adoc` Step 5.2 fixes the p-value,
    * so these are constants of the specification rather than of the maths.
    */
   private fun criticalValue(degrees: Int): Double =
@@ -237,7 +237,7 @@ class FairnessTest {
     /** Below this the chi-squared test is not asked, because it would mean nothing. */
     const val ENOUGH_TO_JUDGE = 2_000
 
-    /** How far one face may be off its share, per `docs/TODO.md` Step 5.2. */
+    /** How far one face may be off its share, per `docs/TODO.adoc` Step 5.2. */
     const val WORST_FACE = 0.01
 
     /**
@@ -250,7 +250,7 @@ class FairnessTest {
      * float32 hull's own rounding biases it, and Jolt stores hull points in
      * single precision whatever `JPH_DOUBLE_PRECISION` does to positions. A
      * single-precision rigid-body engine cannot do better for this solid
-     * (`docs/physics-and-rendering.md`, "Are the dice fair").
+     * (`docs/physics-and-rendering.adoc`, "Are the dice fair").
      *
      * So it is held to the bound it *can* meet and that a player would
      * recognise — no face off its share by more than one percent, where a

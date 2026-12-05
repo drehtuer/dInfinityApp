@@ -10,7 +10,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The history as a file (`docs/statistics.md`, "Export and reset"; `docs/TODO.md`, 4.8).
+ * The history as a file (`docs/statistics.adoc`, "Export and reset"; `docs/TODO.adoc`, 4.8).
  *
  * Two things are being checked and they are not the same thing. One is that
  * the numbers come out right. The other is that **nothing comes out that
@@ -207,7 +207,7 @@ class HistoryExportTest {
   fun `a file that keeps the breakdown keeps one that adds up`() {
     // JSON is the format that keeps the breakdown, and a breakdown missing
     // what the formula added is one whose rows do not reach its total
-    // (`docs/statistics.md`, "Export and reset"). Seven from the dice plus
+    // (`docs/statistics.adoc`, "Export and reset"). Seven from the dice plus
     // four is eleven, and all three numbers are in the file.
     val withFour = roll(total = 11, formula = "2d6 + 4").copy(adjustments = listOf(4L))
 

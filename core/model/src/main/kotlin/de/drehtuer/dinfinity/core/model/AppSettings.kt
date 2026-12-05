@@ -10,7 +10,7 @@ package de.drehtuer.dinfinity.core.model
 data class AppSettings(
   /**
    * The one colour the interface spends: a preset, or a colour from the
-   * phone's picker (`docs/architecture.md`, "Settings").
+   * phone's picker (`docs/architecture.adoc`, "Settings").
    *
    * An [AccentChoice] rather than an [AccentColor], because the list of
    * presets is a convenience and the accent is whatever the player handed the
@@ -25,7 +25,7 @@ data class AppSettings(
   val appearance: Appearance = Appearance.System,
   /**
    * Which way division rounds unless a throw says otherwise
-   * (`docs/dice-notation.md`, "Division rounding").
+   * (`docs/dice-notation.adoc`, "Division rounding").
    *
    * Down by default, which is what most game rules say. The result sheet can
    * re-round the throw in front of you, and that override is not remembered.
@@ -33,12 +33,12 @@ data class AppSettings(
   val rounding: Rounding = Rounding.Default,
   /**
    * How far the camera leans over the table
-   * (`docs/physics-and-rendering.md`, "Rendering (normal mode)").
+   * (`docs/physics-and-rendering.adoc`, "Rendering (normal mode)").
    *
    * Straight down by default: a leaning shot on a tall phone spends more of
    * the frame on the wooden rim than on the felt. It is read when the roll
    * screen opens rather than watched, for the reason [powerSaving] is
-   * (`docs/architecture.md`, decision 16).
+   * (`docs/architecture.adoc`, decision 16).
    */
   val tableView: TableView = TableView.Default,
   /**
@@ -46,14 +46,14 @@ data class AppSettings(
    *
    * Off by default and **only ever changed here**: a roll that silently
    * stopped rendering because the battery dipped would be a surprise in the
-   * middle of a game (`docs/architecture.md`, decision 16). It is the same
+   * middle of a game (`docs/architecture.adoc`, decision 16). It is the same
    * simulation either way, so the same seed gives the same faces — what is
    * saved is the drawing.
    */
   val powerSaving: Boolean = false,
   /**
    * Whether the phone ticks when a die hits something
-   * (`docs/physics-and-rendering.md`, "Haptics and sound").
+   * (`docs/physics-and-rendering.adoc`, "Haptics and sound").
    *
    * On by default. Only real impacts fire one — never a die sliding and never
    * a die at rest — and the ticks go out under Android's touch-feedback usage,
@@ -63,16 +63,16 @@ data class AppSettings(
   val haptics: Boolean = true,
   /**
    * Whether a die hitting something makes a noise
-   * (`docs/physics-and-rendering.md`, "Haptics and sound").
+   * (`docs/physics-and-rendering.adoc`, "Haptics and sound").
    *
    * On by default. The sound is the table's — one of five presets a package
-   * names rather than ships (`docs/tables.md`) — with its pitch following how
+   * names rather than ships (`docs/tables.adoc`) — with its pitch following how
    * hard the impact was and how big the die is.
    */
   val sound: Boolean = true,
   /**
    * Whether the debugging tools are on
-   * (`docs/physics-and-rendering.md`, "Debug tooling").
+   * (`docs/physics-and-rendering.adoc`, "Debug tooling").
    *
    * **Off, on every install, and nothing about the app changes until it is
    * on.** It is not a feature and it is not half of one: what it turns on is a
@@ -83,7 +83,7 @@ data class AppSettings(
    * screens a player uses. The history still has no replay and still never
    * shows a seed with this on — `HistoryEntry` has no seed to show and the
    * exports have no column for one, whatever this says
-   * (`docs/architecture.md`, decisions 13 and 56; `docs/statistics.md`).
+   * (`docs/architecture.adoc`, decisions 13 and 56; `docs/statistics.adoc`).
    */
   val developerTools: Boolean = false,
   /**
@@ -97,7 +97,7 @@ data class AppSettings(
   val welcomeSeen: Boolean = false,
   /**
    * The group of saved rolls the app is currently in
-   * (`docs/dice-notation.md`, "Saved rolls").
+   * (`docs/dice-notation.adoc`, "Saved rolls").
    *
    * A preference in the sense that matters: it outlives the screen that
    * changed it, and it is what the home strip and the default statistics
@@ -105,7 +105,7 @@ data class AppSettings(
    */
   val activeGroupId: String = SavedRollGroup.UNFILED_ID,
   /**
-   * The session new rolls are filed under (`docs/statistics.md`, per session).
+   * The session new rolls are filed under (`docs/statistics.adoc`, per session).
    *
    * A preference in the sense that matters: it outlives the screen that chose
    * it, the roll screen reads it on every throw, and the history reads it to
@@ -114,7 +114,7 @@ data class AppSettings(
   val activeSessionId: String = DEFAULT_SESSION_ID,
   /**
    * The set plain notation resolves against first
-   * (`docs/dice-notation.md`; `docs/dice-sets.md`, design `6a`).
+   * (`docs/dice-notation.adoc`; `docs/dice-sets.adoc`, design `6a`).
    *
    * `d20` with no set named in front of it means *this* set's d20, falling
    * back to the bundled one for any die it does not define. The bundled set
@@ -124,7 +124,7 @@ data class AppSettings(
   val defaultSetId: String = DiceSet.BUILTIN_ID,
   /**
    * The table every roll happens on, unless something more specific pins one
-   * (`docs/tables.md`, "Selecting a table").
+   * (`docs/tables.adoc`, "Selecting a table").
    *
    * A [TablePin] rather than an id, because table ids are unique only within
    * their package and two packages may both ship a `green-felt`.

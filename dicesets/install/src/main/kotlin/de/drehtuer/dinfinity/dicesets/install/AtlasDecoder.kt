@@ -16,7 +16,7 @@ import de.drehtuer.dinfinity.dicesets.format.ValidationMessage
  * same report one step later. `dicesets/format` checks a texture's *header*
  * from its bytes; the two things it cannot answer from bytes alone need a
  * decoder, and a decoder needs Android, so they are answered here
- * (`docs/dice-sets.md`, "Validation").
+ * (`docs/dice-sets.adoc`, "Validation").
  *
  * A die whose atlas comes back [Unusable] is not a die that fails to draw: it
  * falls back to its printed labels, which is what a die with no artwork at all
@@ -43,14 +43,14 @@ sealed interface AtlasDecode {
 
 /**
  * The one place a stranger's picture is turned into pixels
- * (`docs/dice-sets.md`, "Textures").
+ * (`docs/dice-sets.adoc`, "Textures").
  *
  * Three rules, in this order, and the order is the whole of the safety:
  *
  * 1. **Bounds before pixels.** The width and the height are read with nothing
  *    allocated, so an image claiming to be thirty thousand pixels square is
  *    refused before a decoder has been asked to make room for it
- *    (`docs/architecture.md`, "Tech stack").
+ *    (`docs/architecture.adoc`, "Tech stack").
  * 2. **Nothing thrown.** Every way a hostile or merely broken file can end a
  *    decode — a null bitmap, an exception out of the platform decoder, an
  *    `OutOfMemoryError` from a file that lied about how it compresses — comes

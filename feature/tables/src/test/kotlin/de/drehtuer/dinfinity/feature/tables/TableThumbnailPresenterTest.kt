@@ -16,7 +16,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * Which looks are asked for a picture, when, and what happens to the pictures
- * (`docs/tables.md`, "Thumbnails").
+ * (`docs/tables.adoc`, "Thumbnails").
  *
  * Robolectric rather than a plain JVM test only because an `ImageBitmap` is an
  * Android bitmap underneath. Nothing here draws one: the source is a fake, and

@@ -9,8 +9,8 @@ import kotlin.math.min
 
 /**
  * The studio panorama folded into the cube a polished die reflects
- * (`docs/physics-and-rendering.md`, "Rendering (normal mode)";
- * `docs/architecture.md`, decision 89).
+ * (`docs/physics-and-rendering.adoc`, "Rendering (normal mode)";
+ * `docs/architecture.adoc`, decision 89).
  *
  * [StudioLight] says where the room is; this turns the decoded file
  * ([Radiance]) into the six faces Filament's prefilter takes, on the same

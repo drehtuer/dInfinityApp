@@ -212,7 +212,7 @@ class DataStoreSettingsRepositoryTest {
   fun `an install from when shake could be turned off still loads, and the old key is left alone`() =
     runTest {
       // Shake is the only way to roll, so there is no switch for it any more
-      // (`docs/architecture.md`, decision 66). A phone that had turned it off
+      // (`docs/architecture.adoc`, decision 66). A phone that had turned it off
       // still has the key on disk; it must neither break the read nor be
       // mistaken for anything else, and nothing is gained by deleting it.
       val store = dataStore(this)
@@ -256,7 +256,7 @@ class DataStoreSettingsRepositoryTest {
     runTest {
       // Absent means off, which is the opposite of the haptics and the sound
       // above — and right for the same reason those are on: it is
-      // what a fresh install should be (`docs/physics-and-rendering.md`,
+      // what a fresh install should be (`docs/physics-and-rendering.adoc`,
       // "Debug tooling").
       val repository = DataStoreSettingsRepository(dataStore(this))
 

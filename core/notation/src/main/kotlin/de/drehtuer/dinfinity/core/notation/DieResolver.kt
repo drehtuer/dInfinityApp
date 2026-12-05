@@ -9,7 +9,7 @@ import kotlin.math.abs
 /**
  * Turns one `dice` node into the physical dice it puts on the table.
  *
- * Two rules from `docs/dice-notation.md` live here.
+ * Two rules from `docs/dice-notation.adoc` live here.
  *
  * The fallback is **per die**, not per formula: when the default set lacks a
  * d12, `1d20 + 1d12` still rolls, taking the d20 from the default set and the
@@ -152,7 +152,7 @@ private const val D10_FACES = 10
  * The same solid, scoring 0, 10, … 90 — a plain d10 standing in as the tens
  * half, relabelled to match, so the breakdown shows the tens the die is being
  * read as rather than the units printed on it
- * (`docs/dice-notation.md`, "d100 and d%").
+ * (`docs/dice-notation.adoc`, "d100 and d%").
  */
 private fun Die.asTensDie(): Die =
   copy(

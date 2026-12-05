@@ -8,7 +8,7 @@ import kotlin.random.Random
  * It lives in the **test** source set and will never move out of it. The app's
  * first goal is that the physics result *is* the roll, with no RNG shortcut
  * deciding a die's value outside the simulation in any mode
- * (`docs/architecture.md`, goal 1; `.claude/CLAUDE.md`). A class that picks
+ * (`docs/architecture.adoc`, goal 1; `.claude/CLAUDE.md`). A class that picks
  * faces out of a `Random` is precisely that shortcut, so the only safe place
  * for it is somewhere the app cannot link against.
  *

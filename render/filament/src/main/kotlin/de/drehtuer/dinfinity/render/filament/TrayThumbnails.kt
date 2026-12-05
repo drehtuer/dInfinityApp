@@ -4,7 +4,7 @@ import de.drehtuer.dinfinity.core.model.TableLook
 
 /**
  * Pictures of tables, drawn where the engine is
- * (`docs/architecture.md`, decision 60; `docs/tables.md`, "Thumbnails").
+ * (`docs/architecture.adoc`, decision 60; `docs/tables.adoc`, "Thumbnails").
  *
  * **On the roll thread, with the roll screen's engine.** Filament takes calls
  * only from the thread that made the engine (decision 49), so a thumbnail
@@ -64,7 +64,7 @@ class TrayThumbnails(
    *
    * @param key what this look is remembered by, spelt by the caller. Two
    *   packages may each ship a `green-felt`, so a picture filed under a look's
-   *   own id would be the wrong table's floor (`docs/tables.md`, "Selecting a
+   *   own id would be the wrong table's floor (`docs/tables.adoc`, "Selecting a
    *   table").
    * @param die the die standing on the table, or null to draw the table with
    *   nothing on it.
@@ -109,7 +109,7 @@ class TrayThumbnails(
       stages().use { stage ->
         // No table view given, so the angled shot: a thumbnail is a picture
         // of a table rather than a roll in progress, and straight down would
-        // make an oak tray a rectangle of felt (`docs/tables.md`,
+        // make an oak tray a rectangle of felt (`docs/tables.adoc`,
         // "Thumbnails").
         val renderer = FilamentDiceRenderer(stage)
         paint(renderer, look, die)

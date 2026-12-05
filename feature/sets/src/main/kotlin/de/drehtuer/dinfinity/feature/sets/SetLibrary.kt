@@ -19,7 +19,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * The dice sets, as a screen wants them (`docs/dice-sets.md`).
+ * The dice sets, as a screen wants them (`docs/dice-sets.adoc`).
  *
  * **The one place the two halves are joined.** [InstalledSets] says what is on
  * disk and whether it still validates; [InstalledSetRepository] says what the
@@ -34,7 +34,7 @@ import java.io.File
  * Reading means validating every package: TOML parsing and image headers over
  * real files. That is [io]'s job and not the caller's to remember, which is why
  * the dispatcher lives here and not in the presenters
- * (`docs/architecture.md`, "Threading"). It has no default: which thread the
+ * (`docs/architecture.adoc`, "Threading"). It has no default: which thread the
  * disk is touched on is a wiring decision, and it belongs where the other
  * wiring decisions are rather than hidden in a parameter list.
  *
@@ -54,8 +54,8 @@ class SetLibrary(
   private val defaultSetId: () -> String,
   /**
    * The personal packages, built from the drawings on the phone: "My dice"
-   * and every set somebody named (`docs/face-designer.md`; design `8c`;
-   * `docs/architecture.md`, decision 79).
+   * and every set somebody named (`docs/face-designer.adoc`; design `8c`;
+   * `docs/architecture.adoc`, decision 79).
    *
    * Here because this is already the place where "what is on disk" is
    * answered, and each of them is a folder in the same `dicesets/` as
@@ -97,7 +97,7 @@ class SetLibrary(
   val changes: StateFlow<Int> = revisions.asStateFlow()
 
   /**
-   * Which set plain notation reaches for first (`docs/dice-notation.md`;
+   * Which set plain notation reaches for first (`docs/dice-notation.adoc`;
    * design `6a`).
    *
    * The setting [catalogue] is built from, said out loud so a row can be
@@ -108,7 +108,7 @@ class SetLibrary(
   val defaultId: String get() = defaultSetId()
 
   /**
-   * What a formula resolves against (`docs/dice-notation.md`).
+   * What a formula resolves against (`docs/dice-notation.adoc`).
    *
    * Built on the way out rather than cached, because it has two inputs that
    * change at different times: which packages are on disk, which only [all]
@@ -164,7 +164,7 @@ class SetLibrary(
 
   /**
    * Installs the package in [archive], or leaves the phone exactly as it was
-   * (`docs/dice-sets.md`, "Installing from a URL or file"; design `1t`).
+   * (`docs/dice-sets.adoc`, "Installing from a URL or file"; design `1t`).
    *
    * Nothing here decides whether the package is any good. [PackageInstaller]
    * fetches into a temporary folder, extracts into another, validates *there*,
@@ -198,7 +198,7 @@ class SetLibrary(
    * It goes through the validator on the way out, like every other package —
    * a set the app itself wrote is not a privileged path, and a package that
    * does not validate is a bug caught here rather than an install failure on
-   * somebody else's phone (`docs/dice-sets.md`, "Validation").
+   * somebody else's phone (`docs/dice-sets.adoc`, "Validation").
    *
    * The licence is written into the installed folder as well as into the file,
    * so the details screen goes on saying what was chosen after the share sheet
@@ -211,7 +211,7 @@ class SetLibrary(
 
   /**
    * What the dice of the personal set [id] are made of — weight, translucency and size
-   * (`docs/dice-sets.md`, "Weight, translucency and size, as a person sets
+   * (`docs/dice-sets.adoc`, "Weight, translucency and size, as a person sets
    * them").
    *
    * Null for a library with no designer behind it, and that is not the same
@@ -261,7 +261,7 @@ class SetLibrary(
    *
    * Statistics are kept. They are keyed by set id and die id rather than by
    * anything on disk, so the rolls this set made last week stay the player's
-   * (`docs/statistics.md`).
+   * (`docs/statistics.adoc`).
    */
   suspend fun remove(row: SetRow) {
     if (row.bundled) return

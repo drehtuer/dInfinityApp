@@ -9,7 +9,7 @@ import org.junit.Test
  *
  * The chart is a `Canvas`, and to a screen reader a `Canvas` is a rectangle
  * with nothing in it — on the one screen whose entire purpose is a picture
- * (`docs/architecture.md`, "Accessibility"). What is said about it is decided
+ * (`docs/architecture.adoc`, "Accessibility"). What is said about it is decided
  * here so that it can be asserted here.
  */
 class ChartReadingTest {

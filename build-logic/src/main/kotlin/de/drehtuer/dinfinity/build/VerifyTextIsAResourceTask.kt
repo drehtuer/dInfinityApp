@@ -65,7 +65,7 @@ abstract class VerifyTextIsAResourceTask : DefaultTask() {
         "Text a person reads must be a string resource, not a Kotlin literal:\n" +
           complaints.joinToString("\n") +
           "\nMove each one into the module's res/values/strings.xml and read it with " +
-          "stringResource(...). See docs/architecture.md, \"Text a person reads\".",
+          "stringResource(...). See docs/architecture.adoc, \"Text a person reads\".",
       )
     }
     logger.lifecycle(

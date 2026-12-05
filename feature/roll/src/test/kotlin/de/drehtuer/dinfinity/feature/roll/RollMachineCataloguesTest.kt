@@ -17,7 +17,7 @@ import org.junit.Test
 /**
  * The installed sets changing while the roll screen is open ([RollMachine.use]):
  * the start-up read of the folder finishing after a cold start opened it, or a
- * set installed or removed on another screen (`docs/dice-sets.md`, "Sets that
+ * set installed or removed on another screen (`docs/dice-sets.adoc`, "Sets that
  * come installed").
  */
 class RollMachineCataloguesTest {
@@ -28,7 +28,7 @@ class RollMachineCataloguesTest {
   @Test
   fun `sets read after the screen opened reach the chooser, and a formula naming one is ready`() {
     // A cold start: the screen opens on the bundled set alone, and the folder
-    // is read a moment later (`docs/dice-sets.md`, "Sets that come installed").
+    // is read a moment later (`docs/dice-sets.adoc`, "Sets that come installed").
     val machine = machine()
     machine.type("$BRASS:3d6")
     assertTrue("a set nobody has yet planned a throw", machine.state is RollState.Invalid)
@@ -97,7 +97,7 @@ class RollMachineCataloguesTest {
   fun `the same sets under a new default change what a bare die means, and how the picker writes one`() {
     // Nothing was installed or removed, so comparing the sets alone would call
     // this no change, and the picker would go on writing a bare `1d6` that now
-    // means somebody else's die (`docs/dice-sets.md`, design `6a`).
+    // means somebody else's die (`docs/dice-sets.adoc`, design `6a`).
     val sets = twoSets().installed
     val machine = machine(catalog = DiceCatalog.of(sets, BuiltinDiceSet.set.id))
     assertEquals("1d6", machine.pickable.first { it.notation == "d6" }.notation(1))

@@ -8,7 +8,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Asks a forge which commit a branch or tag is at
- * (`docs/dice-sets.md`, "Updates").
+ * (`docs/dice-sets.adoc`, "Updates").
  *
  * This is what lets "check for updates" tell one `HEAD` from another. The
  * install itself does not need it: the SHA-256 of the archive that arrived is
@@ -21,7 +21,7 @@ import java.util.concurrent.TimeUnit
  * **The answer is not trusted.** A forge is a stranger like any other host, so
  * what comes back is checked for being a commit hash and nothing else is read
  * out of the response. The reply is parsed as a tree and its fields taken by
- * hand, the same way a dice set's TOML is (`docs/architecture.md`, decision
+ * hand, the same way a dice set's TOML is (`docs/architecture.adoc`, decision
  * 33); no deserializer ever sees it.
  */
 class RefResolver(

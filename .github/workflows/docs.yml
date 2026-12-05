@@ -1,0 +1,106 @@
+name: Documentation site
+
+# The specification — README.adoc, docs/ and the clickable prototype in
+# design/ — rendered by Antora and published to GitHub Pages, so it opens from
+# a link instead of needing a clone. GitHub renders a single .adoc file on its
+# own, but not the prototype, and not a site.
+#
+# Pages' own build only knows Jekyll, so the site arrives as a finished
+# artifact and the repository's Pages source is "GitHub Actions" — a setting,
+# not a file. Switched back to a branch, the deploy job fails with "Resource not
+# accessible by integration" and nothing here can fix it.
+#
+# Separate from ci.yml, which lints each document on its own: this is the
+# whole-site check — an xref to a page that does not exist, or a diagram that
+# does not parse, passes a per-file lint and fails here.
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - "**.adoc"
+      - "design/**"
+      - "docs/assets/**"
+      - "antora-playbook.yml"
+      - "package.json"
+      - "package-lock.json"
+      - "tools/build-docs.sh"
+      - "tools/kroki.sh"
+      - "tools/docs-site/**"
+      - ".github/actions/setup-docs/**"
+      - ".github/workflows/docs.yml"
+  # Built but not deployed: a broken xref or an unparsable diagram fails the
+  # pull request, not the site after the merge. No branch filter, because pull
+  # requests here are stacked (ci.yml says why).
+  pull_request:
+    paths: *paths
+  # The UI bundle is the rolling HEAD artifact (antora-playbook.yml), so the
+  # site can change with no commit here; this is how it is rebuilt.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Kroki draws the mermaid diagrams: the core renders most diagram types
+    # itself, but mermaid needs a headless browser, which is the companion. The
+    # core finds it by its service name; the build reaches the core on the
+    # published port. Same images and pins as tools/kroki.sh — bump together.
+    services:
+      kroki-mermaid:
+        image: yuzutech/kroki-mermaid:0.37.1@sha256:9298dda96596faee954ae734361061c04ef675247ae3eb9cf37b6c48ab3271d4
+      kroki:
+        image: yuzutech/kroki:0.37.1@sha256:e8860a4abf233b706e8979e54266599713f254a7e695ff927c85f0c7043e34ab
+        env:
+          KROKI_MERMAID_HOST: kroki-mermaid
+          KROKI_SAFE_MODE: secure
+        ports:
+          - 8000:8000
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: ./.github/actions/setup-docs
+
+      # The runner health-checks neither container, and the core answers long
+      # before its browser can draw. So readiness is an actual render.
+      - name: Wait for Kroki to draw mermaid
+        run: tools/kroki.sh wait
+
+      # One script rather than an antora call, so this build, a release's and a
+      # developer's are the same build: it assembles the component, renders it
+      # with every warning fatal, copies the prototype in and checks what
+      # arrived. The site tracks main, so its links into the source do too.
+      - name: Build the site
+        run: tools/build-docs.sh
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: build/site
+
+  deploy:
+    name: Deploy
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    # One deployment at a time, and never cancel one half-done: the site would
+    # be left in whatever state the interrupted upload reached.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

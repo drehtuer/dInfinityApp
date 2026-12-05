@@ -9,16 +9,16 @@ import java.io.File
 
 /**
  * Installs a package, or leaves nothing behind
- * (`docs/dice-sets.md`, "Installing from a URL or file").
+ * (`docs/dice-sets.adoc`, "Installing from a URL or file").
  *
  * The order is the whole design. Fetch into a temporary folder, extract into
  * another, validate *there*, and only then move the folder into place. At no
  * point is anything half-installed: a failure anywhere deletes the temporary
  * work and the app is exactly as it was. There is no partially installed
- * state, which is rule 2 of `docs/dice-sets.md` and is why it is expressed as
+ * state, which is rule 2 of `docs/dice-sets.adoc` and is why it is expressed as
  * a sequence rather than as a promise.
  *
- * @param root the app's `dicesets/` folder (`docs/architecture.md`).
+ * @param root the app's `dicesets/` folder (`docs/architecture.adoc`).
  */
 class PackageInstaller(
   private val root: File,
@@ -82,7 +82,7 @@ class PackageInstaller(
             // archive's own SHA-256 is what makes it reproducible; the commit
             // is what the update check in 4.4 needs to tell one HEAD from
             // another, and not having it costs that and nothing else
-            // (`docs/dice-sets.md`, "Updates").
+            // (`docs/dice-sets.adoc`, "Updates").
             identity =
               PackageMeta(
                 source = from,
@@ -237,7 +237,7 @@ class PackageInstaller(
     File(root.parentFile ?: root, "install-${System.nanoTime()}").also { it.mkdirs() }
 
   private companion object {
-    /** Where the source, the checksum and the install time live (`docs/architecture.md`). */
+    /** Where the source, the checksum and the install time live (`docs/architecture.adoc`). */
     const val META_FILE = PackageMeta.FILE_NAME
 
     /** Where a package being replaced waits until the new one is in place. */

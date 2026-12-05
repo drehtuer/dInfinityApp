@@ -4,7 +4,7 @@ import de.drehtuer.dinfinity.core.model.AtlasImage
 
 /**
  * The colour a table's surface is drawn in, given the picture it is drawn from,
- * and how rough it is, given its roughness map (`docs/tables.md`, "Textures").
+ * and how rough it is, given its roughness map (`docs/tables.adoc`, "Textures").
  *
  * The material always *multiplies* the picture by a colour
  * ([DiceMaterial.TABLE_SOURCE]). A look in `color_mode = "average"` wants its

@@ -44,14 +44,14 @@
   <string name="appearance_system">System</string>
   <string name="appearance_light">Light</string>
   <string name="appearance_dark">Dark</string>
-  <!-- Haptics and sound (docs/physics-and-rendering.md). -->
+  <!-- Haptics and sound (docs/physics-and-rendering.adoc). -->
   <string name="settings_feel_heading">Haptics and sound</string>
   <string name="settings_feel_explanation">Only a die actually hitting something ticks or makes a noise — never one sliding, never one that has stopped. The sound is the table\'s, and the pitch follows how hard the knock was and how big the die is. Both take effect the next time the roll screen opens.</string>
   <string name="settings_haptics_label">Feel the dice land</string>
   <string name="settings_sound_label">Hear the dice land</string>
   <!--
     Table view: how far the camera leans over the table
-    (docs/physics-and-rendering.md, "Rendering (normal mode)"). The explanation
+    (docs/physics-and-rendering.adoc, "Rendering (normal mode)"). The explanation
     is the design's own copy, plus what every setting on this screen that the
     roll screen reads has to say.
   -->
@@ -59,7 +59,7 @@
   <string name="settings_table_view_explanation">Straight down keeps every die square to the screen. Angled shows the top and left wall. It takes effect the next time the roll screen opens.</string>
   <string name="table_view_straight_down">Straight down</string>
   <string name="table_view_angled">Angled</string>
-  <!-- Division rounding (docs/dice-notation.md). -->
+  <!-- Division rounding (docs/dice-notation.adoc). -->
   <string name="settings_rounding_heading">Division</string>
   <string name="settings_rounding_explanation">Which way a division rounds. The result sheet can re-round the throw in front of you; that choice is not remembered.</string>
   <string name="rounding_down">Down</string>
@@ -72,7 +72,7 @@
   <string name="settings_about_version">Version %1$s</string>
   <string name="settings_about_repository">Source code and issues</string>
   <!--
-    The developer toggle (`docs/physics-and-rendering.md`, "Debug tooling").
+    The developer toggle (`docs/physics-and-rendering.adoc`, "Debug tooling").
     Off on every install. It adds a surface of its own and changes nothing on
     any screen a player uses.
   -->

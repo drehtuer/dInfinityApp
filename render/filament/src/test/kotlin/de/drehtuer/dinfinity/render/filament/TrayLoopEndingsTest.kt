@@ -23,7 +23,7 @@ import org.junit.Test
 /**
  * How a watched tray hands on a roll that ends without an answer, and the one
  * thing a player can change between throws without throwing
- * (`docs/physics-and-rendering.md`).
+ * (`docs/physics-and-rendering.adoc`).
  *
  * Beside [TrayLoopTest] rather than in it, which has grown as large as one
  * class should: these need a roll that can give up, which the fake there does

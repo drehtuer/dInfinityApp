@@ -14,7 +14,7 @@ import de.drehtuer.dinfinity.simulation.api.ThrowSpec
 
 /**
  * A roll in progress: the world, the loop over it, the clock that decides when
- * it steps, and the renderer watching (`docs/architecture.md`, "Data flow of a
+ * it steps, and the renderer watching (`docs/architecture.adoc`, "Data flow of a
  * roll").
  *
  * This is the whole of the difference between a roll on screen and a roll in
@@ -23,18 +23,18 @@ import de.drehtuer.dinfinity.simulation.api.ThrowSpec
  * as the processor allows. Underneath it is one [RollLoop] over one
  * [PhysicsWorld] taking the same fixed steps in the same order, so the same
  * seed comes to the same faces either way. There is no second path to a
- * number and there is no mode flag in the physics (`docs/architecture.md`,
+ * number and there is no mode flag in the physics (`docs/architecture.adoc`,
  * goal 1).
  *
  * The renderer is handed frames and nothing else. It cannot step the world,
  * cannot reach a die and cannot ask for another go: [Renderer] has no method
  * that returns anything, which is that promise made into a type rather than a
- * convention (`docs/physics-and-rendering.md`).
+ * convention (`docs/physics-and-rendering.adoc`).
  *
  * Not thread-safe, and deliberately so: a roll belongs to one thread — the
  * simulation thread in normal mode, a worker in power-saving mode — and
  * sharing one between two would be sharing a physics world between two
- * (`docs/architecture.md`, "Threading").
+ * (`docs/architecture.adoc`, "Threading").
  */
 class LiveRoll internal constructor(
   spec: ThrowSpec,
@@ -81,7 +81,7 @@ class LiveRoll internal constructor(
    * [ThrowSpec] that replays this roll exactly, and a shake kept anywhere else
    * would be a second half nobody joins back up. The dice are spawned when the
    * shake is confirmed, so the spec this roll was opened with is missing all of
-   * it (`docs/physics-and-rendering.md`, "Shake input").
+   * it (`docs/physics-and-rendering.adoc`, "Shake input").
    *
    * It dies with the roll. A throw the player walked away from never reports
    * an [outcome], so nothing asks for this, and closing the roll takes the
@@ -96,13 +96,13 @@ class LiveRoll internal constructor(
    * tray takes the ones it has not played yet on every frame, and a
    * power-saving roll takes the lot once the dice have stopped. It is the same
    * list either way; only the clock over it differs
-   * (`docs/physics-and-rendering.md`, "Haptics and sound").
+   * (`docs/physics-and-rendering.adoc`, "Haptics and sound").
    */
   override val impacts: List<Impact> get() = loop.impacts
 
   /**
    * The roll as a developer sees it, right now
-   * (`docs/physics-and-rendering.md`, "Debug tooling").
+   * (`docs/physics-and-rendering.adoc`, "Debug tooling").
    *
    * Built when it is asked for and not before, so a roll nobody is debugging
    * does none of the work — the overlay is off on every install and costs
@@ -113,7 +113,7 @@ class LiveRoll internal constructor(
    * The steps the clock has dropped ride along ([droppedSteps]): the loop
    * never sees the clock, and the question the overlay is asked to answer —
    * is the first throw of a session late — is a question about the clock
-   * (`docs/TODO.md`, Step 5.6).
+   * (`docs/TODO.adoc`, Step 5.6).
    */
   override val diagnostics: RollDiagnostics get() = loop.diagnostics().copy(droppedSteps = droppedSteps)
 
@@ -182,7 +182,7 @@ class LiveRoll internal constructor(
    *
    * What it does *not* do is end the roll. The dice are not read off whatever
    * face they were nearest and handed back as a result; there is no result, and
-   * the caller is told so (`docs/build-setup.md`, "The physics harness").
+   * the caller is told so (`docs/build-setup.adoc`, "The physics harness").
    */
   val outOfTime: Boolean get() = loop.outOfTime
 
@@ -209,7 +209,7 @@ class LiveRoll internal constructor(
    * player looks at while the screen asks for a shake. The read dice leave
    * when the shake throws the others: that throw is a world and a picture of
    * its own, drawn among the dice still down and not among the ones it lifted
-   * (`docs/physics-and-rendering.md`, "Avoiding stacked and cocked dice").
+   * (`docs/physics-and-rendering.adoc`, "Avoiding stacked and cocked dice").
    */
   fun frame(): RenderFrame =
     RenderFrame(
@@ -228,7 +228,7 @@ class LiveRoll internal constructor(
    * the simulation that produced it, and tearing the scene down here meant a
    * settled roll vanished the moment anything took the surface away and gave
    * it back — the screen blanking was enough
-   * (`docs/physics-and-rendering.md`, "The simulation clock").
+   * (`docs/physics-and-rendering.adoc`, "The simulation clock").
    *
    * Whoever set the renderer up ends it, when there is nothing left to look
    * at.
@@ -243,7 +243,7 @@ class LiveRoll internal constructor(
       // number in it.** A roll that finished has an outcome; a roll that gave
       // up has none at all, on purpose — its dice never stopped, so there is
       // nothing to read and making one up is the thing this app exists not to
-      // do (`docs/physics-and-rendering.md`, "Settling and reading the
+      // do (`docs/physics-and-rendering.adoc`, "Settling and reading the
       // result"). Asking for it anyway threw `the roll has not finished yet`
       // off the roll thread, which is a crash rather than an exception
       // anybody could catch: a hundred d4 on a phone did it every time.

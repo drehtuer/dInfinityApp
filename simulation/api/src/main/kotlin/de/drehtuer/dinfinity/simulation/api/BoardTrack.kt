@@ -7,7 +7,7 @@ import kotlin.math.sqrt
 /**
  * A board's drop, recorded: where every die was at every step from the moment
  * it was let go until the last of them stopped
- * (`docs/physics-and-rendering.md`, "The dice waiting to be thrown").
+ * (`docs/physics-and-rendering.adoc`, "The dice waiting to be thrown").
  *
  * The drop is worked out once, in a world that is closed before the recording
  * is handed over ([BoardSettler]), and is then *played back*: the picture asks
@@ -18,7 +18,7 @@ import kotlin.math.sqrt
  *
  * **Positions and orientations, and nothing else.** There is no face here and
  * no way to ask for one: the board is not a roll, and what a die on it happens
- * to show is never read (`docs/architecture.md`, decision 67).
+ * to show is never read (`docs/architecture.adoc`, decision 67).
  *
  * **A die is not on the table until it is let go.** The dice of a handful are
  * let go one after another ([BoardDrops.DROP_INTERVAL_STEPS]), and a die

@@ -4,7 +4,7 @@ import kotlin.math.pow
 
 /**
  * A Radiance `.hdr` panorama, decoded into linear floats
- * (`docs/architecture.md`, decision 89).
+ * (`docs/architecture.adoc`, decision 89).
  *
  * The format is small enough to read by hand and that is the point of doing
  * so: Filament's own decoder lives in `filament-utils-android`, whose native

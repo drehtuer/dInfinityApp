@@ -46,7 +46,7 @@ import java.io.File
  * claim: [JoltDiceSimulator] is named here and nowhere above. The screen has a
  * [Rolls] and a `DiceSimulator`, both interfaces, and could be handed a
  * different engine — or a fake — without a line of it changing
- * (`docs/architecture.md`, decision 40).
+ * (`docs/architecture.adoc`, decision 40).
  *
  * @param context used for the screen's shape and nothing else. Held by the
  *   application, so it is the application context.
@@ -60,7 +60,7 @@ class RollWiring(
   private val catalogue: () -> DiceCatalog,
   /**
    * Which table look the player chose, or null for the bundled package's
-   * first (`docs/tables.md`).
+   * first (`docs/tables.adoc`).
    *
    * A function for the reason [catalogue] is one: it is a preference, and one
    * read when this object was built would be the table the app started with
@@ -69,7 +69,7 @@ class RollWiring(
   private val chosenTable: () -> TablePin? = { null },
   /**
    * What the developer toggle remembers, or [DeveloperLog.NONE] when it is off
-   * — which it is on every install (`docs/physics-and-rendering.md`, "Debug
+   * — which it is on every install (`docs/physics-and-rendering.adoc`, "Debug
    * tooling").
    *
    * Held by the application rather than by a visit, because an anomaly is a
@@ -83,7 +83,7 @@ class RollWiring(
    *
    * Handed to the roll thread and therefore to the engine, because a decoded
    * atlas belongs to a *package* and outlives every visit to the screen
-   * (`docs/dice-sets.md`, "Textures"). It also says which version of a
+   * (`docs/dice-sets.adoc`, "Textures"). It also says which version of a
    * file is on disk, so that a package rewritten under the same name — "My
    * dice", every time the face designer's *Roll it* is pressed — is decoded
    * again rather than drawn as it was
@@ -97,7 +97,7 @@ class RollWiring(
   /**
    * What lets the dice waiting to be thrown fall onto the table, beside the
    * simulator because it is the same engine named in the same one place
-   * (`docs/architecture.md`, decision 67). It holds no world between boards —
+   * (`docs/architecture.adoc`, decision 67). It holds no world between boards —
    * each drop opens one and closes it — so one serves every visit.
    */
   private val boards = JoltBoardSettler()
@@ -113,7 +113,7 @@ class RollWiring(
    * screen is there when they come back.
    *
    * `SetLibrary` is what builds it, from the packages on disk that are on and
-   * still validate (`docs/dice-sets.md`).
+   * still validate (`docs/dice-sets.adoc`).
    */
   val catalog: DiceCatalog get() = catalogue()
 
@@ -123,12 +123,12 @@ class RollWiring(
    * The table is a fixed 240 mm long and as wide as the screen's proportions
    * allow, so a roll on a tall phone and a roll on a squat one are the same
    * roll on differently shaped tables rather than differently sized dice
-   * (`docs/tables.md`).
+   * (`docs/tables.adoc`).
    */
   private val geometry: TableGeometry by lazy { TableGeometry.forAspect(aspect()) }
 
   /**
-   * The look the dice are thrown onto (`docs/tables.md`, "Selecting a table").
+   * The look the dice are thrown onto (`docs/tables.adoc`, "Selecting a table").
    *
    * [pinned] is the throw's own table — a saved roll's pin, or the pin of the
    * group it lives in, whichever the precedence rule already settled — and
@@ -162,7 +162,7 @@ class RollWiring(
    *
    * Built per visit rather than held, because it owns a [Tray] and a tray owns
    * a roll: in the drawing case a scene and a physics world. Leaving the screen
-   * gives both back (`docs/architecture.md`, decision 49). The thread and the
+   * gives both back (`docs/architecture.adoc`, decision 49). The thread and the
    * engine underneath do not go with them — those are [rollThread]'s, and one
    * of those serves every visit (decision 50).
    *
@@ -174,13 +174,13 @@ class RollWiring(
    * @param tableView how far the camera leans over the table. Read here for
    *   the same reason and with the same effect: the tray is made when the
    *   screen opens, and a camera that moved under a roll in progress is not a
-   *   setting taking effect (`docs/physics-and-rendering.md`, "Rendering
+   *   setting taking effect (`docs/physics-and-rendering.adoc`, "Rendering
    *   (normal mode)").
    * @param haptics whether a die landing is felt, and [sound] whether it is
    *   heard. Read here for the same reason and with the same effect: both the
    *   thing that listens — the roll — and the thing that plays are made when
    *   the screen opens, and a roll that started buzzing half way through is
-   *   not a setting taking effect (`docs/physics-and-rendering.md`, "Haptics
+   *   not a setting taking effect (`docs/physics-and-rendering.adoc`, "Haptics
    *   and sound").
    */
   @Suppress("LongParameterList")
@@ -209,7 +209,7 @@ class RollWiring(
       // A roll records where the dice hit something only when something is
       // going to play it. Both settings off is the one thing those two
       // switches actually save: nothing is measured, rather than measured and
-      // then muted (`docs/physics-and-rendering.md`, "Impacts").
+      // then muted (`docs/physics-and-rendering.adoc`, "Impacts").
       //
       // The overlay is the third listener: its contact dots are the same
       // impacts, so a roll being debugged records them whatever the haptics
@@ -241,7 +241,7 @@ class RollWiring(
         scope.launch {
           // A roll a hand finished again is the same roll: its row gets the
           // new total and only the dice thrown again are counted again
-          // (`docs/statistics.md`, "A die thrown again by hand").
+          // (`docs/statistics.adoc`, "A die thrown again by hand").
           if (thrown.thrownAgain.isNotEmpty()) {
             recording.amend(result = thrown.result, plan = thrown.plan, thrownAgain = thrown.thrownAgain)
             return@launch
@@ -290,7 +290,7 @@ class RollWiring(
 
   /**
    * Pictures of tables for the table picker, or null where none can be drawn
-   * (`docs/architecture.md`, decision 60).
+   * (`docs/architecture.adoc`, decision 60).
    *
    * Drawn on [rollThread] with the same engine the tray uses, because Filament
    * takes calls only from the thread that made the engine and because
@@ -302,7 +302,7 @@ class RollWiring(
    * engine is created at all, and a thumbnail would create one on the way to a
    * screen that is not even about rolling. The picker falls back to its
    * swatch, which is exactly what it falls back to on a device with no working
-   * engine (`docs/physics-and-rendering.md`, "Power-saving mode").
+   * engine (`docs/physics-and-rendering.adoc`, "Power-saving mode").
    *
    * Held rather than rebuilt per visit, for the reason the thread is: the
    * pictures it has drawn are of looks that cannot change, and drawing them
@@ -327,7 +327,7 @@ class RollWiring(
    * This is where "power-saving mode creates no graphics engine" is decided,
    * and it is one branch in one place: nothing below it knows there is a mode
    * at all, and the roll it opens is the same roll either way
-   * (`docs/architecture.md`, decision 38).
+   * (`docs/architecture.adoc`, decision 38).
    *
    * A driver per visit still, because a driver owns a roll — but handed the
    * thread and the engine rather than making its own.
@@ -373,12 +373,12 @@ class RollWiring(
 
   /**
    * Throws a spec again and reports what the dice came to — the developer
-   * toggle's replay (`docs/physics-and-rendering.md`, "Debug tooling").
+   * toggle's replay (`docs/physics-and-rendering.adoc`, "Debug tooling").
    *
    * The same simulator every roll uses, run headlessly: no tray, no thread of
    * its own and nothing drawn. There is no second path to a number here either
    * — a replay is the same `DiceSimulator.run` a power-saving roll takes
-   * (`docs/architecture.md`, goal 1).
+   * (`docs/architecture.adoc`, goal 1).
    *
    * Blocking, and called from a background dispatcher by whoever wants it
    * ([ScreenWiring]).
@@ -390,7 +390,7 @@ class RollWiring(
    *
    * It shares the catalogue with the roll screen and nothing else: the graph
    * has no simulator, no tray and no thread, because it is about the formula
-   * rather than about a throw (`docs/probability.md`).
+   * rather than about a throw (`docs/probability.adoc`).
    */
   fun graph(): GraphMachine = GraphMachine(catalog)
 

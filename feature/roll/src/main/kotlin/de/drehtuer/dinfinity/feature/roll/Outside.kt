@@ -13,7 +13,7 @@ import java.security.SecureRandom
  * The seed is a [SecureRandom] draw rather than a clock-seeded one. A roll is
  * not a cryptographic operation, but a dice app whose next result can be
  * predicted from the last is a dice app somebody will eventually notice
- * (`docs/architecture.md`, goal 1).
+ * (`docs/architecture.adoc`, goal 1).
  */
 class Outside(
   val seeds: () -> Long = { SecureRandom().nextLong() },

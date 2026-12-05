@@ -11,7 +11,7 @@ import org.junit.Test
  *
  * The tray is a drawing surface with nothing under it, so this is the whole of
  * what a screen reader ever learns about the app's home screen
- * (`docs/architecture.md`, "Accessibility"). Worth a `when` the compiler checks
+ * (`docs/architecture.adoc`, "Accessibility"). Worth a `when` the compiler checks
  * rather than a lookup at the draw site: a state nobody gave words to would be
  * a silent tray, which is exactly the bug this exists to prevent.
  */

@@ -8,8 +8,8 @@ import kotlin.math.max
 import kotlin.math.sin
 
 /**
- * The room a tray is lit by, photographed (`docs/physics-and-rendering.md`,
- * "Rendering (normal mode)"; `docs/architecture.md`, decision 89).
+ * The room a tray is lit by, photographed (`docs/physics-and-rendering.adoc`,
+ * "Rendering (normal mode)"; `docs/architecture.adoc`, decision 89).
  *
  * [RoomLight] made a room out of two colours and a direction. That is enough
  * to say a table is lit from above, and nowhere near enough for a polished die,
@@ -30,7 +30,7 @@ import kotlin.math.sin
  *   `IBLPrefilterContext` would do the first two on the GPU, but they live in
  *   `filament-utils-android`, whose native library drags in gltfio's: 17.5 MB
  *   over four ABIs for a header, a run-length code and a texture lookup
- *   (`docs/architecture.md`, decision 89);
+ *   (`docs/architecture.adoc`, decision 89);
  * - **as [IRRADIANCE]**, three bands of spherical harmonics, for what a matte
  *   surface integrates. Those are nine numbers, and nine numbers do not need a
  *   GPU, a decoder or any time at all on the device: they are worked out once
@@ -58,7 +58,7 @@ object StudioLight {
   /** Where the panorama lives on the classpath, in this module's own resources. */
   const val RESOURCE: String = "/de/drehtuer/dinfinity/render/filament/brown_photostudio_02_1k.hdr"
 
-  /** Where it came from: Poly Haven, released under CC0 (`docs/assets/README.md`). */
+  /** Where it came from: Poly Haven, released under CC0 (`docs/assets/README.adoc`). */
   const val SOURCE: String = "https://polyhaven.com/a/brown_photostudio_02"
 
   /** How many bands [IRRADIANCE] carries. Filament takes 1, 2 or 3. */

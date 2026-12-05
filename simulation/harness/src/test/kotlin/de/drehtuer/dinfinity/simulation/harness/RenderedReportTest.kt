@@ -9,7 +9,7 @@ import kotlin.test.assertTrue
 
 /**
  * What a rendered run prints, and how its frame rows are scored
- * (`docs/build-setup.md`, "The physics harness", `--rendered`).
+ * (`docs/build-setup.adoc`, "The physics harness", `--rendered`).
  */
 class RenderedReportTest {
   @Test

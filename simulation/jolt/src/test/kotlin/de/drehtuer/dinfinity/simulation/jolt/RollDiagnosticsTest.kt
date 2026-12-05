@@ -19,9 +19,9 @@ import kotlin.math.PI
 /**
  * What the debug overlay reads off a roll in progress, and — the point of the
  * file — that reading it changes nothing
- * (`docs/physics-and-rendering.md`, "Debug tooling").
+ * (`docs/physics-and-rendering.adoc`, "Debug tooling").
  *
- * The overlay is a view, like the renderer, and `docs/architecture.md`'s
+ * The overlay is a view, like the renderer, and `docs/architecture.adoc`'s
  * decision 38 says a view cannot act on the simulation it is watching. That is
  * a claim a device can only sample and this can settle: the same seed, stepped
  * the same way, with a snapshot taken on every single step and with none taken

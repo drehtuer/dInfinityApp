@@ -203,7 +203,7 @@ private fun Source(
         .fillMaxWidth()
         // The one difference between a source you can open and one you cannot
         // is that it prints in the accent. The click label is the same fact
-        // said out loud (`docs/architecture.md`, "Accessibility").
+        // said out loud (`docs/architecture.adoc`, "Accessibility").
         .let { if (linkable) it.clickable(onClickLabel = openIt) { onSource(source) } else it }
         .semantics(mergeDescendants = true) { }
         .testTag(SetDetailTestTags.SOURCE),
@@ -227,7 +227,7 @@ private fun Source(
 /**
  * What the dice are made of: weight, translucency and size
  * (`design/dInfinityPhone.dc.html`, the Dice set details screen;
- * `docs/dice-sets.md`, "Weight, translucency and size, as a person sets
+ * `docs/dice-sets.adoc`, "Weight, translucency and size, as a person sets
  * them").
  *
  * **The three things a set file writes, said the way a dice shop says them.**
@@ -496,7 +496,7 @@ private fun Manage(
  * **The licence comes before the button and the button will not work without
  * it.** A dice set is something somebody else installs and draws with, and the
  * `license` field is the only thing in the file that says what they may do with
- * it (`docs/dice-sets.md`, "Fields"). Offering "share" first and asking
+ * it (`docs/dice-sets.adoc`, "Fields"). Offering "share" first and asking
  * afterwards would be asking about a file that had already gone.
  */
 @Composable

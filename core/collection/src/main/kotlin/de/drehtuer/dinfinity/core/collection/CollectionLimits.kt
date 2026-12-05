@@ -1,7 +1,7 @@
 package de.drehtuer.dinfinity.core.collection
 
 /**
- * What a collection may contain (`docs/dice-notation.md`, "Export and import").
+ * What a collection may contain (`docs/dice-notation.adoc`, "Export and import").
  *
  * Every one of these is checked before anything is written to the database,
  * because a file from a stranger is not a file to find the limits of by
@@ -23,7 +23,7 @@ object CollectionLimits {
   /**
    * Characters in a name, the collection's or a group's or a roll's.
    *
-   * Not in `docs/dice-notation.md`'s table, because it is not a limit anybody
+   * Not in `docs/dice-notation.adoc`'s table, because it is not a limit anybody
    * writing a collection will meet — it is a limit on what a file can do to a
    * screen. A name of a hundred thousand characters is not a name.
    */

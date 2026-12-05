@@ -204,7 +204,7 @@ class SetDetailPresenterTest {
   @Test
   fun `the physical block says what the set file declares, in the units a shop quotes`() {
     // 20 mm dice of something twice as dense as acrylic, a fifth see-through
-    // (`docs/dice-sets.md`, "Weight, translucency and size, as a person sets
+    // (`docs/dice-sets.adoc`, "Weight, translucency and size, as a person sets
     // them").
     write("brass", toml("brass", "Brass", extra = "\n[defaults]\nsize_mm = 20\ndensity = 2.4\ntranslucency = 20"))
 
@@ -254,7 +254,7 @@ class SetDetailPresenterTest {
   @Test
   fun `a set can be made the default only while its dice are on offer`() {
     // Making a switched-off or broken package the default would name a set
-    // that every formula then falls straight past (`docs/dice-notation.md`).
+    // that every formula then falls straight past (`docs/dice-notation.adoc`).
     write("brass", toml("brass", "Brass"))
     write("runes", "format = 1\n\n[set]\nid = \"runes\"\n")
     val brass = loaded("brass")
@@ -382,7 +382,7 @@ class SetDetailPresenterTest {
     )
 
   private companion object {
-    /** The three `[set]` keys the details screen prints (`docs/dice-sets.md`). */
+    /** The three `[set]` keys the details screen prints (`docs/dice-sets.adoc`). */
     val ABOUT =
       """
       author = "A. Smith"

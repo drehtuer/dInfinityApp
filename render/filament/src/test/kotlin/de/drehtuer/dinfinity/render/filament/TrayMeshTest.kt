@@ -11,13 +11,13 @@ import kotlin.math.hypot
 import kotlin.math.sin
 
 /**
- * The tray against the geometry `docs/tables.md` specifies.
+ * The tray against the geometry `docs/tables.adoc` specifies.
  *
  * The tray is the one mesh no package can replace, so the checks here are the
  * ones that say it is a tray at all: the floor is the right size and has no
  * hole in it, the walls stand on the floor's edge and face inwards, and the
  * corners are round rather than square — which is not decoration but the
- * reason dice do not wedge (`docs/tables.md`, "Geometry").
+ * reason dice do not wedge (`docs/tables.adoc`, "Geometry").
  */
 class TrayMeshTest {
   private val geometry = TableGeometry.referenceDevice()

@@ -21,7 +21,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Putting the die on the screen (`docs/face-designer.md`, "The solid, not just
+ * Putting the die on the screen (`docs/face-designer.adoc`, "The solid, not just
  * the face").
  *
  * The same split — and the same harness — as `FaceInkTest`. Where a corner

@@ -1,0 +1,69 @@
+# Antora site definition: the documentation site and the release's
+# documentation archive. Built by tools/build-docs.sh, never by calling antora
+# directly — the content source below only exists once that script has run.
+#
+# The source is a *generated* component under build/antora rather than the
+# documents themselves. Antora requires pages to live in
+# modules/<name>/pages/, and the documents here live in docs/ and beside the
+# folders they describe, referenced by those paths from hundreds of comments in
+# the code. tools/docs-site/assemble.py copies them into the shape Antora wants
+# and rewrites the links it resolves differently from GitHub, so the repository
+# keeps its own layout (docs/build-setup.adoc, "The documentation site").
+#
+# Antora requires the source to be a git repository, so `url` is this one and
+# `start_path` points at the generated directory inside its worktree.
+# `branches: HEAD` is what makes Antora read the worktree, which is the only
+# place the generated files exist.
+site:
+  title: dInfinity
+  url: https://drehtuer.github.io/dInfinityApp
+  start_page: dinfinity::index.adoc
+
+content:
+  sources:
+    - url: .
+      start_path: build/antora
+      branches: HEAD
+      # No "Edit this Page" link. Antora derives it from the content source,
+      # which is a directory that exists only during the build, and the page to
+      # page mapping is not one to one (index.adoc is README.adoc).
+      edit_url: false
+
+ui:
+  bundle:
+    # Antora's default UI, fetched at build time. The rolling HEAD artifact is
+    # the only one GitLab serves — a branch-pinned URL 404s — so `snapshot`
+    # tells Antora to fetch it again rather than cache it forever. The output
+    # references no third party: Antora copies the UI's CSS and JS into the
+    # site under _/.
+    url: https://gitlab.com/antora/antora-ui-default/-/jobs/artifacts/HEAD/raw/build/ui-bundle.zip?job=bundle-stable
+    snapshot: true
+  # One file replaces one file in the bundle: the header, whose demo navbar is
+  # all dead links. The override says what it keeps.
+  supplemental_files: ./tools/docs-site/ui
+
+asciidoc:
+  extensions:
+    # Draws the mermaid diagrams. The sources say [source,mermaid], which is
+    # what GitHub draws; assemble.py turns that into [mermaid] for this.
+    - asciidoctor-kroki
+  attributes:
+    # A self-hosted Kroki, never the public kroki.io: that would post every
+    # diagram in the repository to a third party on each build. tools/kroki.sh
+    # starts one; CI runs the same images as services. Overridden from the
+    # environment by tools/build-docs.sh (KROKI_SERVER_URL).
+    kroki-server-url: http://localhost:8000
+    # Fetch each rendered SVG at build time and publish it with the page,
+    # rather than leaving an <img> that points at the build machine's Kroki.
+    kroki-fetch-diagram: true
+    # POST, not the default GET: Kroki refuses a diagram encoded into a URL
+    # past 4,000 characters, and the size of a diagram should not decide
+    # whether it appears.
+    kroki-http-method: post
+    # The ids GitHub generates, so an anchor link works in both places.
+    idprefix: ''
+    idseparator: '-'
+    page-pagination: ''
+
+output:
+  dir: ./build/site

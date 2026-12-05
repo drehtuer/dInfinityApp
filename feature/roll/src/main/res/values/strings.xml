@@ -6,7 +6,7 @@
   <!--
     Why a group stopped throwing dice, printed under its row. Both describe a
     die that is *not* on the sheet, which is the only thing a breakdown cannot
-    show by showing the dice (`docs/dice-notation.md`, "Limits").
+    show by showing the dice (`docs/dice-notation.adoc`, "Limits").
     %1$d is the explosion depth limit.
   -->
   <plurals name="roll_group_explosion_limit">
@@ -22,7 +22,7 @@
   <!--
     Dice notation, not prose: the "-" is the subtraction operator the parser
     reads, and an en dash is not something the player could type back
-    (`docs/dice-notation.md`).
+    (`docs/dice-notation.adoc`).
   -->
   <string name="roll_formula_hint" tools:ignore="TypographyDashes">3d6 + 1d20 - 4</string>
   <!-- First launch (design option 9a). Each count is its own plural and they
@@ -66,7 +66,7 @@
   <string name="roll_saved_push_down">Put the saved rolls away</string>
   <string name="roll_saved_is_up">Showing the saved rolls</string>
   <string name="roll_saved_is_down">Put away</string>
-  <!-- Quick mode: what a long press on a die in the breakdown offers (docs/face-designer.md). -->
+  <!-- Quick mode: what a long press on a die in the breakdown offers (docs/face-designer.adoc). -->
   <string name="roll_die_doodle">Doodle this die</string>
   <!--
     The hint on a tray with a throw ready (design option 9a). There is no
@@ -77,7 +77,7 @@
 
   <!--
     The way back, for a throw that came from the face designer's "Roll it"
-    (docs/face-designer.md). The second line is also what a screen reader is
+    (docs/face-designer.adoc). The second line is also what a screen reader is
     told the banner does, so it has to read as an action on its own.
   -->
   <string name="roll_testing_your_die">Testing the die you drew</string>
@@ -116,7 +116,7 @@
   <string name="roll_rolling">Rolling…</string>
   <!--
     The counting plate, across the bottom of the tray while the dice are still
-    being read (`docs/physics-and-rendering.md`, "What is drawn over the
+    being read (`docs/physics-and-rendering.adoc`, "What is drawn over the
     table"). The kicker is upper case in the string rather than transformed,
     because Compose has no text transform and uppercasing a string changes what
     a screen reader says.
@@ -138,7 +138,7 @@
   <string name="roll_ceiling_more">%1$d+</string>
   <!--
     What a throw is expected to come to, before it is made and again beside
-    what it actually did (`Expectation`, `docs/probability.md`). The average is
+    what it actually did (`Expectation`, `docs/probability.adoc`). The average is
     exact rather than sampled, and is missing for a formula past what the
     outcome graph computes — which is why the two spoken forms exist.
   -->
@@ -165,7 +165,7 @@
   <!--
     A chain that has stopped and is one throw short. The dice that are down
     stay down; the app does not throw the die an explosion earned
-    (`docs/dice-notation.md`, "Evaluation").
+    (`docs/dice-notation.adoc`, "Evaluation").
   -->
   <string name="roll_earned_kicker">ANOTHER THROW EARNED</string>
   <plurals name="roll_earned_body">
@@ -175,7 +175,7 @@
   <!--
     Dice that came to rest where they cannot be read: cocked, or standing on
     another die. The app does not throw them again; they stay where they lie
-    and the next shake throws them (`docs/physics-and-rendering.md`, "Avoiding
+    and the next shake throws them (`docs/physics-and-rendering.adoc`, "Avoiding
     stacked and cocked dice"). %1$d is how many, %2$d the throw's dice, %3$d
     how many of those were read.
   -->
@@ -187,7 +187,7 @@
   <!--
     A roll that could not finish. It says how many dice never stopped and hands
     them back, rather than reading them off whatever face they were nearest
-    (`docs/physics-and-rendering.md`).
+    (`docs/physics-and-rendering.adoc`).
   -->
   <string name="roll_stalled_kicker">COULD NOT SETTLE</string>
   <string name="roll_stalled_alert">Warning</string>
@@ -225,7 +225,7 @@
   </plurals>
   <!--
     The debug overlay, behind the developer toggle
-    (`docs/physics-and-rendering.md`, "Debug tooling"). Developer-facing and
+    (`docs/physics-and-rendering.adoc`, "Debug tooling"). Developer-facing and
     deliberately terse: it is read at a glance while dice are moving, and every
     row is numbers.
   -->
@@ -243,7 +243,7 @@
   <string name="roll_debug_anomaly">BUG: forced %1$d · post-rest %2$d</string>
   <!--
     What a screen reader says where the drawing says it with a mark only an eye
-    can read (`docs/architecture.md`, "Accessibility"). %1$s is the die's label.
+    can read (`docs/architecture.adoc`, "Accessibility"). %1$s is the die's label.
   -->
   <string name="roll_die_natural_max">%1$s, highest face</string>
   <string name="roll_die_dropped">%1$s, dropped</string>
@@ -285,7 +285,7 @@
     "Preparing the dice", over the tray while a dice material is compiled for
     this phone: on the first launch after an install or update, and the first
     time a translucent die or a table drawn from pictures is
-    shown (`docs/physics-and-rendering.md`, "Preparing the dice"). The title
+    shown (`docs/physics-and-rendering.adoc`, "Preparing the dice"). The title
     names what is being prepared; the sentence says why and that it is once.
   -->
   <string name="roll_preparing_dice">Preparing the dice</string>

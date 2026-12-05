@@ -27,7 +27,7 @@ import kotlin.math.abs
  * can say whether it settles dice. What can be said here is that the right
  * dice are spawned, at the right scale, with the hull the shape catalogue
  * computed — and that a hull from anywhere else would be a die whose printed
- * face and scored face disagree (`docs/architecture.md`, decision 35).
+ * face and scored face disagree (`docs/architecture.adoc`, decision 35).
  */
 class JoltDiceSimulatorTest {
   private val geometry = TableGeometry.referenceDevice()

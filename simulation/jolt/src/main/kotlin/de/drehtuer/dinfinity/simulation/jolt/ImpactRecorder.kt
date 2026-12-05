@@ -5,12 +5,12 @@ import de.drehtuer.dinfinity.simulation.api.ImpactRule
 
 /**
  * Watches a roll go past and writes down where the dice hit something
- * (`docs/physics-and-rendering.md`, "Impacts").
+ * (`docs/physics-and-rendering.adoc`, "Impacts").
  *
  * It is the whole of the impact detection, it is plain Kotlin over the states
  * [PhysicsWorld] already reports, and it decides nothing about the roll — which
  * is decision 40 applied to one more question that looks like physics and is
- * not (`docs/architecture.md`). A test hands it two steps of a die and asserts
+ * not (`docs/architecture.adoc`). A test hands it two steps of a die and asserts
  * what it heard; no engine, no phone, no microphone.
  *
  * **It cannot change the roll, by construction.** It is handed states and holds

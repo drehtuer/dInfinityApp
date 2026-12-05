@@ -17,14 +17,14 @@ import org.junit.runner.RunWith
 
 /**
  * The three slowest rolls of a 10,000-roll `60d20` harness run, replayed
- * exactly (`docs/TODO.md`, Step 5.5).
+ * exactly (`docs/TODO.adoc`, Step 5.5).
  *
  * Two of them ran the whole twelve seconds and gave up, and the third took
  * 1,153 steps — against a median of 106 — all the same way: one die leaning
  * on the round post that used to stand in each corner of the tray, and on a
  * neighbour, rocking or trembling on a single contact on a curve and never
  * still for a quarter of a second, while every other die had stopped dead
- * (`docs/physics-and-rendering.md`, "Why a die could rock for ever").
+ * (`docs/physics-and-rendering.adoc`, "Why a die could rock for ever").
  *
  * The corners are flat-faced fillets now, standing where they are drawn, and
  * the post is gone. This keeps the rolls that found it: each is thrown the way
@@ -69,13 +69,13 @@ class StuckRollTest {
 
   /**
    * The one coin in 100,000 `FairnessTest` throws that ran out the cap
-   * (`docs/TODO.md`, Step 5.2) — the same post, found by a lone die.
+   * (`docs/TODO.adoc`, Step 5.2) — the same post, found by a lone die.
    *
    * Replayed against the tray as it was, the coin hit the far short wall,
    * dropped and leaned at 43° with its rim on the floor and its upper rim on
    * the post in the +x, +y corner, and swung about the line through those two
    * points for eleven seconds: ±0.15 mm, 1.7 rad/s at the bottom of each swing,
-   * a swing every 0.3 s and never smaller (`docs/physics-and-rendering.md`,
+   * a swing every 0.3 s and never smaller (`docs/physics-and-rendering.adoc`,
    * "Why a die could rock for ever"). With the fillets it lands flat and is
    * read in 89 steps.
    *

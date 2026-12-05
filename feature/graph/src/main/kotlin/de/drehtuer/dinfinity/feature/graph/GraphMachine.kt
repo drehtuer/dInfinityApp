@@ -13,7 +13,7 @@ import de.drehtuer.dinfinity.core.probability.OutcomeGraph
 import de.drehtuer.dinfinity.core.probability.Pmf
 
 /**
- * What the outcome graph is showing (`docs/TODO.md`, Step 4.2).
+ * What the outcome graph is showing (`docs/TODO.adoc`, Step 4.2).
  *
  * No Compose and no Android: a formula goes in and a distribution comes out,
  * along with everything the chart needs to draw it. The screen renders
@@ -23,7 +23,7 @@ import de.drehtuer.dinfinity.core.probability.Pmf
  * **The graph is about the formula, not about the table.** `500d6` graphs
  * perfectly well and is refused only when it reaches the tray, so a throw too
  * big to roll still answers "what would it have been" — which is most of what
- * a graph is for (`docs/probability.md`).
+ * a graph is for (`docs/probability.adoc`).
  *
  * It is also exact. Every number here comes from `core/probability`'s
  * convolution of the same `RollPlan` a roll would use, so the bar heights and
@@ -202,7 +202,7 @@ sealed interface GraphState {
 
   /**
    * Legal, but past what the graph computes exactly
-   * (`docs/probability.md`, limits). It may still be rollable.
+   * (`docs/probability.adoc`, limits). It may still be rollable.
    */
   data class TooLarge(
     val reason: String,

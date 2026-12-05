@@ -20,7 +20,7 @@ import org.junit.runner.RunWith
 import kotlin.math.abs
 
 /**
- * A die's artwork on a real GPU (`docs/TODO.md`, Step 3).
+ * A die's artwork on a real GPU (`docs/TODO.adoc`, Step 3).
  *
  * What a JVM has already answered: which atlas a die asks for, that it is
  * decoded once, and that the printed labels are built alongside it. What only a
@@ -90,7 +90,7 @@ class AtlasTextureTest {
   @Test
   fun anAtlasThatWillNotDecodeLeavesTheDieDrawnAndPrinted() {
     // A die whose artwork is unusable is not a die that fails to draw: it is
-    // the die everybody has had all along (`docs/dice-sets.md`, "Textures").
+    // the die everybody has had all along (`docs/dice-sets.adoc`, "Textures").
     FilamentEngine(artwork = { null }).use { filament ->
       filament.stage(surface = null, width = WIDTH, height = HEIGHT).use { stage ->
         val renderer = FilamentDiceRenderer(stage)
@@ -106,7 +106,7 @@ class AtlasTextureTest {
   fun theStageSaysWhichFacesTheUploadedAtlasDrawsOn() {
     // The left column of a d6's 3×2 grid is faces 0 and 3: those two carry
     // the drawing and no number, and the other four are printed
-    // (`docs/dice-sets.md`, "Labels, and the artwork over them").
+    // (`docs/dice-sets.adoc`, "Labels, and the artwork over them").
     FilamentEngine(artwork = { atlas() }).use { filament ->
       filament.stage(surface = null, width = WIDTH, height = HEIGHT).use { stage ->
         assertEquals(setOf(0, 3), stage.drawnCells(AtlasKey.of("brass", "textures/d6.png"), faces = 6))

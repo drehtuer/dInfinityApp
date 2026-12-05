@@ -18,7 +18,7 @@ import org.junit.Test
  * The bug worth spending tests on is a die whose drawn faces and printed faces
  * disagree, so what is asserted is not a picture but the arithmetic both sides
  * share: the same solve, the same font, the same place
- * (`docs/face-designer.md`, "The stamp").
+ * (`docs/face-designer.adoc`, "The stamp").
  */
 class FaceStampTest {
   private val d6 = Die.standard("d6", DieShape.Cube)

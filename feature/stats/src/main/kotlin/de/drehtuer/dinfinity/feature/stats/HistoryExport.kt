@@ -12,7 +12,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.time.Instant
 
-/** What a file of numbers travels as (`docs/statistics.md`, "Export and reset"). */
+/** What a file of numbers travels as (`docs/statistics.adoc`, "Export and reset"). */
 enum class ExportFormat(
   val extension: String,
   val mediaType: String,
@@ -38,7 +38,7 @@ data class ExportFile(
 )
 
 /**
- * The history as a file (`docs/TODO.md`, 4.8; `docs/statistics.md`, "Export and reset").
+ * The history as a file (`docs/TODO.adoc`, 4.8; `docs/statistics.adoc`, "Export and reset").
  *
  * **No seed can leave here, and that is structural rather than remembered.**
  * The export is built from [HistoryEntry], which has no seed on it — the

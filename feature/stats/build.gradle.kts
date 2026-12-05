@@ -8,7 +8,7 @@ android {
 
 dependencies {
   // The Modernist tokens and the controls drawn from them, which every screen
-  // shares rather than transcribing (`docs/design-handover.md`).
+  // shares rather than transcribing (`docs/design-handover.adoc`).
   implementation(project(":ui:common"))
 
   api(project(":core:stats"))

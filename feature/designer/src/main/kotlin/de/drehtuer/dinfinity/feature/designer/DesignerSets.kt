@@ -5,12 +5,12 @@ import de.drehtuer.dinfinity.designer.NewSet
 
 /**
  * A set the designer may write a drawing into
- * (`docs/face-designer.md`, "Save to set").
+ * (`docs/face-designer.adoc`, "Save to set").
  *
  * **Writable is a small word for a real rule**: a package somebody installed
  * belongs to whoever wrote it, and the app never edits one. What is writable
  * is a set this phone built — "My dice", and every personal set somebody
- * named in the sheet (`docs/architecture.md`, decision 79).
+ * named in the sheet (`docs/architecture.adoc`, decision 79).
  */
 data class WritableSet(
   val id: String,
@@ -18,7 +18,7 @@ data class WritableSet(
 )
 
 /**
- * What came of saving (`docs/face-designer.md`, "Save to set").
+ * What came of saving (`docs/face-designer.adoc`, "Save to set").
  *
  * A refusal is a *reason* rather than a silent nothing, for the reason every
  * other refusal in this app is: the save was asked for on purpose and the
@@ -29,7 +29,7 @@ sealed interface SaveResult {
    * The drawings are in [set], and the die that was on the canvas is now
    * [rollable] — the set-qualified formula that throws **the drawing** rather
    * than the plain die of that shape, or null for a die notation cannot name
-   * (`docs/dice-notation.md`).
+   * (`docs/dice-notation.adoc`).
    */
   data class Saved(
     val set: WritableSet,
@@ -58,7 +58,7 @@ sealed interface SaveResult {
  * An interface for the reason [de.drehtuer.dinfinity.designer.Drafts] is one:
  * building the personal package rasterises every drawn face and rescans a
  * folder, and *which thread that happens on* is a wiring decision rather than
- * something the presenter should carry (`docs/architecture.md`, "Threading").
+ * something the presenter should carry (`docs/architecture.adoc`, "Threading").
  * It is also the seam that lets the whole of "Save to set" and the whole of
  * "Roll it naming the drawing" be tested without a disk.
  *
@@ -83,7 +83,7 @@ interface DesignerSets {
 
   /**
    * Makes a new personal set called [name] and writes [draft] into it, or
-   * says why not (`docs/face-designer.md`, "Save to set").
+   * says why not (`docs/face-designer.adoc`, "Save to set").
    *
    * One call rather than a create and a save, because the sheet asks one
    * question — "put this drawing into a new set called this" — and two calls

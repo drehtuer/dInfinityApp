@@ -49,7 +49,7 @@ import kotlin.math.roundToInt
 /**
  * A panel that comes up from the bottom edge and can be pushed back down
  * (`design/dInfinity.dc.html`, options 1c and 1e–1g;
- * `docs/physics-and-rendering.md`, "What is drawn over the table").
+ * `docs/physics-and-rendering.adoc`, "What is drawn over the table").
  *
  * **There are two of these on the roll screen** — the result ([PullUpResult])
  * and the saved rolls ([PullUpSavedRolls]) — so the gesture, the measuring and
@@ -209,7 +209,7 @@ private fun Grabbable(
  *
  * A tap toggles the two rests, so every state of every pull-up is reachable
  * from a switch, a keyboard or TalkBack — a gesture is not an interface
- * (`docs/architecture.md`, "Accessibility"). It says what it is, what a tap
+ * (`docs/architecture.adoc`, "Accessibility"). It says what it is, what a tap
  * will do and which rest it is in, because the bar looks identical up and
  * down and a screen reader has nothing else to go on.
  */

@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 /**
- * The saved-rolls screen's state (`docs/dice-notation.md`, "Saved rolls").
+ * The saved-rolls screen's state (`docs/dice-notation.adoc`, "Saved rolls").
  *
  * It watches the database rather than reading it: a roll saved on the editor
  * screen, or arriving in an import, appears here without anybody asking. The
@@ -25,7 +25,7 @@ import kotlinx.coroutines.launch
  * @param scope the screen's own scope; every write and every read ends with it.
  * @param unfiledName what the group a roll can always be put in is called. It
  *   is passed in rather than hard-coded because it is words on a screen, and
- *   words on a screen are the resources' (`docs/TODO.md`, Step 6).
+ *   words on a screen are the resources' (`docs/TODO.adoc`, Step 6).
  */
 class SavedPresenter(
   private val library: SavedRollLibrary,
@@ -153,7 +153,7 @@ class SavedPresenter(
    * Checked every time the list is drawn rather than stored, because the set
    * it names can be uninstalled between one drawing and the next. A roll that
    * no longer resolves is not deleted and not rewritten — it says so and falls
-   * back to the built-in set when thrown (`docs/dice-notation.md`).
+   * back to the built-in set when thrown (`docs/dice-notation.adoc`).
    */
   private fun resolves(formula: String): Boolean = SavedFormula.resolves(formula, catalog)
 
@@ -183,7 +183,7 @@ data class SavedEntry(
   val broken: Boolean,
   /**
    * What a throw of it carries: which roll, which group, and the table it
-   * lands on (`docs/tables.md`, "Selecting a table").
+   * lands on (`docs/tables.adoc`, "Selecting a table").
    *
    * The table is settled here because here is where both halves of the rule
    * are already known — the roll and the group it lives in arrive in the same

@@ -18,7 +18,7 @@ import javax.xml.parsers.DocumentBuilderFactory
  *
  * It matters because of `HarnessTest`, which is in the ordinary device suite
  * and does nothing at all unless it is given `harness.rolls` or `harness.soak`
- * (`docs/build-setup.md`). So the plain `./gradlew connectedDebugAndroidTest`
+ * (`docs/build-setup.adoc`). So the plain `./gradlew connectedDebugAndroidTest`
  * — the whole tier, every module, which is what `.claude/CLAUDE.md` asks a
  * developer to run — could not pass, whatever the code did. It failed on a
  * test that declined to run.

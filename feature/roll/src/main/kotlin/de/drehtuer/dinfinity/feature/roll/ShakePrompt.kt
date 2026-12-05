@@ -34,7 +34,7 @@ import de.drehtuer.dinfinity.ui.common.Modernist
 
 /**
  * What the next shake will throw, said over the tray for as long as it is
- * true (`docs/architecture.md`, decision 84).
+ * true (`docs/architecture.adoc`, decision 84).
  *
  * The owner, on the Pixel 10a: the request to shake for dice that landed
  * cocked was "easy to miss", and a picked die gave no hint of what picking it

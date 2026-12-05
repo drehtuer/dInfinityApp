@@ -9,7 +9,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 /**
- * One draft as text, and back (`docs/face-designer.md`, "Drawing tools").
+ * One draft as text, and back (`docs/face-designer.adoc`, "Drawing tools").
  *
  * Through the JSON DOM with every field taken by hand, the way
  * `core/collection` and `dicesets/format` read their files. A draft is the
@@ -20,7 +20,7 @@ import kotlinx.serialization.json.JsonPrimitive
  * shape of the day, and a draft has to survive the class changing under it.
  *
  * **What is stored is the strokes, not the undo stack.** Undo is unlimited
- * *within a session*, which is what `docs/face-designer.md` promises, and a
+ * *within a session*, which is what `docs/face-designer.adoc` promises, and a
  * history restored from disk would be a history of a sitting that ended —
  * pressing undo and watching a drawing rewind past the point you opened it is
  * not what that button means.
@@ -31,7 +31,7 @@ import kotlinx.serialization.json.JsonPrimitive
  * die is not installed is not offered — and its file is kept rather than
  * deleted, so re-installing the package brings the drawing back, which is the
  * rule the default set and the default table already follow
- * (`docs/dice-sets.md`).
+ * (`docs/dice-sets.adoc`).
  */
 object DraftFile {
   /**
@@ -47,7 +47,7 @@ object DraftFile {
    * **Format 2 is a change of meaning, not of shape.** The fields are the
    * same, but on a d10 or a d18 the numbers are fractions of a different
    * canvas: format 1 masked both into one shared kite, format 2 masks each
-   * into its own face ([SharedKite], `docs/architecture.md` decision 86). An
+   * into its own face ([SharedKite], `docs/architecture.adoc` decision 86). An
    * older build reading a format-2 kite drawing would draw it in the wrong
    * place, which is worse than not reading it; this build reads format 1 and
    * carries a kite drawing across on the way in, and every draft is written
@@ -89,7 +89,7 @@ object DraftFile {
 
   /**
    * What the die is made of and how round it is, as four named numbers
-   * (`docs/face-designer.md`, "Material, colour and edges").
+   * (`docs/face-designer.adoc`, "Material, colour and edges").
    *
    * A field of its own beside the faces rather than a new format: a draft
    * without it reads exactly as before, and a build that predates it drops it

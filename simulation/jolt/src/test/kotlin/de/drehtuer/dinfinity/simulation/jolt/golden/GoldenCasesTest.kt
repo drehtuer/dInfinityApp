@@ -24,7 +24,7 @@ import org.junit.Test
  * also the part most likely to be changed by accident — a constant tuned, a
  * random draw added, a solid's closed form rearranged. Any of those would
  * silently change every roll the app has ever made, and this is what notices
- * (`docs/architecture.md`, decision 40).
+ * (`docs/architecture.adoc`, decision 40).
  */
 class GoldenCasesTest {
   private val cases = Fixtures.goldenCases()
@@ -44,7 +44,7 @@ class GoldenCasesTest {
     cases.forEach { case ->
       assertNotNull(
         "seed ${case.seed} '${case.formula}' has no recorded outcome. " +
-          "Record it on a device — `docs/build-setup.md`, 'Re-recording the golden cases'",
+          "Record it on a device — `docs/build-setup.adoc`, 'Re-recording the golden cases'",
         case.expected,
       )
     }

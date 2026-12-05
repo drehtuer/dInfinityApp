@@ -22,7 +22,7 @@ import java.io.File
  * There is no Android here on purpose: which folder a package lives in, which
  * paths may be read out of it and what is refused before a decoder is asked
  * are all plain Kotlin over a temporary folder, the same way [InstalledSets]
- * is tested (`docs/architecture.md`, decision 40).
+ * is tested (`docs/architecture.adoc`, decision 40).
  */
 class InstalledArtworkTest {
   @get:Rule

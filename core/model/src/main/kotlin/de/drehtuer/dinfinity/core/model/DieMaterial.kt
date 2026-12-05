@@ -3,44 +3,44 @@ package de.drehtuer.dinfinity.core.model
 /**
  * How a die looks and how it behaves when it hits something — the `defaults`
  * table of a set file, with any per-die overrides already applied
- * (`docs/dice-sets.md`).
+ * (`docs/dice-sets.adoc`).
  *
  * Every field is bounded. The ranges live here rather than in the validator
  * because two places need them and they must agree: `:dicesets:format` clamps
  * when a set is installed, and the simulation clamps again when it is loaded,
  * so a folder edited on disk after installation still cannot hand the physics
- * a frictionless die (`docs/dice-sets.md`, "Runtime isolation").
+ * a frictionless die (`docs/dice-sets.adoc`, "Runtime isolation").
  *
  * @param colorArgb the body colour.
  * @param numberColorArgb the colour labels are printed in.
  * @param roughness PBR roughness, `0` mirror to `1` matte.
  * @param metallic PBR metalness.
  * @param sizeMm the die's nominal size across, before the table's capacity rule
- *   shrinks it (`docs/tables.md`).
+ *   shrinks it (`docs/tables.adoc`).
  * @param density grams per cm³; ~1.2 is acrylic.
  * @param translucency how much light goes *through* the body, `0` for a solid
  *   die and `1` for one you could read a newspaper through. It is a look
  *   rather than a physical property — nothing in the solver reads it — and the
  *   numbers printed on a die stay opaque whatever it is, because a face you
- *   cannot read is not a die (`docs/dice-sets.md`).
+ *   cannot read is not a die (`docs/dice-sets.adoc`).
  * @param restitution bounciness. 0.55 by default: it is what keeps a die
  *   tumbling from one face to the next after it lands, and at 0.3 a die
  *   stopped turning soon after its first contact
- *   (`docs/physics-and-rendering.md`, "Dice bodies").
+ *   (`docs/physics-and-rendering.adoc`, "Dice bodies").
  * @param friction surface friction. Never zero: dice-on-dice friction is what
  *   stops a pile from behaving like ball bearings
- *   (`docs/physics-and-rendering.md`).
+ *   (`docs/physics-and-rendering.adoc`).
  * @param edgeRounding how far the die's edges and corners are rounded off, as
  *   a share of [sizeMm]: the solver's convex radius, which the renderer draws
- *   the die with (`docs/physics-and-rendering.md`, "Rounded edges";
- *   `docs/architecture.md`, decisions 91 and 94). A physical property rather
+ *   the die with (`docs/physics-and-rendering.adoc`, "Rounded edges";
+ *   `docs/architecture.adoc`, decisions 91 and 94). A physical property rather
  *   than a look, because what is drawn is what collides — so it is clamped
  *   like friction is, to [EdgeRoundingRange].
  * @param glow how much light the body gives off of its own, `0` for a die
  *   that only reflects and `1` for glow-in-the-dark at full charge. Like
  *   [translucency] it is a look — nothing in the solver reads it — and what
  *   is printed on a die does not glow: ink is paint on the outside of the
- *   body (`docs/dice-sets.md`, `glow`; `docs/physics-and-rendering.md`,
+ *   body (`docs/dice-sets.adoc`, `glow`; `docs/physics-and-rendering.adoc`,
  *   "A die that glows").
  * @param glowColorArgb the colour it gives off, or null for [colorArgb]. A
  *   glow-in-the-dark die is pale in daylight and green in the dark, so the
@@ -63,7 +63,7 @@ data class DieMaterial(
   /**
    * The radius of the sphere that contains this die at scale 1, in
    * millimetres. It is what the table's capacity rule sums
-   * (`docs/tables.md`), so it is derived from [sizeMm] once, here.
+   * (`docs/tables.adoc`), so it is derived from [sizeMm] once, here.
    */
   val boundingRadiusMm: Double get() = sizeMm / 2.0
 
@@ -74,7 +74,7 @@ data class DieMaterial(
    * a shader wants is the coverage it writes into the alpha channel, which is
    * the *opposite* end of the same scale. Having both ends spelled out here
    * keeps the subtraction in one place instead of in every surface that has to
-   * do it, and keeps `docs/dice-sets.md`'s word — translucency — the one an
+   * do it, and keeps `docs/dice-sets.adoc`'s word — translucency — the one an
    * author writes.
    */
   val opacity: Double get() = 1.0 - translucency
@@ -89,7 +89,7 @@ data class DieMaterial(
    * The same material with every value forced inside its range.
    *
    * The validator already clamps when a set is installed, so this is the
-   * second of the two clamps `docs/dice-sets.md` asks for: it runs at load
+   * second of the two clamps `docs/dice-sets.adoc` asks for: it runs at load
    * time, on data that has been sitting in a folder on disk since. A
    * non-finite value cannot be clamped into anything meaningful, so it falls
    * back to the default rather than propagating a `NaN` into the solver.
@@ -141,7 +141,7 @@ data class DieMaterial(
     const val DEFAULT_EDGE_ROUNDING: Double = 0.03
 
     /**
-     * Half the default to twice it (`docs/dice-sets.md`, `edge_rounding`).
+     * Half the default to twice it (`docs/dice-sets.adoc`, `edge_rounding`).
      *
      * Not down to nought: a die with no convex radius at all catches on its
      * corners instead of tumbling off them, which is what the radius was
@@ -149,15 +149,15 @@ data class DieMaterial(
      * Pixel 10a stopped saying yes: at 20,000 throws a shape every solid is
      * fair and every coin settles at 6 %, at 8 % the coin is already at its
      * bar for throws that never settle, and at 12 % it gives up 42 times and
-     * the d18 is a hair inside its bound (`docs/physics-and-rendering.md`,
-     * "How round a die may be"; `docs/architecture.md`, decisions 94 and 100).
+     * the d18 is a hair inside its bound (`docs/physics-and-rendering.adoc`,
+     * "How round a die may be"; `docs/architecture.adoc`, decisions 94 and 100).
      */
     val EdgeRoundingRange: ClosedFloatingPointRange<Double> = 0.015..0.06
 
     /**
      * [value] inside [range], or [fallback] when it is not a number at all.
      * `coerceIn` would happily return `NaN` for a `NaN` input, which is the
-     * one case the physics must never see (`docs/dice-sets.md`, "Validation").
+     * one case the physics must never see (`docs/dice-sets.adoc`, "Validation").
      */
     fun clamp(
       value: Double,

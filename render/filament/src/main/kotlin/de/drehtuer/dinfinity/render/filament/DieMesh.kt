@@ -11,7 +11,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * The mesh a die is drawn from, built from the same closed forms the solver
- * collides and the face reader reads (`docs/architecture.md`, decision 35).
+ * collides and the face reader reads (`docs/architecture.adoc`, decision 35).
  *
  * Three descriptions of one solid would be three chances to be a hundredth of
  * a degree apart, and the one that would show is a die whose printed face and
@@ -22,11 +22,11 @@ import java.util.concurrent.ConcurrentHashMap
  * and face *i* of this mesh is face *i* of the catalogue by construction. The
  * grouping lives there rather than here because the face designer's Solid tab
  * turns the same polyhedron over and a second account of it would come apart
- * the first time either was touched (`docs/face-designer.md`).
+ * the first time either was touched (`docs/face-designer.adoc`).
  *
  * Everything here is one unit from the middle — the corners of a catalogue
  * solid all sit on one sphere, so a die of any size is this mesh times its
- * bounding radius (`docs/tables.md`). Nothing in this file knows what a GPU
+ * bounding radius (`docs/tables.adoc`). Nothing in this file knows what a GPU
  * is, which is the point: it is all decided in Kotlin and tested on the JVM,
  * and only the buffers it is poured into need a device.
  */
@@ -118,7 +118,7 @@ data class DieMesh(
      * ([SolidFaces]) — the same grouping of corners onto faces the face
      * designer's stage is built from, so there is one answer to "which corners
      * make up face 7" rather than two that could drift
-     * (`docs/architecture.md`, decision 35). What is added here is the only
+     * (`docs/architecture.adoc`, decision 35). What is added here is the only
      * thing a mesh needs and a solid does not: where each corner sits in the
      * *atlas*, which is its place in its own cell shifted into that cell's
      * square of the grid.
@@ -226,7 +226,7 @@ data class DieMesh(
  *
  * @param index the catalogue face this is, which is also the atlas cell it is
  *   painted from and the entry of the set file's `faces` list it scores
- *   (`docs/dice-sets.md`). Null for a coin's rim and a long d4's ends, which
+ *   (`docs/dice-sets.adoc`). Null for a coin's rim and a long d4's ends, which
  *   are none of those.
  * @param positions the corners, in winding order, one unit from the middle.
  * @param normal which way the surface faces. For a face-read solid this is

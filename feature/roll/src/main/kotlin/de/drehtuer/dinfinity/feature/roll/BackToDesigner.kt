@@ -16,7 +16,7 @@ import de.drehtuer.dinfinity.ui.common.Plate
 /**
  * The way back to the face designer, for a throw that came from it
  * (`design/dInfinityPhone.dc.html`, the `fromDesigner` banner over the roll
- * screen; `docs/face-designer.md`, "Flow", Roll it).
+ * screen; `docs/face-designer.adoc`, "Flow", Roll it).
  *
  * **Roll it is a round trip, and until now it was a one-way street.** The
  * button hands the tray `mine:1d20` and leaves the player on the tray with no
@@ -29,7 +29,7 @@ import de.drehtuer.dinfinity.ui.common.Plate
  * **It is a banner rather than a chevron**, and the reason is this app's own
  * navigation rule. A header chevron *climbs* — the same control lands on the
  * same screen every time, whatever path was taken to it
- * (`docs/architecture.md`, "Navigation") — and the tray is home, so it has no
+ * (`docs/architecture.adoc`, "Navigation") — and the tray is home, so it has no
  * up and can never grow one. A banner is the other kind of control: it is
  * about *this* visit, it is only here because this visit came from the
  * designer, and it goes away the moment the formula is touched. Putting that
@@ -39,7 +39,7 @@ import de.drehtuer.dinfinity.ui.common.Plate
  * It is a [Plate] and not the prototype's accent-tinted strip for the reason
  * every other run of words on this screen is a plate: the tray is a lit table
  * whose colour the player chose, and the accent is never drawn on it
- * (`docs/physics-and-rendering.md`, "What is drawn over the table"). What the
+ * (`docs/physics-and-rendering.adoc`, "What is drawn over the table"). What the
  * prototype's colour was carrying — "this is not an ordinary tray" — the
  * kicker line carries instead.
  *

@@ -9,7 +9,7 @@ import de.drehtuer.dinfinity.simulation.api.Placement
  * Every method here is one call into `libdinfinity_jolt.so` with primitives and
  * float arrays. There is no logic to test on this side of the boundary either,
  * which is the point: what can go wrong with a roll goes wrong in the Kotlin
- * above [JoltWorld], where the JVM can reach it (`docs/architecture.md`,
+ * above [JoltWorld], where the JVM can reach it (`docs/architecture.adoc`,
  * decision 40).
  *
  * Arrays rather than objects because a roll is up to 1,440 steps of up to
@@ -151,7 +151,7 @@ internal object JoltNative {
    *
    * Nothing in a roll calls this either. It exists because an overlap lives
    * only in the contact manifold that reported it, and the Step 5 harness asks
-   * how deep dice ever got into each other (`docs/TODO.md`, Step 5.4).
+   * how deep dice ever got into each other (`docs/TODO.adoc`, Step 5.4).
    */
   external fun nativeDeepestPenetration(world: Long): Float
 
@@ -175,7 +175,7 @@ internal object JoltNative {
    *
    * Nothing in a roll calls this. A die is only fair if the solid the engine
    * collides is the solid the arithmetic describes, and this is the only way
-   * to ask which one it got (`docs/TODO.md`, Step 5.2).
+   * to ask which one it got (`docs/TODO.adoc`, Step 5.2).
    */
   external fun nativeReadBody(
     world: Long,

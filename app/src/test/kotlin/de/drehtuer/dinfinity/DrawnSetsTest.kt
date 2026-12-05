@@ -42,7 +42,7 @@ import java.nio.file.Files
 
 /**
  * From a stroke on the canvas to a formula the tray can throw
- * (`docs/face-designer.md`, "Save to set" and "Flow", Roll it).
+ * (`docs/face-designer.adoc`, "Save to set" and "Flow", Roll it).
  *
  * This is the whole of the first piece of device feedback on v0.1.1 — "the
  * face colour is not visible when rolling the dice, a default dice is used"
@@ -149,7 +149,7 @@ class DrawnSetsTest {
   fun `a drawing on a die nothing defines any more is a refusal, not a blank phone`() =
     runBlocking {
       // A draft whose die is not installed is not in the package and its file
-      // is kept (`docs/face-designer.md`, "My dice") — so a phone where the
+      // is kept (`docs/face-designer.adoc`, "My dice") — so a phone where the
       // only drawing is on a removed set's die builds no package at all.
       // That is a refusal: there *is* something drawn, and it did not get in.
       val library = library(dice = emptyList())

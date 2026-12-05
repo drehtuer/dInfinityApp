@@ -34,7 +34,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 
 /**
- * The debug overlay, drawn (`docs/physics-and-rendering.md`, "Debug tooling").
+ * The debug overlay, drawn (`docs/physics-and-rendering.adoc`, "Debug tooling").
  *
  * It draws what a roll is doing and can do nothing to it, so what is worth
  * checking here is that the numbers reach the screen, that the line saying
@@ -123,7 +123,7 @@ class DebugOverlayTest {
 
     // Corrections and re-throws are ordinary. The anomaly row is for the two
     // things that are supposed to be impossible, and a row that is always
-    // there is a row nobody reads (`docs/TODO.md`, Step 5.5).
+    // there is a row nobody reads (`docs/TODO.adoc`, Step 5.5).
     assertEquals(0, compose.onAllNodesWithTag(DebugTestTags.ANOMALY).fetchSemanticsNodes().size)
   }
 
@@ -154,7 +154,7 @@ class DebugOverlayTest {
    * The plan tints a die's box by its state, and two of the three tints are
    * red on red. The counts are the whole of what the picture claims, so a
    * `Canvas` that would otherwise be silent says them
-   * (`docs/architecture.md`, "Accessibility").
+   * (`docs/architecture.adoc`, "Accessibility").
    */
   @Test
   fun `the plan says how many dice are in each state rather than only tinting them`() {
@@ -211,7 +211,7 @@ class DebugOverlayTest {
   fun `a relay carries a snapshot to the screen and returns nothing`() {
     // The seam between the roll thread and Compose. It is a `DebugWatch`, so
     // what the roll gets back from being watched is `Unit`
-    // (`docs/architecture.md`, decision 38).
+    // (`docs/architecture.adoc`, decision 38).
     val relay = DebugRelay(toTheScreen = { it() })
     // Typed as the watcher, so what the roll hands it is all it ever gets and
     // `Unit` is all it can hand back.
@@ -259,7 +259,7 @@ class DebugOverlayTest {
   fun `a relay made the way the app makes one posts to the screen's own thread`() {
     // The default: the roll thread hands a snapshot over and the main looper
     // delivers it, which is the same crossing a finished throw makes
-    // (`docs/architecture.md`, "Threading").
+    // (`docs/architecture.adoc`, "Threading").
     val relay = DebugRelay()
 
     relay.saw(RollDiagnostics(steps = 3))

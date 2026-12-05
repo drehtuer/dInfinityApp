@@ -28,7 +28,7 @@ import de.drehtuer.dinfinity.ui.common.OptionBox
 import de.drehtuer.dinfinity.ui.common.Ink as Colours
 
 /**
- * The die in the hand (`docs/face-designer.md`, "The solid, not just the
+ * The die in the hand (`docs/face-designer.adoc`, "The solid, not just the
  * face"; `design/dInfinityPhone.dc.html`, the designer's Solid tab).
  *
  * The real polyhedron, turned, with each authored face on the face it was

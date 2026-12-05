@@ -27,7 +27,7 @@
   <!--
     The chart itself, for a screen reader: a `Canvas` is an empty rectangle to
     one, and the shape of the distribution is what this screen is for
-    (`docs/architecture.md`, "Accessibility").
+    (`docs/architecture.adoc`, "Accessibility").
   -->
   <plurals name="graph_chart_shape">
     <item quantity="one">Bar chart of %1$d total.</item>

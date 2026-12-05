@@ -30,7 +30,7 @@ import de.drehtuer.dinfinity.ui.common.Ink
 
 /**
  * The debug overlay: what the roll is doing, over the tray it is doing it on
- * (`docs/physics-and-rendering.md`, "Debug tooling").
+ * (`docs/physics-and-rendering.adoc`, "Debug tooling").
  *
  * Drawn only when the developer toggle is on, which it is on no install until
  * somebody turns it on (`AppSettings.developerTools`).
@@ -38,7 +38,7 @@ import de.drehtuer.dinfinity.ui.common.Ink
  * **It is a view and changes nothing.** What it draws comes from
  * [RollDiagnostics], which a roll builds when it is asked and hands over
  * through a watcher that returns nothing — the same promise `Renderer` makes
- * (`docs/architecture.md`, decision 38). The same seed comes to the same faces
+ * (`docs/architecture.adoc`, decision 38). The same seed comes to the same faces
  * with this on screen and with it absent, and `simulation/jolt`'s
  * `RollDiagnosticsTest` says so rather than assuming it.
  *
@@ -105,7 +105,7 @@ fun DebugOverlay(
     // Only when there is one, and in the error colour when there is: this is
     // the line that says the app has done the thing it promises never to do,
     // and it should not be one row among five that are always there
-    // (`docs/TODO.md`, Step 5.5 — zero post-rest corrections).
+    // (`docs/TODO.adoc`, Step 5.5 — zero post-rest corrections).
     if (anomalies > 0) {
       Line(
         text =
@@ -124,7 +124,7 @@ fun DebugOverlay(
 
 /**
  * The two timing rows: how fast the tray is being drawn, and how many steps
- * frames have been too late to pay for (`docs/TODO.md`, Steps 5.6 and 5.7).
+ * frames have been too late to pay for (`docs/TODO.adoc`, Steps 5.6 and 5.7).
  *
  * The frame rate says "no frames yet" rather than nought until there is a
  * reading — power-saving mode draws none at all, and "0 fps" would read as a
@@ -183,7 +183,7 @@ private fun TrayPlanView(
   // The plan says which die is which by tinting its box, which is a mark only
   // an eye can read. The counts are the whole of what the picture claims, so a
   // `Canvas` that would otherwise be silent says them
-  // (`docs/architecture.md`, "Accessibility").
+  // (`docs/architecture.adoc`, "Accessibility").
   val tally = TrayPlan.tally(dice)
   val label =
     pluralStringResource(

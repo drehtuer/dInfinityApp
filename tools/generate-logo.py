@@ -89,7 +89,7 @@ ty = (VP - H * scale) / 2 + y1 * scale     # y flipped below
 
 def vector(dfill, inffill):
     return f'''<?xml version="1.0" encoding="utf-8"?>
-<!-- Generated from Archivo 800 (SIL OFL 1.1); see docs/assets/README.md. -->
+<!-- Generated from Archivo 800 (SIL OFL 1.1); see docs/assets/README.adoc. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
   android:width="108dp"
   android:height="108dp"

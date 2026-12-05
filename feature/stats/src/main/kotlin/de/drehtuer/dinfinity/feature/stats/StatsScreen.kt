@@ -158,7 +158,7 @@ private fun Header(
 }
 
 /**
- * Which order the list is in (`docs/TODO.md`, 4.7).
+ * Which order the list is in (`docs/TODO.adoc`, 4.7).
  *
  * Drawn only once there is more than one die, because an order is a choice
  * between arrangements and one row has none. The same rule the set chooser
@@ -214,7 +214,7 @@ private fun noteFor(state: StatsState): Int =
   }
 
 /**
- * Which session the statistics are cut to (`docs/statistics.md`, per session;
+ * Which session the statistics are cut to (`docs/statistics.adoc`, per session;
  * design option `6c`).
  *
  * Its own row above the set chooser rather than another chip in it, because it
@@ -310,7 +310,7 @@ private fun Cuts(
  * Which one is on is drawn in the accent and in bold — both of which are marks
  * only an eye can read. `selected` is the same fact said in the semantics tree,
  * so TalkBack announces "selected" rather than leaving the state of the whole
- * row a guess (`docs/architecture.md`, "Accessibility").
+ * row a guess (`docs/architecture.adoc`, "Accessibility").
  */
 
 @Composable
@@ -560,7 +560,7 @@ private fun Histogram(
       // The fair line and the bar over it are told apart by colour and by
       // nothing else, and the fair share is not written anywhere on the row. So
       // the row says both numbers, as one node rather than three
-      // (`docs/architecture.md`, "Accessibility").
+      // (`docs/architecture.adoc`, "Accessibility").
       val said =
         pluralStringResource(
           R.plurals.stats_bar_against_fair,

@@ -1,0 +1,21 @@
+name: Set up the documentation toolchain
+description: >-
+  Node, and Antora, asciidoctor-kroki and Asciidoctor.js from package-lock.json.
+  One action so the lint in ci.yml, the site in docs.yml and the archive in
+  release.yml cannot install three different toolchains.
+
+runs:
+  using: composite
+  steps:
+    # The Node major the devcontainer has, from the BuildContainers base image
+    # (docs/build-setup.adoc, "What the container has"); move them together.
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 26
+        cache: npm
+
+    # --ignore-scripts: nothing in the toolchain needs an install script, and a
+    # dependency that grows one should not get to run it here unasked.
+    - name: Install the documentation toolchain
+      shell: bash
+      run: npm ci --ignore-scripts --no-fund --no-audit

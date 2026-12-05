@@ -35,7 +35,7 @@ import java.nio.file.Files
 
 /**
  * When "Check for updates" can be pressed (`design/dInfinity.dc.html`, option
- * `9h`; `docs/dice-sets.md`, "Updates").
+ * `9h`; `docs/dice-sets.adoc`, "Updates").
  *
  * Apart from [SetsScreenTest], which is at the size detekt allows, and which
  * is about what a check finds. This is about the button while something else

@@ -10,7 +10,7 @@ import de.drehtuer.dinfinity.core.model.Die
  * The picker owns no model of its own. **It edits the formula text**, and
  * everything downstream — the parser, the plan, the graph, the breakdown, the
  * statistics — sees a formula that could equally have been typed
- * (`docs/architecture.md`, decision 31). A tap that built a parallel
+ * (`docs/architecture.adoc`, decision 31). A tap that built a parallel
  * representation would be a second way for a roll to exist, and the first
  * disagreement between the two would be a total nobody could account for.
  *
@@ -29,7 +29,7 @@ object DicePicker {
    * exactly — a set's `d3` — is written plainly, `1d3`, because that is what
    * somebody would type; every other die is written braced, `1{skull-d6}`,
    * which is the one spelling that names a die by its own id
-   * (`docs/dice-notation.md`, "A set's own dice"; `docs/architecture.md`,
+   * (`docs/dice-notation.adoc`, "A set's own dice"; `docs/architecture.adoc`,
    * decision 75). A `d100` of the set's own is braced too: plain `d100` is
    * always the percentile pair.
    *

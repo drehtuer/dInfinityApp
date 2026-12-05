@@ -10,7 +10,7 @@ import kotlin.test.assertTrue
 
 /**
  * Turning saved rolls into a file
- * (`docs/dice-notation.md`, "Export and import").
+ * (`docs/dice-notation.adoc`, "Export and import").
  *
  * The tests that matter are about what travels and what does not. A collection
  * somebody opens in a text editor should read like a list of their rolls, not
@@ -151,7 +151,7 @@ class CollectionWriterTest {
   @Test
   fun `the rolls are written in the order they were handed over`() {
     // The order is the file's own order and needs no field: what the list
-    // shows is what the file says (`docs/dice-notation.md`).
+    // shows is what the file says (`docs/dice-notation.adoc`).
     val written =
       CollectionWriter.write(
         CollectionWriter.collect(

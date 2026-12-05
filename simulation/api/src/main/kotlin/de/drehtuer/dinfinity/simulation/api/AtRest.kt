@@ -9,7 +9,7 @@ import de.drehtuer.dinfinity.core.model.Die
  * stop: an explosion or a reroll adds a die to the same tray, and the next
  * throw has to know where the last one left everything — to find it clear floor
  * to land on, and to draw the dice it is landing among
- * (`docs/physics-and-rendering.md`, "The dice an explosion or a reroll adds").
+ * (`docs/physics-and-rendering.adoc`, "The dice an explosion or a reroll adds").
  *
  * It comes out of the simulation, so it is the same in both modes: the tray a
  * player is watching and the tray nobody is looking at agree about where the
@@ -33,7 +33,7 @@ data class RestingPlace(
  * @param setId which package supplied [die]. Carried for the drawing half:
  *   a die's `texture` is a path inside *its own set's folder*, so the renderer
  *   cannot find the artwork of a die already down without being told which set
- *   it came from (`docs/dice-sets.md`, "Textures"). It is not defaulted on
+ *   it came from (`docs/dice-sets.adoc`, "Textures"). It is not defaulted on
  *   purpose — a die drawn against the wrong package is a die wearing somebody
  *   else's picture, and that is not a thing to get by forgetting an argument.
  */

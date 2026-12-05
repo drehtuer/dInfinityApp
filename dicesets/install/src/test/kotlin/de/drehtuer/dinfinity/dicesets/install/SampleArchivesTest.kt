@@ -10,7 +10,7 @@ import java.nio.file.Files
 import java.util.zip.ZipFile
 
 /**
- * `sample-sets/`, the downloadable sample sets (`sample-sets/README.md`),
+ * `sample-sets/`, the downloadable sample sets (`sample-sets/README.adoc`),
  * installed the way a player installs them: each committed zip through
  * [PackageInstaller], the same extract, validate and move the file picker
  * runs.

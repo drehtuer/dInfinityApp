@@ -12,7 +12,7 @@ import java.io.File
 
 /**
  * Fetching a saved-roll collection from a link or from a git repository
- * (`docs/dice-notation.md`, "Export and import"; `SECURITY.md`).
+ * (`docs/dice-notation.adoc`, "Export and import"; `SECURITY.md`).
  *
  * **This is the app's only outward request.** Everything else it does happens
  * on the phone, so the rules a stranger's server is held to matter more here
@@ -31,7 +31,7 @@ import java.io.File
  * **A link to a git repository is the same journey with an unpacking in the
  * middle.** Which repository is [InstallSource]'s to say — the same resolution
  * a dice set's link goes through, so a forge is recognised in one place
- * (`docs/dice-sets.md`) — and the tarball it names is fetched by the same
+ * (`docs/dice-sets.adoc`) — and the tarball it names is fetched by the same
  * downloader under the same cap and unpacked by the same hardened
  * [SafeExtractor], looking for [CollectionInRepository]. What comes out is
  * text, and from there it is a pasted link in every respect.
@@ -40,12 +40,12 @@ import java.io.File
  * everything unpacked from it live in a folder of this fetch's own, which goes
  * whatever happens; the collection only becomes rows in the database after
  * `CollectionReader` has passed it, which is the whole of the ordering in
- * `docs/architecture.md`, "Importing".
+ * `docs/architecture.adoc`, "Importing".
  *
  * It lives in `:app` rather than in `feature/saved` because it is the platform
  * half — a cache directory and an HTTP client — and the presenter takes it as
  * a function. A screen that draws a list of saved rolls should not have to
- * carry an HTTP client to do it (`docs/architecture.md`).
+ * carry an HTTP client to do it (`docs/architecture.adoc`).
  */
 class CollectionDownload(
   private val cacheDir: File,

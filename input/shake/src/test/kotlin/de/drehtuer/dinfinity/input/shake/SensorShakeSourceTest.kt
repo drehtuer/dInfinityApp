@@ -19,7 +19,7 @@ import org.robolectric.shadows.ShadowSensor
  *
  * It decides nothing — [ShakeSessionTest] covers everything that does — so
  * what is worth asserting here is the wiring: that it listens to the two
- * sensors `docs/physics-and-rendering.md` names, that it copes with a phone
+ * sensors `docs/physics-and-rendering.adoc` names, that it copes with a phone
  * that has neither, and that metres become millimetres on the way through.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -136,7 +136,7 @@ class SensorShakeSourceTest {
   fun `a shake at dice already in the air still reaches the roll driving them`() {
     // The whole of the bug: a second shake used to number its moments from
     // zero, naming steps the running roll took a second ago, so shaking a
-    // phone at moving dice did nothing (`docs/TODO.md`, Step 4.1).
+    // phone at moving dice did nothing (`docs/TODO.adoc`, Step 4.1).
     addSensors()
     val session = ShakeSession()
     var threw = true

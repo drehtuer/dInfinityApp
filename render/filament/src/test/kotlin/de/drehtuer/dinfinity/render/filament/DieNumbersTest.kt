@@ -24,7 +24,7 @@ import kotlin.math.sin
  * disagree, so nothing here compares one picture to another: the d4's numbers
  * are checked against `simulation/api`'s own account of which corner is which
  * catalogue face, the same account the reader reads
- * (`docs/architecture.md`, decision 45).
+ * (`docs/architecture.adoc`, decision 45).
  */
 class DieNumbersTest {
   private val d6 = Die.standard("d6", DieShape.Cube)
@@ -102,7 +102,7 @@ class DieNumbersTest {
     // already has a question mark over: its faces are kites long enough that
     // the middle of the cell is not inside one, and its resting basins are
     // narrow enough that it is the one solid held to the worst-face bound
-    // rather than to chi-squared (`docs/TODO.md`, Open questions). Every other
+    // rather than to chi-squared (`docs/TODO.adoc`, Open questions). Every other
     // solid clears a sixth.
     everyMark { shape, index, face, mark ->
       val across = face.maxOf { corner -> face.maxOf { span(it, corner) } }
@@ -190,7 +190,7 @@ class DieNumbersTest {
   @Test
   fun `a marked six is printed with a trailing dot, which is a ring more than a bare one`() {
     // The mark replaces the bar this used to draw underneath
-    // (`docs/dice-sets.md`, "Labels"). It is written rather than drawn, so the
+    // (`docs/dice-sets.adoc`, "Labels"). It is written rather than drawn, so the
     // extra ring is the full stop's own.
     val six = DieNumbers.plan(d20).flatMap { it.marks }.first { it.text == "6" }
     assertTrue(six.placement.marked)
@@ -377,7 +377,7 @@ class DieNumbersTest {
 
   @Test
   fun `builds the labels of a die whose author supplied artwork too`() {
-    // An atlas may leave a face's cell clear, and `docs/dice-sets.md`
+    // An atlas may leave a face's cell clear, and `docs/dice-sets.adoc`
     // ("Textures") says that face carries its label — so the field is built
     // whatever the die wears, and the material decides per pixel.
     val printed = PrintedDice(cellPixels = 16)

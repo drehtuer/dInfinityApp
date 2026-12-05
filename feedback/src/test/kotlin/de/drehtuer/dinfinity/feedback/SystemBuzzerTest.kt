@@ -17,7 +17,7 @@ import org.robolectric.shadows.ShadowVibrator
  * The phone's actuator, on a phone Robolectric is pretending to be.
  *
  * What is worth asserting here is not that it buzzes — only a hand can say
- * that (`docs/TODO.md`, Step 5.6) — but that it **degrades**: a device with no
+ * that (`docs/TODO.adoc`, Step 5.6) — but that it **degrades**: a device with no
  * vibrator, or one that cannot vary its amplitude, still takes every tick, and
  * the effects go out under the usage that Android's own haptic setting
  * governs.

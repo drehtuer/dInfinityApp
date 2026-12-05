@@ -16,7 +16,7 @@ import java.io.File
 
 /**
  * A photograph becoming a table in the personal package
- * (`docs/tables.md`, "Your own photo").
+ * (`docs/tables.adoc`, "Your own photo").
  *
  * The rule under test is the one `.claude/CLAUDE.md` names: **the app's own
  * output is not a privileged path.** A photo is written into `mine/` and that

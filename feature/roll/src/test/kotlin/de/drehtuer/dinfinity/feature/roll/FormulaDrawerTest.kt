@@ -37,7 +37,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The formula behind a tab at the side (`design/dInfinity.dc.html`, option
- * 2a; `docs/physics-and-rendering.md`, "What is drawn over the table").
+ * 2a; `docs/physics-and-rendering.adoc`, "What is drawn over the table").
  *
  * The thing worth asserting is what the second device session asked for and
  * what it must not cost: the formula is **not on the table** until it is
@@ -88,7 +88,7 @@ class FormulaDrawerTest {
   @Test
   fun `the tab says what is behind it, and that it is shut`() {
     // A chevron is a drawing and says none of it
-    // (`docs/architecture.md`, "Accessibility").
+    // (`docs/architecture.adoc`, "Accessibility").
     show(text = "3d6")
 
     compose

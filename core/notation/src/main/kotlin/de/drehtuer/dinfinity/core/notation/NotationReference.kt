@@ -2,7 +2,7 @@ package de.drehtuer.dinfinity.core.notation
 
 /**
  * The notation, written out for somebody to read
- * (`docs/dice-notation.md`; `docs/TODO.md`, 4.10).
+ * (`docs/dice-notation.adoc`; `docs/TODO.adoc`, 4.10).
  *
  * The same grammar `FormulaGrammar` implements, in sentences rather than in
  * recursive descent. It is **here, beside the parser**, rather than in the
@@ -23,7 +23,7 @@ package de.drehtuer.dinfinity.core.notation
  * It carries no Android types and no strings from resources. That is what lets
  * it be tested on the JVM against the parser, which is the whole point of it
  * being here; the screen adds the layout and nothing else
- * (`docs/architecture.md`).
+ * (`docs/architecture.adoc`).
  */
 object NotationReference {
   /** Everything there is to say, in the order it is worth reading. */
@@ -84,7 +84,7 @@ object NotationReference {
 
   /**
    * What the notation will not do, and what happens when you ask
-   * (`docs/dice-notation.md`, "Limits").
+   * (`docs/dice-notation.adoc`, "Limits").
    *
    * The numbers come from [NotationLimits] rather than from this prose, so a
    * limit that moves moves here too.

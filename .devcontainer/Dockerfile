@@ -3,11 +3,14 @@
 # Built on the shared `android-emulator` image from drehtuer/BuildContainers:
 # JDK 21, the Android SDK, the emulator with an API 37 automated-test system
 # image, Node, git and gh, and the user `builder`. CI builds in that image's
-# base, `android`, at the same digest family (docs/build-setup.md), so a red
+# base, `android`, at the same digest family (docs/build-setup.adoc), so a red
 # build reproduces here. This file adds only what no other repository needs:
 #
 #   - the NDK and CMake, because simulation/jolt compiles Jolt from source;
-#   - markdownlint-cli2, so `./gradlew check` lints the documents here too;
+#   - markdownlint-cli2, so `./gradlew check` lints the three files that stay
+#     Markdown here too. The AsciiDoc toolchain (Antora, asciidoctor-kroki,
+#     Asciidoctor.js) is not in the image: post-create.sh installs it from
+#     package-lock.json with `npm ci`, the same pin CI installs from;
 #   - the dinfinity-* commands for the emulator and the phone.
 #
 # The build context is the repository root, so gradle.properties can be read;
@@ -38,7 +41,7 @@ COPY --from=pins /tmp/native-pins /tmp/native-pins
 
 # The compiler that builds the physics engine is pinned, not resolved: a solver
 # built by a different compiler is a different solver, and determinism is goal
-# 4 (docs/architecture.md). Installed as root into the shared SDK, then handed
+# 4 (docs/architecture.adoc). Installed as root into the shared SDK, then handed
 # to the group `toolchain` in the same layer — a chgrp in a later layer would
 # store the 2.5 GB NDK a second time.
 #

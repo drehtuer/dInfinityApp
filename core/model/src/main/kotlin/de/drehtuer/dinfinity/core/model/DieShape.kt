@@ -2,17 +2,17 @@ package de.drehtuer.dinfinity.core.model
 
 /**
  * The solids a die can be built from — the whole catalogue, closed in v1
- * (`docs/dice-sets.md`).
+ * (`docs/dice-sets.adoc`).
  *
  * A dice set varies a die's values, size, material and artwork; it never
  * varies its geometry. That is what lets the physics be tuned once and hold
  * for every set anyone ever installs, and it is why every die in every set is
  * one of eight solids whose fairness has been measured
- * (`docs/probability.md`, "Physics vs. probability").
+ * (`docs/probability.adoc`, "Physics vs. probability").
  *
  * The enum is the catalogue. `:dicesets:format` reads [id] out of a
  * `diceset.toml` and rejects anything not listed here, including `mesh`, which
- * is designed but not implemented (`docs/dice-sets.md`, "Shapes after v1").
+ * is designed but not implemented (`docs/dice-sets.adoc`, "Shapes after v1").
  *
  * @param id the name written in a set file. Stable: it is part of the file
  *   format, so renaming one breaks every set that uses it.
@@ -36,7 +36,7 @@ enum class DieShape(
    */
   ElongatedSquareBipyramid("elongated-square-bipyramid", faceCount = 4, naturalRead = FaceRead.FaceUp),
 
-  /** The d6, and the d2 of a set with no coin (`docs/dice-notation.md`). */
+  /** The d6, and the d2 of a set with no coin (`docs/dice-notation.adoc`). */
   Cube("cube", faceCount = 6, naturalRead = FaceRead.FaceUp),
 
   /** The d8. */
@@ -60,7 +60,7 @@ enum class DieShape(
      * The shape a set file's `shape = "…"` names, or `null` when the name is
      * not in the catalogue. Set files come from the internet, so this never
      * throws and never guesses: an unknown name is a validation error with a
-     * message, not an exception (`docs/dice-sets.md`, "Validation").
+     * message, not an exception (`docs/dice-sets.adoc`, "Validation").
      */
     fun ofId(id: String?): DieShape? = entries.firstOrNull { it.id == id }
   }
@@ -68,7 +68,7 @@ enum class DieShape(
 
 /**
  * Where a die's value is read from once it has come to rest
- * (`docs/physics-and-rendering.md`, "Settling and reading the result").
+ * (`docs/physics-and-rendering.adoc`, "Settling and reading the result").
  *
  * @param id the name written in a set file as `read = "…"`.
  */

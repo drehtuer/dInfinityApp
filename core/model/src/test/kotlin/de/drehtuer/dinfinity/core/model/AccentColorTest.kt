@@ -14,7 +14,7 @@ import kotlin.test.assertTrue
  * That test has moved and got stronger: it is `AccentRampTest`'s property over
  * *every* colour now, because the clamp is what keeps an accent legible and
  * the clamp does not care which six are on the swatches
- * (`docs/architecture.md`, "Settings"). What is left here is the part a
+ * (`docs/architecture.adoc`, "Settings"). What is left here is the part a
  * property cannot say — which colours are offered, what they are called in
  * storage, and that nobody's choice was thrown away.
  */

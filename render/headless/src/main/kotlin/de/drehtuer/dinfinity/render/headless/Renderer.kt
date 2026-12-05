@@ -11,7 +11,7 @@ import de.drehtuer.dinfinity.simulation.api.ThrowSpec
 import de.drehtuer.dinfinity.simulation.api.Vector3
 
 /**
- * A view of a roll (`docs/physics-and-rendering.md`).
+ * A view of a roll (`docs/physics-and-rendering.adoc`).
  *
  * Rendering is a **passive observer** of the simulation, and this interface is
  * that sentence made enforceable: nothing here returns anything the
@@ -19,7 +19,7 @@ import de.drehtuer.dinfinity.simulation.api.Vector3
  * the bodies are; it cannot move one, cannot ask for another step, and cannot
  * change what a die lands on. Turning it off therefore cannot change how a
  * roll is produced, which is what makes power-saving mode honest rather than a
- * second implementation to keep in step (`docs/architecture.md`, goal 1).
+ * second implementation to keep in step (`docs/architecture.adoc`, goal 1).
  *
  * There are two implementations and they are not peers: Filament draws, and
  * [HeadlessRenderer] does not. Power-saving mode creates no graphics engine at
@@ -63,7 +63,7 @@ interface Renderer {
  * where the dice were, where they are, and how far between the two this
  * moment falls, and draws them there — so the same simulation looks smooth on
  * a 60 Hz panel and on a 120 Hz one without the simulation knowing either
- * exists (`docs/physics-and-rendering.md`).
+ * exists (`docs/physics-and-rendering.adoc`).
  *
  * @param previous the state before the most recent step.
  * @param current the state after it, one entry per die in throw order.
@@ -117,7 +117,7 @@ data class BodyTransform(
  * that time has passed and that the roll is or is not over. This is that much
  * of it, and no more — which is what lets `render/filament` drive a roll
  * without depending on a physics engine, and lets a test drive one without
- * having one (`docs/architecture.md`, decision 48).
+ * having one (`docs/architecture.adoc`, decision 48).
  *
  * Note what is still missing: there is nothing here that reaches a die, asks
  * for a re-throw or decides a face. Drawing a roll cannot change it, at this
@@ -143,7 +143,7 @@ interface WatchedRoll : AutoCloseable {
    * whatever face they were nearest and handed back as a result, because that
    * is making a number up. A roll that ends this way is shown as one that did
    * not finish, and the dice that never settled are offered back to the player
-   * to throw again (`docs/physics-and-rendering.md`).
+   * to throw again (`docs/physics-and-rendering.adoc`).
    */
   val stalled: Boolean get() = false
 
@@ -158,7 +158,7 @@ interface WatchedRoll : AutoCloseable {
    * while — and the dice that carried it are gone from the tray. This is what
    * the screen follows instead of the dice: a running total, and how high and
    * low the finished roll can still come out
-   * (`docs/TODO.md`, Step 5.5).
+   * (`docs/TODO.adoc`, Step 5.5).
    *
    * Empty until the first die is counted, and a *reading* like [outcome] is —
    * nothing a watcher does with it can reach the roll.
@@ -173,7 +173,7 @@ interface WatchedRoll : AutoCloseable {
    * confirmed and the moments arrive afterwards. This is those moments, so
    * that a roll which has landed can be described by the spec that would
    * replay it rather than by the spec it began with
-   * (`docs/physics-and-rendering.md`, "Shake input").
+   * (`docs/physics-and-rendering.adoc`, "Shake input").
    *
    * Like [outcome] it is something a watcher may read and cannot change.
    */
@@ -186,14 +186,14 @@ interface WatchedRoll : AutoCloseable {
    * is what the roll did back, and both are things a watcher may read and
    * cannot change. A tray plays the ones it has not played yet on every frame;
    * a power-saving roll has none to play until the end and plays the lot over
-   * about a second (`docs/physics-and-rendering.md`, "Haptics and sound").
+   * about a second (`docs/physics-and-rendering.adoc`, "Haptics and sound").
    */
   val impacts: List<Impact>
 
   /**
    * The roll as a developer sees it, right now, or
    * [RollDiagnostics.NONE] from a roll that keeps none
-   * (`docs/physics-and-rendering.md`, "Debug tooling").
+   * (`docs/physics-and-rendering.adoc`, "Debug tooling").
    *
    * The third thing a watcher may read and cannot change, beside [drivenBy]
    * and [impacts]. It is a *snapshot built on demand*, so a roll nobody is
@@ -208,7 +208,7 @@ interface WatchedRoll : AutoCloseable {
 
   /**
    * True while a hand is throwing these dice rather than a player watching
-   * them (`docs/physics-and-rendering.md`, "The simulation clock").
+   * them (`docs/physics-and-rendering.adoc`, "The simulation clock").
    *
    * What a watched tray asks before it decides how much of a frame the roll is
    * worth: a roll being driven gets every frame whole, because a shake is
@@ -252,7 +252,7 @@ interface WatchedRoll : AutoCloseable {
    *
    * Note where this is *not*: [Renderer] has no such method and no method that
    * returns anything. Drawing a roll still cannot change it; shaking the phone
-   * is supposed to (`docs/physics-and-rendering.md`, "Shake input").
+   * is supposed to (`docs/physics-and-rendering.adoc`, "Shake input").
    */
   fun shake(sample: ShakeSample)
 }
@@ -263,7 +263,7 @@ interface WatchedRoll : AutoCloseable {
  * The one line between a screen and a physics engine. A screen knows it wants
  * these dice thrown and wants to watch them land; which engine does it, and
  * whether there is an engine at all, is the app's business
- * (`docs/architecture.md`, decision 40).
+ * (`docs/architecture.adoc`, decision 40).
  */
 fun interface Rolls {
   /**

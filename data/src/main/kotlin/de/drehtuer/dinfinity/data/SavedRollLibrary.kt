@@ -2,7 +2,7 @@ package de.drehtuer.dinfinity.data
 
 /**
  * Saved rolls and the groups they live in, as a screen wants them
- * (`docs/dice-notation.md`, "Saved rolls").
+ * (`docs/dice-notation.adoc`, "Saved rolls").
  *
  * **The one place the two halves are joined**, in the sense `SetLibrary` is for
  * dice sets. [SavedRollRepository] knows about rolls and

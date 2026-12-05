@@ -45,7 +45,7 @@ class WelcomeTest {
   fun `it counts what is actually there rather than claiming a number`() {
     // All three, and none of them written into the sentence: the line used to
     // say "0 saved rolls" whatever was saved, because there had been nowhere
-    // to keep one when it was written (`docs/TODO.md`, 4.1).
+    // to keep one when it was written (`docs/TODO.adoc`, 4.1).
     show(what = WhatIsThere(sets = 3, savedRolls = 7, sessions = 2))
 
     compose.onNodeWithTag(RollTestTags.WELCOME_SETS).assertTextContains("3 dice sets", substring = true)
@@ -111,7 +111,7 @@ class WelcomeTest {
     // Every parameter of a composable is a branch that says "nothing changed,
     // skip it", and a single-pass test only ever takes one side of it. One
     // that skipped wrongly would come back without its counts or without a
-    // button (`docs/TODO.md`, Coverage).
+    // button (`docs/TODO.adoc`, Coverage).
     var tick by mutableStateOf(0)
     compose.setContent {
       Column {
