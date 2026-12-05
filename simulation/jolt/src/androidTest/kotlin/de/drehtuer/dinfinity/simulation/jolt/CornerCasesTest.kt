@@ -20,7 +20,7 @@ import org.junit.runner.RunWith
 import kotlin.math.abs
 
 /**
- * The throws at the edges of what the table will take (`docs/TODO.adoc`, Step 5.3).
+ * The throws at the edges of what the table will take (`openspec/changes/`, Step 5.3).
  *
  * Every one of these is a throw a player can actually ask for, and each is
  * chosen because it is the *worst* of its kind: the flattest shape and the
@@ -84,7 +84,7 @@ class CornerCasesTest {
 
   @Test
   fun theFlattestShapeAtTheCapIsWhereStackingStillHappens() {
-    // **The target is zero and this is not it** (`docs/TODO.adoc`, Step 5.5).
+    // **The target is zero and this is not it** (`openspec/changes/`, Step 5.5).
     // A hundred coins is the one throw in the catalogue that still comes to
     // rest with many dice standing on other dice, on every seed tried, which is
     // systematic rather than unlucky.
@@ -101,7 +101,7 @@ class CornerCasesTest {
     // the coins a single throw leaves on other coins, before any shake. That is
     // far more than the four to ten the old ladder left, because nothing
     // re-throws them by itself any more — 18 to 29 a seed on the Pixel 10a
-    // (2026-10-04, `docs/TODO.adoc`, Step 5.3). The bound is the worst of those,
+    // (2026-10-04, `openspec/changes/`, Step 5.3). The bound is the worst of those,
     // so a change to the throw or the solver either improves it or is noticed;
     // the figures are logged as well, so they are there to read.
     val coins = List(TableCapacity.MAX_DICE) { coin() }
@@ -209,7 +209,7 @@ class CornerCasesTest {
   /**
    * A die may come to rest on another; it may not be *read* there. It lies
    * where it is, unread, until the player's shake throws it again
-   * (`docs/physics-and-rendering.adoc`, "Avoiding stacked and cocked dice").
+   * (`openspec/specs/roll-physics/design.adoc`, "Avoiding stacked and cocked dice").
    */
   private fun assertNoneStackedWasRead(
     landed: Landed,
@@ -278,7 +278,7 @@ class CornerCasesTest {
      * any of the [COIN_SEEDS] seeds.
      *
      * **Not a target — a record of where prevention has got to.** The target
-     * is zero (`docs/TODO.adoc`, Step 5.3); this is the worst seed measured on
+     * is zero (`openspec/changes/`, Step 5.3); this is the worst seed measured on
      * the Pixel 10a under counting (decision 70), at two collision steps
      * (decision 77).
      */

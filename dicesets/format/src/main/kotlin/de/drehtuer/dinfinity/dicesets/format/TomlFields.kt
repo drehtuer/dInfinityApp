@@ -6,7 +6,7 @@ import org.tomlj.TomlTable
 /**
  * Typed reads out of a parsed TOML table, each reporting where it went wrong.
  *
- * This is the "fixed schema" half of `docs/dice-sets.adoc`'s parser rule: the
+ * This is the "fixed schema" half of `openspec/specs/dice-set-format/design.adoc`'s parser rule: the
  * library parses TOML, and every field the app wants is asked for by name and
  * checked by hand into a plain data class. No reflection, no deserializer, no
  * default-on-error — a downloaded file never reaches machinery that decides
@@ -83,7 +83,7 @@ internal class TomlFields(
    *
    * A warning rather than an error so the format can grow: a set written for a
    * later version still installs on this one, minus whatever it was that the
-   * later version added (`docs/dice-sets.adoc`).
+   * later version added (`openspec/specs/dice-set-format/design.adoc`).
    */
   fun unknownKeys(
     table: TomlTable,

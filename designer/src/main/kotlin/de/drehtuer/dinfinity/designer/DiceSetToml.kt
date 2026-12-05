@@ -10,7 +10,7 @@ import java.util.Locale
 
 /**
  * A set the app made, written out as the file everybody else reads
- * (`docs/dice-sets.adoc`, "`diceset.toml`").
+ * (`openspec/specs/dice-set-format/design.adoc`, "`diceset.toml`").
  *
  * Written by hand rather than by a serializer, and that is less of a gamble
  * than it looks: what comes out of here goes straight back through
@@ -21,7 +21,7 @@ import java.util.Locale
  * Only the fields a drawn set actually has are written. A `[defaults]` table
  * full of the numbers the app would have used anyway is a key nobody has to
  * keep true, so the three physical ones appear only once somebody has moved
- * them off the defaults (`docs/dice-sets.adoc`, "Weight, translucency and size,
+ * them off the defaults (`openspec/specs/dice-set-format/design.adoc`, "Weight, translucency and size,
  * as a person sets them").
  */
 object DiceSetToml {
@@ -37,7 +37,7 @@ object DiceSetToml {
   /**
    * [set] as the text of its `diceset.toml`, with [defaults] as the material
    * every die of it inherits and [finishes] as what the dice that have one of
-   * their own are made of, by die id (`docs/face-designer.adoc`, "Material, colour and
+   * their own are made of, by die id (`openspec/specs/face-designer/design.adoc`, "Material, colour and
    * edges").
    *
    * A finish is written whole — all six of its keys, even one that happens
@@ -73,7 +73,7 @@ object DiceSetToml {
     }
 
   /**
-   * One `[[table]]` entry (`docs/tables.adoc`, "Table looks").
+   * One `[[table]]` entry (`openspec/specs/tables/design.adoc`, "Table looks").
    *
    * Written the way [appendDie] is: **only what differs from what the reader
    * would have used anyway.** A photo table sets four things — its texture,

@@ -9,7 +9,7 @@ import de.drehtuer.dinfinity.core.model.RolledDie
  * Pure, and deliberately so: streaks are the part of statistics that is easy
  * to get subtly wrong — a streak that survives a different die, or a highest
  * and a lowest both counting on a coin — and none of that should need a
- * database to find out about (`docs/statistics.adoc`).
+ * database to find out about (`openspec/specs/statistics/design.adoc`).
  */
 object DieStatistics {
   /**
@@ -49,7 +49,7 @@ object DieStatistics {
    *
    * A dropped die still counts. It was thrown, it landed on that face, and
    * pretending otherwise would make `4d6dl1` look like a d6 that never rolls
-   * ones (`docs/statistics.adoc`).
+   * ones (`openspec/specs/statistics/design.adoc`).
    */
   fun record(
     tally: FaceTally?,

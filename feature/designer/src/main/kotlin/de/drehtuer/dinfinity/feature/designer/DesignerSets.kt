@@ -5,7 +5,7 @@ import de.drehtuer.dinfinity.designer.NewSet
 
 /**
  * A set the designer may write a drawing into
- * (`docs/face-designer.adoc`, "Save to set").
+ * (`openspec/specs/face-designer/design.adoc`, "Save to set").
  *
  * **Writable is a small word for a real rule**: a package somebody installed
  * belongs to whoever wrote it, and the app never edits one. What is writable
@@ -18,7 +18,7 @@ data class WritableSet(
 )
 
 /**
- * What came of saving (`docs/face-designer.adoc`, "Save to set").
+ * What came of saving (`openspec/specs/face-designer/design.adoc`, "Save to set").
  *
  * A refusal is a *reason* rather than a silent nothing, for the reason every
  * other refusal in this app is: the save was asked for on purpose and the
@@ -29,7 +29,7 @@ sealed interface SaveResult {
    * The drawings are in [set], and the die that was on the canvas is now
    * [rollable] — the set-qualified formula that throws **the drawing** rather
    * than the plain die of that shape, or null for a die notation cannot name
-   * (`docs/dice-notation.adoc`).
+   * (`openspec/specs/dice-notation/design.adoc`).
    */
   data class Saved(
     val set: WritableSet,
@@ -83,7 +83,7 @@ interface DesignerSets {
 
   /**
    * Makes a new personal set called [name] and writes [draft] into it, or
-   * says why not (`docs/face-designer.adoc`, "Save to set").
+   * says why not (`openspec/specs/face-designer/design.adoc`, "Save to set").
    *
    * One call rather than a create and a save, because the sheet asks one
    * question — "put this drawing into a new set called this" — and two calls

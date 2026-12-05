@@ -8,7 +8,7 @@ endif::[]
 Five finished dice sets, for seeing what the set format's materials do on the
 tray and for trying the app's import, from a file and from a link. *The app
 comes with all five installed*: it carries these zips and installs them on
-its first launch (`docs/dice-sets.adoc`, "Sets that come installed"). A set
+its first launch (`openspec/specs/dice-set-install/design.adoc`, "Sets that come installed"). A set
 removed in the app stays removed; installing one again from here works as
 for any set. Each defines the ten standard dice (`d2` to `d20`, `d10-tens`, `df`), so
 plain notation rolls them once they are installed: `marble:d20`,
@@ -69,7 +69,7 @@ one level deep, exactly as a downloaded package usually arrives.
 under _Install from a URL or file_ and press *Fetch*, for example
 `+https://github.com/drehtuer/dInfinityApp/tree/main/sample-sets/marble+`.
 The app fetches the repository's archive and installs the one folder the
-link names (`docs/dice-sets.adoc`, "Installing from a URL or file").
+link names (`openspec/specs/dice-set-install/design.adoc`, "Installing from a URL or file").
 
 Both go through the same validator a stranger's package does; none of these
 five is given any trust the bundled set has.
@@ -108,7 +108,7 @@ need nothing but Python.
 *The pumpkin's blank faces are left clear on purpose,* so a blank face is the
 die's own pale resin with nothing printed on it — a blank's label is `""`. The
 artwork decoder says so when the set is loaded (`AtlasCellsEmpty`,
-`docs/dice-sets.adoc`); the warning is legal and here meant, and installing
+`openspec/specs/dice-set-format/design.adoc`); the warning is legal and here meant, and installing
 reports nothing.
 
 After changing a set, or the printing:

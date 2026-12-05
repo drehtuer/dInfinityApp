@@ -22,11 +22,11 @@ import java.util.concurrent.ConcurrentHashMap
  * and face *i* of this mesh is face *i* of the catalogue by construction. The
  * grouping lives there rather than here because the face designer's Solid tab
  * turns the same polyhedron over and a second account of it would come apart
- * the first time either was touched (`docs/face-designer.adoc`).
+ * the first time either was touched (`openspec/specs/face-designer/design.adoc`).
  *
  * Everything here is one unit from the middle — the corners of a catalogue
  * solid all sit on one sphere, so a die of any size is this mesh times its
- * bounding radius (`docs/tables.adoc`). Nothing in this file knows what a GPU
+ * bounding radius (`openspec/specs/tables/design.adoc`). Nothing in this file knows what a GPU
  * is, which is the point: it is all decided in Kotlin and tested on the JVM,
  * and only the buffers it is poured into need a device.
  */
@@ -226,7 +226,7 @@ data class DieMesh(
  *
  * @param index the catalogue face this is, which is also the atlas cell it is
  *   painted from and the entry of the set file's `faces` list it scores
- *   (`docs/dice-sets.adoc`). Null for a coin's rim and a long d4's ends, which
+ *   (`openspec/specs/dice-set-format/design.adoc`). Null for a coin's rim and a long d4's ends, which
  *   are none of those.
  * @param positions the corners, in winding order, one unit from the middle.
  * @param normal which way the surface faces. For a face-read solid this is

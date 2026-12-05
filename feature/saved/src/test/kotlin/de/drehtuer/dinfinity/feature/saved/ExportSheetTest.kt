@@ -32,7 +32,7 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * Exporting from the saved-rolls screen
- * (`docs/dice-notation.adoc`, "Export and import").
+ * (`openspec/specs/saved-rolls/design.adoc`, "Export and import").
  *
  * The screen's half: press the control, and assert that what it hands up is a
  * collection this app would read back. Handing that file to another app is

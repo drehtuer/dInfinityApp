@@ -9,7 +9,7 @@ import java.nio.file.Files
 
 /**
  * Which folder inside an unpacked archive counts as the package
- * (`docs/dice-sets.adoc`, "Installing from a URL or file").
+ * (`openspec/specs/dice-set-install/design.adoc`, "Installing from a URL or file").
  *
  * Tested against folders rather than through an extraction, because that is
  * what it is: the rule lifted out of `SafeExtractor` so that something which

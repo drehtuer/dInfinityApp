@@ -4,7 +4,7 @@ import de.drehtuer.dinfinity.simulation.api.Vector3
 
 /**
  * The phone's axes turned into the tray's
- * (`docs/physics-and-rendering.adoc`, "Coordinates" and "Shake input").
+ * (`openspec/specs/roll-physics/design.adoc`, "Coordinates" and "Shake input").
  *
  * Two right-handed frames that are **not** the same one, which is the whole
  * reason this file exists. Android reports every sensor vector in the device's

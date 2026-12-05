@@ -7,7 +7,7 @@ import kotlinx.coroutines.sync.withLock
 
 /**
  * Writes down a throw that has landed
- * (`docs/statistics.adoc`, "What is recorded").
+ * (`openspec/specs/statistics/design.adoc`, "What is recorded").
  *
  * The seam between a roll screen and the database. What the screen has is a
  * [RollResult] and the [RollPlan] it came from; what the database wants is a
@@ -42,7 +42,7 @@ class RollRecording(
    *   never shown or exported (`docs/architecture.adoc`, decision 13).
    * @param savedRollId the saved roll this came from, when it came from one.
    *   That is what makes "Thorin's attack rolls this campaign" a query rather
-   *   than a guess (`docs/statistics.adoc`).
+   *   than a guess (`openspec/specs/statistics/design.adoc`).
    * @return the history row's id.
    */
   suspend fun record(
@@ -61,7 +61,7 @@ class RollRecording(
   /**
    * The roll recorded last was finished again: a hand picked up the dice of
    * [thrownAgain] and a shake threw them, and [result] is what it comes to
-   * now (`docs/statistics.adoc`, "A die thrown again by hand").
+   * now (`openspec/specs/statistics/design.adoc`, "A die thrown again by hand").
    *
    * Not a second roll. The row recorded last is given the new total and
    * breakdown, and only the dice thrown again are counted, once more each
@@ -111,7 +111,7 @@ class RollRecording(
 
   /**
    * The active session if it is still there, and the first session if it is
-   * not (`docs/statistics.adoc`, per session).
+   * not (`openspec/specs/statistics/design.adoc`, per session).
    *
    * Which session is active is a preference, and a preference outlives the
    * thing it names. Deleting the active session on the sessions screen puts

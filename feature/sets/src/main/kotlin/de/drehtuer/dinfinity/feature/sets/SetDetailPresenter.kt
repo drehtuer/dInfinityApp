@@ -43,7 +43,7 @@ data class SetDetailState(
   val exportProblem: List<ValidationMessage> = emptyList(),
   /**
    * What the dice of "My dice" are declared to be made of, or null for a set
-   * this phone did not write (`docs/dice-sets.adoc`, "Weight, translucency and
+   * this phone did not write (`openspec/specs/dice-set-format/design.adoc`, "Weight, translucency and
    * size, as a person sets them").
    *
    * **The live value the steppers read and write.** It is kept across a
@@ -59,7 +59,7 @@ data class SetDetailState(
    *
    * Not one that is already it, and not one whose dice are not being offered:
    * making a switched-off or broken package the default would name a set that
-   * every formula then falls straight past (`docs/dice-notation.adoc`).
+   * every formula then falls straight past (`openspec/specs/dice-notation/design.adoc`).
    */
   val canBeDefault: Boolean get() = row?.usable == true && !isDefault
 
@@ -105,7 +105,7 @@ data class SetDetailState(
       )
     }
 
-  /** True where the three figures are this phone's to change (`docs/dice-sets.adoc`). */
+  /** True where the three figures are this phone's to change (`openspec/specs/dice-set-format/design.adoc`). */
   val editable: Boolean get() = personal && declared != null
 
   /**
@@ -121,7 +121,7 @@ data class SetDetailState(
 
 /**
  * One dice set, in detail (`design/dInfinity.dc.html`, options `6a` and `6b`;
- * `docs/dice-sets.adoc`).
+ * `openspec/specs/dice-set-format/design.adoc`).
  *
  * Opened with an id rather than handed a row, because the way here is a
  * navigation route and a route carries strings. That costs one folder read,
@@ -200,7 +200,7 @@ class SetDetailPresenter(
 
   /**
    * The weight stepper: one tap is a tenth of a gram
-   * (`docs/dice-sets.adoc`, "Weight, translucency and size, as a person sets
+   * (`openspec/specs/dice-set-format/design.adoc`, "Weight, translucency and size, as a person sets
    * them").
    *
    * What moves is the density, because that is what a set file keeps and what
@@ -225,7 +225,7 @@ class SetDetailPresenter(
    *
    * An imported set has no [SetDetailState.declared] and so cannot get here.
    * That is not a permission check but a fact about what a set is: its numbers
-   * came out of somebody else's `diceset.toml` (`docs/dice-sets.adoc`).
+   * came out of somebody else's `diceset.toml` (`openspec/specs/dice-set-format/design.adoc`).
    */
   private fun change(by: (DieMaterial) -> DieMaterial) {
     val now = state.declared?.takeIf { state.personal } ?: return

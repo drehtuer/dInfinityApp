@@ -1,5 +1,5 @@
 # Rejected: shape = "mesh" is designed but not implemented in v1
-# (docs/dice-sets.adoc, "Shapes after v1").
+# (openspec/specs/dice-set-format/design.adoc, "Shapes after v1").
 format = 1
 
 [set]

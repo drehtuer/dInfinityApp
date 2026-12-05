@@ -9,7 +9,7 @@ import org.robolectric.RobolectricTestRunner
  * The audio device, on a device Robolectric is pretending to be.
  *
  * Whether the dice *sound* like dice is a judgement with a phone in it
- * (`docs/TODO.adoc`, Step 5.6). What is worth asserting here is the shape of the
+ * (`openspec/changes/`, Step 5.6). What is worth asserting here is the shape of the
  * thing around that judgement: every preset can be readied and played, a sound
  * that was never readied readies itself, more impacts than there are voices go
  * round the pool rather than failing, and closing twice is closing once.

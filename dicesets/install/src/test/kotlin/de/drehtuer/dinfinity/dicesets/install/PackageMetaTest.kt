@@ -31,7 +31,7 @@ class PackageMetaTest {
   @Test
   fun `what a server said about the archive survives the round trip, quotes and all`() {
     // The only thing an update check has to compare for a plain archive
-    // (`docs/dice-sets.adoc`, "Updates"). A real `ETag` is quoted, which is the
+    // (`openspec/specs/dice-set-install/design.adoc`, "Updates"). A real `ETag` is quoted, which is the
     // reason this goes through a writer rather than into a string by hand.
     val archive =
       PackageMeta(

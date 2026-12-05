@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
 
 /**
  * The developer screen's state: the anomaly log, and the two ways of throwing
- * the last roll again (`docs/physics-and-rendering.adoc`, "Debug tooling").
+ * the last roll again (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling").
  *
  * **It is a separate surface, not a flag on an existing one.** Nothing here is
  * reachable with the developer toggle off, and nothing here puts a seed or a

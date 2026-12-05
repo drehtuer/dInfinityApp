@@ -40,7 +40,7 @@ import de.drehtuer.dinfinity.simulation.api.Vector3
 
 /**
  * What the roll screen is showing, and what typing or tapping does to it
- * (`docs/TODO.adoc`, Step 4.1).
+ * (`openspec/changes/`, Step 4.1).
  *
  * No Compose, no Android, no engine: a formula goes in, a throw comes out, a
  * throw's faces go back in and a result comes out. The screen is a rendering
@@ -66,7 +66,7 @@ class RollMachine(
   val geometry: TableGeometry,
   /**
    * What a pinned table looks like, and what the app's own default looks like
-   * when nothing is pinned (`docs/tables.adoc`, "Selecting a table").
+   * when nothing is pinned (`openspec/specs/tables/design.adoc`, "Selecting a table").
    *
    * A function of the pin rather than one fixed look, because which table a
    * throw lands on is a property of the *throw*: a saved roll can pin its own
@@ -78,7 +78,7 @@ class RollMachine(
   private val look: (TablePin?) -> TableLook,
   /**
    * Which way division rounds when a throw lands
-   * (`docs/dice-notation.adoc`, "Division rounding").
+   * (`openspec/specs/dice-notation/design.adoc`, "Division rounding").
    *
    * The player's setting, read when the screen opens. The result sheet can
    * still re-round the throw in front of them from the same dice, and that
@@ -121,7 +121,7 @@ class RollMachine(
      * outside the solver that an added die needs: the clear floor to drop it
      * onto, and the picture to drop it into. No throw ever puts a body in the
      * world for one of these — a die that has come to rest is finished
-     * (`docs/physics-and-rendering.adoc`).
+     * (`openspec/specs/roll-physics/design.adoc`).
      *
      * **Only the dice still on the table.** A die that was read and lifted
      * off to make room for one being thrown again has left, and its floor may
@@ -159,7 +159,7 @@ class RollMachine(
     /**
      * The dice of the plan a hand picked up and the shake threw again, by
      * [DieInstance.index], while that throw is in the air — empty otherwise
-     * (`docs/physics-and-rendering.adoc`, "Picking a die up and throwing it
+     * (`openspec/specs/die-rethrow/design.adoc`, "Picking a die up and throwing it
      * again").
      */
     var picking: List<Int> = emptyList()
@@ -286,7 +286,7 @@ class RollMachine(
    *
    * Carried so a throw can be recorded as that roll's — otherwise every throw
    * belongs to nothing, and the saved-roll statistics screen has nothing to
-   * show (`docs/statistics.adoc`, per saved roll and per group).
+   * show (`openspec/specs/statistics/design.adoc`, per saved roll and per group).
    */
   private var cameFrom: SavedRollSource? = null
 
@@ -337,7 +337,7 @@ class RollMachine(
   val sets: Int get() = catalog.installed.size
 
   /**
-   * The installed sets are now [next]'s (`docs/dice-sets.adoc`, "Sets that come
+   * The installed sets are now [next]'s (`openspec/specs/dice-set-install/design.adoc`, "Sets that come
    * installed").
    *
    * A cold start opens this screen on the bundled set alone and reads the
@@ -390,7 +390,7 @@ class RollMachine(
     text = typed
     // Any edit drops it, which is the point of the default: a formula that was
     // Fireball and has since been typed over, or had a die tapped onto it, is
-    // not Fireball's throw any more (`docs/statistics.adoc`).
+    // not Fireball's throw any more (`openspec/specs/statistics/design.adoc`).
     cameFrom = from
     prepared = null
     inFlight = null
@@ -452,7 +452,7 @@ class RollMachine(
    * is nothing to throw — an empty field, a formula that does not read, one the
    * table cannot hold, or a throw already in the air. A refusal happens
    * **before a single body is created**, which is what makes `500d6` a message
-   * rather than a hang (`docs/tables.adoc`).
+   * rather than a hang (`openspec/specs/tables/design.adoc`).
    *
    * @param shake the recorded motion of the phone, or empty for a tap.
    */
@@ -495,7 +495,7 @@ class RollMachine(
    * each add a die, and how many they add is not knowable until the first ones
    * land. So this hands back either the finished throw or the *next* throw to
    * make, and whoever is throwing comes back here when it lands
-   * ([Landed], `docs/dice-notation.adoc`, "Evaluation", step 5).
+   * ([Landed], `openspec/specs/dice-notation/design.adoc`, "Evaluation", step 5).
    *
    * **Nor is a throw always over when its dice stop.** A die that came to rest
    * cocked or standing on another cannot be read, and the throw does not
@@ -510,7 +510,7 @@ class RollMachine(
    *   than remembered from [throwDice] because for a shake there is nothing to
    *   remember at that point: the dice are spawned when the shake is confirmed
    *   and the moments arrive afterwards, so only the roll itself knows what
-   *   actually threw them (`docs/physics-and-rendering.adoc`, "Shake input").
+   *   actually threw them (`openspec/specs/shake-input/design.adoc`, "Shake input").
    */
   fun settled(
     outcome: SimulationOutcome,
@@ -553,7 +553,7 @@ class RollMachine(
             // the question is asked with the ones already owed standing on it.
             // Without that a round could be promised more dice than the tray
             // can hold, and the throw would have nowhere to put the last of
-            // them (`docs/tables.adoc`, "Capacity rule").
+            // them (`openspec/specs/tables/design.adoc`, "Capacity rule").
             added = AddedDice(faces = flight.added, room = roomForRound(flight)),
           )
         val next = earnedThrow(flight, owed.ifEmpty { listOf(scoring.die) })
@@ -679,7 +679,7 @@ class RollMachine(
    *
    * What the board shows between throws: tap a saved roll and its dice are put
    * down rather than thrown, and the board follows the formula as it is edited
-   * and as the picker adds to it (`docs/TODO.adoc`, Step 4.1).
+   * and as the picker adds to it (`openspec/changes/`, Step 4.1).
    *
    * It is a [ThrowSpec] because that is what says "these dice, this size, on
    * this table" and the tray already knows how to build bodies for one. It is
@@ -709,7 +709,7 @@ class RollMachine(
    * the answer has been known for a while and the dice that carried it are
    * gone. This is what takes their place: how many have been read, what is on
    * the table, and how high and low the finished roll can still come out
-   * (`docs/TODO.adoc`, Step 5.5).
+   * (`openspec/changes/`, Step 5.5).
    *
    * Null when there is no roll in the air, or when the throw in the air is an
    * added round rather than the first — a round of two dice reports "two of
@@ -968,7 +968,7 @@ class RollMachine(
    * is created for any of them.** A die that has come to rest is finished, its
    * face is read, and the throw that follows it cannot reach it — not because
    * the spawn was tuned to miss, but because there is nothing there to hit
-   * (`docs/physics-and-rendering.adoc`, "The dice an explosion or a reroll
+   * (`openspec/specs/roll-physics/design.adoc`, "The dice an explosion or a reroll
    * adds").
    *
    * Seeded from the roll's own seed and the die's position after it, and thrown
@@ -1060,7 +1060,7 @@ class RollMachine(
    * The end of a chain of explosions that the depth limit does not reach: an
    * added die is dropped into clear floor, and a tray with none left cannot
    * take one. The breakdown says which of the two stopped it
-   * (`docs/dice-notation.adoc`, "Limits").
+   * (`openspec/specs/dice-notation/design.adoc`, "Limits").
    *
    * [ClearSpace] is asked about a tray holding the dice that are down *and* the
    * dice this round has already been promised. A fresh one is made for each
@@ -1124,7 +1124,7 @@ class RollMachine(
  * A roll is not always over when its dice stop. `2d6!` throws two dice, and if
  * one of them shows a six it throws a third — into the same tray, among the
  * dice that set it off, and nobody knows there is a third until the first two
- * have landed (`docs/dice-notation.adoc`, "Evaluation", step 5).
+ * have landed (`openspec/specs/dice-notation/design.adoc`, "Evaluation", step 5).
  *
  * A sealed pair rather than a nullable result and a nullable spec, for the
  * reason [RollState] is sealed: "finished and also asking for another die" is a
@@ -1196,7 +1196,7 @@ sealed interface RollState {
    * Ready to throw.
    *
    * [scale] is how far the capacity rule shrank the dice to make them fit
-   * (`docs/tables.adoc`). It is on screen because a player who asked for forty
+   * (`openspec/specs/tables/design.adoc`). It is on screen because a player who asked for forty
    * dice and got small ones should be able to see why.
    */
   data class Ready(
@@ -1216,7 +1216,7 @@ sealed interface RollState {
    * throw is something a hand does — so the dice that are down stay down, the
    * one that was earned sits ready, and the next shake throws it. Doing it
    * automatically made the app finish a roll the player had not finished
-   * asking for (`docs/dice-notation.adoc`, "Evaluation").
+   * asking for (`openspec/specs/dice-notation/design.adoc`, "Evaluation").
    *
    * @param diceCount how many dice are down and read so far.
    * @param waiting how many throws the chain has earned and not yet had. One,
@@ -1238,7 +1238,7 @@ sealed interface RollState {
    * they lie — nothing touches a die at rest — and the next shake throws
    * those and only those. The roll used to throw them again by itself, which
    * put dice in the air that nobody's hand had thrown
-   * (`docs/physics-and-rendering.adoc`, "Avoiding stacked and cocked dice").
+   * (`openspec/specs/roll-physics/design.adoc`, "Avoiding stacked and cocked dice").
    *
    * @param unread how many dice could not be read.
    * @param read how many dice of the same throw were.
@@ -1255,7 +1255,7 @@ sealed interface RollState {
    * that could be read have been, and the rest are still moving — so rather
    * than reading them off whatever face they were nearest, which is making a
    * number up, the roll says it could not finish and offers them back
-   * (`docs/physics-and-rendering.adoc`).
+   * (`openspec/specs/roll-physics/design.adoc`).
    *
    * @param unsettled how many dice never came to rest.
    * @param read how many were counted before it gave up.
@@ -1271,7 +1271,7 @@ sealed interface RollState {
    * @param divides whether the formula has a division in it, and so whether
    *   the rounding control is worth offering. `Down`, `Nearest` and `Up` all
    *   give the same answer to `3d6 + 4`, and three buttons that change nothing
-   *   are worse than no buttons (`docs/dice-notation.adoc`).
+   *   are worse than no buttons (`openspec/specs/dice-notation/design.adoc`).
    */
   data class Settled(
     val result: RollResult,
@@ -1293,7 +1293,7 @@ sealed interface RollState {
  * @param range the lowest and highest the finished roll can still come to. The
  *   floor is exact; the ceiling counts dice an explosion has not earned yet,
  *   so an exploding formula's is honest but very high
- *   (`RollBounds`, and `docs/TODO.adoc`, Step 4.1).
+ *   (`RollBounds`, and `openspec/changes/`, Step 4.1).
  */
 data class RollProgress(
   val read: Int,

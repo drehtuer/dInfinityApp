@@ -1,6 +1,6 @@
 package de.drehtuer.dinfinity.dicesets.install
 
-/** Why an archive was not extracted (`docs/dice-sets.adoc`, `SECURITY.md`). */
+/** Why an archive was not extracted (`openspec/specs/dice-set-format/design.adoc`, `SECURITY.md`). */
 enum class RejectionReason {
   /** A path that is absolute, climbs out with `..`, or is not a path at all. */
   PathEscapesPackage,
@@ -35,7 +35,7 @@ sealed interface ExtractionResult {
    *   tarball wraps everything in `repo-<sha>/`.
    * @param skipped files that were not on the extension allowlist and were
    *   therefore never written. Not an error: a repository is entitled to
-   *   contain a `.gitignore` (`docs/dice-sets.adoc`).
+   *   contain a `.gitignore` (`openspec/specs/dice-set-format/design.adoc`).
    */
   data class Extracted(
     val root: java.io.File,

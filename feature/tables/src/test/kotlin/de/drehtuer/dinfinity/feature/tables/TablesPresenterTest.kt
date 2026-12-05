@@ -12,7 +12,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Which table the dice are thrown onto (`docs/tables.adoc`, "Selecting a table";
+ * Which table the dice are thrown onto (`openspec/specs/tables/design.adoc`, "Selecting a table";
  * design option `1u`).
  *
  * The rule worth testing is that **tables are global**: a look is offered

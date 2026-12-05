@@ -19,7 +19,7 @@ import kotlin.math.PI
 /**
  * What the debug overlay reads off a roll in progress, and — the point of the
  * file — that reading it changes nothing
- * (`docs/physics-and-rendering.adoc`, "Debug tooling").
+ * (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling").
  *
  * The overlay is a view, like the renderer, and `docs/architecture.adoc`'s
  * decision 38 says a view cannot act on the simulation it is watching. That is

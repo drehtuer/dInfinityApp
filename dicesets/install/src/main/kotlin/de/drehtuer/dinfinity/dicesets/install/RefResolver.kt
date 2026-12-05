@@ -8,7 +8,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Asks a forge which commit a branch or tag is at
- * (`docs/dice-sets.adoc`, "Updates").
+ * (`openspec/specs/dice-set-install/design.adoc`, "Updates").
  *
  * This is what lets "check for updates" tell one `HEAD` from another. The
  * install itself does not need it: the SHA-256 of the archive that arrived is

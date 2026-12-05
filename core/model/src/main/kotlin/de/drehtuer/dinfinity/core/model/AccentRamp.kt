@@ -51,7 +51,7 @@ enum class Ground(
  * player choose any colour at all — so a step cannot be a pigment somebody
  * looked up. The design of 2026-09-17 settled what it is instead: **both ends
  * are mixed from the accent the player picked**, the pale end into the page
- * and the deep end into the ink (`docs/TODO.adoc`, 4.4). That is one rule for
+ * and the deep end into the ink (`openspec/changes/`, 4.4). That is one rule for
  * every accent rather than a table with an exception in it, which is also the
  * only version of it a test can hold to.
  *

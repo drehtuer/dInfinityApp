@@ -102,7 +102,7 @@ class DieNumbersTest {
     // already has a question mark over: its faces are kites long enough that
     // the middle of the cell is not inside one, and its resting basins are
     // narrow enough that it is the one solid held to the worst-face bound
-    // rather than to chi-squared (`docs/TODO.adoc`, Open questions). Every other
+    // rather than to chi-squared (`openspec/changes/`, Open questions). Every other
     // solid clears a sixth.
     everyMark { shape, index, face, mark ->
       val across = face.maxOf { corner -> face.maxOf { span(it, corner) } }
@@ -190,7 +190,7 @@ class DieNumbersTest {
   @Test
   fun `a marked six is printed with a trailing dot, which is a ring more than a bare one`() {
     // The mark replaces the bar this used to draw underneath
-    // (`docs/dice-sets.adoc`, "Labels"). It is written rather than drawn, so the
+    // (`openspec/specs/dice-set-format/design.adoc`, "Labels"). It is written rather than drawn, so the
     // extra ring is the full stop's own.
     val six = DieNumbers.plan(d20).flatMap { it.marks }.first { it.text == "6" }
     assertTrue(six.placement.marked)
@@ -377,7 +377,7 @@ class DieNumbersTest {
 
   @Test
   fun `builds the labels of a die whose author supplied artwork too`() {
-    // An atlas may leave a face's cell clear, and `docs/dice-sets.adoc`
+    // An atlas may leave a face's cell clear, and `openspec/specs/dice-set-format/design.adoc`
     // ("Textures") says that face carries its label — so the field is built
     // whatever the die wears, and the material decides per pixel.
     val printed = PrintedDice(cellPixels = 16)

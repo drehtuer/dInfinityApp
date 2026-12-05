@@ -4,7 +4,7 @@ import java.net.URI
 
 /**
  * Where a package is being installed from
- * (`docs/dice-sets.adoc`, "Installing from a URL or file").
+ * (`openspec/specs/dice-set-install/design.adoc`, "Installing from a URL or file").
  *
  * The forge cases exist for convenience — browse to a repository, paste the
  * URL, get a package. **They are not what makes an install safe.** The
@@ -47,7 +47,7 @@ data class InstallSource(
      *
      * Plain `http` is refused here rather than at the socket, because the
      * refusal a user needs to see is "that is not an https link", not a
-     * failure three layers down (`docs/dice-sets.adoc`).
+     * failure three layers down (`openspec/specs/dice-set-format/design.adoc`).
      */
     fun of(url: String): InstallSource? {
       val uri = runCatching { URI(url.trim()) }.getOrNull()
@@ -136,7 +136,7 @@ data class InstallSource(
      *
      * Not because the name proves anything — it does not — but because a URL
      * that is plainly a web page is a mistake worth catching before 64 MiB of
-     * HTML is downloaded and refused (`docs/dice-sets.adoc`, step 1).
+     * HTML is downloaded and refused (`openspec/specs/dice-set-format/design.adoc`, step 1).
      */
     private fun archive(url: String): InstallSource? {
       val path = runCatching { URI(url).path.orEmpty() }.getOrElse { "" }

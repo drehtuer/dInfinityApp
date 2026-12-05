@@ -4,12 +4,12 @@ import de.drehtuer.dinfinity.simulation.api.TableGeometry
 
 /**
  * How much of the tray the player is looking at
- * (`docs/physics-and-rendering.adoc`, "Rendering").
+ * (`openspec/specs/tray-rendering/design.adoc`, "Rendering").
  *
  * The camera never moves on its own — not when the dice settle, not ever. It
  * frames the whole tray, and this is the one thing that changes that: the
  * player pinching to look closer and dragging with two fingers to look
- * elsewhere (`docs/TODO.adoc`, Step 4.1).
+ * elsewhere (`openspec/changes/`, Step 4.1).
  *
  * **It cannot leave the table.** [within] is not a nicety, it is the whole
  * rule: at [Whole] there is nothing to pan to, and the room to move grows with
@@ -126,7 +126,7 @@ data class TrayView(
      * Four times in is a 16 mm die filling about a fifth of the screen's width,
      * which is enough to read a face that is being argued about and not so much
      * that the table has gone. Whether it is the right number is a question
-     * with a phone in a hand at the end of it (`docs/TODO.adoc`, Step 5.6).
+     * with a phone in a hand at the end of it (`openspec/changes/`, Step 5.6).
      */
     const val CLOSEST: Double = 4.0
 
@@ -170,7 +170,7 @@ data class TrayView(
  * density is nobody's business up here. Half a screen either way is ±0.5.
  *
  * The axes are the tray's, not the screen's: [alongFraction] runs up the
- * screen, which is the tray's long side and `+x` (`docs/tables.adoc`), and
+ * screen, which is the tray's long side and `+x` (`openspec/specs/tables/design.adoc`), and
  * [acrossFraction] runs to the screen's *left*, which is `+y`. Turning a
  * touch's pixels into these is the gesture's job, where the viewport is known.
  */

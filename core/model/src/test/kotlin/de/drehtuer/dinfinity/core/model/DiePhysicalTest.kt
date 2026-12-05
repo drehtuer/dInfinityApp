@@ -7,7 +7,7 @@ import kotlin.test.assertTrue
 
 /**
  * The three figures the **Physical** block shows, and the steppers that move
- * them (`docs/dice-sets.adoc`, "Weight, translucency and size, as a person sets
+ * them (`openspec/specs/dice-set-format/design.adoc`, "Weight, translucency and size, as a person sets
  * them").
  */
 class DiePhysicalTest {
@@ -27,7 +27,7 @@ class DiePhysicalTest {
     // Where the design's figure comes from, and why the app does not print it:
     // a dice maker quotes the *edge*, so a "16 mm d6" is 27.7 mm across the
     // corners and holds five times as much acrylic. The app's `size_mm` is the
-    // width (`docs/dice-sets.adoc`, "Size"), and the gram figure on the screen
+    // width (`openspec/specs/dice-set-format/design.adoc`, "Size"), and the gram figure on the screen
     // has to be the mass of the die that is thrown.
     val shopSize = 16.0 * kotlin.math.sqrt(3.0)
 

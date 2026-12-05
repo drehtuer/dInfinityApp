@@ -36,7 +36,7 @@ data class ShaderTimings(
 
   companion object {
     /**
-     * The Pixel 10a's figures (`docs/physics-and-rendering.adoc`, "Preparing the
+     * The Pixel 10a's figures (`openspec/specs/roll-screen/design.adoc`, "Preparing the
      * dice"). The opaque and resin materials were measured there — about 2.4 s
      * and 2 s; the table one has not been timed alone and is assumed to cost
      * what resin does, which is the material it is closest to in size. The

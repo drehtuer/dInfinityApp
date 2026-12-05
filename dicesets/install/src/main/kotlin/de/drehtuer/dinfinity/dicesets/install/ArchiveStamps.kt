@@ -6,7 +6,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Asking a server what it says about an archive, without downloading it
- * (`docs/dice-sets.adoc`, "Updates").
+ * (`openspec/specs/dice-set-install/design.adoc`, "Updates").
  *
  * The counterpart to [RefResolver] for the sources that have no commits to
  * tell apart. A plain `.zip` on somebody's web server has an `ETag` and a

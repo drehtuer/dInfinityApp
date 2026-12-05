@@ -109,7 +109,7 @@ class SharedKiteTest {
     /** A float canvas's worth, in fractions of a cell. */
     const val CLOSE = 1e-5
 
-    /** How near the growth figures in `docs/face-designer.adoc` are held. */
+    /** How near the growth figures in `openspec/specs/face-designer/design.adoc` are held. */
     const val FIGURE = 1e-3
 
     const val INK = 0xFF000000.toInt()

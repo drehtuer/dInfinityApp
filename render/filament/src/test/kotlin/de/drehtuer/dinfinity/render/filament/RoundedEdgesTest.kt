@@ -231,7 +231,7 @@ class RoundedEdgesTest {
     // — the long d4 too, whose points are blunt enough, where the tetrahedron
     // it replaced was cut to 0.25 mm. The second figure is how far the worst
     // rounded corner stands inside the sharp one, the one
-    // `docs/physics-and-rendering.adoc` quotes.
+    // `openspec/specs/roll-physics/design.adoc` quotes.
     val boundingRadiusMm = 8.0
     val expected =
       mapOf(
@@ -277,7 +277,7 @@ class RoundedEdgesTest {
 
   @Test
   fun `each shape is drawn in this many triangles and corners`() {
-    // The rendered harness's budget is a hundred dice (`docs/physics-and-rendering.adoc`,
+    // The rendered harness's budget is a hundred dice (`openspec/specs/tray-rendering/design.adoc`,
     // "Performance"). A hundred of the dearest, the coin, is a
     // hundred and five thousand triangles; a hundred d6 are twenty thousand.
     val expected =

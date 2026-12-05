@@ -9,7 +9,7 @@ import de.drehtuer.dinfinity.data.db.SavedRollRow
 
 /**
  * Writing an imported collection down
- * (`docs/dice-notation.adoc`, "Export and import"; `docs/architecture.adoc`,
+ * (`openspec/specs/saved-rolls/design.adoc`, "Export and import"; `docs/architecture.adoc`,
  * decision 15).
  *
  * The rule this exists to keep is a refusal: **an import never merges and
@@ -105,7 +105,7 @@ class CollectionImporter(
       val now = clock()
       // The file's own order is what a collection says about order, so the
       // rolls are numbered as they are read — per group, because the list is
-      // per group (`docs/dice-notation.adoc`, "Export and import").
+      // per group (`openspec/specs/saved-rolls/design.adoc`, "Export and import").
       val places = mutableMapOf<String, Int>()
       collection.rolls.forEach { roll ->
         val groupId = given.getValue(roll.group)
@@ -137,7 +137,7 @@ class CollectionImporter(
  * What an import came to.
  *
  * Two outcomes and no third: it all arrived, or none of it did. The type is
- * the promise (`docs/dice-notation.adoc`: "an import can never damage what is
+ * the promise (`openspec/specs/dice-notation/design.adoc`: "an import can never damage what is
  * already there").
  */
 sealed interface ImportResult {

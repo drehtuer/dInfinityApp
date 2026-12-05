@@ -6,7 +6,7 @@ import de.drehtuer.dinfinity.core.collection.CollectionLimits
 
 /**
  * Reading a file somebody chose, without trusting how big it is
- * (`docs/dice-notation.adoc`, "Export and import").
+ * (`openspec/specs/saved-rolls/design.adoc`, "Export and import").
  *
  * A content URI is a handle to something another application controls. Its
  * size is not knowable in advance — the provider may report one figure and

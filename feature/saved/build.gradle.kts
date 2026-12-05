@@ -18,7 +18,7 @@ dependencies {
 
   // The editor says what a formula is worth — the exact mean and range —
   // which is free to compute because nothing has to be thrown to know it
-  // (`docs/probability.adoc`).
+  // (`openspec/specs/outcome-graph/design.adoc`).
   implementation(project(":core:probability"))
 
   // The screen is tested against a real database rather than a fake

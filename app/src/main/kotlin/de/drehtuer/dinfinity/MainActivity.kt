@@ -59,7 +59,7 @@ class MainActivity : ComponentActivity() {
    * Only `https`. The links this app produces are the repository's and the one
    * a dice set recorded as where it came from — and the second of those came
    * off a file on disk, so it is not a string to hand an intent without
-   * looking at it first (`docs/dice-sets.adoc`).
+   * looking at it first (`openspec/specs/dice-set-format/design.adoc`).
    */
   private fun open(url: String) {
     if (!url.startsWith("https://")) return
@@ -132,10 +132,10 @@ class MainActivity : ComponentActivity() {
     LaunchedEffect(settings.activeSessionId) { app.activeSession = settings.activeSessionId }
     // The same arrangement, for the set a plain `d20` comes from. `SetLibrary`
     // reads it while building a catalogue, which is not a place that can
-    // collect a flow (`docs/dice-sets.adoc`).
+    // collect a flow (`openspec/specs/dice-set-format/design.adoc`).
     LaunchedEffect(settings.defaultSetId) { app.defaultSet = settings.defaultSetId }
     // And the table the tray is built on, for the same reason
-    // (`docs/tables.adoc`). A side effect of every composition rather than a
+    // (`openspec/specs/tables/design.adoc`). A side effect of every composition rather than a
     // launched one, so it has happened before any effect below asks for it:
     // the roll screen redraws on the chosen table when it changes, and a
     // launched effect here could run after that and leave it on the old one.

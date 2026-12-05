@@ -2,7 +2,7 @@ package de.drehtuer.dinfinity.simulation.api
 
 /**
  * Why a die was left unread, and so is thrown again by the next shake
- * (`docs/physics-and-rendering.adoc`, "Avoiding stacked and cocked dice").
+ * (`openspec/specs/roll-physics/design.adoc`, "Avoiding stacked and cocked dice").
  *
  * A reading of the throw and never an input to it: nothing decides anything
  * by it. It exists so that a share of dice re-thrown can be taken apart — a

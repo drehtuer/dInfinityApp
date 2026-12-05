@@ -9,7 +9,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 /**
- * One draft as text, and back (`docs/face-designer.adoc`, "Drawing tools").
+ * One draft as text, and back (`openspec/specs/face-designer/design.adoc`, "Drawing tools").
  *
  * Through the JSON DOM with every field taken by hand, the way
  * `core/collection` and `dicesets/format` read their files. A draft is the
@@ -20,7 +20,7 @@ import kotlinx.serialization.json.JsonPrimitive
  * shape of the day, and a draft has to survive the class changing under it.
  *
  * **What is stored is the strokes, not the undo stack.** Undo is unlimited
- * *within a session*, which is what `docs/face-designer.adoc` promises, and a
+ * *within a session*, which is what `openspec/specs/face-designer/design.adoc` promises, and a
  * history restored from disk would be a history of a sitting that ended —
  * pressing undo and watching a drawing rewind past the point you opened it is
  * not what that button means.
@@ -31,7 +31,7 @@ import kotlinx.serialization.json.JsonPrimitive
  * die is not installed is not offered — and its file is kept rather than
  * deleted, so re-installing the package brings the drawing back, which is the
  * rule the default set and the default table already follow
- * (`docs/dice-sets.adoc`).
+ * (`openspec/specs/dice-set-format/design.adoc`).
  */
 object DraftFile {
   /**
@@ -89,7 +89,7 @@ object DraftFile {
 
   /**
    * What the die is made of and how round it is, as four named numbers
-   * (`docs/face-designer.adoc`, "Material, colour and edges").
+   * (`openspec/specs/face-designer/design.adoc`, "Material, colour and edges").
    *
    * A field of its own beside the faces rather than a new format: a draft
    * without it reads exactly as before, and a build that predates it drops it

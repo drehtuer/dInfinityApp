@@ -1,0 +1,59 @@
+# OpenSpec for dInfinity. The capabilities in openspec/specs/ are the
+# specification: each has spec.md, the requirements (what the app SHALL do),
+# and, for most, design.adoc beside it, the reasoning and detail behind them.
+# openspec/changes/ is everything not done yet. The working agreements are in
+# .claude/CLAUDE.md; docs/build-setup.adoc, "The specification", says how the
+# pieces fit.
+schema: spec-driven
+
+context: |
+  dInfinity is an Android dice roller (Kotlin, Jetpack Compose) where every roll is a
+  rigid-body physics simulation of the real dice shapes (Jolt), rendered in 3D (Filament).
+  Android 17 (API 37), minSdk 36; reference device: Google Pixel 10a.
+
+  Constraints an artifact must respect, whatever it changes:
+  - The physics result IS the roll. No RNG shortcut decides a die's value, in any mode.
+  - Nothing touches a die that has come to rest: no impulse, tilt or snapping to a face.
+    A cocked or stacked die waits for the player's next shake, visibly.
+  - A shake is the only way to throw. No button, tap, key or accessibility action rolls.
+  - Everything downloaded (dice sets, tables, saved-roll collections) goes through the
+    validator (openspec/specs/dice-set-validation). No path around it.
+  - Any change to the physics' files makes fairness/record.txt stale: a release needs
+    tools/fairness.sh re-run on the phone (100,000 throws a shape).
+  - Device tests (physics bridge, renderer, sensors) cannot run on CI; they run on the
+    emulator or the Pixel 10a. Judgement (does it look, sound, feel right) is the owner's.
+  - The clickable prototype in design/ is the visual half of the specification. A screen
+    changes in the prototype first when the change is about how it looks.
+
+  Where things are written: requirements in openspec/specs/<capability>/spec.md, their
+  reasoning in design.adoc beside it (AsciiDoc), module layout, data flow, threading and
+  the numbered key decisions log in docs/architecture.adoc, the build in
+  docs/build-setup.adoc, the project's state in docs/STATUS.adoc.
+
+rules:
+  proposal:
+    - Say what the owner has decided and what is still the owner's call.
+    - A change that changes physics says so in Impact, with the fairness re-run it costs.
+  specs:
+    - Requirements state behaviour a player, a dice-set author or a release relies on;
+      the reasoning goes in the capability's design.adoc, not in the requirement.
+  design:
+    - A decision that will be worth finding later gets a number in docs/architecture.adoc's
+      key decisions log, and the design names it.
+    - Every question under "Open Questions" gets one line in docs/open-questions.adoc,
+      the owner's index; an answered question is recorded here and its line deleted there.
+  tasks:
+    - Every group lands its own tests (JVM, Robolectric, or device, as the code demands) and
+      the matching update to design.adoc, docs/architecture.adoc or docs/build-setup.adoc.
+    - A device or emulator run is a task with the command and what must pass; a judgement
+      on the phone is a task that records the owner's verdict.
+    - Coverage must not sink; say how the task keeps function and branch coverage up.
+
+operations:
+  apply:
+    guidance:
+      - Work on a branch named feature/, fix/ or docs/<slug>, never on main; stack branches.
+      - Run the linters, the JVM and Robolectric suites, and the emulator before the phone.
+  archive:
+    guidance:
+      - Archive in the pull request that finishes the change, after updating docs/STATUS.adoc.

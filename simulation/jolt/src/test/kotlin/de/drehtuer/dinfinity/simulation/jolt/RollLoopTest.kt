@@ -21,7 +21,7 @@ import kotlin.math.PI
 
 /**
  * The correction ladder, tested where it is decided rather than where it is
- * carried out (`docs/physics-and-rendering.adoc`, "Avoiding stacked and cocked
+ * carried out (`openspec/specs/roll-physics/design.adoc`, "Avoiding stacked and cocked
  * dice").
  *
  * Every rule here is one a device run can only sample. A phone can show that
@@ -57,7 +57,7 @@ class RollLoopTest {
     // A roll whose formula explodes is not over when its dice stop: the die
     // that follows is dropped into the floor these left clear and drawn among
     // them, and neither is something the screen could work out for itself
-    // (`docs/physics-and-rendering.adoc`, "The dice an explosion or a reroll
+    // (`openspec/specs/roll-physics/design.adoc`, "The dice an explosion or a reroll
     // adds").
     val world = FakeWorld(2) { _, _, _ -> FakeWorld.settled() }
 
@@ -106,7 +106,7 @@ class RollLoopTest {
   fun `a die that cannot be read is left where it lies for a hand to throw`() {
     // It used to be thrown again by the roll, as often as it took. A throw is
     // the player's to make, so the throw ends here and says which die is
-    // waiting (`docs/physics-and-rendering.adoc`, "Avoiding stacked and cocked
+    // waiting (`openspec/specs/roll-physics/design.adoc`, "Avoiding stacked and cocked
     // dice").
     //
     // It is counted in both places, stacked and unread: the figure Step 5.5
@@ -203,7 +203,7 @@ class RollLoopTest {
     // drawn among and aimed around (`ClearSpace`), so a die about to leave
     // the table must not be in it: drawn back it puts two dice in one place,
     // and counted as floor it hides the room the lift made
-    // (`docs/physics-and-rendering.adoc`, "The dice an explosion or a reroll
+    // (`openspec/specs/roll-physics/design.adoc`, "The dice an explosion or a reroll
     // adds").
     val world =
       FakeWorld(2) { _, index, _ ->
@@ -268,7 +268,7 @@ class RollLoopTest {
   fun `a roll that gave up says which dice never settled`() {
     // What the screen needs in order to offer them back: the dice that were
     // read are read, and only the ones still moving are thrown again
-    // (`docs/physics-and-rendering.adoc`).
+    // (`openspec/specs/roll-physics/design.adoc`).
     val world =
       FakeWorld(2) { _, index, _ ->
         if (index == 0) FakeWorld.settled() else FakeWorld.tumbling()
@@ -444,7 +444,7 @@ class RollLoopTest {
     // A shake-driven throw is spawned the moment the shake is confirmed, so its
     // spec goes into the world empty and the moments arrive afterwards. What
     // the roll is reproducible from is this, and nothing above the loop is in a
-    // position to collect it (`docs/physics-and-rendering.adoc`, "Shake input").
+    // position to collect it (`openspec/specs/shake-input/design.adoc`, "Shake input").
     //
     // The moments are numbered on the *world's* clock, not on the sensor's:
     // the numbers below are deliberately nothing like the steps they arrive

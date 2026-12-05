@@ -21,7 +21,7 @@ class SubtotalsTest {
   fun `a lone group that is the whole total does not repeat it`() {
     // `1d20` at 42 dp in the middle of the screen and again at 20 dp hard
     // against the right edge, where the first device session read it as
-    // clipped (`docs/TODO.adoc`, Step 4.1).
+    // clipped (`openspec/changes/`, Step 4.1).
     assertFalse(Subtotals.shownOn(result(total = 14, groups = listOf(group(0, "1d20", 14)))))
   }
 

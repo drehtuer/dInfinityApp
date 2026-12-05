@@ -7,7 +7,7 @@ import java.io.File
 
 /**
  * Copying an archive somebody chose onto disk, without trusting how big it is
- * (`docs/dice-sets.adoc`, "Installing from a URL or file").
+ * (`openspec/specs/dice-set-install/design.adoc`, "Installing from a URL or file").
  *
  * The same rule [CollectionFileReading] follows, for the same reason and with
  * one difference. A content URI is a handle to something another application

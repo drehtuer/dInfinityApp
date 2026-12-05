@@ -8,7 +8,7 @@ import org.junit.Test
 
 /**
  * The face designer's Material menu and Edges control, as numbers
- * (`docs/face-designer.adoc`, "Material, colour and edges").
+ * (`openspec/specs/face-designer/design.adoc`, "Material, colour and edges").
  */
 class DieFinishTest {
   @Test

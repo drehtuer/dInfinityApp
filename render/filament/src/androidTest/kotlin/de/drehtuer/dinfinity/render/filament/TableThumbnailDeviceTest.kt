@@ -12,7 +12,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * A table's thumbnail on a real GPU (`docs/tables.adoc`, "Thumbnails").
+ * A table's thumbnail on a real GPU (`openspec/specs/tables/design.adoc`, "Thumbnails").
  *
  * Everything a thumbnail *decides* — how big it is, what tray it is a tray of,
  * where the camera stands, which face of the die is up, which looks are kept —

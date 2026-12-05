@@ -27,7 +27,7 @@ room {
   // Room refuses to bump a version without one, SchemaTest walks every
   // published schema up to the current one, and MigrationTest actually runs
   // the migrations against a database built from the oldest of them
-  // (docs/statistics.adoc).
+  // (openspec/specs/statistics/design.adoc).
   //
   // Through Room's own plugin rather than as a bare KSP argument, because a
   // KSP argument is global: every variant would write the same file, and the
@@ -49,7 +49,7 @@ dependencies {
 
   // A roll's breakdown is stored as JSON, whole rather than normalised: a
   // breakdown means what it meant then, and normalising it would let a set
-  // uninstalled last week rewrite last week's rolls (docs/statistics.adoc).
+  // uninstalled last week rewrite last week's rolls (openspec/specs/statistics/design.adoc).
   implementation(libs.kotlinx.serialization.json)
 
   implementation(libs.androidx.datastore.preferences)

@@ -7,7 +7,7 @@ import de.drehtuer.dinfinity.simulation.api.Vector3
  * Which way is down, as the phone turns.
  *
  * Tilt the phone and the dice slide; hold it flat and they settle
- * (`docs/physics-and-rendering.adoc`). That is done by rotating the *gravity
+ * (`openspec/specs/roll-physics/design.adoc`). That is done by rotating the *gravity
  * vector* rather than the tray, so the tray stays the screen and the dice
  * behave the way objects in a box in a tilted hand behave.
  *

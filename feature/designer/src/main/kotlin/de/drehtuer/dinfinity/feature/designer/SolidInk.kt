@@ -16,7 +16,7 @@ import de.drehtuer.dinfinity.ui.common.Modernist
 import androidx.compose.ui.graphics.drawscope.Stroke as DrawStroke
 
 // Putting the die on the screen: a silhouette, the faces turned towards the
-// viewer, and what is drawn on each of them (`docs/face-designer.adoc`, "The
+// viewer, and what is drawn on each of them (`openspec/specs/face-designer/design.adoc`, "The
 // solid, not just the face").
 //
 // Apart from `SolidView` for the reason `FaceInk` is apart from
@@ -44,7 +44,7 @@ internal fun DrawScope.drawFace(
   if (selected) drawPath(path = polygon, color = colours.tint)
   // Clipped to the face rather than trusted to stay inside it: the canvas is a
   // square and the outline it is masked into is not, so a mark near a corner
-  // of the canvas belongs to no face (`docs/face-designer.adoc`). To the face's
+  // of the canvas belongs to no face (`openspec/specs/face-designer/design.adoc`). To the face's
   // sharp polygon rather than its flat part, because a drawing that runs to
   // the edge runs round the bend on the tray.
   clipPath(pathOf(listOf(face.reach), size)) {

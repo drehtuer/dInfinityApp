@@ -117,7 +117,7 @@ class GraphScreenTest {
   @Test
   fun `a formula past what can be worked out exactly says so rather than guessing`() {
     // An approximated curve presented as the odds is a number somebody bets on
-    // (`docs/probability.adoc`).
+    // (`openspec/specs/outcome-graph/design.adoc`).
     show("300d20 * 300d20")
 
     compose.onNodeWithTag(GraphTestTags.TOO_LARGE).assertIsDisplayed()

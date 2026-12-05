@@ -1,7 +1,7 @@
 package de.drehtuer.dinfinity.core.notation
 
 /**
- * The bounds a formula is held to (`docs/dice-notation.adoc`, "Limits").
+ * The bounds a formula is held to (`openspec/specs/dice-notation/design.adoc`, "Limits").
  *
  * They are here, in one object, because the numbers are published in the
  * documentation and quoted in error messages: if one moves, the document and
@@ -10,7 +10,7 @@ package de.drehtuer.dinfinity.core.notation
  *
  * None of these is about the *table*. A formula may be far too big to roll and
  * still be perfectly legal — `500d6` parses, graphs and is refused only when
- * it reaches the tray (`docs/tables.adoc`). These limits exist so the parser and
+ * it reaches the tray (`openspec/specs/tables/design.adoc`). These limits exist so the parser and
  * the outcome graph stay cheap, not so the physics stays honest.
  */
 object NotationLimits {
@@ -19,7 +19,7 @@ object NotationLimits {
    * the outcome graph's support, which is the only reason it exists.
    *
    * `500d6` is under it and parses, which is the point: it graphs perfectly
-   * well and is refused only when it reaches the tray (`docs/tables.adoc`).
+   * well and is refused only when it reaches the tray (`openspec/specs/tables/design.adoc`).
    */
   const val MAX_DICE_PER_FORMULA: Int = 1_000
 
@@ -37,7 +37,7 @@ object NotationLimits {
 
   /**
    * The longest id a `{…}` may name, set and die alike. No dice set can
-   * define a longer one (`docs/dice-sets.adoc`), so a longer id is a typo —
+   * define a longer one (`openspec/specs/dice-set-format/design.adoc`), so a longer id is a typo —
    * refused as one rather than quoted back whole by "no such die".
    */
   const val MAX_ID_LENGTH: Int = 40
@@ -49,7 +49,7 @@ object NotationLimits {
    * The magnitude a formula's result must provably stay under.
    *
    * Half of `Long.MAX_VALUE`, so a sum of two values that each pass the bound
-   * still cannot overflow when they are added (`docs/dice-notation.adoc`,
+   * still cannot overflow when they are added (`openspec/specs/dice-notation/design.adoc`,
    * "Limits": result magnitude fits in 64-bit).
    */
   const val MAX_RESULT_MAGNITUDE: Long = Long.MAX_VALUE / 2

@@ -68,9 +68,9 @@ toolchain a CI run used is the one the devcontainer has.
 | Node 26 (BuildContainers `base`), lint 0.23.2
 | The documentation's toolchain. markdownlint-cli2 lints the three files that stay Markdown, pinned to the version `markdownlint-cli2-action` ships — two machines that disagree about the rules are worse than one that never asks. Bump them together. Node is also what `npm ci` needs for the AsciiDoc tools below
 
-| Antora, asciidoctor-kroki, Asciidoctor.js
-| `package-lock.json`: 3.2.3, 0.18.1, 2.2.9
-| Not in the image: `npm ci` puts them in `node_modules` when the container is created, from the same lock file CI installs from. They lint the documents (`./gradlew asciidocLint`) and build the site (<<the-documentation-site,The documentation site>>)
+| Antora, asciidoctor-kroki, Asciidoctor.js, OpenSpec
+| `package-lock.json`: 3.2.3, 0.18.1, 2.2.9, 2.3.0
+| Not in the image: `npm ci` puts them in `node_modules` when the container is created, from the same lock file CI installs from. They lint the documents (`./gradlew asciidocLint`), validate the specification (`./gradlew openspecValidate`, <<the-specification,The specification>>) and build the site (<<the-documentation-site,The documentation site>>)
 |===
 
 The SonarQube scanner is not in the image: CI runs it through
@@ -256,7 +256,7 @@ determinism they exist for.
 === Moving to a new Jolt
 
 What the trial of 5.6.0 found the move takes. It was not adopted, so none of this
-is on `main` (`docs/physics-and-rendering.adoc`, "Which Jolt, and when to look
+is on `main` (`openspec/specs/roll-physics/design.adoc`, "Which Jolt, and when to look
 again", says when it is worth doing):
 
 . *Change `JOLT_VERSION` and `JOLT_SHA256`* in
@@ -380,7 +380,7 @@ whichever system image the container has (`$ANDROID_HOME/.system-image`).
 
 The AVD is built on a Pixel 9 profile — the closest the SDK ships to this
 project's reference device, and the same screen shape, which matters here
-because the tray _is_ the screen (`docs/tables.adoc`). It lives in the
+because the tray _is_ the screen (`openspec/specs/tables/design.adoc`). It lives in the
 `android-user` volume (`+~/.android+`) rather than in the image, so it survives a rebuild;
 if the image is rebuilt onto a different system image, the AVD is replaced
 rather than left to fail puzzlingly.
@@ -389,7 +389,7 @@ rather than left to fail puzzlingly.
 
 It is headless and software-rendered. That is fine for physics, determinism and
 the instrumented suites, and useless for judging how the dice _look_ or how a
-shake _feels_. Those need the phone (`docs/TODO.adoc`, Step 5.6).
+shake _feels_. Those need the phone (`openspec/changes/`, Step 5.6).
 
 == Signing keys
 
@@ -555,7 +555,7 @@ pass asks the question the test is for — was anything drawn — on both tiers
 rather than on one. *As of 2026-10-10 that is the phone's alone again:* on
 the emulator the readback now aborts the test process, Filament's `blitLow`
 program failing to compile on SwiftShader, so run the pixel tests on the phone
-until `docs/TODO.adoc` (Step 2) is done. A headless swap chain also has to be created with
+until `openspec/changes/` (Step 2) is done. A headless swap chain also has to be created with
 `CONFIG_READABLE`; without it a real driver may hand the pixels over anyway,
 which is how that would have shipped unnoticed.
 
@@ -565,7 +565,7 @@ which is how that would have shipped unnoticed.
 (seed, formula, input) triple came to, and two suites assert it: the JVM half
 (`GoldenCasesTest`) checks everything the engine is handed, the device half
 (`GoldenDeterminismTest`) checks what it did with it
-(`docs/physics-and-rendering.adoc`, "Timestep and determinism").
+(`openspec/specs/roll-physics/design.adoc`, "Timestep and determinism").
 
 A deliberate change to the physics, the spawn or the capacity rule moves those
 numbers, and the fixture is then re-recorded rather than edited:
@@ -641,7 +641,7 @@ no `src/androidTest` and says so.
 Step 5 asks the same questions of the physics every time, and asking them by
 hand is how they stop being asked. `tools/harness.sh` rolls N throws
 headlessly on a device, pulls the numbers back and prints them against the
-targets in xref:TODO.adoc[TODO.adoc] (Steps 5.3 to 5.7).
+targets in link:../openspec/changes/[openspec/changes/] (Steps 5.3 to 5.7).
 
 It runs against *either tier*, and that is the point: the emulator is a
 minute away and catches most of what breaks, so a regression should never
@@ -688,7 +688,7 @@ emulator attached it refuses to guess — name one with `--device` or
 | draw each roll onto a screen-sized surface through the tray and Filament, and score the frame rows only (<<drawn-frames-the-rendered-harness,below>>). Default 20 rolls
 
 | `--table`
-| with `--rendered` only: throw onto this built-in table look (`felt-green`, `felt-black`, `oak`, `dark-glass`, `plain`) instead of the plain physics-only one — the look decides what a frame costs to draw, and one drawn from pictures has a material of its own (xref:tables.adoc#textures[`docs/tables.adoc`])
+| with `--rendered` only: throw onto this built-in table look (`felt-green`, `felt-black`, `oak`, `dark-glass`, `plain`) instead of the plain physics-only one — the look decides what a frame costs to draw, and one drawn from pictures has a material of its own (xref:../openspec/specs/tables/design.adoc#textures[`openspec/specs/tables/design.adoc`])
 
 | `--friction`, `--restitution`
 | throw dice with this friction (0.1–1.0) or bounce (0.0–0.8) instead of the default 0.5 and 0.55: what asks whether a setting tuned on one engine is still the best on another. Outside what a set file may say is refused
@@ -724,7 +724,7 @@ summary and its scorecard. This is what to open when a run fails.
 * `harness-<label>.txt` — the pass/fail table, rendered on the device by the
 same Kotlin the unit tests hold, and printed by the script unchanged. Above
 it, *why the dice were re-thrown*: each reason with its count and its
-share of every die thrown, largest first (`docs/physics-and-rendering.adoc`,
+share of every die thrown, largest first (`openspec/specs/roll-physics/design.adoc`,
 "Why a die was thrown again"). It is a breakdown of the `dice re-thrown`
 row, not rows of its own, so it has no bars and cannot fail a run; the
 JSON carries the same counts as `rethrowsBy`, in each roll and in the
@@ -749,7 +749,7 @@ that never roll. A die that lands flat and slides to a halt settles quickly,
 never stacks, never overlaps and never runs out the cap — a clean sheet for a
 throw that looks like a number being placed on the felt. The bar is written
 `>= 1.00` in the table so that nobody skimming a column of ceilings reads a
-small number as a good one (`docs/physics-and-rendering.adoc`, "How hard the
+small number as a good one (`openspec/specs/shake-input/design.adoc`, "How hard the
 dice are thrown, and how anyone can tell").
 
 A run's JSON carries it per roll as `medianTurnsAfterLanding` and per run as
@@ -774,7 +774,7 @@ counted run beside it.
 
 On the phone a throw that leaves dice cocked or standing on another *stops
 and waits for the player's shake*, which throws those dice and only those
-(xref:physics-and-rendering.adoc[physics-and-rendering.adoc], "Avoiding stacked and
+(xref:../openspec/specs/roll-physics/design.adoc[physics-and-rendering.adoc], "Avoiding stacked and
 cocked dice"; decision 70). A headless run has nobody to shake, so it is a
 scripted hand: each pass that leaves dice unread is followed at once by the
 throw of those dice, with no shake in it — the same passes and seeds the
@@ -939,7 +939,7 @@ cannot come to disagree (`docs/architecture.adoc`, decision 53).
 *The harness fails on targets the engine does not meet yet, and that is
 deliberate.* Two are missed today: the correction rate is about 45 % against a
 0.5 % budget, and `100d4` runs out of the twelve-second cap on some seeds
-(`docs/TODO.adoc`, Steps 5.3 and 5.5). The plan is behind the check rather than
+(`openspec/changes/`, Steps 5.3 and 5.5). The plan is behind the check rather than
 the other way round, so the check is not moved to meet it. Where today's worst
 case is worth writing down so that it cannot quietly get worse, that lives in
 ``JoltBridgeTest``'s own bounds.
@@ -1272,11 +1272,15 @@ clickable prototype, as one site at https://drehtuer.github.io/dInfinityApp/,
 and a release attaches the same site as it stood at its tag
 (<<releasing,Releasing>>).
 
-Three files stay Markdown, because something other than a reader opens them
-by name: `SECURITY.md` is what GitHub's security policy and "Report a
-vulnerability" read, `.claude/CLAUDE.md` is what Claude Code reads, and
-`examples/README.md` is part of a dice set, whose format admits `.md` and not
-`.adoc` (`docs/dice-sets.adoc`). The site links to them on GitHub.
+Markdown is left where a tool reads a file by name: `SECURITY.md` is what
+GitHub's security policy and "Report a vulnerability" read,
+`.claude/CLAUDE.md` is what Claude Code reads, `examples/README.md` is part
+of a dice set, whose format admits `.md` and not `.adoc`
+(`openspec/specs/dice-set-format/design.adoc`), and OpenSpec reads and writes
+its requirements, proposals and task lists as Markdown
+(<<the-specification,The specification>>). The site links to the first three
+on GitHub; a capability's `spec.md` it converts and publishes beside the
+capability's `design.adoc`.
 
 The site is built by one script, locally exactly as on CI. Three steps, the
 first on the host and the rest in the devcontainer:
@@ -1315,16 +1319,21 @@ flowchart LR
 ----
 
 * *The documents stay where they are.* Antora wants pages in
-`modules/<name>/pages/`; the documents live in `docs/` and beside the folders
-they describe, and hundreds of comments in the code cite them by those paths.
-So `tools/docs-site/assemble.py` copies them into a generated component under
+`modules/<name>/pages/`; the documents live in `docs/`, in
+`openspec/specs/<capability>/` and beside the folders they describe, and
+hundreds of comments in the code cite them by those paths. So
+`tools/docs-site/assemble.py` copies them into a generated component under
 `build/antora` instead — `README.adoc` becomes the start page, a folder's
-README is named for its folder — and rewrites what Antora resolves
+README is named for its folder, a capability's `design.adoc` becomes
+`<capability>.html` and its `spec.md`, converted from OpenSpec's Markdown by
+`tools/docs-site/spec_markdown.py`, `<capability>-requirements.html`, both
+listed under _Specification_ in the navigation — and rewrites what Antora resolves
 differently from GitHub: a link to another document becomes an `xref:` to its
 page, a link to anything else in the repository becomes a link to it on
 GitHub, at `main` for the site and at the tag for a release. It refuses a link
 to a path that does not exist and a document that has no page, which is how a
-new document cannot be left out of the site.
+new document cannot be left out of the site. A new capability needs nothing:
+its folder is its page.
 * *Diagrams are mermaid, drawn by Kroki.* A diagram is a `[source,mermaid]`
 listing, the spelling GitHub draws; the assembler turns it into the
 `[mermaid]` block `asciidoctor-kroki` draws, and `kroki-fetch-diagram`
@@ -1354,6 +1363,63 @@ style above, and `:outfilesuffix: .adoc` on GitHub only, which is what makes
 an `xref:` between two documents open the other `.adoc` there rather than a
 `.html` that does not exist.
 
+=== The specification
+
+The specification is https://openspec.dev[OpenSpec]: `openspec/specs/` holds
+one folder a *capability* — `dice-notation`, `roll-physics`, `tables` and the
+rest, listed in `README.adoc` — and `openspec/changes/` holds every piece of
+open work. `.claude/CLAUDE.md` has the working agreements; this is how the
+pieces fit.
+
+[source,mermaid]
+----
+flowchart LR
+  propose["openspec new change NAME<br/>proposal, delta specs, design, tasks"] --> apply["work on a branch<br/>tasks ticked as they land"]
+  apply --> archive["openspec archive NAME<br/>in the PR that finishes it"]
+  archive --> specs["openspec/specs/CAPABILITY/spec.md<br/>deltas merged in"]
+  archive --> past["openspec/changes/archive/"]
+----
+
+* *A capability is two files.* `spec.md` is the requirements: what the app
+SHALL do, one behaviour each, every one with scenarios in WHEN/THEN form —
+the contract a test can be written against. `design.adoc` beside it is the
+reasoning and detail behind them, in AsciiDoc like every other document;
+OpenSpec does not read it. `accessibility` and `app-settings` have no
+`design.adoc`: their reasoning is in `docs/architecture.adoc`, which their
+requirements point at.
+* *A change is the unit of work.* `proposal.md` says why and what, and which
+capabilities it adds or changes; `specs/<capability>/spec.md` inside it holds
+the requirements it adds, modifies or removes (a change with nothing to say
+at that level — tooling, an investigation, a judgement on the phone, a
+decision not yet taken — says `skip_specs: true` in its `.openspec.yaml`);
+`design.md` holds the decision and its open questions — each also one line in
+`docs/open-questions.adoc`, the owner's index of what is still to be decided;
+`tasks.md` the work,
+each task saying how it is verified. Archiving the finished change merges its
+requirements into the capability and moves the change to
+`openspec/changes/archive/`.
+* *Where the old plan went.* `openspec/changes/` and the specification documents
+in `docs/` became this on 2026-12-05: every open item is part of a change,
+whose proposal ends with the line of the old plan it came from, and every
+section of the old documents moved, unchanged, into the `design.adoc` of the
+capability it describes.
+* *Checked like code.* `openspec validate --all --strict` runs in CI's
+_Documentation_ job and as `./gradlew openspecValidate` in `check`, from the
+version pinned in `package-lock.json`. OpenSpec reports anonymous usage
+unless told not to; the task, CI and the devcontainer set
+`OPENSPEC_TELEMETRY=0`. `openspec/config.yaml` gives OpenSpec — and whoever
+writes a change with it — the project's context and rules: the physics result
+is the roll, nothing touches a die at rest, a shake is the only throw,
+physics changes cost a fairness run.
+
+[source,sh]
+----
+npx openspec list                  # the open changes, and how far along each is
+npx openspec list --specs          # the capabilities
+npx openspec show roll-physics     # a capability's requirements
+npx openspec validate --all --strict
+----
+
 == Repository invariants
 
 Rules that are easy to break are checked by the build rather than by memory,
@@ -1365,7 +1431,8 @@ and all of these run as part of `check`:
 ./gradlew verifyDocsIndex       # README.adoc links every document in docs/
 ./gradlew verifyDocsLinks       # every relative link in a document resolves
 ./gradlew asciidocLint          # every AsciiDoc document parses without a warning
-./gradlew markdownLint          # the three Markdown files pass markdownlint
+./gradlew markdownLint          # the Markdown files pass markdownlint
+./gradlew openspecValidate      # every capability and change passes OpenSpec's strict check
 ./gradlew verifySourcesTracked  # git ignores no Kotlin source file
 ./gradlew verifyCoverage        # function and branch coverage are above the floor
 ./gradlew verifyTextIsAResource # no Kotlin literal reaches a screen as words
@@ -1451,7 +1518,7 @@ job and removed again whatever happens, including on failure.
 Whether the dice are fair is `FairnessTest` throwing every catalogue shape a
 hundred thousand times through the real physics and judging the counts — a
 χ² test at one in a thousand and a worst-face bound of 1 %
-(`docs/physics-and-rendering.adoc`, "Are the dice fair"). It needs a device, so
+(`openspec/specs/dice-fairness/design.adoc`, "Are the dice fair"). It needs a device, so
 CI cannot run it, and the ordinary device suite runs it at 200 throws a shape,
 which only catches a die that never shows a face. So a release asks for the
 real run, made before the tag:
@@ -1484,7 +1551,7 @@ release says so, with both fingerprints. That is strict on purpose: telling a
 harmless edit from a harmful one is the judgement the hundred thousand throws
 replace, and it costs one run per release. The record also names the commit,
 the device and the date, and keeps each shape's χ², limit and worst face, so
-the figures `docs/physics-and-rendering.adoc` quotes are in the repository with
+the figures `openspec/specs/roll-physics/design.adoc` quotes are in the repository with
 the release they belong to.
 
 One quirk worth knowing if you read the log: `apksigner verify` reports only the

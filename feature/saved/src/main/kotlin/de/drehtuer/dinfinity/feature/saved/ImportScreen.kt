@@ -169,7 +169,7 @@ private fun Unopenable(
  *
  * Every line, not the first: the collection is refused either way, so there is
  * nothing to gain by stopping, and somebody fixing a file by hand wants the
- * whole list (`docs/dice-notation.adoc`).
+ * whole list (`openspec/specs/dice-notation/design.adoc`).
  */
 @Composable
 private fun Unreadable(

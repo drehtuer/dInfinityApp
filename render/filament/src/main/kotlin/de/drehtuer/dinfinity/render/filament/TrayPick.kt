@@ -9,7 +9,7 @@ import kotlin.math.sqrt
 import kotlin.math.tan
 
 /**
- * Which die a finger is on (`docs/physics-and-rendering.adoc`, "Picking a die up
+ * Which die a finger is on (`openspec/specs/die-rethrow/design.adoc`, "Picking a die up
  * and throwing it again").
  *
  * The inverse of [TrayCamera]. That one turns a tray into a picture; this one

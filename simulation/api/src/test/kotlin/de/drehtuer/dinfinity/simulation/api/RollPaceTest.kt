@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * How much of a frame a roll is worth (`docs/physics-and-rendering.adoc`, "The
+ * How much of a frame a roll is worth (`openspec/specs/roll-physics/design.adoc`, "The
  * simulation clock").
  *
  * The whole of the pace is one function of two arguments, so the whole of it

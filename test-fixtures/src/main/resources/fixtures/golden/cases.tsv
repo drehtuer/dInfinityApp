@@ -1,5 +1,5 @@
 # Golden roll cases: the (seed, formula, input) triples the determinism suite
-# locks down, and what they came to (`docs/physics-and-rendering.adoc`,
+# locks down, and what they came to (`openspec/specs/roll-physics/design.adoc`,
 # "Timestep and determinism"). Any diff is a bug.
 #
 # Tab separated, one case per line. The first three columns are the input and
@@ -12,7 +12,7 @@
 #                every roll with a shake, so a case thrown any other way would
 #                pin a path nobody reaches. 'tap' is still a legal value — the
 #                headless harness throws with no hand — but nothing here uses it.
-#   scale        what the capacity rule shrank the dice to (`docs/tables.adoc`).
+#   scale        what the capacity rule shrank the dice to (`openspec/specs/tables/design.adoc`).
 #   spawn        digest of everything the engine is handed before it steps:
 #                the dice in throw order, their hulls, where each one starts
 #                and how hard it is thrown, and the gravity of every step.

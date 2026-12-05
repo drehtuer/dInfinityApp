@@ -7,7 +7,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 
 /**
- * One completed roll (`docs/statistics.adoc`, "Storage").
+ * One completed roll (`openspec/specs/statistics/design.adoc`, "Storage").
  *
  * A roll that was cancelled — the app closed mid-tumble — never gets a row:
  * these are throws that finished and were read.
@@ -81,13 +81,13 @@ data class RollHistoryRow(
 
 /**
  * How often one face *value* of one die has come up, in one session
- * (`docs/statistics.adoc`, per die).
+ * (`openspec/specs/statistics/design.adoc`, per die).
  *
  * Keyed by value rather than by face index, so a d6 labelled `1,2,3,1,2,3` has
  * three rows and its histogram is the d3 it really is.
  *
  * **The session is part of the key**, which is what lets the statistics be cut
- * to one campaign (`docs/TODO.adoc`, Step 4.9). It costs a row per face per die
+ * to one campaign (`openspec/specs/statistics/`). It costs a row per face per die
  * per session somebody rolled it in, and it buys a lookup where the other
  * answer — recomputing a session's counts from `roll_history.breakdown_json`
  * — was a scan of up to fifty thousand rows every time the screen drew.
@@ -119,7 +119,7 @@ data class DieStatsRow(
 
 /**
  * The running totals and streaks for one die, over all of its throws
- * (`docs/statistics.adoc`, per die).
+ * (`openspec/specs/statistics/design.adoc`, per die).
  *
  * Sums rather than a stored mean, because sums add: a roll updates this by
  * addition, in the same transaction as the history row, with no read of the
@@ -163,7 +163,7 @@ data class DieSummaryRow(
 
 /**
  * A group of saved rolls: a game, a character, a stat block
- * (`docs/dice-notation.adoc`, "Saved rolls").
+ * (`openspec/specs/saved-rolls/design.adoc`, "Saved rolls").
  *
  * Groups nest **exactly one level** — `D&D / Thorin` — and that is a rule
  * about the UI as much as about the data: a deeper tree needs a tree control,
@@ -196,7 +196,7 @@ data class SavedRollGroupRow(
 
 /**
  * A named formula, rolled with one tap
- * (`docs/dice-notation.adoc`, "Saved rolls").
+ * (`openspec/specs/saved-rolls/design.adoc`, "Saved rolls").
  *
  * The formula is **text**, not a parse tree, and is re-validated every time it
  * is shown. The dice set it names may have been uninstalled since, and a saved
@@ -211,7 +211,7 @@ data class SavedRollGroupRow(
  * `sort_order` is the order the player dragged the list into, and the only
  * thing that orders it: there is no favourite flag and no recency, because the
  * two were solving the same problem twice and only one of them can say which
- * favourite comes first (`docs/dice-notation.adoc`, "Saved rolls").
+ * favourite comes first (`openspec/specs/saved-rolls/design.adoc`, "Saved rolls").
  *
  * Deleting a group takes its rolls with it in SQL, which is what the foreign
  * key is for — but the screens move them to Unfiled instead, and only ever
@@ -257,7 +257,7 @@ data class SavedRollRow(
 
 /**
  * A bucket for statistics: "Tuesday campaign", "the one-shot"
- * (`docs/statistics.adoc`, per session).
+ * (`openspec/specs/statistics/design.adoc`, per session).
  *
  * A session is not a thing that happens; it is a label somebody puts on a
  * stretch of rolls. Every history row carries one, so every statistic can be
@@ -303,7 +303,7 @@ data class SessionRow(
  * @param id the folder's name, which is how everything else addresses a set.
  * @param enabled false when the player has switched it off. A disabled set
  *   keeps its folder and its statistics; it is simply not offered
- *   (`docs/dice-sets.adoc`, design `5a`).
+ *   (`openspec/specs/dice-set-format/design.adoc`, design `5a`).
  */
 @Entity(tableName = "installed_set")
 data class InstalledSetRow(

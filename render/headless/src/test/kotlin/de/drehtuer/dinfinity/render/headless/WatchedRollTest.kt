@@ -10,7 +10,7 @@ import kotlin.test.assertFalse
 
 /**
  * What a roll answers when it has not been asked to say otherwise
- * (`docs/physics-and-rendering.adoc`).
+ * (`openspec/specs/roll-physics/design.adoc`).
  *
  * [WatchedRoll] carries defaults so that a fake in a test — or a roll that
  * genuinely keeps none of this — does not have to write out five answers that

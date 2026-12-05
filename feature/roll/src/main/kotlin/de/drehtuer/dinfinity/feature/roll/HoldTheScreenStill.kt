@@ -14,7 +14,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 
 // The three ways the phone gets in the way of somebody rolling dice on it
-// (`docs/TODO.adoc`, Step 4.1). All of them are the same thing underneath: a
+// (`openspec/changes/`, Step 4.1). All of them are the same thing underneath: a
 // player waving a phone about, or watching dice settle without touching it, is
 // not using the phone the careful way the system assumes — a quarter turn, a
 // swipe in from an edge and the display timeout are all the system taking that
@@ -24,7 +24,7 @@ import androidx.compose.ui.platform.LocalView
  * Keeps the roll screen in the *shape* it was opened in — and no stiller than
  * that.
  *
- * The tray *is* the screen (`docs/tables.adoc`), so a quarter turn rebuilds the
+ * The tray *is* the screen (`openspec/specs/tables/design.adoc`), so a quarter turn rebuilds the
  * table: a different shape, a different capacity, the camera reframed. That is
  * the right answer for a player who meant it and an unwelcome surprise for one
  * who is shaking the thing, which is most of the time on this screen. So a
@@ -43,7 +43,7 @@ import androidx.compose.ui.platform.LocalView
  * it opened at reports the phone as upright while it is being shaken upside
  * down. The map is correct and is handed a lie: the dice pool at the end away
  * from the hand instead of the end towards it
- * (`docs/physics-and-rendering.adoc`, "Shake input").
+ * (`openspec/specs/shake-input/design.adoc`, "Shake input").
  *
  * `USER_PORTRAIT`/`USER_LANDSCAPE` are the pair that say exactly this — keep
  * this shape, take either way up — and they respect the player's own rotation
@@ -164,7 +164,7 @@ private fun gripBands(
  * and puts none of them on the glass, and reading the dice afterwards puts
  * none on it either. A display that blanks after fifteen seconds of that is a
  * display that goes out mid-throw and has to be poked before anybody can read
- * what landed (`docs/physics-and-rendering.adoc`, "Shake input").
+ * what landed (`openspec/specs/shake-input/design.adoc`, "Shake input").
  *
  * Held only here. The rest of the app is ordinary reading and scrolling, which
  * is exactly what the system timeout is tuned for, and an app that kept the

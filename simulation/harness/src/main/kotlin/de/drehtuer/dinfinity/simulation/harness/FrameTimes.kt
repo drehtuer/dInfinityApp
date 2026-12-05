@@ -17,7 +17,7 @@ package de.drehtuer.dinfinity.simulation.harness
  * to a renderer that draws nothing. The numbers below are therefore the
  * simulation half of a frame, and the report says so rather than presenting
  * them as the frame time Step 5.7 asks for
- * (`docs/physics-and-rendering.adoc`, "The simulation clock").
+ * (`openspec/specs/roll-physics/design.adoc`, "The simulation clock").
  *
  * @param millis how long each frame's work took, one entry per frame, over
  *   every roll of the run. Kept as the whole sample rather than as a

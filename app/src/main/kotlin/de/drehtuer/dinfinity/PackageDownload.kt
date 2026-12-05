@@ -10,7 +10,7 @@ import java.io.File
 
 /**
  * Fetching a dice set from a link
- * (`docs/dice-sets.adoc`, "Installing from a URL or file"; `SECURITY.md`).
+ * (`openspec/specs/dice-set-install/design.adoc`, "Installing from a URL or file"; `SECURITY.md`).
  *
  * The sibling of [CollectionDownload], and deliberately the same shape: the
  * rules a stranger's server is held to are the interesting part, and they are

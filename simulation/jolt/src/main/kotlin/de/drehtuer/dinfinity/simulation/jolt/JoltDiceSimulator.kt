@@ -57,14 +57,14 @@ class JoltDiceSimulator(
     Passes.scripted(spec) { pass ->
       // Power-saving mode is not a second implementation, and this line is
       // why: it is the same throw the screen would have watched, stepped by
-      // nobody (`docs/physics-and-rendering.adoc`, "Power-saving mode"). Nothing
+      // nobody (`openspec/specs/power-saving/design.adoc`, "Power-saving mode"). Nothing
       // is listening: a headless run has nowhere to play an impact.
       start(pass, listening = false).use { live -> live.runToEnd() }
     }
 
   /**
    * Opens the world, spawns the dice and hands back the roll for a caller to
-   * step — the roll screen's way in (`docs/TODO.adoc`, Step 4.1).
+   * step — the roll screen's way in (`openspec/changes/`, Step 4.1).
    *
    * The caller owns it and must close it: a [LiveRoll] holds a physics world,
    * and a world that is never closed is native memory that is never freed.
@@ -76,7 +76,7 @@ class JoltDiceSimulator(
    *   thing those two settings save: nothing is measured rather than measured
    *   and then muted. It changes nothing about the throw, which
    *   `ImpactRecorderTest` asserts on the same seed both ways
-   *   (`docs/physics-and-rendering.adoc`, "Impacts").
+   *   (`openspec/specs/impact-feedback/design.adoc`, "Impacts").
    */
   fun start(
     spec: ThrowSpec,
@@ -105,7 +105,7 @@ class JoltDiceSimulator(
           // The dice already down are told to the *layout* and to nothing else.
           // No body is created for them, so this throw has nothing it could
           // shove; what they decide is where the new die is not dropped
-          // (`docs/physics-and-rendering.adoc`).
+          // (`openspec/specs/roll-physics/design.adoc`).
           among = spec.among.map { it.at.position },
         )
       spec.dice.forEachIndexed { index, instance ->

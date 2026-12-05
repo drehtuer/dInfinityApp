@@ -17,7 +17,7 @@ import kotlin.math.sqrt
 
 /**
  * That the die the solver collides is the die the catalogue describes
- * (`docs/physics-and-rendering.adoc`, "Are the dice fair"; `docs/TODO.adoc`,
+ * (`openspec/specs/dice-fairness/design.adoc`, "Are the dice fair"; `openspec/changes/`,
  * Step 5.2).
  *
  * **This is the other half of the fairness claim.** `FairnessTest` throws a
@@ -86,7 +86,7 @@ class DieBodyTest {
     // An isohedral solid has one inradius, and every face sits on it. A face
     // further out than its neighbours is a face the die lands on more often,
     // which is the shape a loaded die takes when nothing about its *mass* is
-    // wrong (`docs/physics-and-rendering.adoc`).
+    // wrong (`openspec/specs/roll-physics/design.adoc`).
     val report = StringBuilder()
     val wrong = mutableListOf<String>()
 
@@ -117,7 +117,7 @@ class DieBodyTest {
   fun aLongDiesEndsSitFurtherOutThanItsLongFaces() {
     // What keeps a long d4 off its ends is geometry, not a rule: its centre
     // stands further from an end triangle than from a long face, so resting on
-    // an end is a balance it falls out of (`docs/dice-sets.adoc`, "The d4").
+    // an end is a balance it falls out of (`openspec/specs/dice-set-format/design.adoc`, "The d4").
     val shape = DieShape.ElongatedSquareBipyramid
     val faces = bodyOf(shape).faces
     val numbered = numberedFacesOf(shape, faces)

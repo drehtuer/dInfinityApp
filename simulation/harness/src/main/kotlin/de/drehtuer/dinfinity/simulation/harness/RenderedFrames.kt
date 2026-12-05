@@ -5,7 +5,7 @@ import de.drehtuer.dinfinity.simulation.api.FrameRate
 
 /**
  * What the frames of a **rendered** run cost, gathered as they are drawn
- * (`docs/TODO.adoc`, Step 5.7; `docs/build-setup.adoc`, "The physics harness").
+ * (`openspec/changes/`, Step 5.7; `docs/build-setup.adoc`, "The physics harness").
  *
  * The headless harness can only time the simulation half of a frame
  * ([FrameTimes.drawn] is false there). The rendered harness — an instrumented

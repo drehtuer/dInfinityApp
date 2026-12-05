@@ -37,7 +37,7 @@ import de.drehtuer.dinfinity.ui.common.TOUCH_TARGET
 /**
  * The dice, at the top of the screen, behind a pull-down
  * (`design/dInfinity.dc.html`, options 1h and 4a;
- * `docs/physics-and-rendering.adoc`, "What is drawn over the table").
+ * `openspec/specs/roll-screen/design.adoc`, "What is drawn over the table").
  *
  * The picker used to be the third of four plates stacked along the bottom
  * edge, and on a phone with the straight-down table view that stack was most

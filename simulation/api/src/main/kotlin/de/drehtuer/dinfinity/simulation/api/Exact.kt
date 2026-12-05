@@ -14,7 +14,7 @@ package de.drehtuer.dinfinity.simulation.api
  * of the hull the engine collides; a hundred steps of contacts later it is a
  * different face. Determinism is not a nicety here — it is what makes
  * power-saving mode provably the same roll, what the golden suite asserts, and
- * what makes a bug report reproducible (`docs/physics-and-rendering.adoc`,
+ * what makes a bug report reproducible (`openspec/specs/roll-physics/design.adoc`,
  * "Timestep and determinism").
  *
  * Only the functions that are *allowed* to differ are here. `sqrt` is not: IEEE

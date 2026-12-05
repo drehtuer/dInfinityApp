@@ -12,7 +12,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The pixels (`docs/face-designer.adoc`, "Export details").
+ * The pixels (`openspec/specs/face-designer/design.adoc`, "Export details").
  *
  * Robolectric in **native** graphics mode, which is a real Skia rather than a
  * shadow that records calls: what is asserted here is that a cell nobody drew
@@ -39,7 +39,7 @@ class BitmapAtlasTest {
   @Test
   fun `a cell nobody drew on is transparent, so the printed label shows through`() {
     // Cell 0 is the top-left of the d6's 3x2 grid; cell 1 is beside it and was
-    // never drawn on (`docs/dice-sets.adoc`, "Textures": an atlas may leave
+    // never drawn on (`openspec/specs/dice-set-format/design.adoc`, "Textures": an atlas may leave
     // cells transparent, and the label is rendered in the empty ones).
     val bitmap = paint(planFor(DieShape.Cube))
 
@@ -113,7 +113,7 @@ class BitmapAtlasTest {
   @Test
   fun `a pipped face is painted pip for pip, and the paper between them left alone`() {
     // Pips are rings like a glyph's, so the exporter paints them without being
-    // told what a pip is (`docs/face-designer.adoc`, "Fill all with eyes"). A
+    // told what a pip is (`openspec/specs/face-designer/design.adoc`, "Fill all with eyes"). A
     // `4` has its ink in the corners and nothing in the middle.
     val four = FaceEyes.of(4, Drawings.RED) ?: error("no pattern for a four")
     val drawn = Draft(die = Drawings.die(DieShape.Cube)).onFace(0) { it.draw(four) }

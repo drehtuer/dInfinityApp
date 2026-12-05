@@ -38,7 +38,7 @@ import de.drehtuer.dinfinity.ui.common.TOUCH_TARGET
 
 /**
  * The formula, put away at the side of the table until it is asked for
- * (`design/dInfinity.dc.html`, option 2a; `docs/physics-and-rendering.adoc`,
+ * (`design/dInfinity.dc.html`, option 2a; `openspec/specs/roll-screen/design.adoc`,
  * "What is drawn over the table").
  *
  * **The formula used to be on the felt.** It sat under the menu button as a

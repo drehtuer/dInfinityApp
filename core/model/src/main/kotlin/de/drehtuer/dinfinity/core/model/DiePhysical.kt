@@ -2,13 +2,13 @@ package de.drehtuer.dinfinity.core.model
 
 /**
  * One figure as a set can show it: a low end and a high end
- * (`docs/dice-sets.adoc`, "Weight, translucency and size, as a person sets
+ * (`openspec/specs/dice-set-format/design.adoc`, "Weight, translucency and size, as a person sets
  * them").
  *
  * A set is a bag of dice and its dice need not agree. They *always* disagree
  * about weight, in fact, because a d4 and a d20 of one size and one density
  * are not the same amount of material — the long d4 is the thinner solid inside the
- * same sphere (`docs/dice-sets.adoc`, "Size"). So the screen says what is true
+ * same sphere (`openspec/specs/dice-set-format/design.adoc`, "Size"). So the screen says what is true
  * of every die in the set rather than picking one and quoting it as if it
  * spoke for the rest.
  */
@@ -27,7 +27,7 @@ data class Span(
 
 /**
  * The three things a dice shop says about a die, worked out from the three a
- * set file writes (`docs/dice-sets.adoc`, "Weight, translucency and size, as a
+ * set file writes (`openspec/specs/dice-set-format/design.adoc`, "Weight, translucency and size, as a
  * person sets them").
  *
  * An author writes `size_mm`, `density` and `translucency`; a player thinks in

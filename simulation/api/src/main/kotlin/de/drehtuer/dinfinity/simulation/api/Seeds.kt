@@ -4,7 +4,7 @@ import kotlin.random.Random
 
 /**
  * Where every random number in a roll comes from
- * (`docs/physics-and-rendering.adoc`, "Timestep and determinism").
+ * (`openspec/specs/roll-physics/design.adoc`, "Timestep and determinism").
  *
  * A roll has one seed and needs several streams from it: where each die starts
  * and how hard it is thrown, the nudge a die in trouble gets, the throw an
@@ -45,7 +45,7 @@ object Seeds {
 
   /**
    * The stream die [dieIndex] of the visit's [board]th board is dropped with
-   * (`docs/physics-and-rendering.adoc`, "The dice waiting to be thrown").
+   * (`openspec/specs/roll-screen/design.adoc`, "The dice waiting to be thrown").
    *
    * Seeded by the board's number rather than by a throw's seed, because a
    * board has none: every board is built from a spec seeded nought, and a d6
@@ -63,7 +63,7 @@ object Seeds {
    * next die, or a re-throw.
    *
    * A seed rather than a stream, because what needs it is a whole throw of its
-   * own with its own spawn and its own corrections (`docs/dice-notation.adoc`,
+   * own with its own spawn and its own corrections (`openspec/specs/dice-notation/design.adoc`,
    * "Evaluation").
    */
   fun derived(
@@ -88,7 +88,7 @@ object Seeds {
 
   /**
    * The seed of the [nth] throw of dice a player picked up by hand out of a
-   * roll seeded [seed] (`docs/physics-and-rendering.adoc`, "Picking a die up and
+   * roll seeded [seed] (`openspec/specs/die-rethrow/design.adoc`, "Picking a die up and
    * throwing it again").
    *
    * A purpose of its own for the reason [again] has one: a roll can be thrown

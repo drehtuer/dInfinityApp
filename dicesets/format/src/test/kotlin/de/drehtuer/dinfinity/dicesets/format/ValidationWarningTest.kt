@@ -6,12 +6,12 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * One test per warning in `docs/dice-sets.adoc`, "Validation".
+ * One test per warning in `openspec/specs/dice-set-validation/design.adoc`, "Validation".
  *
  * A warning means the package installs and the user is told. That distinction
  * matters: a set that rolls a bit bouncier than its author meant is still a
  * set, and refusing it would be the app deciding what somebody else's dice are
- * allowed to be like (`docs/dice-sets.adoc`, rule 3).
+ * allowed to be like (`openspec/specs/dice-set-format/design.adoc`, rule 3).
  */
 class ValidationWarningTest {
   @Test

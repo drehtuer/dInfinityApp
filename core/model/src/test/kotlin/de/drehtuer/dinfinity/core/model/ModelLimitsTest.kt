@@ -4,8 +4,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The numbers `docs/dice-sets.adoc` and `docs/tables.adoc` publish as the limits a
- * package is held to. They are asserted here rather than only in the validator
+ * The numbers `openspec/specs/dice-set-format/design.adoc` and
+ * `openspec/specs/tables/design.adoc` publish as the limits a package is held to.
+ * They are asserted here rather than only in the validator
  * because the documents quote them: if one moves, this test says so and the
  * document has to move with it in the same pull request (`.claude/CLAUDE.md`).
  */

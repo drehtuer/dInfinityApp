@@ -11,8 +11,8 @@ import kotlinx.serialization.json.put
 import java.time.Instant
 
 /**
- * What every die has done, as a file (`docs/TODO.adoc`, 4.7;
- * `docs/statistics.adoc`, "Export and reset").
+ * What every die has done, as a file
+ * (`openspec/specs/statistics/design.adoc`, "Export and reset").
  *
  * **The two formats carry different things here, and deliberately.** The
  * question somebody exports statistics to answer is *are my dice fair*, and

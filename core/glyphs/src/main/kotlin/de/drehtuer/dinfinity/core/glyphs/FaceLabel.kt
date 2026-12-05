@@ -10,7 +10,7 @@ import de.drehtuer.dinfinity.core.model.Face
  * Here rather than in the renderer because two things ask it now: the tray
  * prints a die that has no artwork (`render/filament`'s `DieNumbers`), and the
  * face designer fills a die's faces with the same numbers
- * (`docs/face-designer.adoc`, "The stamp"). A drawn `6` and a printed `6` that
+ * (`openspec/specs/face-designer/design.adoc`, "The stamp"). A drawn `6` and a printed `6` that
  * disagreed about the dot after them would be the same die reading two ways.
  */
 object FaceLabel {
@@ -22,7 +22,7 @@ object FaceLabel {
    * blanks would make the die unreadable and printing a box would be a lie
    * about what the author wrote, so the *value* is printed — the one thing
    * about that face the app can always write down, and the thing the player is
-   * about to read off it anyway (`docs/dice-sets.adoc`). It is written the way
+   * about to read off it anyway (`openspec/specs/dice-set-format/design.adoc`). It is written the way
    * an unlabelled face is written, [Face.printed], so a negative value comes
    * out with the same minus the rest of the app prints.
    *
@@ -60,7 +60,7 @@ object FaceLabel {
    *
    * **What the mark is** is not decided here: it is a trailing full stop,
    * `6.` and `9.`, and it is [Typesetter.MARK] because that is where the
-   * writing happens (`docs/dice-sets.adoc`, "Labels").
+   * writing happens (`openspec/specs/dice-set-format/design.adoc`, "Labels").
    */
   fun isAmbiguous(
     text: String,

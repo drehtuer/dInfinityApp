@@ -7,7 +7,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * Whether the archive a set came from has changed
- * (`docs/dice-sets.adoc`, "Updates").
+ * (`openspec/specs/dice-set-install/design.adoc`, "Updates").
  *
  * The other half of [CommitLookup], and the same shape: the rule about what
  * may be asked and what may be read out of the answer is [ArchiveStamps]'s,
@@ -38,7 +38,7 @@ class ArchiveLookup(
 
 /**
  * Which question to ask about a set, and the answer
- * (`docs/dice-sets.adoc`, "Updates").
+ * (`openspec/specs/dice-set-install/design.adoc`, "Updates").
  *
  * **What the install recorded decides it**, not the URL read a second time: a
  * set with a commit against it came from a forge and is told apart by commits;

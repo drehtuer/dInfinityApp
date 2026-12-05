@@ -3,7 +3,7 @@ package de.drehtuer.dinfinity.core.notation
 /**
  * Scans one `dice` node: `3d6`, `d%`, `brass:2d20kh1`, `8d6!`, `3{skull-d6}kh1`.
  *
- * It is where the two counting limits of `docs/dice-notation.adoc` are enforced,
+ * It is where the two counting limits of `openspec/specs/dice-notation/design.adoc` are enforced,
  * because it is the only place that knows how many dice a group actually puts
  * on the table. A `d%` counts as the *two* d10s it really is, so `500d%`
  * reaches the thousand-dice limit at the same point `1000d6` does.
@@ -112,7 +112,7 @@ internal class DiceScanner(
       )
     }
     // A d100 is always the tens-and-units pair, never a set's hundred-face die
-    // (docs/dice-notation.adoc, "d100 and d%").
+    // (openspec/specs/dice-notation/design.adoc, "d100 and d%").
     return if (value == PERCENTILE_SIDES) Sides.Percentile else Sides.Numeric(value.toInt())
   }
 

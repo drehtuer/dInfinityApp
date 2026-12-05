@@ -129,7 +129,7 @@ internal class TonePass(
   /**
    * Lays [glow]'s blurred mask over the frame from now on, at
    * [Glow.HALO_STRENGTH] while [on], and not at all while not
-   * (`docs/physics-and-rendering.adoc`, "A die that glows").
+   * (`openspec/specs/tray-rendering/design.adoc`, "A die that glows").
    */
   fun haloFrom(
     glow: GlowPass,

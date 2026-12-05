@@ -16,6 +16,6 @@ dependencies {
 
   // The graph is about the formula and nothing else: no simulator, no table.
   // `500d6` graphs perfectly well and is refused only when it reaches the tray
-  // (`docs/probability.adoc`).
+  // (`openspec/specs/outcome-graph/design.adoc`).
   testImplementation(project(":dicesets:builtin"))
 }

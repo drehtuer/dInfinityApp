@@ -253,7 +253,7 @@ private fun Buttons(
  * Emoji rather than an icon pack: the model already says an icon is "an emoji
  * or a name from the built-in icon pack", there is no pack yet, and a set of
  * characters every phone already draws is a better answer than a set of
- * drawings nobody has made (`docs/dice-notation.adoc`).
+ * drawings nobody has made (`openspec/specs/dice-notation/design.adoc`).
  */
 @Composable
 private fun Icons(
@@ -508,7 +508,7 @@ private fun Groups(
  *
  * "Default" is first and means *follow whatever is pinned above* — the group's
  * table, then the app's. A pin here wins over both while this roll is the one
- * being thrown (`docs/tables.adoc`).
+ * being thrown (`openspec/specs/tables/design.adoc`).
  */
 @Composable
 private fun Tables(

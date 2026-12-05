@@ -21,7 +21,7 @@ import java.io.File
 import kotlin.math.abs
 
 /**
- * The renderer on a real GPU (`docs/TODO.adoc`, Step 3).
+ * The renderer on a real GPU (`openspec/specs/tray-rendering/`).
  *
  * Everything a renderer *decides* is tested on a JVM, so what is left for a
  * device is the half a JVM cannot answer: does the native library load, does
@@ -118,7 +118,7 @@ class FilamentStageTest {
     // shares the first one's surface. If screen-space refraction, the resin's
     // parameters or the clear coat over them were something this driver's
     // compiler refused, it is here that it would say so
-    // (`docs/physics-and-rendering.adoc`, "A die you can see into").
+    // (`openspec/specs/tray-rendering/design.adoc`, "A die you can see into").
     FilamentEngine().use { filament ->
       val solid = DiceMaterial.dieOf(StandardDice.d20.material, texturePath = null)
       val clear = DiceMaterial.dieOf(StandardDice.d20.material.copy(translucency = HALF_CLEAR), texturePath = null)
@@ -394,7 +394,7 @@ class FilamentStageTest {
     // What a rotation does: the swap chain and the viewport go, the engine and
     // the compiled material stay. Each stage has to draw on its own, and
     // closing one must not take the next one's engine with it
-    // (`docs/TODO.adoc`, Step 4.1).
+    // (`openspec/changes/`, Step 4.1).
     FilamentEngine().use { filament ->
       repeat(SURFACES) {
         filament.stage(surface = null, width = WIDTH, height = HEIGHT).use { stage ->

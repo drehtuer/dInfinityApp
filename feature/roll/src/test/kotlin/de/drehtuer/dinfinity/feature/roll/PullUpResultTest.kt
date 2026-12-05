@@ -35,7 +35,7 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * The result as a sheet that comes up and can be pushed back down
- * (`docs/physics-and-rendering.adoc`, "What is drawn over the table").
+ * (`openspec/specs/roll-screen/design.adoc`, "What is drawn over the table").
  *
  * Where it rests and what a drag does to that is [SheetSlideTest]'s, on the
  * JVM. What is left here is the half a screen is needed for: that the sheet

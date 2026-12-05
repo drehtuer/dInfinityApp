@@ -1,0 +1,726 @@
+= The roll screen
+:idprefix:
+:idseparator: -
+ifdef::env-github[]
+:outfilesuffix: .adoc
+endif::[]
+
+== The dice waiting to be thrown
+
+Tapping a saved roll, or a die in the picker, puts dice *on* the table rather
+than throwing them. The board follows the formula as it is typed and as the
+picker adds to it, so what a player is looking at before they shake is what
+they are about to throw (`openspec/specs/roll-screen/design.adoc`, "Picking dice without
+typing").
+
+*A die that is new to the board is dropped onto it and tumbles to a stop,
+under real physics.* It used to appear in a laid-out spot, and then to fall
+into that spot along a scripted path; dice spaced evenly over a table do not look
+like dice somebody dropped there. Then it was let go over a random clear spot,
+and a player adding five dice could not tell which five were new. Now *every
+die is let go over the same spot, one after another*, and the engine brings
+them down among the dice already there (`docs/architecture.adoc`, decisions 67
+and 69):
+
+* *One spot.* Every added die is let go over `BoardDrops.DROP_SPOT`, the
+middle of the tray, within `SPOT_JITTER_MM` (1.5 mm) of it — enough that two
+dice do not come down centre on centre, too little for the eye to see the
+spot move. The middle rather than the end by the dice pull-down, because the
+pull-down lies over the top of the table while it is open, which is exactly
+when dice are being tapped in. The eye stays on one point and follows each
+die as it leaves it; the dice spread out by knocking into each other and into
+the dice already down, which is physics.
+* *In quick succession.* Several dice added at once — a saved roll put on
+the table, a formula typed, `40d6` — are let go in index order,
+`DROP_INTERVAL_SECONDS` (0.1 s, `DROP_INTERVAL_STEPS` = 12 steps) apart: the
+first at once, each of the others a tenth of a second after the one before,
+by which time that one is most of the way down. A bigger handful than fits
+in `LONGEST_STREAM_SECONDS` (4 s, forty-one dice) at that pace is let go
+closer together so that it does (`intervalFor`), never two in one step.
+Single taps in quick succession get the same stream through the board
+being simulated again on every tap (below), and a die tapped while others
+are still falling is let go over the same spot.
+* *Never inside another.* Where a die actually starts is settled at its
+step, against the dice in play at that moment, in three dimensions: the die
+before it may still be falling through the spot, or a heap may have formed
+under it. It is lifted straight up over whatever is in the way
+(`BoardDrops.letGo`, `CrowdedFloor.stackedHeight`), keeping the gap the
+biggest die on the board needs. *Every die the player adds is let go*,
+because the shake that follows counts it — so only when the lift would put
+it through the lid does it go somewhere else: over the least crowded point
+of the tray, lifted the same way (`CrowdedFloor.spot`).
+* *How it is let go.* `DROP_HEIGHT_MM` (60 mm) above the felt, beyond its own
+radius and always under the lid; turned evenly over every orientation;
+drifting sideways at `LEAST_SLIDE_MM_PER_SECOND`–`MOST_SLIDE_MM_PER_SECOND`
+(40–150 mm/s) in a random direction — the drift is what sends each die of a
+stream its own way off the spot — and downwards at up to
+`MOST_DOWNWARD_MM_PER_SECOND` (150 mm/s); and spinning about a random axis at
+`LEAST_SPIN_RADIANS_PER_SECOND`–`MOST_SPIN_RADIANS_PER_SECOND` (9–18 rad/s).
+One height for every die: the stream already staggers the landings.
+* *Simulated once, off the roll thread, and played back.* When the board
+changes, `BoardSettler` opens a short-lived headless Jolt world on the visit's
+board thread: every die on the board as a dynamic body where it is drawn now
+and moving as it is moving, plus the new dice. A new die is a body from the
+start — the bridge only adds bodies before the first step — but until its
+step (`BoardBody.dropStep`) it is parked a metre under the tray, in a row of
+its own, where it touches nothing (`PARKED_BELOW_MM`); at its step it is put
+over the spot once (`PhysicsWorld.respawn`), and from then on it is a die
+like the others. Gravity is the throw's (`ShakeDriver.GRAVITY_MM_PER_SECOND2`),
+the world is stepped at `SettleRule.TIMESTEP_SECONDS` until the last die has
+been let go and `RestTracker` says every die has stopped, or three seconds
+after the last die was let go (`MOST_BOARD_STEPS`); one pose per die per step
+is written down, and the world is closed before the recording (`BoardTrack`)
+is handed back. Playback maps the board's clock to a step and a fraction and
+draws between the two, as a roll is drawn — so 60 Hz and 120 Hz see the same
+drop, and nothing is running between frames.
+* *A die waiting its turn is not drawn.* The recording says, for every die,
+the step from which it is on the table (`BoardTrack.inPlay`). A frame leaves
+out every die not yet let go, the renderer takes a die a frame leaves out out
+of the scene and puts it back the frame it is let go (`Stage.put`), so it is
+built with the rest of the board and appears at the spot, never in the
+middle of the floor.
+* *The dice already on the board can be bumped.* They are bodies in that
+world like the new one, so a die dropped next to another may knock it; that
+is what dropping a die among dice does, and the player asked for physics.
+A die still in the air when the next tap arrives keeps its momentum: it is
+carried into the next drop at the pose and speed the recording had for it at
+that moment (speeds by finite difference between two recorded steps). A die
+still waiting its turn is not on screen, so it is not carried over: the next
+board lets it go again, over the same spot.
+* *A die nothing touches is drawn exactly where it stood.* A die that started
+dead still and moved less than 0.05 mm or turned less than 0.002 rad is
+recorded at its starting pose on every step, verbatim
+(`BoardTrack.STILL_DRIFT_MM`, `STILL_TURN_RADIANS`). That is a drawing
+decision, not a force: a resting die must not shiver by a solver's few
+microns each time another is dropped beside it.
+
+*And none of it is a roll.* This is the one thing that has to be true, and it
+is held by structure rather than by care:
+
+* *A board reports poses, never faces.* `BoardSettler.settle` returns a
+`BoardTrack`, which is positions and orientations and nothing else, and the
+board code never calls `FaceReader`. Nothing on the board is scored or
+recorded, and the shake that follows throws every die from a spawn of its own,
+exactly as before — the board's poses are not where a throw starts.
+* *Its randomness is its own.* The jitter about the spot, turns, drifts and spins come
+from `Seeds.waiting(board, die)`, which is the board's number within the
+visit under the purpose `Seeds.WAITING`, a purpose no throw uses. A board
+built between two throws therefore cannot move a number in either of them,
+and the golden fixture does not shift ("Timestep and determinism"). The number
+is a per-visit counter rather than the spec's seed, which every board shares,
+so a d6 taken off and put back does not land the same way every time.
+* *There is no correction on the board.* The correction ladder belongs to a
+roll. A board die that lands cocked against a wall or on top of another stays
+as it landed; the shake throws everything, so nothing about a board has to be
+read or put right ("Avoiding stacked and cocked dice").
+
+*Every change is a new drop of what is on screen.* Adding a die, removing one
+— a die resting on it may fall — and a capacity rescale that shrinks every die
+all snapshot the dice as they are drawn at that moment and simulate again.
+Which dice carry over is matched by what each die _is_ and the size it is drawn
+at rather than by where it sits in the formula, so taking the d6 out of
+`2d6 + 1d20` leaves the d20 where it was; a rescale changes every die's size,
+so every die is dropped afresh (`openspec/specs/tables/design.adoc`, "Capacity rule").
+
+*Only the latest board is ever drawn.* Tapping out `8d6` quickly asks for
+boards faster than they may come back. Each request is numbered and built
+against what is on screen; a drop that comes back for a board that is no longer
+the pending one is thrown away, and a drop that comes back late starts as far
+in as the board on screen has moved since it was asked for. A throw, a new
+table or a cleared tray forgets the pending board altogether, so a late drop
+never paints over a roll. A drop that fails to be worked out at all — the
+bridge would not open — never takes the app down: it is logged and the board is
+stood still instead, each moving die straight below where it was, square on the
+felt — or at the clearest point of the tray when a die already stands there,
+since every die being added is over the same spot (`settleOrStand`,
+`BoardTrack.standing`).
+
+The frames it costs are the only frames it costs. A board whose drop is playing
+wants one per vsync, and a board whose drop has ended wants none, which is what
+`TrayLoop.wantsFrames` says; a drop with nowhere to draw wants none either. A
+throw takes the board away when it starts — the dice that were waiting have
+been thrown, and a half-finished drop belongs to a board that no longer exists.
+
+The drop height is deliberately higher than the 25 mm a die an explosion adds
+is dropped from (`SpawnLayout.ADDED_DROP_HEIGHT_MM`): that drop happens among
+dice whose faces are being read and should not upstage them, and this one _is_
+the thing the player is looking at. What is still open is a question only a hand
+can answer — whether the release constants above read as a die dropped and
+tumbled on a table, and whether the spot, the jitter and the interval make a
+stream the eye can follow (`docs/TODO.adoc`).
+
+== What is drawn over the table
+
+The prototype used to draw this screen as a column of bands with the tray as
+one of them; the app draws one full-bleed table with the formula, the hint, the
+picker and the buttons floating on it. *The app's shape won*, and the design
+of 2026-09-17 made it a design rather than an accident
+(`design/dInfinityPhone.dc.html`, and `docs/design-handover.adoc`, "What was
+answered").
+
+*Every control over the table is a plate*: opaque `--color-bg`, no radius, no
+border, `--shadow-sm`, 7 / 11 / 8 dp of padding, hugging its content rather
+than filling the width. A plate is what keeps a control legible over a lit 3D
+table whose colour the player picked, and it is the answer to two of the faults
+the first device session found — a formula whose dashed rule ran the full width
+of the screen, so the text read as struck through rather than underlined, and a
+bordered box of controls sitting on bare felt.
+
+It is one component, ``ui/common``'s `Plate`, because a plate is a token rather
+than a layout: six of them on one screen, each drawing its own shadow and its
+own padding, is six chances for the numbers to drift.
+
+*The top of the screen is a column of three things, and the bottom is two
+pull-ups and a plate.* That is the layout the second device session asked
+for, and the whole of what it is for is the felt: with the straight-down
+table view, a plate over the tray is a place a die can land and not be seen.
+Everything that is not being used is therefore _put away_ — behind a
+pull-down, behind a tab or below the bottom edge — rather than shrunk.
+
+Along the top, 14 dp in and 12 dp down, in one column that pushes downwards as
+it opens:
+
+. *Dice*, a pull-down. Shut, it is one plate with the word `Dice`, the
+count of dice the formula is asking for, and a chevron. Open, it is the
+picker row and the set chooser on a plate under it. The row scrolls
+sideways and has nothing under it — ten dice at a touch target worth
+pressing do not fit across a 360 dp phone, and a row that reflowed to two
+lines when a set defined one more die would be a row whose dice move
+about.
+. *The menu button*, in the same row, at the end of it. The room it takes
+is the row rather than a constant the formula had to remember to leave.
+. *The formula*, under the menu button and aligned to the same edge, as a
+*tab with a drawer behind it*. Shut, it is a plate carrying the word
+`Formula` and a chevron pointing inwards, mirroring `Dice` at the other
+end of the corner — _the formula itself is not drawn at all_. Pressed, the
+drawer slides *in from the right-hand edge* and is the field, the
+squiggle, the one-tap fix and the keyboard, with a × at the end of the
+field that empties it in one tap (`openspec/specs/dice-notation/design.adoc`, "Emptying the
+field"); the chevron turns round and
+pushes it back out.
+
+*The formula used to be on the felt*, as a line of type with a dashed rule
+under it, in every state whether or not anybody was editing it. The second
+device session asked for it to be out of the way entirely and to arrive from
+the side rather than dropping down, and both halves of that are the point: a
+formula is a thing somebody has already written, and a line of it over a
+table read straight down is one more block a die can land behind.
+
+*The shut tab is red when the formula does not read.* That is the one thing
+it still says about a formula it no longer prints, and it has to say it — a
+mistake behind a door nobody has a reason to open is a mistake nobody finds.
+_What_ is wrong is still said inside, under the squiggle, because that is
+where it can be acted on; red is not something a screen reader can say, so the
+tab's state description says it in words.
+
+*Only one of the two can be open.* The dice pull-down pushes what is under
+it down and the formula comes in over the table, so two open at once is the
+top half of the table covered — which is the thing this layout exists to stop.
+Opening either shuts the other, in the screen rather than in each control.
+
+What is left along the bottom is *one plate and two pull-ups*: the plate
+that says what the roll is doing, the saved rolls, and the result. The picker
+has gone to the top, the two things to do with a result have gone onto the
+result itself (below), and the Roll button is gone altogether — a shake is the
+throw ("Starting a roll").
+
+*Accent never touches felt.* Accent appears only _on_ a plate, which is how
+an accent the player chooses freely and a shelf of tables stop being a pair
+anybody has to check — a green accent on green felt cannot happen if the accent
+is never on the felt, and with a colour picker there is no list of pairs to
+check in the first place (question 10). So "See the odds", a refusal and every
+asking plate are each on one — and the result sheet, which is
+not a plate but an opaque surface of its own, keeps the same rule for the same
+reason, which is what lets "See the odds" and "Save as roll" sit on it. The pairing that has to be legible is accent-on-`--color-bg`: one
+pairing rather than a matrix.
+
+Two things over the felt are accent-coloured and keep the rule by carrying
+their own ground (`docs/architecture.adoc`, decision 84). The *shake prompt* is
+an opaque accent fill with its words in `onPrimary` at 20 sp — a primary
+button's pairing, at a size where the accent's 3:1 is enough — and its
+smaller second line on `--color-bg`. The *pick ring* is a 4 dp accent ring
+inside an 8 dp ring of `--color-bg`, so 2 dp of ground shows either side of
+the accent whatever the felt is. Both are in the prototype under the
+`rollState` tweak — `unread`, `picked`, `earned` and `stuck`
+(`design/dInfinityPhone.dc.html`).
+
+Where a plate wants the accent it wants its *700 step*, because a kicker is
+10 dp and a `{plus}` is 13 and the accent as chosen only clears the contrast bar for
+large text. That step is _mixed_ from the accent in use rather than looked up —
+``ui/common``'s `Ink.accentDeep`, over `AccentRamp`, which is the same rule the
+filled tag mixes the ramp's other two ends by (`docs/architecture.adoc`,
+"Settings").
+
+|===
+| Plate | Where | What it carries
+
+| Dice
+| top left, 14 / 12 dp in
+| the word, the count and a chevron; the picker row and the set chooser behind it — and, after a throw, the formula's tab too
+
+| Formula
+| top right, under the menu button
+| a tab: the word and a chevron, red when the formula does not read; the field and the squiggle slide in behind it. Folded into the shut dice pull-down after a throw
+
+| Ready
+| across the bottom
+| that a shake rolls, and what the throw is expected to come to
+
+| Counting
+| across the bottom
+| how far through the reading a roll is, and the range it can still come out in
+
+| Another throw earned
+| across the bottom
+| a chain that stopped, the shake it wants, and what is still to come
+
+| Throw again
+| across the bottom
+| how many dice landed where they cannot be read, how many were, that a shake throws them, and what is still to come
+
+| Could not settle
+| across the bottom
+| how many dice never stopped, what is still to come, and what to do about them
+
+| Shake prompt
+| centred under the controls along the top
+| what the next shake will throw and how many — dice to re-throw, earned dice, or picked dice and how to put one back; in the accent, until the shake
+|===
+
+*There is no plate at all on an empty tray.* `Type a formula, or open Dice
+at the top.` stood there and the second device session asked for it to go: it
+pointed at a formula that is no longer on the table and at a menu that says
+`Dice` on its own head, and it was a block over the felt in the one state
+where the felt is all there is. An empty tray is an empty tray, with the two
+doors along the top — and, on a fresh install, the first-launch screen — to
+say what to do. `Shake the phone to roll.` stays, on the ready plate: shaking
+is the one thing nobody would guess at, and there is no button left to say
+it.
+
+*Nothing is drawn behind the first-launch welcome, because nothing can
+start there.* The welcome is a takeover over the whole tray, and the result
+sheet shares its bottom edge; a roll thrown while it was up — a formula
+opened on the way back from an import, then a shake — drew the breakdown under
+its buttons. While the welcome is up the shake is *not listened to*, so no
+roll starts behind it and there is no result to hide (`docs/architecture.adoc`,
+decision 74). What is typed meanwhile waits on the board, and the first shake
+after the welcome is pressed past throws it.
+
+*The result is a pull-up sheet, not a plate in the stack*
+(`design/dInfinity.dc.html`, options 1e–1g; the prototype draws it as
+`position:absolute;bottom:0` with `animation:dz-up`). It comes up from the
+bottom edge by itself once the dice have been read, can be pushed back down
+until the whole table is visible, and can be pulled up again.
+
+It used to be the first plate of the column of controls: a full-width band
+across the middle of the tray that nothing could move. That did not matter when
+the tray was a leaning shot with a small patch of felt; with the straight-down
+table view it is most of the table, and *a die can land under it*.
+
+Three things are fixed about it:
+
+* *It arrives on its own.* Nobody reaches for the number they have just
+rolled, so the sheet slides up from below the bottom edge as soon as there is
+a total.
+* *It never goes away while the roll is on the screen.* Pushed all the way
+down it still shows its grip — the 2 dp top rule, the handle, the total and
+*what the throw was expected to come to* — so the number stays readable
+and the sheet stays grabbable. A result that could be dismissed is a result
+somebody can lose, and the only way back to it would be to throw the dice
+again, which is the one act this app cannot undo. There is therefore no
+close button, where the prototype has one.
+* *The expected range is in the grip, not under the breakdown.* That is the
+fourth thing the second device session found: during a chain of re-rolls the
+lowest, the highest and the average flashed past with the ready plate and
+were then covered by the result. What a player is deciding at that moment is
+whether to shake again, and the range is the whole of the answer — so it
+sits beside the total, in the half of the sheet that survives a push down,
+and there is exactly one of it on the screen at a time.
+* *Everything above it is lifted by the parked height*, so the saved rolls
+and the outcome plate sit above a sheet that has been pushed down rather
+than under it. Up, the sheet covers them, which is what the prototype does
+too: a result being read is the thing in front of the player, and it is one
+push out of the way.
+* *What is done with a result is on the result.* `See the odds` and `Save
+as roll` sit at the foot of the breakdown, which is what the second device
+session asked for. They are in the sheet's *body* and not in its grip,
+and that is the whole of the difference between the two halves: the grip is
+what survives a push down, so anything in it is a plate over the felt for as
+long as a total lasts. `See the odds` used to be a plate of its own in the
+column of controls, offered in `Ready` and in a refusal as well as after a
+throw; it is now offered once the dice have landed and not before. `Save as
+roll` is new here and is the pair the outcome graph already offers at the
+foot of its bars — the two screens are about the same formula, so they end
+the same way. Neither knows where it goes: the roll screen may not depend on
+`feature/saved`, so both are callbacks `:app` fills in
+(`docs/architecture.adoc`, "Modules").
+
+*What is dragged is the grip; what is tapped is the handle.* The bar is 4 dp
+of ink and a thumb is not, so the whole band above the breakdown takes the
+drag. The tap is narrower on purpose — the total is the one number the screen
+exists to show, and a tap on it moving the sheet would be a control nobody
+asked for sitting on top of the result. So the handle alone is the button, 48
+dp tall and the width of the sheet, and every rest is reachable from it without
+a drag: a gesture is not an interface. It carries its own name, the label of
+what a tap will do and which rest the sheet is in, because the bar looks
+identical up and down and a screen reader has nothing else to go on.
+
+Where the sheet rests, what a drag does to that and what a flick settles to are
+arithmetic in ``feature/roll``'s `SheetSlide`, under JVM tests; Compose is left
+with the gesture and the drawing. A flick wins over a position — a sheet thrown
+at the bottom edge from an inch below the top means down — and "a flick" is
+measured in sheet heights per second rather than pixels, so it is the same
+gesture on every phone and for a one-line breakdown as for a twenty-die one.
+
+=== Preparing the dice
+
+*While a dice material is being compiled, the tray says so.* The first
+launch after an install or an update compiles the opaque material before the
+first frame can be drawn — about 2.4 s of black tray on the Pixel 10a — and a
+translucent die or a table drawn from pictures compiles
+one more material the first time one is shown, about two seconds in which the
+roll thread draws nothing and the dice stand still in the air. Nothing about
+either is broken, and without a word on the screen both look as if it were.
+
+So a plate stands in the middle of the tray for exactly as long as a compile
+runs (``feature/roll``'s `PreparingTheDice`; `design/dInfinity.dc.html`, option
+`1za`):
+
+* a title naming what is being prepared, in the player's words — _the dice_,
+_the translucent dice_, _the table_;
+* one sentence of why: the shaders are being compiled for this phone, and it
+happens once after an install or update;
+* the counting plate's 3 dp rule, filling as the compile goes;
+* "About N seconds left", or "Almost done" once the estimate has run out.
+
+*The bar is an estimate, and it may only be wrong on the slow side.*
+`libfilamat` says nothing until it is done, so how far it has got is the time
+since it started against how long the same material took on this phone last
+time (`ShaderWork.Compiling`). The fill stops at 95 % until the compiler
+finishes, and the plate goes when it does, so a phone slower than its estimate
+sees a bar waiting near the end rather than a full bar that is still waiting.
+The seconds are rounded up — the last one reads "1", not "0".
+
+*What this phone took is remembered* (`ShaderTimingStore`), in
+`noBackupFilesDir` rather than beside the materials: the material cache is in
+`codeCacheDir`, which an update empties, and an update is exactly when the
+figure is wanted. Every compile that finishes replaces its material's figure.
+Until a phone has compiled a material once, the estimate is the Pixel 10a's:
+opaque 2.4 s and resin 2 s, measured; table *assumed* at 2 s, the same as
+resin, because it has not been timed alone; and the tone pass (decision 108),
+a few lines of unlit shader compiled with the opaque material on the first
+launch, assumed at 0.2 s and shown as _the dice_. A figure an earlier version kept
+for the glass table's material, which is gone (decision 104), is skipped like
+any line the reader does not know. A missing,
+unreadable or garbled file reads as those defaults, line by line, and a figure
+under a tenth of a second or over two minutes is not a measurement of the
+compiler and is not learnt.
+
+A launch whose materials were on disk reports nothing, because nothing is
+compiled — `FilamentEngine` tells `ShaderProgress` about a compile inside the
+cache's miss path and nowhere else — so a normal start shows no plate at all.
+*Power-saving mode never shows it*, because it opens no engine.
+
+It sits over the tray and under every control, so the menu and the formula are
+there to be used while it waits, and it takes no touch. For a screen reader it
+is three things: the title and the sentence as one *polite live region*,
+heard once when the plate appears; the rule, which is a progress bar, its
+value in whole per cent; and the time left. Only the first announces itself —
+a bar that spoke every time it moved would talk over the whole compile.
+
+The table picker's thumbnails are drawn with the same engine, so a phone that
+opens the picker before the tray compiles the material there, under the
+picker's own placeholder swatches, with no plate; the tray afterwards finds it
+compiled.
+
+=== Two pull-ups, one bottom edge
+
+*The saved rolls are a pull-up as well* (`design/dInfinity.dc.html`, option
+1c). They were the last plate standing across the bottom of the felt, in
+every state, whether or not anybody wanted one — so they are parked by
+default, showing a grip with `SAVED ROLLS` on it, and a pull brings the strip
+out. It is the same component as the result: one `PullUpSheet` over one
+`SheetSlide`, with the two rests, the drag, the flick and the measuring in one
+place rather than two. The only differences are that the saved rolls do *not*
+arrive by themselves — they have nothing to announce — and that they start
+parked.
+
+Which leaves the question the two of them raise together, and it is settled
+in one place:
+
+* *They are never both up.* Opening either parks the other, which is the
+same rule the two menus along the top keep, for the same reason.
+* *A result that lands takes the edge.* Nobody should have to reach for the
+number they have just rolled, and a sheet arriving under a strip somebody is
+reading is a number nobody sees. So the saved rolls give way to a result and
+not the other way about: a total is the thing that cannot be got back
+without throwing the dice again, and a strip of saved rolls is one pull away
+for ever.
+* *Parked is not gone, for either of them.* The grips stack on the edge —
+the result's on the edge itself, the saved rolls' directly above it — so
+neither is ever more than one touch away. While the result is _up_ it covers
+both, which is what "up" means.
+* *A roll put away leaves the saved rolls where the player left them.* A
+strip that sprang open every time a total went away would be a strip that
+opens itself once per throw.
+
+The rule is ``feature/roll``'s `BottomEdge`: plain Kotlin, under JVM tests,
+with the invariant asked of every order the two controls can be pressed in
+rather than of the two the screen happens to reach first.
+
+*The counting plate is the home the running readout did not have.* It was the
+most important unstyled thing in the app: one line of text, sitting where
+"Rolling…" used to be because there was nowhere else. It is now a plate across
+the bottom carrying, in order, the kicker `COUNTING` at 10 dp / 600 with .1em
+tracking at 65 % opacity; the count as `14` at 17 dp / 800 in tabular figures
+followed by `of 20 read`; the range the finished roll can still come out in,
+right-aligned, carrying the formula's constant offset and ordered low to high;
+and a 3 dp progress rule, `--color-neutral-200` track and `--color-text` fill.
+An open exploding chain puts a `{plus}` at the top of the range in
+`--color-accent-700` — which answers the hand-over's fifth question in passing:
+the `{plus}` is accent, at body size, on a plate, so it is the 700 step like every
+other accent-coloured run of text at 10–14 dp.
+
+It says the whole line *once* to a screen reader rather than four times. A
+row of figures an eye takes in at a glance is four disconnected fragments read
+aloud, so the plate carries one sentence of its own and merges what is under it
+(`docs/architecture.adoc`, "Accessibility").
+
+*Three states the prototype did not have live on that same plate, and only
+one of them has a button to press.* _Another throw earned_ is a chain that has
+stopped and is one shake short: an accent-700 kicker and a line of copy saying
+how many dice it earned. _Throw again_ is a throw that left dice nobody could
+read — cocked, or standing on another — with the same accent-700 kicker and a
+line saying how many, how many of the throw were read, that they stay where
+they lie, and that a shake throws them (decision 70); the tray's spoken
+description says the same. _Could not settle_ is the refusal: an alert icon, an
+accent-700 kicker, copy naming how many dice never stopped, and `Cancel the
+roll` — which is a way out rather than a way on, and is the only button left on
+any of these plates. _Another throw earned_ and _Could not settle_ are
+reachable in the prototype through its `rollState` tweak, which is the quickest
+way to see them; _Throw again_ is not drawn there yet and borrows the earned
+plate's layout (`docs/design-handover.adoc`, "The shake is the throw").
+
+_Another throw earned_ and _Could not settle_ are `RollState.ShakeAgain` and
+`RollState.Stalled` — which the roll had reached all along, with one line of
+text between them — and what was missing was the drawing. _Throw again_ is
+`RollState.ThrowAgain`, which is new: a throw used to throw its unread dice
+again itself and never stopped to ask.
+
+*All three carry the range the roll can still come out in*, under a `STILL TO
+COME` kicker and drawn by the same component the counting plate draws it
+with. That is the other half of the range fault: the figures went away the
+moment the dice stopped, so the plate a chain waits on said nothing about the
+numbers and a player deciding whether to shake had nothing to decide with. So
+`RollPresenter.progress` now *outlives the dice coming to rest when the roll
+is not over* — it is cleared by a roll that finished, by `Cancel the roll`
+and by a fresh throw, and by nothing else. The range is the live one,
+tightened by every die already read, rather than the formula's pre-throw
+ends.
+
+*All three wait for the same shake.* The plates used to carry `Throw 3 more` and
+`Throw those 3 again`, and both are gone with the Roll button: a throw is a
+throw whether it is the first of a roll or the last, and a button that made
+one was a button that made the shake optional. What is drawn instead is the
+count, so a player who shakes knows how many dice are about to go up — on the
+plate, and in the shake prompt over the tray, which is a polite live region,
+so a screen reader is _told_ rather than having to be swiped onto it, and
+which stays until the shake (decision 84).
+
+*`Stop the chain` is gone too.* It put the roll away with no total, which is
+what `Cancel the roll` does and was not what the button said — a roll thrown
+away rather than a roll finished. Scoring what is on the table instead would
+need a reason a chain ended that is not the tray's, and rather than invent one
+the option was deleted: a chain that has earned a throw is finished by
+throwing it.
+
+*A roll that comes back keeps what it already read* — a stalled one and one
+that left dice unread alike. The dice that were read are not thrown again —
+throwing them would throw away answers the roll already has — so only the
+others go back in the air, and their faces return to the dice they were thrown
+for: the plan's, or a chain's (`Passes`). A throw that gives up reports no
+outcome at all, so the faces read before it gave up are carried across
+separately (`RollMachine.gaveUp`); in power-saving mode, where there are no
+frames to pace a running readout, that one report is the only time the tray
+says what it counted.
+
+*The total is drawn once.* The result sheet keeps a subtotal per group,
+because that is how its rows add up to the total — but a formula with one group
+and nothing added to it has a subtotal that _is_ the total, and printing it put
+the roll's number at the display size in the middle of the screen and again at
+20 dp hard against the right edge, where the first device session read it as
+clipped. So a subtotal is drawn unless it is the whole of the result
+(`Subtotals`, and `docs/design-handover.adoc`).
+
+*A die from a later pass is not marked.* A roll that had to throw something
+again shows the dice of its last pass only, so a total counting twenty dice can
+stand over a table holding three. The design outlines those dice in
+`--color-accent-700` with a `pass 2` label; the app built that and took it out
+again, because the table only ever holds the newest throw's dice and an accent
+mark there competed with the shake prompt and the pick ring for a meaning it
+did not have (`docs/architecture.adoc`, decision 85). The result sheet is where
+the earlier dice are.
+
+*6 and 9 carry a trailing dot.* A die on a table lies at whatever angle it
+landed at, and `6` and `9` are the same glyph turned over, so the ambiguous one
+is marked — `6.` and `9.`, on the felt and in the designer both. It replaces
+the bar underneath this used to draw: a bar is a second horizontal in a system
+whose dice already have edges. Which numbers are marked is unchanged and still
+derived (`openspec/specs/dice-set-format/design.adoc`, "Labels"), so a d% reads its units digit dotted
+and its tens pair undotted, and a number set upright in the result sheet is not
+dotted at all because nothing there is ambiguous.
+
+*It is what is printed on a die*, so it is in `core/glyphs` rather than in a
+Compose layout, and in the one solve the tray and the designer share: the mark
+is a character of the built-in font that `Typesetter` writes after the label,
+and `LabelRoom` measures the numeral _with its dot on_, because `6.` is wider
+than `6` and a `6` sized as though it were bare would hang its dot over the
+edge of its face.
+
+*The dice are to arrive one at a time — not built yet.* In the design each
+falls from above where it lands, 85 ms after the one before it, and the result
+sheet waits for the last of them: `min(2400, 950 + (n − 1) × 85)` ms
+(`docs/TODO.adoc`, "Stagger the spawn"). What the app does today is release every
+die at once and stagger them in _height_ instead: `SpawnLayout` spreads the dice
+over a grid of cells and cycles the cells through three height bands, so dice
+that drift together arrive at different moments rather than in a heap. In the
+prototype the shove a landing die gives the dice already down is an animation —
+three passes along the collision normal, a randomised overshoot, a ±35° spin —
+because the prototype has no solver. *In the app it is not to be built at
+all.* A die landing among settled dice already moves them: they are rigid
+bodies and it hit them. What the app takes from this is the _stagger_, dice
+spawned across a beat rather than in one cluster; what it must not take is the
+shove, which written in Kotlin would be precisely the invisible hand this
+project refuses (`.claude/CLAUDE.md`). A settled die moved by another die is
+physics. A settled die moved by code is a bug. When the stagger in time is built
+it stays inside the seed — the schedule is part of the throw, so a replay
+replays it — and it is still one world, so the capacity rule is unchanged.
+
+=== Clearing the table
+
+Two asks from the Pixel 10a, both about seeing the dice
+(`docs/architecture.adoc`, decision 83).
+
+*A throw clears the top.* A shake that throws dice shuts whichever menu was
+open and folds the formula's tab into the shut dice pull-down: the tab slides
+out through the right-hand edge and the `Dice` head is the only control left
+along the top, so nothing there stands over the dice while they roll or after
+they land. The menu button stays where it is. Opening the pull-down brings the
+tab back beside it, and it stays out when the pull-down is shut again — until
+the next throw. Nothing else brings it back: a tab that slid in when a total
+landed would be one more thing moving over the dice the player is looking at.
+To TalkBack the folded head offers "Open the dice and the formula". A shake
+that throws nothing — a formula that does not read, or dice already in the air
+— leaves the top as it was, and the tab is where the mistake is marked.
+
+*A double tap clears the table.* Two taps anywhere on the tray take every
+pull-down, pull-up and edge tab off it — the column along the top slides out
+through the top edge, the result and the saved rolls through the bottom one —
+and the next double tap brings each back exactly as it was: the same menu open
+or shut, the same sheet up or parked, the top folded or not. What stays is what
+is not a slide: the plate that says what the roll is waiting for (dropped to
+the bottom edge, since there is nothing left to ride above), the toast that
+announces it, the rings round picked dice and the debug overlay. *A shake that
+throws gives the controls back*, with the top folded, because a result that
+arrived behind a cleared table would be a total nobody saw.
+
+*A double tap is never a pick.* One finger on a die picks it ("Picking a die
+up and throwing it again"), so the tray waits the platform's double-tap
+timeout (300 ms) before it calls a lone tap a tap. Picking at once and taking
+the pick back on the second tap would ring a die, announce it and un-ring it
+inside a third of a second. A tap followed straight away by a pinch is a tap
+and a pinch; where the second tap of a double tap lands does not matter.
+
+*TalkBack takes a double tap for itself*, so the tray carries one custom
+action, _Hide the controls_ — _Show the controls_ while they are hidden. It
+throws nothing (decision 66). Power-saving mode has no table to clear and
+takes no double tap.
+
+[source,mermaid]
+----
+stateDiagram-v2
+  [*] --> Out
+  Out --> Folded: a shake throws (menus shut)
+  Folded --> Out: the dice pull-down opened
+  Out --> Cleared: double tap
+  Folded --> ClearedFolded: double tap
+  Cleared --> Out: double tap
+  ClearedFolded --> Folded: double tap
+  Cleared --> Folded: a shake throws
+  ClearedFolded --> Folded: a shake throws
+----
+
+Which menu is open, whether the top is folded and whether the table is cleared
+are one value, ``feature/roll``'s `Controls`, plain Kotlin under JVM tests; the
+gesture is ``DiceTray``'s.
+
+== Picking dice without typing
+
+The roll screen also has a *dice picker*: tap a d6 three times and a d20
+once and you have `3d6 + 1d20`. A tap writes into the formula field, so what
+comes out is a formula somebody could have typed — which is what makes the
+outcome graph, the breakdown and statistics identical either way. A picked
+roll can be turned into a saved roll with one tap.
+
+*It is a pull-down at the top of the table*, headed `Dice` and carrying the
+count of dice the formula asks for, so a menu that is shut still says what is
+in the throw. The row inside scrolls sideways: ten dice at a touch target
+worth pressing do not fit across a 360 dp phone
+(`openspec/specs/roll-screen/design.adoc`, "What is drawn over the table").
+
+*Which set the row offers* is chosen inside that same pull-down, under the
+row, once there is a second set installed — one entry is furniture, so the
+chooser is not drawn until it has something to choose between. It is not the same question as the default set:
+which set a bare `d20` means is a preference chosen where the sets are
+(`openspec/specs/dice-set-format/design.adoc`, design `6a`), and somebody whose default is their own set
+still reaches for a borrowed d20. A die taken from a set that is _not_ the
+default is written with it in front — `brass:1d20` — so the row can only write
+a formula that rolls what it showed; taken from the default set it is written
+bare, because that is what a person would type. Changing the chooser leaves the
+formula exactly as it is: what is already written was written on purpose.
+
+The rules the picker follows, all of which fall out of "a tap writes a
+formula and never throws one away":
+
+* *A tap counts up a group that is already there*, so a second d6 turns
+`1d6` into `2d6` rather than writing `1d6 + 1d6`.
+* *A new group is written in front of the first plain number*: tapping a d20
+on `3d6 - 4` gives `3d6 + 1d20 - 4`, because a formula reads as dice and then
+arithmetic.
+* *The count badge counts the top-level sum only, and only groups that are
+added and carry no modifiers.* `4d6dl1` shows no badge: the picker could
+not take a die away from it without silently changing what `dl1` drops.
+Dice inside brackets and dice being subtracted are likewise not the
+picker's to change.
+* *A tap drops a die onto the table*, under real physics, among the dice
+already on it — which it may knock (`openspec/specs/roll-screen/design.adoc`, "The dice
+waiting to be thrown"). The board under the formula is what the throw will
+be, so adding to the formula is adding to the board — and the new die falls
+in and tumbles to a stop rather than appearing, because that is what putting
+a die on a table looks like. It is not a roll and nothing about it is read.
+* *A long press takes one die off*, and takes the group away with it when it
+was the last one. A press with nothing to remove does nothing. The dice that
+are left stay exactly where they were standing. It is the
+whole of what a long press on this row means: the face designer's "Doodle
+this die" is offered on the dice in the _breakdown_ instead, so that taking
+a die off stays one gesture rather than a gesture and a menu
+(`openspec/specs/face-designer/design.adoc`, "Quick mode").
+* *Everything else in the formula is left exactly as written.* Edits are
+spliced into the text, not re-printed from the parse tree, so modifiers,
+brackets, set references and a trailing `[label]` come back spelled the way
+they were typed. Only the spacing around the top-level `{plus}` and `-` is
+normalised, because that is the part being cut into.
+* *A formula that does not parse has no badges and cannot be added to.*
+There are no counts to show and nothing to splice into.
+
+The row offers *every die the selected set defines*: the standard dice first
+— `dN`, `d%` and `dF`, in their usual order — then the set's own dice in the
+order its file lists them, each captioned with its id and drawn as the solid it
+is. A tap on a set's own die writes it braced (see "A set's own dice"):
+`+1{skull-d6}+` from the default set, `1{brass:skull-d6}` from another, counted
+up to `2{brass:skull-d6}` by the next tap like any group. A set's own die whose
+id plain notation already names exactly — a `d3` — is written plainly, `1d3`,
+because that is what somebody would type; a `d100` of its own is braced,
+because plain `d100` is the percentile pair (`docs/architecture.adoc`,
+decision 75). The badges follow the same rule as ever: `+2{d6}+` is not what the
+d6 button writes, so it is not the d6 button's to count.

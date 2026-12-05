@@ -53,7 +53,7 @@ class CollectionRoundTripTest {
   @Test
   fun `a formula with braces in it is stored and read back as written`() {
     // Braces are JSON-safe, but a formula is only carried if it comes back
-    // byte for byte and parses to the same dice (`docs/dice-notation.adoc`,
+    // byte for byte and parses to the same dice (`openspec/specs/dice-notation/design.adoc`,
     // "A set's own dice").
     val formulas = listOf("3{skull-d6}kh1", "3{brass:skull-d6}kh1 + 2 [Bones]", "3{skull:d6}kh1", "1d20 + 4")
     val groups = listOf(SavedRollGroup(id = "g", name = "Bones"))

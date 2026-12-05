@@ -24,7 +24,7 @@ here any more — this table is only a map from the question to its home.
 
 | Does the roll screen keep its bands, or become one picture?
 | One picture. Every control is an opaque floating plate
-| `docs/physics-and-rendering.adoc`, "What is drawn over the table"
+| `openspec/specs/roll-screen/design.adoc`, "What is drawn over the table"
 
 | Where does the running readout go?
 | Its own plate across the bottom, with the count, the still-possible range and a progress rule
@@ -52,28 +52,28 @@ here any more — this table is only a map from the question to its home.
 
 | Is there a 3D preview in the designer?
 | There is now: a *Solid* tab
-| `docs/face-designer.adoc`, "The solid, not just the face"
+| `openspec/specs/face-designer/design.adoc`, "The solid, not just the face"
 
 | The designer's tool row should be icons, undo and redo in the app bar, the strip 52 dp thumbnails
 | All three, from the prototype's own sprite; the thumbnail keeps its label, which is the pairing this suggested
-| `docs/face-designer.adoc`, "The tools are pictures"
+| `openspec/specs/face-designer/design.adoc`, "The tools are pictures"
 
 | Where does the total go, and how many times?
 | Once, in the result sheet
-| `docs/physics-and-rendering.adoc`, "What is drawn over the table"
+| `openspec/specs/roll-screen/design.adoc`, "What is drawn over the table"
 |===
 
 The pass also decided a good deal nobody had asked about — per-set weight,
 translucency and size; a table-view setting; staggered drops; opposite-face
 numbering; dragged saved rolls; the two-stage back gesture; and the removal of
-the sound switch. All of it is in `docs/` beside the rest, and `docs/TODO.adoc`
+the sound switch. All of it is in `docs/` beside the rest, and `openspec/changes/`
 has the work each one makes.
 
 == Still open
 
 === The design asked six of its own
 
-They are in `docs/TODO.adoc` under "Open questions": uppercase on a session-name
+They are in `openspec/changes/` under "Open questions": uppercase on a session-name
 kicker, whether Statistics splits its three axes, whether History groups by day
 or by saved roll, whether a set row carries make-default, whether the d18 keeps
 its true shape, and whether an oversized stamp on a narrow face shrinks to fit.
@@ -93,7 +93,7 @@ a code one, and it is what translation waits on.
 *A die the picker adds falls onto the table.* Tapping a d6 used to put one
 there; it is now let go about 60 mm above the middle of the tray and comes down
 under real physics, tumbling to a stop among the dice already down — which it
-may knock (`docs/physics-and-rendering.adoc`, "The dice waiting to be thrown").
+may knock (`openspec/specs/roll-screen/design.adoc`, "The dice waiting to be thrown").
 Several added at once leave that one spot a tenth of a second apart, so the
 eye can follow them.
 The prototype's tray is a still picture of a board, so it shows dice standing
@@ -103,7 +103,7 @@ spacing, and the real board is wherever the dice came to rest, which is the
 point of the change. What is missing from `design/` is the motion and the
 scatter, and the only decisions in it — where, how often, how high, how hard,
 how much spin —
-need a hand rather than a drawing; they are in `docs/TODO.adoc` under 5.6.
+need a hand rather than a drawing; they are in `openspec/changes/` under 5.6.
 
 === Five the pass did not reach
 
@@ -147,7 +147,7 @@ rearrangement of the whole roll screen is not a small correction, so this one
 is written down rather than drawn.
 
 What the app does now, and what the prototype still draws
-(`docs/physics-and-rendering.adoc`, "What is drawn over the table"):
+(`openspec/specs/roll-screen/design.adoc`, "What is drawn over the table"):
 
 |===
 |  | The app | `dInfinityPhone.dc.html`
@@ -248,7 +248,7 @@ end of the swatch row, the app puts it on the line below, because thirteen
 == The shake is the throw, and the prototype half-says so
 
 The Roll button is gone from the app: shaking the phone is the only way to
-throw (`docs/physics-and-rendering.adoc`, "Starting a roll"). The prototype was
+throw (`openspec/specs/shake-input/design.adoc`, "Starting a roll"). The prototype was
 already close — it has no Roll button either, and a tap on the tray stands in
 for the shake a browser cannot make — so most of the change was deleting
 things.
@@ -288,7 +288,7 @@ place for it?
 longer throws its cocked or stacked dice again by itself: it stops, the dice
 lie where they fell, and a `THROW AGAIN` plate says how many, how many of
 the throw were read, and that a shake throws them (decision 70,
-`docs/physics-and-rendering.adoc`, "Avoiding stacked and cocked dice"). The
+`openspec/specs/roll-physics/design.adoc`, "Avoiding stacked and cocked dice"). The
 app draws it on the earned plate's layout — an accent-700 kicker, a line of
 copy, the `STILL TO COME` range — and the prototype now draws it by hand as
 `rollState` `unread`. Should the dice that are
@@ -305,7 +305,7 @@ half taken off.
 die picks it up and a second tap puts it back; the next shake throws only the
 picked dice, and the replaced face stays on the sheet struck through
 (`docs/architecture.adoc`, decisions 68 and 76;
-`docs/physics-and-rendering.adoc`, "Picking a die up and throwing it again").
+`openspec/specs/die-rethrow/design.adoc`, "Picking a die up and throwing it again").
 The app marks a picked die with a ring over the felt in the accent, on a
 broader ring of the plates' ground so the accent never meets the felt
 (decision 84, at the owner's request — it was the ground and the ink, and
@@ -334,7 +334,7 @@ structure, and structure is the design's.
 *The designer's Material step has an Opacity slider* the prototype does not
 draw: between the Colour row and the Edges slider, glass to solid in steps of
 five per cent, with "75 % opaque: 25 % of the light goes through" under it
-(`docs/face-designer.adoc`, "Material, colour and edges"; decision 102). The
+(`openspec/specs/face-designer/design.adoc`, "Material, colour and edges"; decision 102). The
 owner asked for it. It wants drawing in `dzSteps` in the Edges slider's idiom,
 and whether the Material menu's names belong as ticks on it is the design's
 call.
@@ -342,7 +342,7 @@ call.
 *The installed sets (`1s`) show four sample sets, and none of them glows.*
 The app now comes with five: a Halloween set of glow-in-the-dark resin, pale
 by day and green in the dark, with a `pumpkin` die whose jack-o'-lantern faces
-sit opposite blank ones (`docs/dice-sets.adoc`, "Sets that come installed";
+sit opposite blank ones (`openspec/specs/dice-set-install/design.adoc`, "Sets that come installed";
 decision 111 for the glow). The list wants its fifth row. The prototype fakes
 its physics and its light, so drawing a die that glows is optional; whether a
 set row or a set's dice grid should say "glows" in words, or show it, is the

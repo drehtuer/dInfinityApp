@@ -14,7 +14,7 @@ import kotlinx.serialization.json.longOrNull
  * This is the app's own note to itself, not part of the package: an author
  * never writes one, and one found inside a downloaded archive is overwritten
  * by the install rather than believed. What it is for is the details screen
- * (`docs/dice-sets.adoc`, design `6a`) — which link this came from and which
+ * (`openspec/specs/dice-set-format/design.adoc`, design `6a`) — which link this came from and which
  * commit — and the update check, which has nothing to compare against without
  * it.
  *
@@ -33,7 +33,7 @@ data class PackageMeta(
   val commit: String? = null,
   /**
    * What the server said about the archive when it was fetched: its `ETag`,
-   * and the `Last-Modified` beside it (`docs/dice-sets.adoc`, "Updates").
+   * and the `Last-Modified` beside it (`openspec/specs/dice-set-install/design.adoc`, "Updates").
    *
    * A plain archive has no commits to tell apart, so this is the only thing an
    * update check has to compare against for one. Both are stored verbatim and

@@ -11,7 +11,7 @@ import java.io.File
 import java.nio.file.Files
 
 /**
- * Reading what is installed (`docs/dice-sets.adoc`, "Runtime isolation").
+ * Reading what is installed (`openspec/specs/dice-set-validation/design.adoc`, "Runtime isolation").
  *
  * The thing being tested is that this is a reading of the disk *now*, not a
  * memory of an install. Packages are therefore put in place by the installer

@@ -9,7 +9,7 @@ import org.tomlj.TomlParseResult
 import org.tomlj.TomlTable
 
 /**
- * Reads and checks a dice-set package (`docs/dice-sets.adoc`, "Validation").
+ * Reads and checks a dice-set package (`openspec/specs/dice-set-validation/design.adoc`, "Validation").
  *
  * The same code runs for a URL install, a local folder or zip, a face designer
  * export and the bundled set. There is no privileged path — a validator the
@@ -17,7 +17,7 @@ import org.tomlj.TomlTable
  * the built-in set is the one that has to work.
  *
  * A package either installs or is rejected whole, with every error in the
- * report rather than only the first (`docs/dice-sets.adoc`, rule 2).
+ * report rather than only the first (`openspec/specs/dice-set-format/design.adoc`, rule 2).
  */
 object DiceSetValidator {
   /** The one file a package must have. */
@@ -83,7 +83,7 @@ object DiceSetValidator {
     warnAboutMissingStandardDice(dice, report, fields.lineOf(parsed, "set"))
     // A look's textures are paths inside *this* package, and this is the one
     // place that knows which package that is. Stamped here rather than read,
-    // so no package can name another's files (`docs/tables.adoc`, "Textures").
+    // so no package can name another's files (`openspec/specs/tables/design.adoc`, "Textures").
     return identity.copy(dice = dice, tables = tables.map { it.copy(packageId = identity.id) })
   }
 
@@ -155,7 +155,7 @@ object DiceSetValidator {
    * `homepage` is shown as text and opened only when the user taps it, so the
    * only thing that matters here is that it cannot be plain `http`, or
    * anything else a tap could hand to the system
-   * (`docs/dice-sets.adoc`, "Fields").
+   * (`openspec/specs/dice-set-format/design.adoc`, "Fields").
    */
   private fun homepage(
     table: TomlTable,

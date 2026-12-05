@@ -19,7 +19,7 @@ import org.robolectric.RobolectricTestRunner
  * The container the whole app hangs off.
  *
  * It is a handful of lazy fields rather than a dependency-injection framework
- * (`docs/TODO.adoc`, Step 4.10 says when that stops being honest), and the thing
+ * (`openspec/changes/`, Step 4.10 says when that stops being honest), and the thing
  * worth asserting about it is the same thing a framework would be checked for:
  * that asking twice gives the same object, that the ones which must be shared
  * are, and that what a formula resolves against starts at the floor and follows

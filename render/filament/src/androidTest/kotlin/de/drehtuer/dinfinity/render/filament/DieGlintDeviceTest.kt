@@ -25,7 +25,7 @@ import kotlin.math.tan
 
 /**
  * A die's face turning through the key light's mirror angle, read back off
- * the GPU (`docs/physics-and-rendering.adoc`, "Rendering (normal mode)").
+ * the GPU (`openspec/specs/tray-rendering/design.adoc`, "Rendering (normal mode)").
  *
  * The owner saw dice "almost blink" while they rolled. The key light is a
  * lamp with no size, the camera looks straight down, and a flat face has one

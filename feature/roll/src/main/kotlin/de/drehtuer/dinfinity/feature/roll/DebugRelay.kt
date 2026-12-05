@@ -12,7 +12,7 @@ import de.drehtuer.dinfinity.simulation.api.RollDiagnostics
 
 /**
  * Carries a roll's diagnostics from the roll thread to the screen, for the
- * debug overlay (`docs/physics-and-rendering.adoc`, "Debug tooling").
+ * debug overlay (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling").
  *
  * It exists because the two ends are on different threads and neither may
  * reach the other's: the roll is stepped on the roll thread and Compose reads

@@ -8,7 +8,7 @@ import kotlin.math.pow
 
 /**
  * What the lamps add to a table's colour, and the colour that is handed to the
- * material so a felt draws as the colour its look names (`docs/tables.adoc`,
+ * material so a felt draws as the colour its look names (`openspec/specs/tables/design.adoc`,
  * "What the floors draw as").
  */
 class SurfaceLightTest {

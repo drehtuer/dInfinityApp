@@ -220,7 +220,7 @@ class FormulaFieldTest {
   @Test
   fun `a recomposition around it that changes nothing leaves it alone`() {
     // Every parameter is a branch that says "nothing changed, skip it", and
-    // three screens share this one (`docs/TODO.adoc`, Coverage).
+    // three screens share this one (`openspec/changes/`, Coverage).
     var tick by mutableStateOf(0)
     compose.setContent {
       Column {

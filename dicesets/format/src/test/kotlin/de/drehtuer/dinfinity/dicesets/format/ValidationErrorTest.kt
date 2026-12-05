@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * One test per error in the list in `docs/dice-sets.adoc`, "Validation".
+ * One test per error in the list in `openspec/specs/dice-set-validation/design.adoc`, "Validation".
  *
  * Each of these is a package a stranger could have written, and each has to be
  * refused with a line a person can act on rather than with a stack trace.

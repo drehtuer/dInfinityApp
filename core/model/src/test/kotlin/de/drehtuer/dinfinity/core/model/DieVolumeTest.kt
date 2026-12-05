@@ -9,7 +9,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * How much solid is in a die (`docs/dice-sets.adoc`, "Weight, translucency and
+ * How much solid is in a die (`openspec/specs/dice-set-format/design.adoc`, "Weight, translucency and
  * size, as a person sets them").
  *
  * Every constant is checked against something that was **not** used to write

@@ -4,7 +4,7 @@ import androidx.compose.runtime.saveable.Saver
 
 /**
  * What of the roll screen's controls is over the table, and what is put away
- * (`docs/physics-and-rendering.adoc`, "Clearing the table";
+ * (`openspec/specs/roll-screen/design.adoc`, "Clearing the table";
  * `docs/architecture.adoc`, decision 83).
  *
  * Four facts, held together because every one of them answers the same

@@ -6,7 +6,7 @@ import de.drehtuer.dinfinity.simulation.api.UnreadReason
 import java.util.Locale
 
 /**
- * What a run of the device harness came to (`docs/TODO.adoc`, Step 5.1).
+ * What a run of the device harness came to (`docs/build-setup.adoc`, "The physics harness").
  *
  * **The document is a type, not a string.** The runner that produces it is an
  * instrumented test and can only be exercised on a phone or the emulator, so
@@ -68,11 +68,11 @@ data class HarnessReport(
  *   written to. `20d20` and `100d4` are two runs of the same harness and two
  *   different questions.
  * @param shapeId the catalogue shape every die in the throw was
- *   (`docs/dice-sets.adoc`). One shape per run: a mixed throw is its own run
+ *   (`openspec/specs/dice-set-format/design.adoc`). One shape per run: a mixed throw is its own run
  *   with its own label.
  * @param diceCount how many dice were in each throw.
  * @param dieScale how far down the capacity rule shrank them
- *   (`docs/tables.adoc`), recorded because the settle time of twenty dice at
+ *   (`openspec/specs/tables/design.adoc`), recorded because the settle time of twenty dice at
  *   full size and twenty at 0.4 are not the same measurement.
  * @param length what was asked for: a number of throws, or a length of time
  *   (soak mode). Recorded beside [rolls] rather than instead of it, because
@@ -153,7 +153,7 @@ data class DeviceFacts(
  * One roll's numbers.
  *
  * Everything but [wallMillis] is simulated time or a count, so it is the same
- * on every device and every ABI (`docs/physics-and-rendering.adoc`, "Timestep
+ * on every device and every ABI (`openspec/specs/roll-physics/design.adoc`, "Timestep
  * and determinism"). [wallMillis] is the one figure that belongs to the phone.
  *
  * @param index which roll of the run this was.

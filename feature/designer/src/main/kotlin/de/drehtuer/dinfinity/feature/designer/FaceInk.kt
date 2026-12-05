@@ -19,7 +19,7 @@ import de.drehtuer.dinfinity.designer.Stroke
 import androidx.compose.ui.graphics.drawscope.Stroke as DrawStroke
 
 // Putting the canvas on the screen: an outline, the marks on it and the guide
-// under them (`docs/face-designer.adoc`).
+// under them (`openspec/specs/face-designer/design.adoc`).
 //
 // Apart from `DesignerScreen` because it is the other half of that file's job
 // and a different kind of thing — everything here is a path and a colour, with
@@ -66,7 +66,7 @@ internal fun Path.follow(
  * outline is on a part of the atlas no face shows.
  *
  * [paper] is the die's own body colour, so what is drawn here is what the
- * tray shows between the marks (`docs/face-designer.adoc`, "Material, colour
+ * tray shows between the marks (`openspec/specs/face-designer/design.adoc`, "Material, colour
  * and edges").
  */
 internal fun DrawScope.drawFace(

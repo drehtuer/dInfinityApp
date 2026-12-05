@@ -1,0 +1,848 @@
+= Roll physics
+:idprefix:
+:idseparator: -
+ifdef::env-github[]
+:outfilesuffix: .adoc
+endif::[]
+
+____
+*Design:* the tray, a settled roll and the power-saving result are
+options 1a and 1z of the link:../../../design/dInfinity.dc.html[clickable design] (link:../../../design/[design/]);
+"Preparing the dice", over the tray while a material compiles, is option 1za.
+The dice there are flat silhouettes standing in for the 3D render.
+____
+
+== Overview
+
+Each roll is a rigid-body simulation of dice inside a tray. The number on a
+die is read from whichever face normal points closest to "up" once the die has
+come to rest. Rendering is a passive observer of the simulation.
+
+== Coordinates
+
+One right-handed system, shared by the tray, the solver and the renderer:
+*`{plus}z` is up*, the tray's long side runs along `{plus}x` and its short side along
+`{plus}y`, and the origin is the middle of the floor. On the screen `{plus}x` is up and
+`{plus}y` is to the *left*. Distances are millimetres
+everywhere above the bridge; the solver runs in centimetres on the far side of
+it and converts in one place (decision 41).
+
+Nothing is turned over on the way between the three. A renderer that used a
+different up would have to flip every transform it was handed, and the first
+thing to go wrong would be a die drawn resting on the face it did not land on.
+It is also what "up" means everywhere else in this document: the face reading,
+the reference orientation a shape's face order is numbered in, and the
+direction a face's texture is drawn the right way up in
+(`openspec/specs/dice-set-format/design.adoc`).
+
+== The table
+
+The table (tray) is a fixed rectangular box whose floor is the phone's screen:
+its aspect ratio and apparent size match the visible area, and its walls sit
+at the screen edges like the rim of a dice box. See `openspec/specs/tables/design.adoc` for the
+geometry, the capacity rule and how the _look_ of the table can be swapped.
+
+* The mesh never changes. Only textures, colours, material and sound profile
+are exchangeable.
+* Wall height is generous and there is an invisible ceiling. The _collision_
+walls run all the way up to that ceiling rather than stopping at the rim the
+renderer draws, because a box open at the sides between the two is a box dice
+leave (`openspec/specs/tables/design.adoc`).
+* *The rounded corners are fillets, flat-faced and exactly where they are
+drawn*: six wedges to the quarter, at the six segments the tray mesh uses.
+They were a round post 24 mm across that the mesh did not draw, and dice
+leaning on it never came to rest ("Why a die could rock for ever").
+* *The table is horizontal, whatever the phone is doing.* Gravity in the tray
+is straight down and stays there; the hand moves the dice, the table does not
+tip under them. It used to follow the phone, and the cost was worse than the
+feature was worth — see "Shake input".
+* Floor and walls have a slightly higher friction than the dice-on-dice
+contact so the pile spreads instead of stacking.
+* Because the table cannot grow, *dice shrink* when there are many of them
+(`dieScale` in the `ThrowSpec`), down to a minimum. Below that minimum the
+roll is refused before any body is created. Smaller dice that roll honestly
+beat big dice that jam.
+
+== Dice bodies
+
+Every die is a *convex* rigid body:
+
+* Built-in shapes come from the shape catalogue (see `openspec/specs/dice-set-format/design.adoc`):
+the long d4 (an elongated square bipyramid), cube, octahedron, pentagonal
+trapezohedron (d10), dodecahedron,
+icosahedron, enneagonal trapezohedron (d18), coin (d2), etc.
+* The catalogue is closed in v1 (`openspec/specs/dice-set-format/design.adoc`), so every body is one
+of eight known solids. A set changes a die's size, material, face values and
+artwork, never its geometry — which is what makes the tuning below hold for
+every installed set.
+* Mass is uniform density over the hull volume; inertia tensor from the hull.
+Standard sets use realistic sizes (a d6 of 16 mm) and density (~1.2 g/cm³,
+roughly acrylic).
+* Restitution 0.55, friction 0.5 by default. These are tunable per die in
+the set file within clamped ranges. Jolt combines a contact's two
+restitutions by taking the larger and its two frictions by their geometric
+mean, so a table's restitution only matters where it is above the die's.
+Restitution was 0.3 until it was measured as the reason a die stopped
+turning soon after it landed: every edge a tumbling die rolls over is an
+impact, and at 0.3 each of them took most of what was left. Measured on the
+Pixel 10a over 1,000 rolls of 20d20, raising it to 0.55 took the turns after
+landing from 1.67 to 2.70 and the re-throw share from 2.76 % to 1.18 %,
+for 0.13 s more median settle ("How hard the dice are thrown"). Die-on-felt
+friction moved neither figure (0.5 and 0.65 within 0.01 turn), and the
+bodies' damping is 0.02, too small to be what stopped them.
+The solver stops applying restitution
+below 1 unit/s, which is Jolt's own default and a centimetre a second here.
+It was 150 mm/s for a while, chosen as "about where a die lands and stays" —
+which it is, and which also gave every contact after the first landing a
+restitution of exactly zero, so a die bounced once and then dead-dropped.
+* Rounded edges: every shape gets a hull margin of
+3 % of the die's nominal size by default (`HullMargin.SHARE`, 0.48 mm on a
+16 mm die), so they tumble instead of catching on the floor. *The share is
+each die's own*: a set may ask for 1.5 % to 6 % with `edge_rounding`
+(`openspec/specs/dice-set-format/design.adoc`), and the face designer's *Edges* control writes it
+(`openspec/specs/face-designer/design.adoc`, "Material, colour and edges"; decision 94). It is Jolt's
+_convex radius_: the hull's face planes are pulled in by it and the smaller
+solid is grown back out by a ball of the same size, so the die that collides
+has every edge a strip of a cylinder and every corner a patch of a sphere.
+Jolt gives less than is asked where a corner is sharp — no rounded corner may
+stand more than `mMaxErrorConvexRadius` inside the sharp one — and never more
+than half the die's thinnest width. That error is set per die, *in
+proportion to the share asked for* (`HullMargin.maxErrorMm`): Jolt's own
+0.5 mm at the default 3 % and 1 mm at 6 %. Held at 0.5 mm, a rounder die
+would have got what it asked for only where its corners are blunt — a d6
+would stop at 0.68 mm — so the error grows with the share and every shape is
+rounded in the proportions it has at the default. Every shape in the
+catalogue gets all of what it asks for: the long d4's points are blunt enough
+(the tetrahedron it replaced got half, decision 109). At the
+default the bridge hands Jolt exactly the floats it always did
+(`HullRoundingTest`), so the built-in set and every golden are the same
+bodies. The share is of the _nominal_ size, clamped to the set file's limits,
+and not of the size the capacity rule shrank the die to: a die thrown at
+half size asks for the same radius in millimetres. The renderer draws the
+same rounding ("Rounded edges", under Rendering).
+
+== Timestep and determinism
+
+* Fixed timestep of *1/120 s*, up to 4 sub-steps per rendered frame. Every
+threshold below is counted in _steps_ rather than seconds — 30 steps to rest,
+1,440 to the cap — because a count of fixed steps is exact where a running
+total of doubles is not, and two devices that disagreed by one step about
+when a die stopped would disagree about the roll.
+* The simulation is seeded per roll. The seed and every input impulse are
+recorded in the `RollResult` so a roll can be replayed exactly.
+* *Every random number in a roll comes from `Seeds`, and the seed is stirred
+before it becomes a generator.* A seed handed straight to
+`kotlin.random.Random` becomes an xorwow state by way of sixty-four warm-up
+steps, and sixty-four is not enough to separate two seeds that differ only in
+their low bits: 200,000 d18 throws seeded `0, 1, 2, …` start in orientations
+spread _more_ evenly than chance allows, χ² of 0.73 against 17 degrees of
+freedom. Too even is a correlation like any other, and a die is only fair
+because its starting turn is drawn evenly and independently of everything
+else about the throw. Rolls the app starts are seeded from `SecureRandom` and
+were never affected; an *exploding die was* — its extra throws used to be
+seeded one, two, three more than the throw that set them off. SplitMix64's
+finaliser fixes it in three lines: a bijection, so two seeds are still two
+streams, and pure arithmetic, so a roll still replays to itself on every
+device.
+* The engine is configured in deterministic mode — Jolt built with
+`CROSS_PLATFORM_DETERMINISTIC=ON` (`docs/build-setup.adoc`) — stepped by a
+single-threaded job system, and no `System.nanoTime()` takes part in any
+simulation decision. Single-threaded because a roll is at most a hundred
+small convex bodies (`TableCapacity.MAX_DICE`), where the threads would cost
+more than they save, and because it removes a whole class of question about
+what "deterministic" depends on.
+* The simulation runs in *centimetres and grams*, converted from the app's
+millimetres at the bridge and nowhere else. That is not cosmetic: at metre
+scale a die's inertia tensor falls under a hard-coded "near zero" test inside
+Jolt and is replaced by that of a sphere a metre across, which friction cannot
+slow (`docs/architecture.adoc`, decision 41).
+* Everything that decides a throw _before_ the engine sees it — the spawn
+layout's orientations and spins, the catalogue's hull vertices, the threshold
+a face is read against — is computed with `StrictMath` through
+``simulation/api``'s `Exact`. `Math.sin` may be an intrinsic and is allowed to
+be an ulp out; one ulp in a starting quaternion is a different face a hundred
+steps later (`docs/architecture.adoc`, decision 43).
+* Golden tests: a fixed list of (seed, formula, input) triples with their
+recorded outcomes, in
+`test-fixtures/src/main/resources/fixtures/golden/cases.tsv`. They are
+asserted in two halves, split where the engine begins. The JVM half runs on
+every CI build and checks everything the engine is _handed_ — which dice the
+formula resolved to, how far the capacity rule shrank them, every die's
+starting placement and hull, and the gravity of every step of the shake, as
+one digest. The device half runs on the emulator and the phone and checks
+what the engine _did_ with it: the faces, the steps to rest, the corrections
+and the re-throws, exactly. Both halves assert the digest, which is what
+makes the CI half worth running: it is only evidence about a real roll while
+the device still agrees with it about what the roll was. Any diff is a bug —
+re-recording is deliberate and reviewed (`docs/build-setup.adoc`).
+
+=== The simulation clock
+
+A roll is a loop over fixed steps, and the only questions are who turns it and
+how fast. That is the whole difference between a roll on screen and a roll in
+power-saving mode; there is no other one.
+
+* *A watched roll does not run at real time.* `RollPace` scales the time a
+frame is worth before `FrameClock` sees it, so the same roll is shown over
+more wall clock than the physics took: `RollPace.WATCHED` of a second of real
+time per second of simulated time, which at the current *0.4* means a roll
+takes two and a half times as long to watch as it takes to happen. It was
+0.5 until the owner judged the livelier tumble on the Pixel 10a: the spin
+read right, the dice still crossed the tray a little too fast. At 0.4 the
+median 20d20 (0.96 s) takes 2.4 s to watch and the ninety-ninth (1.76 s)
+4.4 s; a single die stops well inside the median, so `1d20` still answers
+in about two seconds. Impacts are played on the frame whose steps produced
+them and the result is read when the simulated roll settles, so sound,
+haptics and the result sheet follow the pace without a number of their
+own.
++
+It is a presentation change and nothing else. The seed, the steps, their
+order, the corrections, the re-throws and the faces are all exactly what they
+were; what changes is when the steps are asked for. Nothing here reaches the
+solver.
++
+It exists because the physics has nothing left to give. Measured on the
+Pixel 10a over 200 rolls of 20d20, the die/table friction pair moves the
+median settle from 0.73 s (0.34/0.42) through 0.81 s (0.5/0.6, what is
+shipped) to 0.85 s (0.7/0.85), and the turns a die makes after landing from
+1.45 to 1.59 — and the high end also pushes the dice into one another, from
+5.04 mm of overlap to 5.59 mm. Restitution was the one physical number with
+room in it ("Dice bodies"): at 0.55 the median 20d20 settles in 0.96 s
+rather than 0.83 s, and spends it tumbling rather than sliding. Twenty d20 in
+a tray the size of a phone genuinely stop in about a second. Two or three
+seconds of tumbling would mean energy a hand does not put into dice, and
+would push `100d4` further into the twelve-second cap.
++
+*A roll stops being paced once it stops landing.* The pace holds for
+`RollPace.WATCHED_SECONDS` of simulated time and then gives the frame back
+whole. The reason is `100d4`: the twelve-second cap counts _simulated_ time,
+so pacing cannot change when a roll gives up, only how long somebody waits
+to be told — and a flat 0.4 would turn that into thirty seconds of
+watching dice that were never going to stop. Three seconds is chosen against
+the measurements: the median 20d20 settles in 0.96 s and the ninety-ninth in
+1.76 s, so a roll that is behaving is paced from first step to last and
+never meets the bound at all. What meets it is a roll that is not landing,
+and a roll that is not landing is being _waited for_ rather than watched.
++
+*A big roll's tail is quickened* (decision 88). A hundred d4 settle in a
+median 1.29 s of simulated time, but their slowest one in a hundred takes
+3.09 s (Pixel 10a, 200 throws) — 7.7 s on the screen at 0.4, nearly all of
+it a few dice rocking while ninety-odd lie still. So for a roll of at least
+`RollPace.TAIL_FROM_DICE` (10) dice the pace follows the share still unread:
+`WATCHED` while a quarter or more is moving, real speed once a tenth or less
+is, and a straight line between (`RollPace.paceFor`). It is a gradual climb
+rather than a jump, so it does not read as a dropped frame; it never passes
+real speed, so the last dice still move the way dice move; and it decides
+only when steps are taken, so the faces are the same at any pace. A smaller
+roll is watched at `WATCHED` to its last die, because there the last die
+tumbling _is_ the roll.
++
+Otherwise *`RollPace.WATCHED` is one constant.* The other place the speed
+changes is the moment the hand lets go, which is a moment the player caused
+and at which the dice's motion changes character anyway — the tray stops
+hauling them about and there is nothing but gravity left. A slower roll is
+also a slower _answer_, so the number is meant to be judged on a phone and
+changed.
+
+* *A roll a hand has just let go of eases into the pace* (`RollPace.eased`):
+from real speed down to the pace over `RollPace.EASE_STEPS` (36 steps, 0.3 s
+of the roll, about half a second on the screen), along a smoothstep, so there
+is no corner at either end. Switched in one frame, the dice lurched from fast
+to slow motion as the hand let go. `TrayLoop` remembers the last step a hand
+drove the roll and hands the pace how long ago that was; like everything
+else here it decides when steps are taken, never what they are.
+* *A roll being driven is never paced.* While a hand is throwing the dice the
+player is not watching the roll, they are steering it, and dice that answer a
+hand a beat late are the only way this could make the app worse. The question
+asked is `WatchedRoll.driven`, which is `ShakeDriver.stillShaking` — the same
+question the roll asks before it is allowed to end. So the part of a roll
+that may not be declared over because the hand is on it is exactly the part
+that is not slowed down for somebody to look at, and the two can never
+disagree. Every throw now starts with a hand on it, because a shake is the
+only way to start one ("Starting a roll").
+* *The pace is applied where real time becomes simulated time*, which is
+`TrayLoop.frame` and nowhere else. Power-saving mode asks for a fixed helping
+of simulated time and has no frame clock at all, so it never passes through
+that line and cannot be paced by accident — a stronger promise than a flag
+somebody has to remember to clear ("Power-saving mode").
+* *A frame time never reaches the solver.* `FrameClock` accumulates the time
+a frame actually took, cuts it into whole 1/120 s steps and carries the
+remainder to the next frame, where it becomes the interpolation a renderer
+blends the last two states with. The world is advanced by a fixed step or it
+is not advanced.
+* *A frame that ran long is not paid in full.* At most four steps are taken
+for one frame and the time behind the rest is dropped with them. Carrying it
+would mean the next frame owed more than this one did and the one after that
+more again — the spiral where a phone that fell behind once never catches up.
+Dropping it costs nothing but wall-clock time: the roll takes the same steps
+in the same order and comes to the same faces, it simply arrives there later.
+A number here is a smoothness problem, and Step 5.7 is where it stops being
+acceptable (`docs/TODO.adoc`). `LiveRoll.droppedSteps` counts them, but
+nothing in the app shows the count yet — putting it on the debug overlay is
+an open item in `docs/TODO.adoc`.
+* *A die thrown again is a throw of its own.* A die that could not be read
+is not picked up between one step and the next: the throw ends with it lying
+where it fell, and the shake that throws it again opens a new world and a
+new picture. Nothing moves between the two, so there is nothing to
+interpolate across — and an invisible hand with an animation on it has no
+frame left to appear in ("Avoiding stacked and cocked dice").
+* *Watching is passive, and the type says so.* A roll in progress hands the
+renderer a frame and takes nothing back. It cannot be stepped, reached into
+or asked for another go from the far side of `Renderer`, so turning the
+renderer off cannot change what a roll comes to — which is what makes
+power-saving mode the same roll rather than a second implementation
+(`docs/architecture.adoc`, decision 48).
+
+== Settling and reading the result
+
+A die is *at rest* when both its linear speed is below 1 cm/s and angular
+speed below 0.05 rad/s for 250 ms of simulated time.
+
+The roll is *finished* when every die is at rest. A die is never
+force-settled: if the 12-second backstop is reached first, the roll gives up
+without an outcome for the dice still moving, and the screen offers those dice
+back ("A roll that cannot finish says so", below).
+
+Reading a face: for each face of the die, take the dot product of its outward
+normal (in world space) with the up vector. The face with the largest dot
+product is the result *if* that dot product is at least `cos(15°)`.
+Otherwise the die is _cocked_ — see below.
+
+The face normals come from ``simulation/api``'s shape geometry, which computes
+every catalogue solid from its closed form. The renderer's mesh and the
+solver's hull are built from the same arithmetic, so all three agree about
+which way a face points by construction rather than by inspection. The face
+order — from the top of the reference orientation down, anticlockwise around
+each ring — is the same order a set file's `faces` list and its texture atlas
+use (`openspec/specs/dice-set-format/design.adoc`).
+
+Special cases:
+
+* *d4:* a long die, read from the long face on top like any other die. It
+cannot rest on one of its pointed ends (`openspec/specs/dice-set-format/design.adoc`, "The d4"); one
+found on an end has no face within fifteen degrees of up and is cocked. It
+replaced the tetrahedron, which had no face on top and was read from the
+corner pointing up (decision 109).
+* *d2 (coin):* two faces; landing on the edge counts as cocked.
+* *d100:* two d10s rolled together; one is flagged as the tens die in the
+`RollPlan`. 0 + 0 reads as 100.
+
+=== Why a die could rock for ever
+
+Two `60d20` rolls in 10,000 (`tools/harness.sh -n 10000 -c 60`, seed 1:
+rolls 7196 and 8091) ran the whole twelve seconds without a re-throw — the
+dice never came to rest, so nothing was ever counted. Replayed on the Pixel
+10a with every die's motion logged over the last second, each had *one die
+moving and fifty-nine stopped dead* (0.000 rad/s):
+
+|===
+| roll | the die | what it was doing
+
+| 7196
+| 8.8 mm up, touching the tray but not the floor, on no die
+| rocking with a fixed beat of about 0.2 s: up to 7.4 mm/s and 5.9 rad/s, ±3°, between a readable face and 15–21° cocked
+
+| 8091
+| 10.9 mm up, against the tray and on another die
+| trembling in place: under 1.4 mm/s, 0.1–0.8 rad/s, ±0.5°, cocked 18–19°
+|===
+
+Both were *5 mm from the surface of the post that stood in each corner*. The
+rounded corner was built as a whole cylinder tangent to both walls, which is
+not a fillet but a post 24 mm across, standing on floor the tray mesh draws as
+open. A die leaning on it and on a neighbour has one contact on a curve and
+nothing flat to settle into. The third-slowest roll of that run, 8926 at 1,153
+steps against a median of 106, was the same picture.
+
+The evidence that it was the post and not the throw: those dice's positions,
+rebuilt at rest in a fresh world, did it again — roll 8091's die trembled to
+the cap. On that frozen scene, applying restitution only above 50 mm/s instead
+of 10 and doubling the solver's iterations did *not* stop it; a flat-faced
+post stopped it in eight steps. So the corners are now what `openspec/specs/tables/design.adoc`
+says they are — six flat wedges to the quarter, the outline the mesh draws —
+and the three rolls are kept in `StuckRollTest`, which throws them as the
+harness does and wants them settled. All three now are.
+
+Measured on the Pixel 10a, 10,000 rolls of each at seeds 1–5 (50,000 a
+count), before and after (decision 81):
+
+|===
+|  | 20d20 before | 20d20 after | 60d20 before | 60d20 after
+
+| rolls that gave up
+| 1
+| 2
+| *9*
+| *2*
+
+| rolls of 600 steps or more
+| 1
+| 2
+| 13
+| 7
+
+| dice re-thrown
+| 1.19–1.23 %
+| 1.03–1.06 %
+| 2.62–2.67 %
+| 2.20–2.22 %
+
+| settle, median / p99
+| 0.95 / 1.95 s
+| 0.96 / 1.95 s
+| 1.67 / 2.01 s
+| 1.65 / 2.00 s
+
+| turns after landing
+| 2.70
+| 2.66
+| 2.09
+| 2.10
+
+| deepest overlap, by seed
+| 6.9–7.9 mm
+| 7.2–7.9 mm
+| 6.4–7.4 mm
+| 6.1–8.3 mm
+|===
+
+The re-throw share falls with the post because a die propped on it was
+cocked. Every golden case moved and was re-recorded, and `FairnessTest` at
+20,000 a shape passes on the new tray with no throw given up (χ² 4.73 for the
+d6, 20.36 for the d20, 0.03 for the coin; the d18 0.91 % off at its worst
+face, inside its 1 % bound).
+
+*The coin `FairnessTest` lost was the same post.* One coin throw ran out the
+cap before the fillets (seed 5897839758308530927, throw 14,476 of the run). It
+was replayed on the JVM against a linux-x86_64 build of the bridge, made from
+the same sources with Jolt's deterministic flags. That build reproduces all ten
+golden cases exactly, and the first coin it gives up in ``FairnessTest``'s seed
+sequence is this one, the seed the phone printed. The trace:
+
+* The coin hits the far short wall, drops, and by 0.75 s is leaning 43° from
+flat, centre 6.7 mm up at (111, 24) mm. Its rim is on the floor, and its upper
+rim rests on the side of the +x, +y corner post that faced into the tray. The
+fillet does not reach that spot.
+* From there to the cap it swings like a door on a hinge. Its angular velocity
+lies in the coin's own plane: under 0.03 rad/s about the coin's axis, against
+up to 1.7 rad/s about a line in the face. That line is the hinge through its
+two contacts, and the sign flips about every 0.14 s. The centre moves
+±0.15 mm and the speed peaks at 3 mm/s, so it was under the 10 mm/s linear
+bar the whole time and never under 0.05 rad/s for long.
+* The swing does not shrink, because both contacts sit on the hinge. Nothing
+slips, so friction has no work to do, and the 0.02 damping is all that is
+left. It is the "spins on an axle" picture below in a pendulum's form: the
+coin's weight hangs off the hinge and keeps bringing it back.
+
+The other coin give-up in that 100,000, `-5535098112695128242`, is the same
+lean on the -x side of the same post, centre at (90, 46) mm. On the tray as it is now,
+both coins land and are read: the first in 89 steps, face 1. Over the same
+100,000 throws (``FairnessTest``'s SplitMix64 seeds 0–99,999) *none gives up*
+(faces 50,145 / 49,855); the slowest throw takes 1,014 steps over three passes.
+`StuckRollTest` keeps the seed and wants it settled within three seconds. So the
+coin needs no physics of its own: what held it up was a surface the tray no
+longer has.
+
+*What still never settles is a die that spins on an axle.* Every one of the
+four rolls that gave up after the change, and the four others traced from
+before it, is the same picture: one die with its centre still to a hundredth
+of a millimetre, turning at 1–31 rad/s while the rest have stopped — mostly
+against a wall or up on other dice. Where its contacts were logged (roll 4518
+of seed 2's `60d20`), it was held at two single points by two neighbours and
+spinning about the line through them, and its spin was falling at exactly the
+bodies' angular damping and nothing more. Contact points on the axis do not
+slip, so friction has nothing to work on; Jolt models no rolling or drilling
+friction, and a damping of 0.02 a second would take minutes to stop it.
+A real die cannot do this — its contacts are patches, not points, and its
+corners knock — so the missing physics is drilling friction, and the open
+question is how to give a die some without slowing the tumble it is thrown
+with (`docs/TODO.adoc`, Step 5.5). Calling it at rest is not an answer: it is
+visibly turning.
+
+== Avoiding stacked and cocked dice
+
+On a real table dice practically never stay stacked on top of each other or
+balanced on an edge. In a small simulated tray with many dice this _can_
+happen, it looks wrong, and it makes the result unreadable.
+
+There are two ways to get this wrong, and the second is worse than the first:
+
+* A die left resting on top of another, or balanced on an edge. Nobody
+believes it, and there is no face to read.
+* *A die shoved by an invisible hand after everything has stopped.* That
+destroys the whole point of the app: if the player can see the app move a
+die, the result was not rolled, it was arranged. A visible twitch on a
+settled die is a bug, not a fix.
+
+So the rule is: *nothing touches a die that has come to rest.* Everything
+below happens either before the dice are thrown or while they are still
+moving, except the last resort, which is a re-throw the player makes, by
+shaking, and can watch.
+
+All of this is about the dice of a roll. *The dice waiting on the board before
+a throw are not dice of a roll*: no face of theirs is read, so nothing here is
+applied to them, and a board die that lands cocked or on another stays that way
+until the shake throws everything ("The dice waiting to be thrown").
+
+It is a rule about the *app*, and a player's own hand is not an exception to
+it but the other side of it: a die a player throws again is chosen, watched and
+recorded, and it is still thrown rather than moved (see "Picking a die up and
+throwing it again").
+
+. *Prevention — where the work goes.* Dice-on-dice friction is lower than
+dice-on-floor friction. Dice are scaled down so the table always keeps
+free floor area (capacity rule in `openspec/specs/tables/design.adoc`). Spawn positions are
+spread and staggered in height so dice do not fall onto each other. The
+throw carries enough energy that a die landing on another slides off it
+while it still has speed.
+. *Counting.* When the dice have stopped, every die that came to rest
+showing a face is *read* — and that reading is its answer for the rest of
+the roll. Nothing leaves the table.
++
+A die standing on another one is not counted even when its own face is
+perfectly readable: it is resting on something that is about to be taken
+away, and a reading taken from a die that is about to fall is not a reading
+of anything.
+
+. *Stopping, and saying so.* If every die was read, the throw is over.
+If some could not be — cocked against a wall, on an edge, standing on
+another die — *the throw stops there too*. Nothing is thrown again by
+the app: the dice that were read stay read, the ones that could not be
+lie exactly where they fell, and the screen says how many need another
+throw and that a shake throws them — on a plate over the tray, in an
+accent prompt over the felt ("Shake to re-throw 2 dice") a screen reader
+announces and that stays until the shake, and in the tray's own spoken
+description
+(`SimulationOutcome.unread`, `RollState.ThrowAgain`; `docs/architecture.adoc`,
+decision 70). The player looks at the heap as it lies until they shake.
++
+This used to throw them again by itself, as often as it took, and the
+player on the Pixel 10a saw dice go back up into the air with nobody's hand
+on them. It was an honest re-throw — visible, physical, never a nudge — but
+it was the app's, and a throw is the player's to make
+(`docs/architecture.adoc`, decision 66).
+
+. *The shake throws those, and only those.* The next shake is a throw of
+the unread dice in a world of their own — the same path a die an explosion
+adds takes (`ThrowSpec.among`, `Passes.next`). The dice the last pass read
+are lifted off the table by that throw, which is the moment they leave the
+picture: their faces stay in the result, and their floor is the room the
+throw needs. Dice that were already down before the throw began — a chain's
+earlier rounds — stay where they are and are carried as `among`, drawn and
+avoided, with no body in the new world. The shake drives the new dice like
+any throw, and they are counted again; whatever still cannot be read waits
+for the shake after that. Each pass reads most of what is on the table, so
+what remains shrinks fast — at the share measured on the Pixel 10a, a pass
+leaves under 3 % of its dice.
++
+*Where they are thrown from depends on what is on the table.* With
+nothing else down, the unread dice are thrown from the spawn grid like any
+first throw — it _is_ a first throw of those dice, and the shake is what
+throws them. Into a tray that already holds a chain's earlier dice they are
+dropped into the clearest floor, as an explosion's die is. Either way the
+placement is drawn from the pass's own seed (`Seeds.again`, the throw's seed
+and the pass number), so a roll still replays to itself, re-throws and all.
++
+*And the lift outlives the throw.* A die lifted in step 4 has left the
+table for good, and the floor it stood on may be under the die that was
+thrown again onto it. So what a roll reports is where the dice _still on
+the table_ stopped and not where the lifted ones did
+(`SimulationOutcome.restingAt`, which is empty for a pass that left dice
+unread and therefore shorter than `faces` for a roll of several passes). A
+lifted die keeps its face — it is part of the result — but the next throw
+of a chain is neither drawn over it nor aimed around it.
+
+[source,mermaid]
+----
+flowchart TD
+  throw["A throw<br/>(the first, a chain's round, or a re-throw)"] --> rest["Every die at rest"]
+  rest --> count["Count: each die showing a face is read"]
+  count --> all{"Every die read?"}
+  all -->|yes| done["The throw is over<br/>scored, or a chain earns its next die"]
+  all -->|no| wait["ThrowAgain: the unread dice lie where they fell<br/>plate + shake prompt + spoken tray say how many"]
+  wait -->|"the player shakes"| lift["Lift the dice that were read"]
+  lift --> again["Throw only the unread dice<br/>a world of their own, among the dice still down"]
+  again --> rest
+  wait -->|"type a new formula, or leave the screen"| gone["The roll is abandoned, nothing is recorded"]
+----
+
+*There is no other rung, and that is the point.* Nothing biases a die, nudges
+one, pops a pair apart or places one anywhere. The share of dice needing a
+correction is not a number to tune any more: there is no code in the loop that
+could correct one, so it is zero by construction, and "it does not look like it
+cheats" stops being a separate claim from "it does not cheat".
+
+*The order is fixed: unread dice before a chain.* A throw is scored — and an
+explosion or a reroll earns its next die — only once every die of it has a
+face, so a throw that leaves dice unread asks for them first and the chain
+waits for the shake after. Both cannot be owed at once. A die a chain added
+that lands cocked waits the same way, and comes back as the chain's die rather
+than the plan's.
+
+*The roll is written down once*, when the last die is read: one total, one
+history entry, its re-thrown dice counted in `rethrows`. A die's statistics
+count the face it was read on and nothing else, because a die that landed
+cocked was not read on anything (`openspec/specs/statistics/design.adoc`).
+
+*Taking a counted die off the table is not moving it.* Its face has been read
+and nothing about it can change again; it is out of play, which is the one
+thing the rule above allows.
+
+*But being counted is not what takes it off.* A re-throw is. The two used to
+be one act, and the cost of that was a roll which went perfectly clearing
+itself off the felt: the dice were read, lifted, and the player was left
+looking at an empty tray with a total floating over it. Most rolls are one or
+two dice that settle on the first pass, so most rolls looked like that, and
+what the app is _for_ is watching dice land.
+
+They are two acts now, and the second waits for the player: every die that can
+be read is read, and nothing comes off until a shake throws the dice that
+could not be — and then everything read so far comes off at once, before any
+placement is aimed at the floor it freed.
+
+Leaving them is safe precisely because of when counting happens. A die is only
+read once the whole table has settled, so no reading can be knocked out of date
+by a die still in flight. The one thing that could put a second die where a
+counted one stands is a die thrown again — and a die thrown again is exactly
+what lifts them. Measured on the Pixel 10a before the renderer took counted
+dice out at all: 33 pairs of dice sharing a spot across 8 seeds of 20, the
+worst overlapping by 10.9 mm of a 16 mm die. Every one of those rolls had
+re-throws in it, and every one of them still lifts.
+
+So a roll that settles first time leaves every die where it landed, a throw
+that left dice unread leaves every die where it landed until the shake, and a
+roll that needed another shake shows the dice of its last pass with the
+total (`docs/TODO.adoc`, Step 5.5).
+
+*A roll that cannot finish says so, and offers its dice back.* There used to
+be a twelve-second cap that ended a roll by force-settling every die still
+moving and reading it off whatever face it was nearest — a number nobody
+rolled, which is the one thing this app may not produce. A pass now runs until
+its dice have stopped, and a die the player throws again is thrown as often as
+they shake.
+
+What is left of the twelve seconds is a *backstop, and it is a pass's*: each
+throw of a roll — the first, every re-throw, every die a chain adds — has its
+own twelve seconds, and the time the roll spends waiting for a shake is no time
+at all to the simulation. When a pass reaches it, the backstop is visible
+rather than silent. The dice that could be read are read; the screen says how
+many never settled and offers to throw *those and only those* again, with the
+same shake that throws a cocked die (the two waits differ only in their words).
+A headless run — the harness, where there is no screen to walk away from —
+fails instead of answering, because a roll whose dice never stopped has no
+faces to report.
+
+It costs nothing at ordinary loads: *2,000 rolls of 20d20 on the Pixel 10a,
+and not one of them gave up.* Where it bites is where the throw was never
+settling in the first place — `100d4`, the flattest shape at the capacity
+limit, a sustained sideways shake — and there it replaces a fabricated answer
+with an honest refusal.
+
+*What it costs is time, and once in a while all of it.* Measured on the
+Pixel 10a over sixteen seeds of twenty dice under a hard sideways shake, while
+the roll still threw unread dice again by itself: fifteen resolve in 243 to
+709 steps — two to six seconds — with nought to five re-throws between twenty
+dice, none left standing on another, and none read off a face it had not
+landed on. The sixteenth runs the twelve-second cap out with *no re-throws at
+all*, which says where it goes wrong: the dice never came to rest, so the roll
+never reached the point where anything is counted. That is a settling problem
+rather than a counting one, the same family as `100d4`, and it is bounded in
+the device suite at today's worst case so that the next change to the shake or
+the settle rule improves it or is noticed.
+
+*Headless, a scripted hand shakes.* The harness, the golden suite and every
+device test that wants a whole roll go through `JoltDiceSimulator.run`, which
+follows each pass that leaves dice unread with the throw of those dice at once,
+with no shake in it — exactly the passes and seeds the screen would make, minus
+the wait (`Passes.scripted`). So the harness still measures the share of dice
+that needed another throw, and a die that never comes good gives a headless run
+up after sixteen passes rather than holding it for ever.
+
+=== Why a die was thrown again
+
+One share of dice re-thrown says how often and not why, and the cures differ:
+a long d4 leaning on its neighbour wants a throw that spreads the dice, a coin
+on its rim wants a rim that does not roll. So every die a pass leaves unread
+carries its reason (`UnreadReason`), decided once, when the pass is counted,
+from what the die was touching:
+
+[source,mermaid]
+----
+flowchart TD
+  unread["a die left unread"] --> onDie{"standing on<br/>another die?"}
+  onDie -- yes --> a["on another die"]
+  onDie -- no --> rest{"at rest?"}
+  rest -- no --> b["still moving"]
+  rest -- yes --> die{"touching<br/>another die?"}
+  die -- yes --> c["cocked against a die"]
+  die -- no --> wall{"touching<br/>a wall?"}
+  wall -- yes --> d["cocked against a wall"]
+  wall -- no --> e["cocked on the floor"]
+----
+
+The first that applies is the one a cure would have to address, so a die
+wedged between a die and a wall is the pile-up's. "Touching another die" is a
+contact flag of its own (`kTouchingDie`), raised for both dice of any
+die-to-die contact whichever way it points; the solver never sees it, so the
+physics is the same with it as without. `Passes` counts a reason when the die
+is actually thrown again, so the reasons add up to the re-throws; a pass that
+gave up throws its dice again as still moving. The harness prints the
+breakdown above its scorecard (`docs/build-setup.adoc`, "The physics harness").
+
+== Which Jolt, and when to look again
+
+*Jolt 5.6.0 was tried on 2026-10-31 and offered dice no advantage, so 5.3.0
+stays* (`docs/architecture.adoc`, decision 112). It was not faster, it re-threw
+more dice, and those dice tumbled less after landing. All of it was measured on
+the Pixel 10a, with Jolt's new GPU compute switched off, because a roll has to be
+decided the same way on every device.
+
+*The issue is more dice left cocked.* Nearly all of the extra re-throws were
+dice that came to rest cocked, and re-tuning the dice did not close the gap. Each
+setting below is 2,000 × `20d20`, or 40,000 dice:
+
+|===
+| friction / restitution | dice re-thrown, 5.3 | dice re-thrown, 5.6
+
+| 0.4 / 0.55
+| 0.96 %
+| 1.14 %
+
+| *0.4 / 0.6 (the best on both)*
+| *0.76 %*
+| *0.99 %*
+
+| 0.5 / 0.55 (what ships)
+| 1.02 %
+| 1.35 %
+
+| 0.5 / 0.6
+| 0.82 %
+| 1.11 %
+
+| 0.6 / 0.55
+| 1.10 %
+| 1.35 %
+
+| 0.6 / 0.6
+| 0.90 %
+| 1.12 %, and one roll gave up
+
+| 0.7 / 0.55
+| 1.18 %
+| 1.46 %
+
+| 0.7 / 0.6
+| 0.92 %
+| 1.26 %
+|===
+
+Best against best, 5.3 re-throws about a quarter fewer dice, and the gap is about
+four times its standard error. Both are at their best on the lowest friction
+tried, so neither was followed below 0.4.
+
+The likely cause, *which was not proved*, is that 5.6 applies friction at the
+average contact point, so a coefficient does not grip a die on its edge as it did
+on 5.3. Weaker grip on an edge would leave dice cocked, which is what was
+measured. It also moves every roll, so a move means new golden cases.
+
+The rest of the comparison, 5.6 against 5.3:
+
+|===
+| measure | 5.6 | 5.3
+
+| step p99, `20d20`
+| 0.19 ms
+| 0.20 ms
+
+| step p99, `100d6`
+| 1.11 ms
+| 1.02 ms
+
+| dice re-thrown, `20d4`, at the shipped settings
+| 4.34 %
+| 3.96 %
+
+| dice re-thrown, `100d6`, at the shipped settings
+| 1.67 %
+| 1.35 %
+
+| turns after landing, `20d20`, at friction 0.4 and restitution 0.6
+| 2.73
+| 2.97
+|===
+
+Median settle time was the same on both. Both passed `FairnessTest` at 100,000
+throws a shape, and the differences between their figures look like the spread
+between any two runs. The d18 stays outside chi-squared on either: 330 on 5.6
+against 267 on 5.3, with its worst face 0.574 % off against 0.609 %.
+
+*Look again when a release says it changes friction or how contacts are
+resolved, or when one makes convex-hull stepping faster on the CPU.* A release
+that only adds GPU compute changes nothing for dice. Compare best against best,
+because settings tuned on one engine flatter that engine: run the grid above on
+both with `tools/harness.sh -n 2000 --friction <n> --restitution <n>`, on `20d20`
+with `20d4` and `100d6` beside it, and include friction below 0.4. Move only if
+the new release re-throws fewer dice at its best setting, without giving up the
+turns after landing or the step time, and with `FairnessTest` passing.
+`docs/build-setup.adoc`, "Moving to a new Jolt", has what the move itself takes.
+
+== The dice an explosion or a reroll adds
+
+`8d6!` does not know how many dice it is until the first eight have landed, and
+`4d6r1` does not know whether it is four dice or five. So a roll is not always
+one throw: every die an explosion or a reroll adds is a throw of its own, made
+once the last one has come to rest, into the same tray and in front of the
+player.
+
+It is a real simulation of one die. There is no branch anywhere that picks a
+number for the second die of an exploding six (`docs/architecture.adoc`, goal 1),
+and the throw is seeded from the roll's own seed through `Seeds.derived`, so a
+formula with explosions in it replays like any other.
+
+* *The dice already down are not in the added die's world.* Their faces are
+read and they are finished; the world the added die is thrown in holds exactly
+one body. That is how the rule above is kept here — not by tuning a spawn
+until it usually misses the pile, but because there is nothing in that world
+for a die to hit. A settled die cannot be shoved by an explosion for the same
+reason it cannot be shoved by a nudge.
+* *It is dropped into the floor they leave clear.* The physics cannot put the
+new die through a settled one, but the _picture_ can, and a die drawn sliding
+through a die that is lying there is a picture claiming the physics did
+something it did not. `ClearSpace` picks the point of the tray furthest from
+every die already down, and among the points that are as clear as each other,
+the one nearest the middle — the clearest spot in a tray with one die in it is
+a corner, and a corner is the worst place to tumble. It is a fixed grid of
+points rather than a search, so the same tray always gives the same answer and
+a roll replays to itself.
+* *And it is dropped, not thrown.* The same low, gentle, spinning drop a
+die thrown again among dice already down is given, for the same reason: a die
+hurled across the tray is a die that arrives somewhere nobody made room for.
+It is the same throw — an unread die of a chain's round is thrown by the next
+shake through exactly this path, into the clearest floor — and it used to be
+dropped at a point drawn at random from the whole tray, which is how a
+re-throw inside an added throw came down through a die that was lying there.
+* *The tray is drawn with them still in it.* The added throw carries the
+settled dice as `ThrowSpec.among`; the renderer puts one renderable per die
+back exactly where the simulation left it and never moves it again. What the
+player sees is the six they rolled, and then a die landing beside it.
+* *And only the ones that are still in it.* A throw whose unread dice the
+player threw again lifted the dice it had already read when that shake came,
+to free the floor for them — so those dice are off the table and their floor
+may be under the die that came
+down there. They are not in `among`: they keep their faces and they are not
+drawn back, because drawing a die where another die is standing is the very
+picture this section exists to forbid, and counting their floor as taken
+would hide the room the lift made ("Avoiding stacked and cocked dice",
+step 4).
+* *A chain stops when the tray runs out of floor.* There are two ends to a
+chain of explosions: the depth limit (`openspec/specs/dice-notation/design.adoc`), and this one —
+no clear floor left for another die, or a hundred dice in the tray, which is
+the engine's cap (`openspec/specs/tables/design.adoc`). The die that would have exploded is
+marked in the breakdown either way. A reroll with nowhere to land does not
+happen either, and the die stands as it fell.
+
+In power-saving mode the added throws happen exactly as they do here, with
+nobody watching: the same loop over the same world, the same seeds, the same
+faces. The only difference is that the dice `among` are not drawn, because
+nothing is.

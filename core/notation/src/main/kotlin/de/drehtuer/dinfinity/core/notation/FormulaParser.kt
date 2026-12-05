@@ -2,7 +2,7 @@ package de.drehtuer.dinfinity.core.notation
 
 /**
  * Turns the text a player typed into a [Formula], or into one error that
- * points at the characters to blame (`docs/dice-notation.adoc`).
+ * points at the characters to blame (`openspec/specs/dice-notation/design.adoc`).
  *
  * Parsing resolves nothing: it does not know which dice sets are installed and
  * cannot tell whether `d7` exists. That is `RollPlanner`'s job. Keeping the two
@@ -34,7 +34,7 @@ object FormulaParser {
    * Dice written with spaces in them are the one mistake worth guessing at:
    * `3 d 6` is unambiguous, and offering `3d6` is kinder than explaining that
    * whitespace is ignored between tokens but not inside one
-   * (`docs/dice-notation.adoc`, "Error messages").
+   * (`openspec/specs/dice-notation/design.adoc`, "Error messages").
    */
   private fun despaced(
     text: String,

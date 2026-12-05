@@ -15,7 +15,7 @@ import org.junit.Test
 
 /**
  * What the roll screen reads while a throw is in the air, and what it offers
- * when one gives up (`docs/TODO.adoc`, Steps 4.1 and 5.5).
+ * when one gives up (`openspec/changes/`, Steps 4.1 and 5.5).
  *
  * Split from `RollMachineTest` because it is a different question: that one is
  * about what a formula comes to, this one about what a player is shown and
@@ -90,7 +90,7 @@ class RollProgressTest {
   @Test
   fun `the readout narrows as the dice are counted off`() {
     // The dice leave the table as they are read, so the range is what a player
-    // follows instead of them (`docs/TODO.adoc`, Step 5.5).
+    // follows instead of them (`openspec/changes/`, Step 5.5).
     val machine = machine()
     machine.type("4d6")
     machine.throwDice()

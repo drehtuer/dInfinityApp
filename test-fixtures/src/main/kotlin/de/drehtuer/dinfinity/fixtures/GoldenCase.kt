@@ -5,7 +5,7 @@ package de.drehtuer.dinfinity.fixtures
  *
  * The suite is what makes "the same seed gives the same roll on every device
  * and every ABI" a check rather than a hope
- * (`docs/physics-and-rendering.adoc`, "Timestep and determinism"). The inputs
+ * (`openspec/specs/roll-physics/design.adoc`, "Timestep and determinism"). The inputs
  * are chosen by hand to cover the notation and the table capacity rule; the
  * [expected] half is recorded from a device run and is never edited by hand.
  *
@@ -24,7 +24,7 @@ data class GoldenCase(
   val expected: GoldenOutcome? = null,
 )
 
-/** How a golden throw is started (`docs/physics-and-rendering.adoc`). */
+/** How a golden throw is started (`openspec/specs/roll-physics/design.adoc`). */
 enum class GoldenInput(
   val id: String,
 ) {
@@ -36,7 +36,7 @@ enum class GoldenInput(
    * reaches — which is why none of the golden cases uses it any more. It stays
    * because the headless harness throws thousands of rolls with no hand in
    * them, and the simulation has to keep accepting a throw with an empty shake
-   * (`docs/TODO.adoc`, Step 5.5).
+   * (`openspec/changes/`, Step 5.5).
    */
   Tap("tap"),
 
@@ -54,7 +54,7 @@ enum class GoldenInput(
 /**
  * What one golden case produced.
  *
- * @param scale what the capacity rule shrank the dice to (`docs/tables.adoc`).
+ * @param scale what the capacity rule shrank the dice to (`openspec/specs/tables/design.adoc`).
  * @param spawn digest of everything handed to the engine before it stepped:
  *   the dice, their hulls, their placements and the gravity of every step.
  *   It is the part of the chain a JVM test can reach, which is why it is a

@@ -1,7 +1,7 @@
 package de.drehtuer.dinfinity.simulation.api
 
 /**
- * The tray the dice land in (`docs/tables.adoc`, "Geometry").
+ * The tray the dice land in (`openspec/specs/tables/design.adoc`, "Geometry").
  *
  * Two things about it are fixed and one is exchangeable. The mesh is fixed —
  * a rectangular box with rounded inner corners, so nobody can ship a table
@@ -61,7 +61,7 @@ data class TableGeometry(
      * The table for a screen whose short side is [aspect] of its long one.
      *
      * A Pixel 10a is 20:9, so `aspect` is 0.45 and the table is 240 × 108 mm —
-     * the dimensions every worked number in `docs/tables.adoc` is computed from.
+     * the dimensions every worked number in `openspec/specs/tables/design.adoc` is computed from.
      */
     fun forAspect(aspect: Double): TableGeometry {
       require(aspect.isFinite()) { "a screen cannot have an aspect ratio of $aspect" }

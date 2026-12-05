@@ -168,48 +168,124 @@ the app says no.
 
 == Documentation
 
-`docs/` is the written specification; <<the-design-is-clickable,the prototype>>
-is the visual one. Each document below links to the screens that realise it.
-The documents are AsciiDoc, and all of them, diagrams and prototype included,
-are published together at https://drehtuer.github.io/dInfinityApp/; every
-release carries the same site as it stood at its tag
+The specification is written in https://openspec.dev[OpenSpec], one folder
+a capability under `openspec/specs/`: `spec.md` holds the requirements — what
+the app SHALL do, each with scenarios — and `design.adoc` beside it the
+reasoning and detail behind them. <<the-design-is-clickable,The prototype>>
+is the visual half; each capability's design links to the screens that
+realise it. Everything not done yet is a change under `openspec/changes/`:
+`openspec list` shows them.
+
+All of it, diagrams and prototype included, is published together at
+https://drehtuer.github.io/dInfinityApp/, and every release carries the same
+site as it stood at its tag
 (xref:docs/build-setup.adoc#the-documentation-site[docs/build-setup.adoc]).
+
+=== The specification
+
+|===
+| Capability | Read | Covers
+
+| `dice-notation`
+| link:openspec/specs/dice-notation/spec.md[requirements] · xref:openspec/specs/dice-notation/design.adoc[design]
+| Roll formula grammar, a set's own dice by name, limits, evaluation order, rounding, d%, dF, error messages
+
+| `roll-screen`
+| link:openspec/specs/roll-screen/spec.md[requirements] · xref:openspec/specs/roll-screen/design.adoc[design]
+| The tray and everything drawn over it: the dice waiting to be thrown, plates, the shake prompt, pull-ups, picking dice without typing, clearing the table
+
+| `shake-input`
+| link:openspec/specs/shake-input/spec.md[requirements] · xref:openspec/specs/shake-input/design.adoc[design]
+| How a shake starts, drives and ends a throw, and the hand letting the dice go
+
+| `roll-physics`
+| link:openspec/specs/roll-physics/spec.md[requirements] · xref:openspec/specs/roll-physics/design.adoc[design]
+| The simulation: tray and dice bodies, determinism, settling, reading the faces, stacked and cocked dice, added dice
+
+| `die-rethrow`
+| link:openspec/specs/die-rethrow/spec.md[requirements] · xref:openspec/specs/die-rethrow/design.adoc[design]
+| Picking a die up and throwing it again, without it becoming the invisible hand
+
+| `dice-fairness`
+| link:openspec/specs/dice-fairness/spec.md[requirements] · xref:openspec/specs/dice-fairness/design.adoc[design]
+| Whether the dice are fair, how it is measured, and the record every release needs
+
+| `tray-rendering`
+| link:openspec/specs/tray-rendering/spec.md[requirements] · xref:openspec/specs/tray-rendering/design.adoc[design]
+| The 3D tray and dice: views, light, materials, rounded edges, numbers and artwork, performance
+
+| `impact-feedback`
+| link:openspec/specs/impact-feedback/spec.md[requirements] · xref:openspec/specs/impact-feedback/design.adoc[design]
+| Impacts, haptics and sound
+
+| `power-saving`
+| link:openspec/specs/power-saving/spec.md[requirements] · xref:openspec/specs/power-saving/design.adoc[design]
+| Same physics, no rendering
+
+| `tables`
+| link:openspec/specs/tables/spec.md[requirements] · xref:openspec/specs/tables/design.adoc[design]
+| Tray geometry, the capacity rule, table looks and textures, a table from your own photo
+
+| `outcome-graph`
+| link:openspec/specs/outcome-graph/spec.md[requirements] · xref:openspec/specs/outcome-graph/design.adoc[design]
+| The exact probability distribution, before the roll
+
+| `saved-rolls`
+| link:openspec/specs/saved-rolls/spec.md[requirements] · xref:openspec/specs/saved-rolls/design.adoc[design]
+| Saved rolls, groups, icons, export and import
+
+| `statistics`
+| link:openspec/specs/statistics/spec.md[requirements] · xref:openspec/specs/statistics/design.adoc[design]
+| What is recorded, history and sessions, storage, export, privacy
+
+| `dice-set-format`
+| link:openspec/specs/dice-set-format/spec.md[requirements] · xref:openspec/specs/dice-set-format/design.adoc[design]
+| The dice set format: `diceset.toml`, shapes, textures and labels, licences, packages the app writes
+
+| `dice-set-install`
+| link:openspec/specs/dice-set-install/spec.md[requirements] · xref:openspec/specs/dice-set-install/design.adoc[design]
+| Installing sets from a file, a link or a git forge, updates, the sets that come installed
+
+| `dice-set-validation`
+| link:openspec/specs/dice-set-validation/spec.md[requirements] · xref:openspec/specs/dice-set-validation/design.adoc[design]
+| Validation and isolation of everything downloaded — the security boundary
+
+| `face-designer`
+| link:openspec/specs/face-designer/spec.md[requirements] · xref:openspec/specs/face-designer/design.adoc[design]
+| The three-step designer: shape; material, colour and edges; finger-drawn faces; saving to a set
+
+| `app-settings`
+| link:openspec/specs/app-settings/spec.md[requirements] · xref:docs/architecture.adoc[docs/architecture.adoc]
+| Settings, the menu and navigation
+
+| `accessibility`
+| link:openspec/specs/accessibility/spec.md[requirements] · xref:docs/architecture.adoc[docs/architecture.adoc]
+| TalkBack, colour, touch targets, contrast, and text a person reads
+
+| `debug-tooling`
+| link:openspec/specs/debug-tooling/spec.md[requirements] · xref:openspec/specs/debug-tooling/design.adoc[design]
+| The overlay, replay and the anomaly log
+|===
+
+=== The project
 
 |===
 | Document | Contents
 
 | xref:docs/STATUS.adoc[docs/STATUS.adoc]
-| Where the project stands right now: phase, in progress, blocked, pending decisions
+| Where the project stands right now: phase, latest release, device runs, blocked, known risks, pending decisions
 
-| xref:docs/TODO.adoc[docs/TODO.adoc]
-| Open tasks by milestone and open questions
+| xref:docs/open-questions.adoc[docs/open-questions.adoc]
+| Every question the owner has yet to answer, one line each, linked to the change that holds its options and costs; what blocks work first
 
-| xref:docs/build-setup.adoc[docs/build-setup.adoc]
-| Devcontainer, building, signing keys, running tests, connecting a phone over WiFi
+| link:openspec/changes/[openspec/changes/]
+| The open work: one change a unit of work, each with its proposal, the requirements it adds or changes, its design and its tasks
 
 | xref:docs/architecture.adoc[docs/architecture.adoc]
-| Module layout, tech stack, data flow, key decisions
+| Module layout, tech stack, data flow, threading, and the numbered key decisions log
 
-| xref:docs/physics-and-rendering.adoc[docs/physics-and-rendering.adoc]
-| Simulation, shake input, settling and face detection, whether the dice are fair, stacking avoidance, power-saving mode
-
-| xref:docs/dice-notation.adoc[docs/dice-notation.adoc]
-| Roll formula grammar, evaluation rules, saved rolls
-
-| xref:docs/dice-sets.adoc[docs/dice-sets.adoc]
-| Dice set file format, shapes, textures, installing from git forges or archive URLs, validation and sandboxing
-
-| xref:docs/tables.adoc[docs/tables.adoc]
-| Table (tray) geometry, capacity limits, exchangeable table looks and their textures
-
-| xref:docs/probability.adoc[docs/probability.adoc]
-| How the outcome graph is computed
-
-| xref:docs/face-designer.adoc[docs/face-designer.adoc]
-| The three-step designer: shape; material, colour and edge rounding; finger-drawn faces, the Solid view and saving to a set
-
-| xref:docs/statistics.adoc[docs/statistics.adoc]
-| What is tracked, how it is stored, privacy
+| xref:docs/build-setup.adoc[docs/build-setup.adoc]
+| Devcontainer, building, signing keys, running tests, connecting a phone over WiFi, the documentation site, the specification's tooling, releasing
 
 | xref:docs/assets/README.adoc[docs/assets/README.adoc]
 | The logo files and the die font, how both are generated from Archivo, and the font licence; the photographed room the dice are lit by; the bundled felt and oak textures, their CC0 sources and how they were cut
@@ -218,7 +294,7 @@ release carries the same site as it stood at its tag
 | Where the app and the prototype still differ, and the questions each side is waiting on
 
 | xref:design/README.adoc[design/README.adoc]
-| The prototype: what each file is, how to serve it locally, how to keep it in step with `docs/`
+| The prototype: what each file is, how to serve it locally, how to keep it in step with the specification
 
 | link:examples/README.md[examples/README.md]
 | The worked dice set: a commented `diceset.toml` using every catalogue shape, and blank atlases to draw on
@@ -231,15 +307,15 @@ release carries the same site as it stood at its tag
 
 *Implementation. The app rolls dice on a phone, and `v0.3.0` is out* — a
 signed early release, published with its SHA-256, built from this repository by
-pushing a tag. Every screen is written and connected; the documents in `docs/`
-and the prototype in `design/` are still the specification, and where the two
+pushing a tag. Every screen is written and connected; the requirements in `openspec/specs/`
+and the prototype in `design/` are the app's specification, and where the two
 disagree one of them is a bug.
 
 It is still `0.x` because the physics is not finished: `100d4` does not
 reliably settle, and a hard sideways shake can run a roll out to its
 twelve-second cap, where it gives up rather than invent an answer. See
 xref:docs/STATUS.adoc[docs/STATUS.adoc] for where things stand and
-xref:docs/TODO.adoc[docs/TODO.adoc] for what is next.
+link:openspec/changes/[openspec/changes/] for what is next.
 
 == Building
 

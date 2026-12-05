@@ -2,7 +2,7 @@ package de.drehtuer.dinfinity.feature.roll
 
 /**
  * Where the result sheet is allowed to come to rest
- * (`docs/physics-and-rendering.adoc`, "What is drawn over the table").
+ * (`openspec/specs/roll-screen/design.adoc`, "What is drawn over the table").
  *
  * Two positions and no more. [Up] is the sheet as it arrives, with the total
  * and the whole breakdown on the screen; [Down] is the sheet pushed out of the

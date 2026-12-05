@@ -4,7 +4,7 @@ import de.drehtuer.dinfinity.core.model.Face
 
 /**
  * What a die's values are printed as, so a histogram can say `−`, `0`, `+`
- * where it used to say `-1`, `0`, `1` (`docs/statistics.adoc`, "Screens";
+ * where it used to say `-1`, `0`, `1` (`openspec/specs/statistics/design.adoc`, "Screens";
  * decision 73).
  *
  * The statistics count **values** and never labels — a `1,2,3,1,2,3` d6 is a

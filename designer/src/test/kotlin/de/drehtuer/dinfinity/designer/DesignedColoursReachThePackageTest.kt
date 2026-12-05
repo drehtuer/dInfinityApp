@@ -17,7 +17,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The colours somebody chose in the designer are the colours in the package
- * the tray reads (`docs/face-designer.adoc`, "Material, colour and edges" and
+ * the tray reads (`openspec/specs/face-designer/design.adoc`, "Material, colour and edges" and
  * "Export details").
  *
  * The pieces are tested apart elsewhere — the presenter puts the pen's ink on

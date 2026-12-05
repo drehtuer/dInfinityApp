@@ -14,7 +14,7 @@ import org.junit.runner.RunWith
 
 /**
  * The golden determinism suite where the dice actually roll
- * (`docs/physics-and-rendering.adoc`, "Timestep and determinism").
+ * (`openspec/specs/roll-physics/design.adoc`, "Timestep and determinism").
  *
  * The same cases as `GoldenCasesTest`, run through the engine on whatever ABI
  * this device is. The claim is exact and deliberately unforgiving: the same

@@ -7,7 +7,7 @@ import de.drehtuer.dinfinity.simulation.api.SolidFaces
  * One cell of an atlas, and what is drawn in it.
  *
  * @param index which face this is, which is also its place in the grid
- *   (`docs/dice-sets.adoc`, "Shape catalogue"): face *i* is cell *i*.
+ *   (`openspec/specs/dice-set-format/design.adoc`, "Shape catalogue"): face *i* is cell *i*.
  * @param left the cell's left edge in the image, in pixels.
  * @param top the cell's top edge in the image, in pixels.
  * @param size how wide and high the cell is, in pixels. Square, always — a
@@ -50,7 +50,7 @@ data class AtlasCell(
  *   disc, which is the one outline that is not a polygon ([FaceShapes]).
  * @param cells the cells that have something on them. A cell nobody drew on is
  *   **absent**, because an atlas leaves such a cell transparent and the die's
- *   printed label shows through it (`docs/dice-sets.adoc`, "Textures").
+ *   printed label shows through it (`openspec/specs/dice-set-format/design.adoc`, "Textures").
  */
 data class AtlasPlan(
   val width: Int,
@@ -62,7 +62,7 @@ data class AtlasPlan(
 
 /**
  * A drawing, laid out as the atlas a dice set carries
- * (`docs/face-designer.adoc`, "Export details").
+ * (`openspec/specs/face-designer/design.adoc`, "Export details").
  *
  * **The deciding is here and the painting is not.** What size the image is,
  * which cell a face occupies, where a stroke's points land in it and which
@@ -79,12 +79,12 @@ data class AtlasPlan(
  */
 object Atlas {
   /**
-   * How many pixels a cell gets each way (`docs/face-designer.adoc`, "Export
+   * How many pixels a cell gets each way (`openspec/specs/face-designer/design.adoc`, "Export
    * details").
    *
    * 256 puts a d20 at 1280×1024 and a d6 at 768×512 — sharp on a phone, well
    * inside the 2048-pixel limit a texture is held to and nowhere near the four
-   * megabytes one file may be (`docs/dice-sets.adoc`, "Textures").
+   * megabytes one file may be (`openspec/specs/dice-set-format/design.adoc`, "Textures").
    */
   const val CELL_PIXELS: Int = 256
 

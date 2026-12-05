@@ -15,7 +15,7 @@ dependencies {
 // in one JVM module is what lets one be tested against the other, and that
 // costs it resources. Translating it means mapping entries to resources by
 // key, which is a design change rather than a string move
-// (`docs/TODO.adoc`, "Open questions").
+// (`openspec/changes/`, "Open questions").
 tasks.named<de.drehtuer.dinfinity.build.VerifyTextIsAResourceTask>("verifyTextIsAResource") {
   exempt.add("NotationReference.kt")
 }

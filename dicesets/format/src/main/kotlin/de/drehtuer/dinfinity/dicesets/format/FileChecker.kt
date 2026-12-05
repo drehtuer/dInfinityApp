@@ -5,7 +5,7 @@ import org.tomlj.TomlTable
 
 /**
  * Checks a file a set points at, in the order that keeps the dangerous parts
- * last (`docs/dice-sets.adoc`, "Textures").
+ * last (`openspec/specs/dice-set-format/design.adoc`, "Textures").
  *
  * The path is checked before anything is opened; the size before anything is
  * read; the dimensions, out of the header, before anything is decoded. An
@@ -62,7 +62,7 @@ internal class FileChecker(
    * The size is asked for before the bytes are, and the package's running
    * total is kept here: a package is capped as a whole as well as file by
    * file, so a hundred textures of 3 MiB each is refused even though not one
-   * of them is (`docs/dice-sets.adoc`, "Textures").
+   * of them is (`openspec/specs/dice-set-format/design.adoc`, "Textures").
    */
   private fun readable(
     reference: ReferencedFile,
@@ -116,7 +116,7 @@ internal class FileChecker(
    * A face has to be drawn upright in a square cell, so an atlas whose cells
    * would come out oblong is worth saying something about. It still installs:
    * it will look wrong, and that is the author's business, not a safety one
-   * (`docs/dice-sets.adoc`, rule 3).
+   * (`openspec/specs/dice-set-format/design.adoc`, rule 3).
    */
   private fun checkCells(
     size: ImageHeader.Size,

@@ -14,7 +14,7 @@ import org.junit.Test
 
 /**
  * The frame times a tray hands the debug overlay's frame-rate line
- * (`docs/physics-and-rendering.adoc`, "Debug tooling"; decision 72).
+ * (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling"; decision 72).
  *
  * Apart from `TrayLoopTest` because that class is already as large as one
  * class should be; what is asked here is only *which* frame times reach the

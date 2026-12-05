@@ -10,7 +10,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 
 /**
- * Shake to roll (`docs/physics-and-rendering.adoc`, "Shake input").
+ * Shake to roll (`openspec/specs/shake-input/design.adoc`, "Shake input").
  *
  * **It is the only way to start a roll.** There is no button, no key and no
  * accessibility action that throws, and no setting that turns this off — with
@@ -33,7 +33,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
  * throw — those dice are thrown already — so nothing is spawned and nothing
  * replaces the roll in progress; its moments simply join the ones driving it.
  * That is what a hand does at a table, and it is why the shake source is told
- * whether a roll is running (`docs/physics-and-rendering.adoc`, "Shake input").
+ * whether a roll is running (`openspec/specs/shake-input/design.adoc`, "Shake input").
  *
  * What it listens to is [ShakeInput.current]: the sensors, or a test's hand
  * standing in for them behind this same code ([ShakeInput]).

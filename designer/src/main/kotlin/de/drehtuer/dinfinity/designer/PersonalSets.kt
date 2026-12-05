@@ -10,7 +10,7 @@ import java.text.Normalizer
 import java.util.Locale
 
 /**
- * What came of naming a new personal set (`docs/face-designer.adoc`, "Save to
+ * What came of naming a new personal set (`openspec/specs/face-designer/design.adoc`, "Save to
  * set"; `docs/architecture.adoc`, decision 79).
  *
  * Every refusal is a reason, and every one of them leaves the phone as it was:
@@ -30,7 +30,7 @@ sealed interface NewSet {
   /** The name is longer than [PersonalSetId.NAME_LIMIT]. */
   data object NameTooLong : NewSet
 
-  /** The id the name comes to is not a set id (`docs/dice-sets.adoc`, "Fields"). */
+  /** The id the name comes to is not a set id (`openspec/specs/dice-set-format/design.adoc`, "Fields"). */
   data class BadId(
     val id: String,
   ) : NewSet
@@ -60,7 +60,7 @@ object PersonalSetId {
   /** The longest name a personal set may have, in characters. */
   const val NAME_LIMIT: Int = 40
 
-  /** The longest id there is (`docs/dice-sets.adoc`, "Fields"). */
+  /** The longest id there is (`openspec/specs/dice-set-format/design.adoc`, "Fields"). */
   private const val ID_LIMIT: Int = 40
 
   private val ACCENTS = Regex("\\p{Mn}+")
@@ -98,7 +98,7 @@ object PersonalSetId {
 
 /**
  * Every personal set on the phone: "My dice", and every set somebody named in
- * the face designer (`docs/face-designer.adoc`, "Save to set";
+ * the face designer (`openspec/specs/face-designer/design.adoc`, "Save to set";
  * `docs/architecture.adoc`, decision 79).
  *
  * **"My dice" is where it always was.** Its drafts, photographs and weight are

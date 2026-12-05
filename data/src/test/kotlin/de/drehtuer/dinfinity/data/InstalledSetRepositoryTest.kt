@@ -16,7 +16,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * The installed-set registry (`docs/dice-sets.adoc`, design `5a`).
+ * The installed-set registry (`openspec/specs/dice-set-format/design.adoc`, design `5a`).
  *
  * The rule these all turn on: **the disk is the list and this is the opinion**,
  * so the absence of a row means enabled. Most of what can go wrong here is a

@@ -13,7 +13,7 @@ import kotlin.math.sin
 
 /**
  * How big a stamp is, as a multiple of the size that face would be printed at
- * (`docs/face-designer.adoc`, "The stamp").
+ * (`openspec/specs/face-designer/design.adoc`, "The stamp").
  *
  * Three sizes rather than a slider, which is what the prototype offers
  * (`design/dInfinity.dc.html`, option `1v`), and they are multiples of the
@@ -59,7 +59,7 @@ data class Numbering(
 
 /**
  * Putting a glyph of the built-in font on a face — by hand, or on every face
- * at once (`docs/face-designer.adoc`, "The stamp").
+ * at once (`openspec/specs/face-designer/design.adoc`, "The stamp").
  *
  * **The font is the tray's and so is the placement.** `core/glyphs` holds the
  * outlines a die with no artwork is printed with, and
@@ -72,7 +72,7 @@ data class Numbering(
  * (`docs/architecture.adoc`, decision 45).
  *
  * All of it is arithmetic over the stored dots, so all of it is tested here
- * rather than through a canvas (`docs/TODO.adoc`, "Coverage").
+ * rather than through a canvas (`openspec/changes/`, "Coverage").
  */
 object FaceStamp {
   /**

@@ -11,7 +11,7 @@ import de.drehtuer.dinfinity.core.model.DiceSet
  * and `:core:notation` has no Android dependency to reach a database with.
  */
 interface DiceCatalog {
-  /** The set plain notation resolves against first (`docs/dice-notation.adoc`). */
+  /** The set plain notation resolves against first (`openspec/specs/dice-notation/design.adoc`). */
   val defaultSetId: String
 
   /**
@@ -19,7 +19,7 @@ interface DiceCatalog {
    *
    * A list rather than a lookup because two screens want the whole of it: the
    * first-launch screen counts it, and the dice-set browser lists it
-   * (`docs/TODO.adoc`, Steps 4.1 and 4.4). Resolving a formula still goes
+   * (`openspec/changes/`, Steps 4.1 and 4.4). Resolving a formula still goes
    * through [set], which is a lookup and stays one.
    */
   val installed: List<DiceSet>

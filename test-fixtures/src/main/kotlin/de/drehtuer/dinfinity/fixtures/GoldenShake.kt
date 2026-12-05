@@ -2,14 +2,14 @@ package de.drehtuer.dinfinity.fixtures
 
 /**
  * The shake the golden suite throws with: one recorded swing of a phone, the
- * same every time (`docs/physics-and-rendering.adoc`, "Shake input").
+ * same every time (`openspec/specs/shake-input/design.adoc`, "Shake input").
  *
  * It is generated rather than captured because a capture is a few hundred
  * lines of sensor noise that nobody can read and nobody can reason about, and
  * because what the suite has to pin is that the *driver* turns a given motion
  * into a given roll — not that a particular hand once moved a particular way.
  * Whether the thresholds match a real hand is a question for a phone and a
- * person (`docs/TODO.adoc`, Step 5.6).
+ * person (`openspec/changes/`, Step 5.6).
  *
  * The wave is triangular: acceleration ramps up and back down through each
  * swing and reverses for the next, which is roughly what a hand shaking dice

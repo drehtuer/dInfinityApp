@@ -22,7 +22,7 @@ import de.drehtuer.dinfinity.ui.common.RuleWeight
 import de.drehtuer.dinfinity.ui.common.Sheet
 
 /**
- * Collections, in and out (`docs/dice-notation.adoc`, "Export and import").
+ * Collections, in and out (`openspec/specs/saved-rolls/design.adoc`, "Export and import").
  *
  * Two ways out, because the specification names two: a group with its
  * subgroups, or everything. Both say how much is in them before they are

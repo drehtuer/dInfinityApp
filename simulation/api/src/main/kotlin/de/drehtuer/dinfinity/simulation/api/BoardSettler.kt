@@ -5,7 +5,7 @@ import de.drehtuer.dinfinity.core.model.TableLook
 
 /**
  * Lets the dice waiting to be thrown fall onto the table and tumble to a stop
- * (`docs/physics-and-rendering.adoc`, "The dice waiting to be thrown").
+ * (`openspec/specs/roll-screen/design.adoc`, "The dice waiting to be thrown").
  *
  * A die the player adds is dropped from above and comes down under real
  * physics, among the dice already on the board — which it may knock, because
@@ -82,7 +82,7 @@ data class BoardRequest(
  * @param index which die of the formula this is, so the picture knows which
  *   die to draw where.
  * @param die what it is — its shape and its material.
- * @param dieScale how far the capacity rule shrank it (`docs/tables.adoc`).
+ * @param dieScale how far the capacity rule shrank it (`openspec/specs/tables/design.adoc`).
  * @param placement where it starts and how it is moving: a die already
  *   standing starts where it stands at rest, a die still in the air keeps the
  *   momentum it had, and a die being added is meant to be let go from above

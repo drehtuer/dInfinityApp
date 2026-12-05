@@ -1,0 +1,1230 @@
+= Rendering the tray
+:idprefix:
+:idseparator: -
+ifdef::env-github[]
+:outfilesuffix: .adoc
+endif::[]
+
+== Rendering (normal mode)
+
+* Filament scene: tray mesh, one renderable per die, a key directional light
+casting the shadows, and a photographed room for image-based light that also
+carries a dimmer fill from the other side (below). The dice cast; the tray
+does not (below). Everything receives.
+* *The ambient is not decoration.* A lamp and nothing else leaves every
+surface facing away from it at exactly black, and the surfaces facing away
+are the inner walls: the tray showed its lit rim, a shadow across the floor,
+and nothing in between casting it. A tray is lit by a room.
+* *The fill is part of the room, because Filament draws one directional
+light.* The tray had a key at 80,000 lux and a fill at 25,000 from the
+other side since its first lit version, both directional. Filament shades
+exactly one directional light per scene — the brightest; its frame uniforms
+carry a single light direction and colour — and drops the rest without a
+word, so *the fill was never drawn*. The device showed it once the felt
+could be measured: felt the key did not reach (across the rim band below)
+came out at 0.40 of the lit felt, where key, fill and room predict 0.50 and
+key and room alone 0.43, and the felt came out at about three quarters of
+the light the exposure had been worked out for. The fill is now added to the
+room's irradiance as the three-band spherical harmonics of a distant lamp of
+25,000 lux from the fill's side (`FillLight.harmonics`): Filament's diffuse
+ambient _is_ three bands, a lamp's clamped cosine in three bands is exact to a few per
+cent, and the arithmetic is a JVM's to check (`TrayLightingTest`). It is
+turned into the studio's frame with the studio, and divided by the room's
+intensity, which Filament multiplies the whole room by. A fill has no
+highlight and casts no shadow, which is what a fill is for. The key's colour
+is scaled to a luminance of one before it is given to Filament, so 80,000
+lux is what lands whatever its colour-temperature conversion normalises to.
+* *The room is a real one* (`docs/architecture.adoc`, decision 89). It was
+first one spherical-harmonic band — the same light from every direction —
+then a generated gradient, a cool sky over a warm floor (`RoomLight`). The
+gradient got the _direction_ of the light right and nothing else: a lacquered
+die mirrors whatever is around it, a gradient has nothing in it to mirror,
+and the render gallery showed dice that read as matte plastic under a grey
+sky. So the room is now a photograph — Poly Haven's *Brown Photostudio 02*,
+a bright studio with a big window and ceiling lights, CC0 (`StudioLight`,
+`docs/assets/README.adoc`).
++
+_Why that one._ Of the seven indoor and studio panoramas compared, it is the
+one that is both *neutral* — its average is within 2 % of grey in every
+channel, so a table look's colour is not tinted by the room — and
+*structured*: a window and lamps for a polished face to catch, brighter
+overhead than underfoot (about three to one, close to the gradient's 2.8),
+and no single sun-like source (its brightest pixel is 120 times its average,
+where a lounge with a bare bulb is 19,000). The small studios with only
+softboxes were either lit from the floor or nearly featureless. *1k*
+(1024 × 512) is the smallest Poly Haven makes and exactly enough: a quarter
+of its width is the 256 pixels a cube face needs, and a die's lacquer blurs
+its reflections well below that. It is 1.6 MB, 1.3 MB in the APK.
++
+_How it reaches Filament._ As a cubemap for reflections and as three bands
+of irradiance for matte surfaces. The cubemap is made in three steps, two
+of them small enough to own and one borrowed:
++
+--
+. *decoded* by `Radiance`, a Radiance `.hdr` reader of about a hundred
+lines — the header, the run-length code and a shared exponent — that
+reads the file as if it were downloaded: every count is checked against
+the row and the file, the size is bounded, and anything that does not add
+up is the gradient rather than a crash (`RadianceTest`, which also holds
+it to TwelveMonkeys' reading of the shipped file);
+. *folded* into six 256-pixel faces by `StudioCube.faces`: each texel
+looks along the GPU's own cube mapping and takes the panorama pixel that
+`StudioLight.direction` says looks that way, blended between the nearest
+four. That is the mapping the irradiance is projected on, so the window a
+die mirrors and the window that lights it are in the same place, and
+`StudioLightTest` checks it by reading the folded cube back and projecting
+it again;
+. *prefiltered* for every roughness by Filament's own
+`Texture.generatePrefilterMipmap` — the part that is genuinely hard, and
+the same CPU prefilter the gradient has always gone through, spread over
+the engine's worker threads — at 32 samples a texel rather than its
+default 8, which leaves a bright window speckled, and with Filament's
+mirroring off because the faces are folded the right way round already.
+--
++
+Filament's `HDRLoader` and `IBLPrefilterContext` do steps one and two on
+the GPU, and were used at first; they live in `filament-utils-android`,
+whose native library links against gltfio's, and the pair cost 17.5 MB of
+native code over the four ABIs the APK carries — for a header, a run-length
+code and a texture lookup (`docs/architecture.adoc`, decision 89). The
+irradiance is nine numbers, projected from the same file and written into
+`StudioLight.IRRADIANCE`: nine numbers need no work on the device, and
+`StudioLightTest` projects the shipped file again on every build, so a
+panorama swapped without its numbers fails rather than lighting the felt
+with a room that is not there. The room is built *once per engine, on the
+roll thread's first draw* (`FilamentEngine.room`), and shared by every
+stage made from it, so a rotation re-lights with the same room for nothing.
++
+*The fold is kept on disk* (`StudioCache`). Decoding and folding is Kotlin
+over half a million pixels — about 10 and 40 ms on a desktop JVM, and most
+of the 558 ms the Pixel 10a spent building the room on every cold start,
+which `MaterialCache` had just brought down to 0.8 s. The six faces depend
+only on the file and the face size, so the first launch of a version folds
+them and writes them to `codeCacheDir/studio` — 4.7 MB of floats and a
+CRC-32 — and every launch after reads them straight into the buffer the
+prefilter takes, with no conversion. Like the material cache it lives in
+the directory Android empties on every update; its name still carries a
+hash of the panorama, the face size, a fold version and the byte order, and
+*anything wrong with the disk folds again*: no directory, an unreadable
+file, the wrong length, a checksum that does not match. The prefilter still
+runs every launch: Filament's JNI cannot upload a cube level by level
+(`RoomLight.LEVELS`), so its result cannot be kept. `StudioLightDeviceTest`
+builds the room twice against an empty cache directory: the first launch,
+which folds, must stay under a second, and the second must have *read*
+the cube and stay under half a second. A missing or undecodable panorama
+lights the tray with the gradient instead, which is also the room the
+studio is calibrated against.
++
+*Which way is up, and which way the room faces.* The panorama is stored
+with `{plus}y` up, as every equirectangular image is; this app's up is `{plus}z` in
+the tray, in the physics and in the renderer. Filament takes a rotation for
+its indirect light and applies it to the world it shades in, so
+`StudioLight.rotation` turns the tray's `{plus}z` onto the panorama's `{plus}y` — and
+then turns the room about that up until its window stands behind the key
+light (`yawToward`), so the highlight a die mirrors sits where its shadow
+says the light is. A window on one side and a shadow thrown from the other
+is a picture with two suns. *That axis was once why the gradient did not
+exist*, and it is a test now, not a comment: `RoomLightTest` and
+`StudioLightTest` evaluate the harmonics the way the shader does and assert
+that looking up finds the bright half. A sign error there is invisible in
+review and looks, on a screen, like a perfectly plausible table lit from the
+floor.
+
+* *The studio is exactly as bright as the gradient, where it matters.* A
+photograph comes in its own units. What is held equal is the light the
+_felt_ receives from the room — the felt faces up, it is most of the picture,
+and a player compares tables by it — so the studio's intensity is whatever
+makes its upward irradiance the gradient's: 12,000 lux of gradient over its
+own average, times its sky, about 17,600 (`TrayLighting.ambientUpward`),
+which takes an intensity of about 15,400 (`TrayLighting.studioIntensity`).
+Sideways the studio is more uneven than the gradient was — a face turned to
+the window gets about 1.4 times the upward light, one turned away a fifth of
+it — which is what a real room does and what gives a die's faces their
+modelling; the fill keeps the darkest of them readable.
+`TrayLightingTest` holds that as numbers (`TrayLighting.faceLevel`): with
+the key, the room and its fill, the darkest face a camera above the tray
+can see is lit to 0.14 of white (a white face there shows at about 105 of
+255, black ink on it at ten to one), and the brightest — tilted towards the
+key and the window together — to 1.13.
+* *Colours are kept as the package wrote them: a linear tone mapper,
+exposed for it.* Filament's default tone mapper is ACES, a film look: it
+lifts midtones and turns saturated colours on the way, so a green felt
+drifts towards cyan and a red die towards orange. AgX keeps hue better but
+greys everything towards a photograph. *Khronos' PBR Neutral was tried and
+crushed the felt*: below 0.08 it subtracts nearly all of a colour's
+smallest channel, on the promise that every surface carries the four per
+cent of white a dielectric reflects under an even white room — and under a
+lamp most of that reflection goes somewhere the camera is not. Filament
+grades in Rec. 2020, where a saturated sRGB green's smallest channel is
+three times what it is in sRGB, so the subtraction took the felt's red below
+nought: the Pixel 10a drew `+#1f5e3a+` as (0, 70, 22), and every shadowed face
+of a die lost the same few per cent of white, which on a face lit to a tenth
+is most of it. So the tone mapper is *linear* (`FilamentEngine.colorGrading`):
+a colour lit to a level shows at that level, up to the knee of the curve in
+the next point. A linear mapper stops dead at one rather than rolling
+highlights off, so the exposure leaves room for it — a white
+floor facing up lands at *0.95* (`TrayLighting.WHITE_LEVEL`), what it
+receives from the key, the room and the fill worked out by
+`TrayLighting.whiteFloorLuminance`. What reaches white is a pure white
+face turned to the key and the window (1.13); the built-in set's bone
+resin, a felt, a table and — since the lacquer was roughened (decision
+103) — the lamp's reflection in a die's face do not.
+That exposure, about 2.1 × 10⁻⁵, is within a fifth of Filament's default
+(f/16, 1/125 s, ISO 100) and is reached the way a photographer would: f/16
+and 1/125 s kept, ISO 80 (`TrayLighting.sensitivity`). *Not* through
+`Camera.setExposure(float)`, whose one argument is not this number: it sets
+f/1, 1.2 s and an ISO of 100 over its argument, which Filament clamps to
+204,800, and the camera came out at an exposure of 2,048 — twenty-six stops
+over, a white frame with or without the post pass, which is how the first
+build of this looked on the phone. `TrayLightingTest` works Filament's
+formula on the JVM, and `StudioLightDeviceTest` reads the aperture, shutter
+and ISO back off the camera, after Filament's clamps, and holds the felt
+within ten levels of `+#1f5e3a+` in each channel with the post pass and green
+and far under white without it.
+* *Highlights past white are bent, not cut* (decision 108). Filament
+draws in floating point, so light brighter than white exists until the
+linear mapper cuts it at one: a metal die's highlight at 1.8 of white and a
+face at 1.02 both came out 255, a flat patch with nothing in it. The
+grading now runs two stops darker (`ToneCurve.GRADING_EV`), so its cut lands
+at four times white, into a half-float frame of the tray's own
+(`TonePass`). One full-screen pass then brings the light back up, bends it,
+encodes it for the screen and dithers it once.
++
+[source,mermaid]
+----
+flowchart LR
+  tray["tray view<br/>4× MSAA, shadows, PCF"] --> grading["Filament's grading<br/>linear, −2 EV"]
+  grading --> frame["half-float frame<br/>light up to 4× white"]
+  frame --> pass["tone pass<br/>×4, curve, sRGB, dither"]
+  pass --> screen["screen"]
+----
++
+The curve is the identity below *0.8*, so every table, felt and set
+colour is drawn exactly as before (`StudioLightDeviceTest` and
+`TableTextureDeviceTest` hold them to the same tolerances). Above 0.8 it is
+the shoulder of Khronos' PBR Neutral and nothing else of it: the brightest
+channel is rolled off so it meets one only at infinity, the others follow it
+so the hue holds, and light far past the knee is let go towards white
+(`ToneCurve.shown`). PBR Neutral's toe, which crushed the felt, is not
+there. A highlight on ivory metal is cream; the lamp's own reflection is
+white. On the Pixel 10a a polished metal face at the key's mirror angle is
+kept at four times white in the frame and drawn with none of it at 255
+(`DieGlintDeviceTest`). Over the gallery's metal throw, 5,462 clipped pixels
+became none, and every floor read back the same. The pass costs a read of
+the frame and a write of the screen: over 20 rolls of 20d20 on green felt,
+the GPU's p50 went from 4.26 to 5.26 ms and its p99 from 6.91 to 7.77 ms,
+still 60.0 fps. A stage with the post pass off (an emulator's software
+backend) draws straight to the screen, as before.
+
+* *Edges are multisampled.* The aliasing the gallery showed is geometry — a
+die's silhouette against the felt, the rim against the floor — which is what
+4× MSAA is for and what FXAA, Filament's default, can only blur after the
+fact; FXAA is switched off with it. On the Pixel 10a's tiled GPU the samples
+are resolved in tile memory, so the cost is coverage work rather than a
+second full-screen pass, and the FXAA pass it replaces is given back. Not
+TAA: it jitters every frame and resolves over several, and a settled die
+that shimmers while its history converges looks like a die that twitched.
+* *Shadows are PCF, not PCSS.* PCSS was tried for a shadow that hardens
+where a die touches the felt and softens at its tip. Filament 1.76's PCSS is
+not percentage-closer at all: its shader (`ShadowSample_EVSSM`) samples a
+mip-mapped exponential _variance_ shadow map, and Filament's notes on
+variance shadows ask for every shadow receiver to be a caster too — the one
+thing this tray must not be. On the Pixel 10a the rim's shadow came back:
+a hard dark band across the felt, 25 to 40 mm in from the top and left walls
+with a rounded corner, at 0.40 of the lit felt — the rim is 60 mm up and the
+key comes down at two in one, so its shadow lands about 30 mm out. PCF reads
+a plain depth map that holds only what casts, which is the dice, and is the
+shadow the tray had before; its four-tap filter softens the edge by about a
+millimetre at this map's half-millimetre texel. A die's shadow is equally
+firm from base to tip, as it was. `StudioLightDeviceTest` draws the empty
+tray and holds the felt in strips 3 to 50 mm out from every wall at 0.9 or
+more of the felt in the middle, before and after the post pass, so a cast
+rim shadow (about 0.5), a variance-map band or an occlusion band (0.6 to
+0.85) fails by name.
+* *Dice are lacquered; metal dice and the table are not.* A die is a moulded thing with a
+varnish on it, and a varnish is a thin smooth layer over a body that is not
+smooth at all — which is exactly what a clear coat is. Without one the only
+way to make a die shine is to make the resin itself glossy, and glossy resin
+reflects its own colour where a varnish reflects the room. The coat is not a
+mirror either (`DIE_COAT_ROUGHNESS` is 0.4): a die has been in a bag with
+other dice. Felt with a clear coat is a table nobody owns, so the tray has
+none. A metal die has none either — its shine is the metal's own — and a
+body partly metal has the coat in proportion to what is not
+(`DiceMaterial.coatOver`). The shader sets the coat on every surface,
+nought included, because Filament starts a coated material's every pixel
+with a full coat as smooth as a mirror: until decision 106 the tray and
+anything else given no coat were drawn under exactly that.
+* *A face does not blink as it turns through the key light.* The key is a
+lamp with no size, the camera looks straight down and a flat face has one
+normal, so a polished face mirrors the lamp over the whole face at once.
+At the coat's first roughness, 0.12, half a d6's face — and a third of a
+dark one's — drew pure white within a few degrees of the mirror angle
+(13° for this key), and a tumbling die turns through a few degrees in a
+frame: the owner saw the dice "almost blink". A rougher coat spreads the
+same reflected light over a wider cone, so the highlight swells and fades
+over twenty degrees and its peak stays under white; 0.25 was _worse_
+(most of the face white over more degrees), and white went away
+between 0.3 and 0.35. 0.4 keeps a margin over that edge. Giving the lamp a
+size instead does not work in Filament: its sun disc exists only at the
+HIGH shader quality, and it moves the reflection _onto_ the peak inside the
+disc, which makes the white patch larger, not dimmer. The body's own
+roughness (the built-in set's 0.1) adds nothing visible under the coat.
+`DieGlintDeviceTest` turns a d6 and a dark d6 through the mirror angle,
+half a degree at a time, and fails if more than 1 % of a face is blown out
+at any tilt; at 0.12 it fails by 50 % and 34 % (decision 103).
+* *Only the dice cast a shadow.* The one shadow-casting light stands off to
+one side, so the wall and the six-millimetre band of rim on top of it threw
+a hard-edged stripe down the inside of their own felt — and a stripe down
+the table is not a rim, it is a smear. The first device session said so
+twice, and the second said it again: _there should be no shadow on the
+table._ So the three tray renderables are built with `castShadows(false)`
+and every die with `castShadows(true)`; *everything still receives*,
+because a die's shadow on the felt is the only shadow that says anything.
+It is a flag per renderable (``Stage.add``'s `casts`) rather than a setting
+on the scene, so the promise the app makes — "the dice are still drawn in
+perspective and still cast their shadows" — is kept by construction and not
+by remembering.
++
+*Stopping the tray casting was not the whole of it.* A device session
+reported the rim's shadow still on the felt afterwards, and it was right:
+what was left was ambient occlusion, which is not a cast shadow and so was
+untouched by any of this (below). The wall being darker than the floor is
+neither — that is the lighting, and a surface turned away from the key light
+is simply less lit.
+
+* *The shadow map is given the tray, not five metres of nothing.* A
+directional shadow map covers the camera's whole frustum, and this camera can
+see 5,000 mm because a `far` plane has to be somewhere. The tray is 240 mm
+long. So Filament's default 1,024-pixel map was spread over twenty times the
+scene, at about 5 mm a texel — a third of a die's face — and what a phone
+showed was a wall's shadow with a visibly stepped edge standing a few
+millimetres clear of the wall that cast it, which is what a shadow biased
+away from its own caster looks like.
++
+Four times the map, and a shadow distance that stops just past the tray,
+puts a texel at under half a millimetre — 900 mm over 2,048 pixels, about
+0.44 mm. The biases come down with it, because they are in world units too
+and Filament's default normal bias of 1.0 is a whole millimetre of push on a
+die 16 mm across.
+
+* *There is no ambient occlusion, because the table may not shade itself.*
+It was here for the darkening where a die meets the felt — a cast shadow puts
+a die _above_ the table and contact occlusion puts it _down on_ it — and that
+argument is sound. It is not what this scene needed.
++
+Occlusion darkens every concave corner it can see, and the largest one in
+the tray is the tray: the join where the wall meets its own floor, running
+the whole way round. The felt wore a soft dark band hugging the wall, and a
+band along the rim reads as *the rim throwing a shadow* — which is the one
+thing a table must not do. Filament's occlusion is a property of the view
+rather than of a renderable, so it cannot be asked for on the dice and not
+on the tray.
++
+It was settled by rendering the tray both ways on the Pixel 10a and looking,
+rather than by argument: with occlusion the felt carries the band; without
+it the felt is clean *and the die keeps the cast shadow it always had*,
+which turns out to be what was doing the work. A die reads as being on the
+table because of the shadow under it, not because of the darkening around
+it.
++
+*Screen-space contact shadows are left off for the same reason.* They
+march from each pixel towards the key light through the depth buffer, and
+the wall is in the depth buffer: the band along the far wall would be back.
+The wall-strip measurement in `StudioLightDeviceTest` would catch any of the
+three.
+
+* *The felt has no weave yet.* A procedural normal variation in the floor
+would be cheap on the GPU, but the floor is drawn with the dice material,
+and giving it a weave means a parameter in `DiceMaterial.SOURCE` — the shader
+the translucent dice are being rewritten in on the same branch. It waits for
+that to land rather than becoming a second table-texture pipeline.
+* *Before and after* (decision 89), the same seeded throws through
+`tools/gallery.sh` on the Pixel 10a:
++
+|===
+|  | before | after
+
+| room
+| a 32 px generated sky-to-ground gradient, two bands of irradiance
+| Brown Photostudio 02 at 1k, folded into a 256 px cube (kept on disk after the first launch) and prefiltered by Filament, three bands of irradiance
+
+| fill
+| a second directional light, which Filament never drew
+| 25,000 lux in the room's three-band irradiance
+
+| felt `+#1f5e3a+`, read back
+| (28, 102, 69): too bright and too blue
+| held within ten levels of (31, 94, 58) by `StudioLightDeviceTest`
+
+| tone mapper and exposure
+| ACES (Filament's default); f/16, 1/125 s, ISO 100
+| linear; f/16, 1/125 s, ISO 80: a white floor facing up at 0.95
+
+| anti-aliasing
+| FXAA (Filament's default)
+| 4× MSAA, no FXAA
+
+| the key light's shadow
+| PCF
+| PCF (PCSS was tried and brought the rim's shadow back)
+
+| APK
+| 92.2 MB
+| 93.6 MB: +1.3 MB of panorama and the reader; no native code added
+|===
++
+What they look like is the owner's to judge from the gallery; what they cost
+a frame is the rendered harness's to measure ("Performance, and how it is
+measured").
+
+* The tray mesh is a function of the tray's geometry and nothing else — no
+package supplies one (`openspec/specs/tables/design.adoc`). Only the *inside* is modelled:
+the floor, the inner walls up to the 60 mm rim, and a 6 mm band across the
+top of it. The camera looks down into the tray, so the outside of the walls
+is never in shot, and the near wall's inner face points away and is culled —
+which is what lets the player see over it rather than at the back of it. The
+rounded corners are drawn as six segments to the quarter, which is under a
+pixel of a 12 mm arc at any size this is drawn at.
+* The renderer draws through a `Stage` interface. `FilamentStage` is the one
+file in the module that talks to Filament, and everything that _decides_
+what a roll looks like sits on the near side of it and is tested on a JVM
+(`docs/architecture.adoc`, decision 47).
+* *The camera frames the whole tray, and only the player moves it.* It never
+closes in on its own, not even when the dice settle: a camera on the dice
+takes the table away, and a player cannot then tell four dice from two.
+Looking closer is theirs to do — *pinch to zoom, two fingers to pan* — and
+what that produces is a `TrayView`, which cannot leave the table.
++
+*The table comes with the fingers*: two fingers dragged up carry the felt
+up with them, as though a hand were on the cloth. It is the table that
+moves, not the camera, which is the only one of the two a player is
+thinking about. The pinch is anchored the other way round, at the place on
+the screen the fingers are closing on rather than at a movement of them, so
+the corner somebody is pinching into is the corner they get.
++
+*At the whole tray there is nowhere to pan to, and the room to move grows
+with the zoom until, at `TrayView.CLOSEST`, the middle of the screen reaches
+the corner of the floor.* Every millimetre of table can therefore be
+brought to the middle of the screen, which is where somebody who has pinched
+in to settle an argument about a face is looking. The limit used to keep the
+whole _frame_ inside the tray, `side / 2 · (1 − 1/zoom)`, and the cost of
+that was the dice nearest the walls: they could be seen only at the extreme
+edge of the picture and never looked at properly. The rule is the same shape
+divided by what it allowed at `CLOSEST`, so it is still nothing at the whole
+tray, still continuous and still monotonic — it simply goes further. What it
+shows past the old limit is the tray's own wall rising beyond the edge of the
+floor, which is a picture of the table rather than of the void beside it, and
+a fling still cannot leave the table.
++
+*A pinch happens about the point the fingers are gathered at*, not about
+the middle of the screen, so a player can pinch _into_ the corner they have
+spotted a die in rather than towards the middle and out of it.
++
+A new throw goes back to the whole table, because the dice can land anywhere
+in it — and the gesture reads where the camera is from the screen rather
+than remembering it, so the first touch after a throw carries on from the
+whole tray instead of snapping back to the corner the last roll was read in.
+A rotation does not go back: where the player was looking is part of the
+picture that is rebuilt. One finger moves the camera not at all and consumes
+nothing; a tap with it picks a die up rather than rolling — and which die a
+finger is on is `TrayPick`, the inverse of this camera ("Picking a die up and
+throwing it again").
+
+* *How far it leans is the player's, and it leans less than it did.*
+`TrayCamera.TILT_DEGREES` was 22° and not a setting. It is *Table view* in
+Settings now, with two positions: _straight down_, which is the *default*
+and puts every die square to the screen, and _angled_, which is the 22° shot
+and shows the top and left walls. The reason is what a phone showed: at
+411 × 923 dp a 22° shot spends a large share of the frame on the rim and
+leaves the felt a tall trapezoid inside it, and the furniture is not what
+anybody is looking at. The argument the other way is in ``TrayCamera``'s own
+KDoc and still holds — straight down is a diagram, and the point of rolling
+real dice is watching them tumble — which is exactly why it is two positions
+rather than a new constant. *It is a camera, not a projection:* straight
+down still draws the dice in perspective and still casts their shadows, it
+just stops leaning; the tray is framed with the same margin either way, and
+at 0° the camera stands directly over the middle of the table instead of off
+its near end.
++
+The lean is an argument to the framing rather than a constant in it, so
+`TrayCamera` stays what it was — arithmetic about a frustum, tested on a JVM
+at both positions. It is read *when the roll screen opens* and never
+watched, like power saving, the shake, the haptics, the sound and the
+rounding (`docs/architecture.adoc`, decision 16): the tray a visit is given is
+built with one answer, a rotation rebuilds the picture with the same one, and
+changing it while dice are in the air changes nothing until the next visit.
+A finger is read against the shot the screen is actually taking —
+`TrayPick.through` takes the same lean — because a pick worked out against
+the other one lands on the die next door. What does _not_ follow the setting
+is the table picker's thumbnails: those are pictures of a table rather than a
+roll in progress, and the angled shot is what shows a look's walls
+(`openspec/specs/tables/design.adoc`, "Thumbnails").
+
+* *The table is drawn before anything is thrown onto it, and after.* A tray
+is a table, not a roll: the screen says _there is a table_ as soon as it
+opens, and the floor, the walls and the rim are built and drawn with nothing
+standing on them. Putting a result away takes the dice off it and leaves the
+table. Only giving the tray up entirely takes the table away too.
+* *A picture that is not moving still has to land.* A roll produces a frame
+sixty times a second and a skipped one is covered by the next; an empty
+table and a roll that has come to rest produce none at all, and there is no
+next frame to cover for a skip. So a still picture is _owed_ a frame — when
+the table is named, when a surface arrives, and when the last die stops —
+and is asked for again until Filament actually draws one. It is one frame
+each time, not a loop: nothing is moving, so nothing more is worth drawing.
+* *The surface comes and goes; the roll does not.* Filament fixes its swap
+chain and viewport when a stage is made, so a resize, a rotation or the app
+coming back from the background is a _new_ stage. A roll being drawn on the
+old one is still going, and restarting it to get a picture back would be a
+different roll wearing the same seed's name — with the player watching the
+dice they were already watching begin again. So the picture is rebuilt
+instead: `TrayRenderer` remembers the throw, the tray and the last frame, and
+replays them onto the new stage. *The roll is not paused with it either.*
+The frame callback is what steps the simulation, so a roll that stops being
+asked for frames is a roll that stops — and one stopped half way is never
+read, never reported and never over, leaving the screen on "Rolling…" for
+good. A roll therefore asks for frames whether or not there is anywhere to
+draw; only the still pictures need a surface before they are worth one.
+*The engine is not rebuilt with it, and not with a visit either.* The
+material is compiled on the device for the driver that is actually there, and
+that costs long enough that doing it again for every rotation was itself the
+black tray: what a surface owns is its swap chain and its viewport, and
+`FilamentEngine` keeps the rest across all of them. The same line is drawn
+once more around a _visit_ to the screen — leaving for the menu and coming
+back rebuilt the engine and showed the same black — so the engine and the
+thread it lives on belong to the application (`RollThread`,
+`docs/architecture.adoc`, decision 50). The world and the scene still go: a
+throw the player walked away from never landed. With no stage at all it
+draws nothing, which
+is the right thing to be while the app is in the background — the roll goes
+on and the dice are where they should be the moment there is somewhere to put
+them.
+* *An interrupted roll finishes or is given up, and never stops half way.* A
+call, the home button and the lock screen all reach the app as the screen
+stopping, and the roll runs on through all three: the frame callback that
+steps it is on the roll thread's own `Choreographer`, which goes on
+delivering to a backgrounded process. That was an assumption the whole design
+rested on and nothing had checked; `InterruptedRollTest` checks it on the
+phone, including that the dice land _while_ the app is away rather than only
+once somebody looks again. A rotation is not an interruption at all — the
+activity declares the config changes and the roll screen pins its shape — and
+an activity that is recreated loses the roll on purpose, which is the same
+rule as walking away. *Low memory is the process being killed*, which
+nothing survives to handle: what makes it safe is that a roll is written in
+one transaction or not at all, so the worst it can cost is a statistic that
+is missing rather than a history that disagrees with itself
+(`openspec/specs/statistics/design.adoc`).
+* *The screen going off is what takes the surface away, and it has to be
+watched for.* A withdrawn surface announces itself, and for a rotation or a
+resize that announcement is the whole story. The lock screen is not so
+reliable: on the Pixel 10a it stops the screen without always taking the
+surface with it, so nothing was announced, the old stage stayed, and the roll
+thread went on drawing frames at a display nobody could see. `DiceTray`
+therefore holds its stage only while the screen is *started* — not while it
+is _resumed_, because a sheet over the tray pauses without hiding it and
+blacking the tray behind the sheet somebody just opened is the wrong answer —
+and hands the surface over again on the way back in. The roll is not stopped
+with it, for the reason above: it asks for frames either way.
+* The thread that steps the roll is the thread that draws it, off its own
+`Choreographer` (`docs/architecture.adoc`, decision 49). `TrayDriver` is that
+thread and the surface it draws to; `TrayLoop` is what it does each frame,
+and is tested on a JVM.
+* *The renderer also draws for a screen that is not the tray.* The table
+picker shows each look as a picture of the tray it makes, and it is drawn by
+this renderer, on this thread, with this engine — `TrayThumbnails` posts to
+`RollThread`, opens a readable swap chain with no surface behind it, builds
+the scene with `FilamentDiceRenderer` exactly as a throw does, reads one
+frame back and gives the stage up again. Nothing about it is a roll: no
+physics world, no step, and the die placed where the arithmetic says. A frame
+that comes back all one colour is discarded rather than shown, because some
+drivers render correctly to a screen and hand back an empty buffer when asked
+to read one — and the picker's swatch is a better answer than a black
+rectangle (`openspec/specs/tables/design.adoc`, "Thumbnails"; `docs/architecture.adoc`,
+decision 60).
+* `Stage.capture` is the only thing on that seam that waits for the GPU, and no
+frame of a roll ever calls it. Reading a frame back means blocking until the
+driver has finished; a still picture drawn once, off screen, can afford it
+and a tray at 120 Hz cannot. The rows come back from the top, the way
+Filament hands them over, and are kept as they come. They used to be turned
+over on the assumption that they arrived the way OpenGL counts them, and
+every thumbnail was upside down; which way up a frame is turned out to be a
+question only a device can answer, and the device suite now asks it with
+geometry alone (`PrintedNumbersDeviceTest`).
+* `FilamentEngine`, `FilamentStage`, `TrayDriver`, `RollThread`, `GlowPass` and
+`MaterialDeclarations` are the files of this module excluded from the coverage
+figure — a GPU context, the thread it lives on, and native handles with no
+arithmetic of their own. None is excluded from static analysis
+(`.claude/CLAUDE.md`); `sonar-project.properties` says why each one is there.
+* The engine is created, the material compiled and the scene built in that one
+file.
+Everything it is _told_ (where the camera stands, what shape a die is, how
+its mesh packs, which numbers its material takes, where it is between two
+simulation steps) is decided elsewhere and tested on a JVM
+(`docs/architecture.adoc`, decision 40). Filament hands out native handles
+rather than objects a garbage collector knows about, so everything made
+there is destroyed in reverse; a roll's own entities go at the end of the
+roll, and the engine and the compiled material stay.
+* *The material is compiled once per version, not once per launch.* On the
+Pixel 10a a cold start showed a black tray for 9.9 s, nine-tenths of it
+`libfilamat` compiling the two dice materials for every backend Filament has.
+Three changes bring it to *0.8 s*, and to 3.2 s on the first launch after
+an install or update:
+ ** only the backend the engine runs on is compiled for (OpenGL ES on the
+Pixel 10a), not `TargetApi.ALL`;
+ ** the compiled packet is kept in the app's `codeCacheDir` (`MaterialCache`),
+which Android empties on every update, so a new Filament never reads an
+old packet; its name carries the material source's hash as well, and
+anything wrong with the disk falls back to compiling;
+ ** the resin material is made the first time a translucent die asks for it,
+not with the engine. The built-in set has none, and a translucent die on
+that first launch pays about two seconds once, mid-throw;
+ ** the table material is made the same way, the first time a table drawn
+from pictures is shown ("The table's surface", below). Plain and dark
+glass never ask for it.
+
++
+What is left — the compiles after an install or update, and the first
+translucent die or textured table — is no longer a black tray nobody
+explains: the roll screen puts "Preparing the dice" over it, with a bar and
+the time left ("Preparing the dice", below; decision 95).
+* *One material* draws every die but a translucent one, and every surface
+of a tray drawn in colours alone: a lit, opaque, physically based one with a
+base colour, a roughness and a metalness, with an atlas laid over it. Dice
+are dice and a tray is a tray. A die light passes through is the same
+surface with resin under it ("A die you can see into", below); a tray drawn
+from pictures has a material of its own ("The table's surface", below). Everything a package may vary is
+a number going into it rather than a line of it changing (`openspec/specs/tables/design.adoc`,
+"Table looks"; `docs/TODO.adoc`, After v1).
+* *The artwork is composited, not multiplied.* The body colour is worked out
+first, with the die's printed label mixed into it, and the atlas is then laid
+over that by its own alpha. Where the artwork is opaque the face is *the
+artwork's colour*; where the author left the cell clear the body shows
+through (`openspec/specs/dice-set-format/design.adoc`, "Textures"). Until decision 101 an opaque pixel
+came out as `baseColor × atlas`, kept from when a table's floor picture went
+through this material; tables have their own now, and on a die the multiply
+drew yellow pips on a black die black — the face designer's ink never
+reached the tray. `AtlasTextureTest` holds a black die wearing an opaque red
+atlas to the frame a red die draws.
+* *The atlas is uploaded as sRGB*, like a table's colour picture and for the
+same reason: its pixels are sRGB, and the body colour they are mixed with
+has already been made linear. Read as linear, an ink of `+#C01010+` was 75 %
+red rather than 52 % and every drawing came to the tray paler than drawn.
+* *A die's artwork is decoded once per package and destroyed with the
+engine*, not with a surface or a throw. Filament hands out native handles,
+so an atlas re-uploaded on every rotation is a leak the JVM cannot see. Which
+atlas a die wants is a key — the package and the path — and what fills it is
+on the far side of `Stage`, in `:app` over `dicesets/install`
+(`openspec/specs/dice-set-format/design.adoc`, "How an atlas reaches the tray").
+* *Colours are converted out of sRGB before the renderer sees them.* A
+package writes `+#1f5e3a+`, which is the space a screen shows and a person
+picks colours in; light adds up in linear space. Handing a renderer sRGB
+makes every midtone too bright — mid grey is 21 % of the light, not 50 % —
+in a way nobody can point at and everybody sees. Alpha is coverage rather
+than light and is left alone.
+* Every surface carries a *tangent frame*, not a bare normal: which way it
+faces and which way its texture runs, as one quaternion, because that is what
+a vertex buffer holds and what a lit surface needs. It comes from the same
+arithmetic that laid the texture out rather than being guessed back from the
+mesh afterwards. Corners are not shared between surfaces — two faces of a die
+meet at the same point but disagree about which way they face and where they
+sit in the texture — which is what makes a die read as a solid with edges.
+* Floor and wall textures repeat as `floor_tiling` and `wall_tiling` ask. On
+the walls the texture walks continuously around the tray — a stretch running
+along the long side repeats as often as the look asks for that side, one
+along the short side as often as it asks for that, and a corner takes the
+rate of whichever it is nearer — so a change of rate stretches the pattern
+rather than cutting it.
+* Camera looks down at the tray straight or at a slight angle — *Table view*
+decides, 0° or 22° off straight down, 40° field of view, and at 22° it stands
+off the near end of the tray ("How far it leans is the player's"). Straight
+down is the default and a leaning shot is the one that shows the walls. It
+frames the whole tray while a roll is running and after the dice have
+settled alike, because a die can be anywhere in it; it does not close in on
+the settled dice ("The camera frames the whole tray, and only the player
+moves it", above).
+* The distance is solved, not guessed: each framed corner names the nearest the
+camera may stand for it to be inside the frustum, and the camera takes the
+furthest of those. That is what makes "the tray is in shot" a test rather
+than a judgement.
+* Die meshes come from the shape catalogue — the same closed forms the solver
+collides, grouped onto the same face directions the reader reads, so face _i_
+of the picture is face _i_ of the roll by construction
+(`docs/architecture.adoc`, decision 45). Face textures are applied via a
+per-face UV atlas (see `openspec/specs/dice-set-format/design.adoc`); a coin's rim belongs to neither
+face and carries no cell: it is drawn in the die's own colour.
+* *Every face the artwork leaves clear prints its label*, in the set's
+`number_color` on the set's body colour, laid out in that same per-face
+atlas grid — so a printed die and a painted one are the same surface with
+the same coordinates and the renderer samples them the same way. *A face
+the artwork draws on is not printed*: which faces those are is read off the
+decoded atlas once, when it is uploaded (`AtlasCoverage`), asked of the
+stage before a die is added (`Stage.drawnCells`), and those cells are left
+out of the die's number field (`PrintedDice`, keyed by the die and the
+faces drawn; `docs/architecture.adoc`, decision 96). Every die draws one
+number in the middle of each face, the long d4 included.
+* *How big a number is, is solved rather than chosen.* A cell is the circle
+drawn round a face, and how much of one a face fills depends on what polygon
+it is: a dodecahedron's pentagon nearly all of it, a d20's triangle half, a
+d18's kite a quarter — and a d18's kite is long enough that the middle of the
+cell is not inside the face at all. So the label is the largest box of its
+own proportions that fits inside _this_ face, times one fraction that is the
+same for every die. One straight-line condition per edge, three unknowns —
+how big and where — and the answer is where three of them meet, the same
+shape of arithmetic as the camera's standing distance. Ties, which are what a
+narrow `1` on a square face produces, are averaged, so it comes out in the
+middle rather than against an edge.
+* *The numbers are a distance field, not a picture of a number.* A rasterised
+digit is a digit at one size and a die is looked at from wherever the player
+pinches to, so what is uploaded is the _shape_: one byte per pixel saying how
+far that pixel is from the edge of the ink and which side of it it is on. The
+shader recovers a crisp edge from it at whatever size the die is drawn
+(`core/glyphs`). It is built once per die rather than once per body, because
+`20d20` is twenty of the same die.
+* *A die you can see into is resin, and resin is a second material.* A
+translucent die is drawn with Filament's _screen-space refraction_: the
+opaque scene is drawn first and copied with a chain of ever-blurrier
+levels, and the die is then drawn on top of it, looking into that copy along
+a ray bent by the resin and displaced by the die's thickness. What shows
+through a clear d20 is the felt under it, its own shadow and the dice beside
+it, moved the way a lens moves them — a solid lump of clear stuff rather than
+a see-through picture of one (`docs/architecture.adoc`, decision 90).
+Refraction is baked into a material when Filament compiles it, so the resin
+is `DiceMaterial.RESIN_SOURCE`, the opaque material's surface with a
+different ending, compiled lazily and cached like the opaque one; which one
+a surface gets is whether its set called it translucent at all
+(`DiceMaterial.variantOf`, `openspec/specs/dice-set-format/design.adoc`).
++
+[source,mermaid]
+----
+flowchart LR
+  opaque["Opaque pass<br/>tray, solid dice"] --> copy["Copy of the frame<br/>with blurred levels"]
+  copy --> resin["Resin dice<br/>look into the copy"]
+  opaque --> resin
+  resin --> post["Post-processing"]
+----
++
+Everything the resin is, it gets from fields a set already writes; the
+format has no resin fields (`Resin.of`):
++
+|===
+| Filament input | From | Value
+
+| `transmission`
+| `translucency`
+| `1 − (1 − translucency)²`: the share of the light leaving the bare body that came through it. Not the translucency as it stands — the body is lit by the key light while the felt under it lies in the die's own shadow, so weighed in a straight line a die at 0.6 was its own colour with the felt a few per cent under it. 0.6 now lets 84 % through, 0.2 lets 36 %
+
+| `roughness` (blur of what is seen through)
+| `translucency`, `roughness`
+| the larger of the die's `roughness` and `0.6 × (1 − translucency)`: barely translucent is milky, wholly clear is glass, and a rough die is frosted
+
+| `ior`
+| —
+| 1.5, cast acrylic and epoxy
+
+| `thickness`
+| `size_mm`, the throw's scale
+| 0.7 of the die's drawn size, between a d6's inscribed sphere and a d20's, in the scene's millimetres: how far what is seen through the die is displaced
+
+| `baseColor` (the tint)
+| `color`
+| the body colour moved towards its square root, channel by channel, by as much as light passes through — the colour _one_ pass through the resin leaves, where `color` is the two passes (down to the table and back) that make a clear die look its colour over a pale table
+|===
++
+*The tint is applied once.* Filament multiplies what it sees through a
+surface by that surface's base colour itself (`+Ft *= pixel.diffuseColor+` in
+its `evaluateRefraction`), and drops the body's own diffuse light by the
+transmission (`+Fd *= 1 − transmission+`). The first resin also handed it an
+`absorption` worked out from the colour, which tinted the felt by the colour
+and then again: green felt (linear green 0.11) through amber (linear green
+0.22, and about half that again from the absorption) kept a tenth of its
+green, under the die's own shadow, and a glassy amber die came out black
+with its highlight and its numerals on top. A solid-sphere ray also only
+ever crosses between three quarters and all of the thickness (the refracted
+ray leaves at no more than 42° from the normal at an index of 1.5), so the
+absorption could never have made the middle visibly deeper than the edges
+— it was a uniform second tint and is gone. The square root is what keeps a
+near-white glass die nearly clear and a saturated one coloured, and turns
+green felt under amber olive rather than black.
++
+The die keeps its clear coat over all of it, so it still has the sharp
+highlight of a polished die however milky the inside is. *What is printed
+stays opaque*: the shader tracks how much of a pixel is ink or artwork
+rather than body, and where something is printed the transmission is nought
+and the roughness the author's. Ink is paint on the outside of the resin,
+and paint does not go clear because the die did — which is the whole of
+``openspec/specs/dice-set-format/design.adoc``'s promise that a face you cannot read is not a die.
++
+*What it costs and what it cannot do.* On a frame with a resin die in
+view, Filament draws the opaque scene into a texture, builds its blur
+levels and draws the resin dice after: one extra full-frame copy and a few
+downsamples, and one more texture read per resin pixel — nothing on a frame
+without one. What the copy holds is the _opaque_ scene, so a translucent die
+seen through another translucent die is not there: the felt shows instead.
+A resin die still casts a whole shadow, because Filament's shadows have no
+partial coverage for an opaque material, and the light that would pool
+inside a real one (a caustic) is not modelled at all.
++
+`FilamentStageTest.aGlassyDieTakesTheColourOfTheFloorUnderIt` holds the
+see-through to a number on the device: a near-white glass d20 over a red
+floor and then a blue one, and the share of its body pixels that take each
+floor's hue (logged under `dinfinity.startup`) must be at least 30 %.
++
+The die used to be blended instead — the same surface with its alpha turned
+down — which drew a translucent die as a dusty, faded opaque one: nothing
+behind it bent, nothing in it deepened, and the felt came through as a flat
+wash. Filament's `SUBSURFACE` shading model was the other candidate and is
+not used: it wraps direct light round the back of a thin object, cannot
+refract, and has no clear coat.
+
+* *A die that glows gives off light of its own* (`openspec/specs/dice-set-format/design.adoc`,
+`glow` and `glow_color`; `docs/architecture.adoc`, decision 111). It is
+Filament's _emissive_ colour, set in the surface code both die materials
+share, so a solid die and a resin one glow the same way and no third
+material is compiled. The emission is added after the lamps and the room,
+which is what makes a glow read as one on a tray that is always lit: the
+face turned from the key and the side in the die's own shadow come out the
+glow colour instead of dark, and a lit face is pushed past the tone curve's
+knee towards the glow colour's own white.
++
+|===
+| Filament input | From | Value
+
+| `emissive.rgb`
+| `glow`, `glow_color` (or `color`)
+| the glow colour, linear, × `glow` × 0.6 (`Glow.FULL`), × `1 − printed`
+
+| `emissive.w`
+| —
+| 0: the screen's units, one being white, not the camera's
+|===
++
+*In the screen's units, not the camera's.* Filament can take an emissive
+colour in physical units, scaled by the exposure like every lamp, or as a
+share of white on the screen. The tray's exposure is worked out from an
+80,000-lux key and a photographed room (`TrayLighting`), and a glow given
+in physical units would have to be re-tuned with every change to either; on
+the screen's scale a glow is a glow whatever the lamps do. At full glow it
+adds 0.6 of white before its colour — enough that a shaded side is the glow
+colour, not so much that a pale die under the lamp is one flat patch.
++
+*Ink does not glow.* The emission is multiplied by the share of the pixel
+that is body rather than print, the same `printed` that holds a numeral
+opaque on a resin die, so the black faces of the Halloween set's pumpkin
+stay black on a green body, as they do on the real dice.
++
+*A halo, from the glow alone* (`GlowPass`). The glow is drawn a second
+time, on its own, into a _mask_ half the screen's size each way: every
+glowing die in nothing but its glow (`Glow.MASK_SOURCE`, its ink dark), and
+every other surface — the tray, the dice that do not glow — black, so a wall
+or a die in front of a glowing one hides it there as it does on the screen.
+The mask's smaller levels are made on the GPU, and the tone pass reads five
+of them, each filtered, adds them by `Glow.HALO_WEIGHTS` — most of it near
+the die, a little far out — and lays that over the light before the tone
+curve bends it, at `Glow.HALO_STRENGTH`.
++
+[source,mermaid]
+----
+flowchart LR
+  tray["Tray view<br/>the frame"] --> tone["Tone pass<br/>frame + halo, bent"]
+  mask["Glow view<br/>glow only, half size"] --> mips["Mip chain<br/>the blur"]
+  mips --> tone
+  tone --> screen["Screen"]
+----
++
+_Why not Filament's bloom._ It was tried first. Bloom blurs whatever in
+the frame is bright, and the frame does not know which light is a glow:
+with its threshold at white too little of a lit glowing face is past it to
+show anything, and without the threshold the felt went grey, the rim
+glowed and every highlight bloomed with the dice. The mask is what the
+owner suggested — the glow as a screen-space pass of its own — and nothing
+but the glow spreads: on the phone, round one die on dark felt, 3,878
+pixels of felt are lit and 97.5 % of the felt is untouched.
++
+_What it costs._ On a tray with a glowing die: one more draw of the scene,
+unlit and at a quarter of the pixels, a mip generation and five texture
+reads a pixel in the tone pass. On a tray without one, nothing: the mask is
+made the first time a glowing die is thrown, compiled lazily like the resin
+(`Variant.GLOW`), and the tone pass skips the reads at a strength of nought.
++
+*What it does not do.* It lights nothing: the felt next to a glowing die
+is lit by the lamps alone, and what looks like light on it is the halo,
+laid over the picture rather than shining on the floor — so it does not
+pick out the far side of a neighbouring die. A real light per
+die would be up to a hundred moving lights in Filament's froxel grid on
+every frame, and is left until somebody misses it (`docs/TODO.adoc`).
++
+`FilamentStageTest.aGlowingDieIsItsGlowColourAllOver` holds it on the
+device: a grey d20 glowing green has to come out greener than the same die
+not glowing on at least 60 % of its body pixels, lit side and shaded side
+alike. `aGlowingDieThrowsAHaloOntoTheFeltAroundIt` holds the halo: drawn
+with the post pass, on a dark floor, open felt round a glowing die has to
+come out greener than round the same die not glowing, and at least 80 % of
+the felt has to be as it was — a halo, not a haze.
+
+* *Every image in this app counts its rows from the top, and the shader is
+told so.* A die's printed numbers, a package's artwork atlas and a table's
+floor are all built top-down, and `setImage` uploads them as they stand, so
+buffer row 0 is `v = 0` and `DieMesh.TextureFrame` computes `v` growing down
+the image to match. Filament's `MaterialBuilder` would otherwise turn that
+over a second time — `flipUV` defaults to true, as a kindness to assets
+authored for a bottom-left origin — so it is switched off explicitly. With
+it on, every glyph on every die is drawn reflected, which is what `v0.1.0`
+shipped.
+* *Which way round the numbers are is a device test, not a photograph.*
+``v0.1.0``'s reflection was found, and its fix confirmed, by looking at a phone,
+and a look cannot settle it: a reflection in `u` and one in `v` differ by a
+half-turn, and a die lands at an arbitrary orientation. So
+`PrintedNumbersDeviceTest` does not land a die. It turns one face square to
+the camera with its texture-up as the camera's up (`Quaternion.carrying`,
+one frame onto another), reads the frame back, and asks each axis on its
+own whether the ink leans the way `DieNumbers.fieldOf` says that cell's ink
+leans — left-right for a `u` reflection, top-bottom for a `v` one. No golden
+image and no pixel projected anywhere: the face is square to the camera, so
+the frame is the face at one scale, and the only number worked out is how
+far back the camera stands for the frame to be a known square of the cell
+(the square inside the face's inscribed circle, for every solid). The d6,
+the d20 and the d4 are asked on every face that leans
+far enough to tell; two controls print a deliberately reflected field and
+fail exactly the question their reflection belongs to, so a pass is not the
+instrument being blind. Underneath it the frame's own orientation is pinned
+by geometry — a die set off towards the camera's up and right comes back in
+the top right — because a readback the wrong way up is itself a `v`
+reflection.
+* The font is *real Archivo outlines*, converted by `tools/generate-font.py`
+— the same source and the same licence note as the mark
+(`docs/assets/README.adoc`). Live text would render in whatever font the device
+happens to have, and a traced approximation would be somebody's guess at a
+typeface.
+* Transforms are interpolated between the last two simulation states based on
+render time, so 120 Hz physics looks smooth at any display refresh rate. A
+renderer is handed both states and how far between them the moment falls,
+and blends them itself: positions in a straight line, turns spherically and
+the short way round. The arithmetic is on `RenderFrame` rather than in each
+renderer, so two of them cannot disagree about where the same die was.
+* *What is drawn is the roll slowed down, not a slower roll.* A watched roll
+is stepped at `RollPace.WATCHED` of real time once the hand has let go
+("The simulation clock"), so 120 Hz of physics arrives at 60 steps of wall
+clock a second and every frame in between is an interpolated one. Nothing
+blurs and nothing stutters — there are _more_ frames per simulation step than
+before, not fewer — and the dice are seen to turn down onto a face instead of
+being on one by the time the eye arrives. A 20d20 throw that the solver
+finishes in 0.96 s takes 2.4 s to watch.
+* While the phone is being shaken the roll runs at real time, so the dice on
+screen answer the hand on the frame it moved. The change of pace when the
+hand lets go is the one the player caused.
+* The result is not drawn over the dice. The total and its breakdown are on
+the result sheet ("What is drawn over the table"), and a one-finger tap on
+the tray does not roll — it picks a die up for the next shake ("Picking a die
+up and throwing it again").
+
+Target: 60 fps with 20 dice on the Pixel 10a with headroom; the capacity rule
+caps a roll at what the table can hold, and never above a hundred dice
+(`TableCapacity.MAX_DICE`). Every die casts a shadow, whatever the count.
+
+=== The table's surface
+
+*Felt and oak are drawn from pictures; plain is still a colour.* A look that
+names a colour picture, a normal map or a roughness map (`openspec/specs/tables/design.adoc`,
+"Textures") is drawn with `DiceMaterial.TABLE_SOURCE`: the picture times the
+look's colour, the normal map bending the surface's normal, and the roughness
+map giving the surface its sheen — moved to average out at the look's
+`roughness` when the look is in `color_mode = "average"`, in place of it when
+the look multiplies. Everything else — plain, a look
+whose package is gone — is drawn through the dice's opaque material exactly
+as before, and so is dark glass ("A glossy table"), so the cheapest tray is
+still the cheapest, and the dice's
+own materials are not touched at all: their source, their compiled packet and
+every pixel of them are what they were.
+
+* *Real size.* `TrayMesh` lays the floor's coordinates in millimetres from
+the floor's corner divided by the look's `floor_tile_mm`: felt is 80 mm a
+copy on every phone, and the 300 mm of oak covers the whole floor once. The
+walls walk round the tray from the top edge down at `wall_tile_mm`, and the
+rim carries on from the top of the wall, so an oak wall has an oak rim.
+* *A frame the normal map agrees with.* Each surface's tangent is the way
+`u` grows and its bitangent — the normal crossed with the tangent — the way
+`v` grows; `TrayMeshTest` derives both from the triangles and checks them.
+Every picture in the app counts its rows from the top, so `v` grows _down_
+the picture, and the OpenGL-convention normal map (green up the picture) has
+its green turned over in the shader.
+* *No shimmer.* Each picture is uploaded with its whole mip chain, made on
+the GPU, and sampled trilinearly with eight-times anisotropy, repeating. A
+single level read across a slanted floor is noise that crawls as the camera
+moves; the anisotropy keeps the far wall's felt from smearing. The mip
+chain is also what averages the _normal map_ down at a distance, which is
+the felt's own shimmer. The specular anti-aliasing the dice have ("Rounded
+edges") is left off this material: Filament's filter reads how fast the
+mesh's normal turns, not the normal map's, and the tray's mesh is flat
+across the floor, so it would cost a full-screen surface something and
+change nothing.
+* *The colour picture is sRGB*, so the GPU averages and multiplies it in
+light's units; the normal and roughness maps are measurements and stay
+linear (`SurfaceMap`). A die's atlas is uploaded as it always was.
+* *Averaged, not only multiplied.* A look in `color_mode = "average"` has
+its colour divided by the picture's linear average before it reaches the
+material (`TableTint`), so the felt averages out at the green the look
+names. The average is taken once, from the pixels the picture is uploaded
+from, and kept with the texture. The roughness map is averaged the same way
+and moved, not scaled, by the difference (`TableTint.roughnessShift`, a
+uniform of the material; the shader clamps to nought and one). A
+photograph's roughness map is the photograph's finish: Poly Haven's oak
+boards average 0.44, a lacquered floor, and the key light comes down two in
+one from the far side, so at the tilted view its highlight lies across the
+middle of the floor. At 0.44 that was a white sheen of about 0.06 in linear
+light over a brown whose blue is 0.013, and the oak drew pinkish grey; the
+rim, darker still, drew as grey stone. Oiled oak at 0.75 keeps a sheen of
+about 2.3 % of white looking straight down, and felt at 0.9 1.4 % — grey,
+on top of the colour, and as big as green felt's red. So the colour the
+material is given is the one that draws as the look's once that sheen is
+added (`SurfaceLight`: Filament's GGX for the key and its split-sum table
+for the room, worked out on the JVM for a surface facing up seen straight
+down); a channel darker than the sheen is lifted by the least grey that
+reaches it, which keeps the colour's hue. `TableTextureDeviceTest` holds the
+floors to their colours (`openspec/specs/tables/design.adoc`, "What the floors draw as").
+* *Uploaded once per package*, on the engine beside the die atlases and
+given back with it, under the same keys (`openspec/specs/dice-set-format/design.adoc`, "How an atlas
+reaches the tray"). The bundled felt and oak are 1.5 MB of WebP in the APK
+and about 50 MB on the GPU with their mip chains, the 2048-pixel oak most of
+it.
+* *Thumbnails get them for free*: the table picker's pictures are drawn by
+the same renderer on the same engine (`openspec/specs/tables/design.adoc`, "Thumbnails").
+
+Power-saving mode has no Filament at all, and nothing here reaches it.
+
+=== Rounded edges
+
+*A die is drawn with the edges the solver collides it with.* The solver's
+die was never sharp ("Dice bodies"): Jolt rounds every edge and corner by its
+convex radius, and for most of the app's life the picture of that die was the
+sharp solid it was cut from. Where the two differ the sharp picture stood
+_outside_ the die that collides — a cube balanced on a corner was drawn
+0.35 mm into the felt and the tetrahedron d4 on its point 0.5 mm, and two dice touching at
+their corners were drawn inside each other.
+
+`RoundedEdges` builds the same construction over the same faces, with the
+same radius (decision 91):
+
+* *Every flat face stays on its own plane, only smaller.* A die resting on a
+face is drawn exactly where it was, and the face it reads is the face it
+shows. `RoundedEdgesTest` checks every flat corner against its plane.
+* *Every edge is a strip of a cylinder and every corner a patch of a sphere*,
+drawn with a normal per corner (`Surface.normals`), so the GPU blends the
+light across each strip and an edge catches a highlight as a real one does.
+A strip turns at most 30° between rows (`MAX_SEGMENT_TURN`); a corner patch
+is a fan from the point where the sharp and the rounded corner are furthest
+apart, so the corner is drawn exactly as far in as the arithmetic says.
+* *The radius is the solver's, repeated rather than chosen*
+(`RoundedEdges.radiusFor`): what `HullMargin` asks for, cut down by Jolt's
+own two limits over the same faces. So there is no gap between the drawn
+surface and the colliding one to bound; how far either stands in from the
+sharp hull is the same figure.
+
+|===
+| Shape | Radius, 16 mm die | Corner inside the sharp hull | Triangles, sharp → rounded
+
+| coin
+| 0.48 mm
+| 0.20 mm
+| 92 → 1,052
+
+| d4 (long die)
+| 0.48 mm
+| 0.24 mm
+| 16 → 208
+
+| d6
+| 0.48 mm
+| 0.35 mm
+| 12 → 204
+
+| d8
+| 0.48 mm
+| 0.35 mm
+| 8 → 200
+
+| d10
+| 0.48 mm
+| 0.24 mm
+| 20 → 260
+
+| d12
+| 0.48 mm
+| 0.12 mm
+| 36 → 516
+
+| d18
+| 0.48 mm
+| 0.21 mm
+| 36 → 468
+
+| d20
+| 0.48 mm
+| 0.12 mm
+| 20 → 260
+|===
+
+A hundred dice at the capacity limit are 20,000 triangles of d6 and at most
+105,000 of coins, where the GPU's 13.7 ms p99 at `100d6` was measured with
+1,200 ("Performance"). Re-run on the rounded dice (Pixel 10a, 2026-10-04,
+`tools/harness.sh --rendered -n 20 -c 100 -s d6`, 3,864 frames): GPU p50 / p99
+6.5 / 14.8 ms against 6.2 / 13.7 ms, work p99 25.5 ms against 24.3 ms, 57.4 fps
+against 57.3 — about a millisecond of GPU at the capacity limit, and the frame
+budget still met.
+
+*What is printed stays where it was.* A face's texture coordinates are a
+function of where a point sits on its face's plane, and the flat part of a
+rounded face is painted by the same function as the sharp face — so a number
+or an author's artwork is exactly where it was on the face and the rounding
+only hides the outermost sliver of the cell under the bend. The bend is not
+blank: each half of a strip and each share of a corner patch takes its face's
+cell at the point under it, so artwork that runs to the edge of a face runs
+round the edge as paint would, and nothing is sampled from outside the face's
+polygon. The coin's rim, and the rim's half of every bend beside it, carry no
+cell, as before.
+Labels are still sized against the sharp face (`FaceRoom`), which is what the
+face designer sizes them against too. Every solid's printed numbers stay on
+the flat with room to spare, the long d4's included; the bare ends of a long d4,
+like a coin's rim, carry no cell at all.
+
+*A bend's glint is spread over the pixels the bend covers.* The first
+gallery of rounded resin dice showed thin, broken white lines along some edges
+— beside the `9.` of a d12, between the `7` and the `6.` of a d10. They looked
+like white ink picked up by the bends, and are not: sampled as the GPU samples
+it, the printed field on every bend of every shape stays below the half that
+is a numeral's edge (worst 0.09 on a d10, 0.30 on a d18, nought on a d12 and a
+d20; `RoundedEdgesTest`), and a bone die with _black_ numbers showed a _light_
+line on the same edge. They were the lacquer's glint. A bend turns the normal
+through up to 90° in under 0.8 mm — two to four pixels of a gallery frame —
+and a coat as polished as it then was (0.12; 0.4 since decision 103)
+reflects a light from only a few of those degrees, so the glint is thinner than a pixel and each pixel either lands on
+it or misses it: a dashed line, nearly white against a dark resin body. Both
+dice materials are compiled with Filament's _geometric specular
+anti-aliasing_ (`DiceMaterial.SPECULAR_AA_VARIANCE`, Filament's defaults),
+which raises the roughness — of the body and of the lacquer — by how fast the
+normal changes between neighbouring pixels. On a bend that spreads the glint
+into a soft, unbroken highlight; a flat face's normal does not change, so the
+faces, their numbers and the tray are drawn exactly as before. A floor drawn
+in its colour alone has it too, being the dice's own opaque material; the
+table drawn from pictures does not ("The table's surface"). The settings
+are part of the material cache's key (`DiceMaterial.Variant.fingerprint`), so a
+packet compiled without them is not read back.
+
+*A rounder die is the same construction at a larger radius* (decision 94).
+`RoundedEdges.radiusFor` reads the die's own `edge_rounding` and the error
+Jolt is given for it, so the picture follows the solver at every value a set
+may ask for. At the roundest, 6 % of a 16 mm die, every solid is rounded by
+the 0.96 mm it asks for — the coin too, which is thick enough to take twice
+that across, and the long d4, whose points are blunt enough. `RoundedEdgesRoundnessTest`
+holds the mesh to the same promises at 1.5 %, 3 % and 6 % as
+`RoundedEdgesTest` does at 3 %:
+closed, every flat face on its own plane and inside the sharp one, a die on a
+face on the felt, never outside its hull, its corners in by exactly what the
+solver's are. Meshes are cached per shape and radius, so a set of rounder
+dice is one more mesh per shape, not one per die. What is printed is still
+sized against the sharp face, so on a rounder die more of a numeral that runs
+close to an edge is painted round the start of the bend.
+
+*It can be turned off*: `DieMesh.of(shape, rounding = 0.0)` is the sharp
+mesh, surface for surface, and `DieMesh.of(die, scale)` is the rounded one
+the tray draws. Nothing of the physics reads any of this — the hull, the
+radius it asks for and what Jolt makes of them are unchanged.
+
+=== A glossy table
+
+*Dark glass is drawn like the plain table: one opaque surface, at its own
+roughness (0.1) and colours*, through the dice's opaque material. What a
+player sees in it is the room — the window and the lamps, sharp because the
+surface is smooth — and nothing of the dice. Its physics, its sound and its
+look in the picker are those of `openspec/specs/tables/design.adoc`, "Table looks".
+
+*There is no reflection of the dice in it.* One was built (decision 93): the
+dice drawn a second time, small, from the camera turned over in the floor, and
+the glass floor adding that picture at glass's own strength. It was withdrawn
+(decision 104) because from this app's camera there is nothing of it to see.
+The camera looks straight down — by default, and never more than the angled
+Table view's 22° off it; lower, oblique shots are ruled out — so a die's
+reflection lies directly beneath the die and is hidden by it; and glass
+looked at square on reflects about *4 %* — 2.7 % at the strength dark
+glass's roughness gave it. On the Pixel 10a the owner looked for it and saw
+none, and the render gallery shows none. So it went, with the second view of
+the dice, its target and a material to compile on first use.
+
+*It was not removed for speed, and it saved none.* The floor of dark glass
+is now drawn by the dice's opaque material, as plain's is, and that material
+costs more over a whole floor than the glass one did: at 20d20 on the Pixel
+10a, GPU p99 was *11.87 ms* with the reflection (2026-10-19) and is
+*13.20 ms* without it, against plain's 13.0 ms and felt's 11.34 ms
+(`tools/harness.sh --rendered`, 2026-10-20). Every table still draws at 60
+fps. A cheaper floor for the flat looks is the open question on the clear
+coat they wear (`docs/TODO.adoc`, "Open questions").
+
+*Why not Filament's screen-space reflections* either, read off Filament
+1.76.1's shaders before the planar one was built: they reflect everything on
+screen, so each wall would lay a dark band along its foot; their blur is
+computed in world units and this scene is in millimetres, so it comes out
+sharp; and they fade every ray that turns back towards the camera, which from
+straight above is every ray off the table. They would show nothing in the
+middle of the screen, for a depth pass and a full-screen ray march.
+
+=== Performance, and how it is measured
+
+The bar is Step 5.7's: 60 fps sustained at twenty dice, *p99 frame under
+16.6 ms*, and 30 fps at the capacity limit (`docs/TODO.adoc`). Three
+instruments read it, each answering what the others cannot:
+
+|===
+| Instrument | What it times | Where
+
+| `tools/harness.sh --frames`
+| the simulation half of a frame, headless
+| `HarnessTest`, `simulation/jolt`
+
+| `tools/harness.sh --rendered`
+| a frame's simulation *and draw* on the roll thread, the GPU's time per frame, dropped steps and the frame rate, on a screen-sized surface through the shipping tray
+| `RenderedHarnessTest`, `render/filament`
+
+| the debug overlay's `fps · p99` line
+| the interval between frame callbacks on the real screen, by hand
+| `TrayLoop`, decision 72
+|===
+
+The rendered harness scores the roll thread's work and, as a row of its own,
+the GPU's: the GPU draws a frame behind the CPU, so either one running past a
+sixtieth of a second is a frame the display waits for. The frame _interval_ is
+printed but not scored, because on a 60 Hz panel it is 16.7 ms by construction
+(`docs/architecture.adoc`, decision 80; `docs/build-setup.adoc`, "Drawn frames:
+the rendered harness").
+
+*Measured on the Pixel 10a* (2026-10-04, at #350; a 1080 × 2424 surface,
+the whole screen; the GPU row _is_ measured on its driver):
+
+|===
+| run | frames drawn | work p50 / p99 | GPU p50 / p99 | rate | steps dropped
+
+| 100 rolls of 20d20
+| 13,886
+| 3.6 / 8.3 ms
+| 6.6 / 12.6 ms
+| 60.3 fps
+| 0
+
+| 10 rolls of 100d6, the capacity limit
+| 1,346
+| 9.6 / 24.3 ms
+| 6.2 / 13.7 ms
+| 57.3 fps
+| 0
+|===
+
+Both targets hold: sixty frames a second at twenty dice with p99 work at half
+the budget, and well over thirty at the capacity limit. At a hundred dice the
+p99 frame's _work_ passes 16.6 ms — the physics steps, not the GPU, which stays
+at 13.7 ms — so the display holds a frame now and then; the scorecard marks
+that row failed against the sixty-frame bar, which is not the bar for the
+capacity limit.
+
+*Those figures predate decision 89*, which adds 4× MSAA (and drops FXAA),
+a variance shadow map with its mip chain for the soft shadow, and a 256-pixel
+reflection cube in place of a 32-pixel one. By estimate the shadow map is the
+dearest of the three, a millisecond or two of GPU at 2,048 pixels; the GPU p99
+at twenty dice had 4 ms of room. The harness is re-run before it merges.

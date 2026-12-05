@@ -9,7 +9,7 @@ import kotlin.test.assertTrue
 
 /**
  * A die is numbered the way a moulded one is: opposite faces add up
- * (`docs/dice-sets.adoc`, "Numbering").
+ * (`openspec/specs/dice-set-format/design.adoc`, "Numbering").
  *
  * The rule is stated as arithmetic over the shape's own normals, so these
  * tests are about the solids rather than about a table somebody typed.

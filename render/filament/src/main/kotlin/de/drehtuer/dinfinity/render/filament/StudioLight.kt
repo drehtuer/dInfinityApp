@@ -8,7 +8,7 @@ import kotlin.math.max
 import kotlin.math.sin
 
 /**
- * The room a tray is lit by, photographed (`docs/physics-and-rendering.adoc`,
+ * The room a tray is lit by, photographed (`openspec/specs/tray-rendering/design.adoc`,
  * "Rendering (normal mode)"; `docs/architecture.adoc`, decision 89).
  *
  * [RoomLight] made a room out of two colours and a direction. That is enough

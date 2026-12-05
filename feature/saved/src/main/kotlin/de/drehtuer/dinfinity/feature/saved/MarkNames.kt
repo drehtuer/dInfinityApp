@@ -6,7 +6,7 @@ import androidx.annotation.StringRes
  * What each mark is a picture *of*.
  *
  * A mark is stored and drawn as the emoji itself, which is what a player sees
- * and what the saved-roll format carries (`docs/dice-notation.adoc`). A screen
+ * and what the saved-roll format carries (`openspec/specs/dice-notation/design.adoc`). A screen
  * reader cannot read that: left to itself it announces whatever the platform
  * calls the codepoint, or nothing at all, and a row of eighteen unlabelled
  * buttons is what the picker was before this existed.

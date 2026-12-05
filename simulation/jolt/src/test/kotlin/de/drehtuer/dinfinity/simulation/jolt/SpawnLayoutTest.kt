@@ -14,7 +14,7 @@ import kotlin.math.abs
 /**
  * Rung 1 of the correction ladder: the dice are spread and staggered so they
  * do not land on each other in the first place
- * (`docs/physics-and-rendering.adoc`).
+ * (`openspec/specs/roll-physics/design.adoc`).
  *
  * This is the rung the physics document says the work goes into, and it is the
  * only one that can be checked exhaustively without a device — a device shows
@@ -138,7 +138,7 @@ class SpawnLayoutTest {
     // rest. The added die is thrown in a world of its own, so it could not
     // reach them whatever this did — and it is dropped clear of them so that
     // the picture says the same thing
-    // (`docs/physics-and-rendering.adoc`, "The dice an explosion or a reroll
+    // (`openspec/specs/roll-physics/design.adoc`, "The dice an explosion or a reroll
     // adds").
     val down =
       listOf(
@@ -206,7 +206,7 @@ class SpawnLayoutTest {
     // `ClearSpace` the same question three times gives the same answer three
     // times, and all three dice would be dropped in one place — which is what
     // the throw spec used to forbid by allowing only one added die at a time
-    // (`docs/dice-notation.adoc`, "Evaluation").
+    // (`openspec/specs/dice-notation/design.adoc`, "Evaluation").
     val layout = SpawnLayout(geometry, RADIUS_MM, seed = 77L, among = listOf(Vector3(0.0, 0.0, RADIUS_MM)))
 
     val places = (0 until 3).map { layout.placementOf(it, 3).position }

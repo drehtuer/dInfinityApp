@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * What an empty history list means (`docs/statistics.adoc`).
+ * What an empty history list means (`openspec/specs/statistics/design.adoc`).
  *
  * "You have never rolled anything" is wrong and discouraging in front of
  * somebody who has rolled hundreds of times and picked a quiet session, and

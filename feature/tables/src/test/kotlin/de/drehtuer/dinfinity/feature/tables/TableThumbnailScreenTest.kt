@@ -24,13 +24,13 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The table picker's pictures, on the screen (`docs/tables.adoc`, "Thumbnails").
+ * The table picker's pictures, on the screen (`openspec/specs/tables/design.adoc`, "Thumbnails").
  *
  * Three questions and nothing about how a table *looks*, which is a device's
  * and a person's to answer: does a row that has a picture draw it, does a row
  * without one still draw and still work, and does a recomposition that changes
  * nothing leave the list alone. The last is the other side of every skip
- * branch the Compose compiler emits (`docs/TODO.adoc`, "Coverage").
+ * branch the Compose compiler emits (`openspec/changes/`, "Coverage").
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

@@ -11,7 +11,7 @@ import kotlin.math.sin
 
 /**
  * A die's edges and corners rounded off for drawing — rounded exactly as far
- * as the solver rounds the die it collides (`docs/physics-and-rendering.adoc`,
+ * as the solver rounds the die it collides (`openspec/specs/tray-rendering/design.adoc`,
  * "Rounded edges"; `docs/architecture.adoc`, decision 91).
  *
  * **The solver's die was never sharp.** Jolt is handed the sharp corners and a

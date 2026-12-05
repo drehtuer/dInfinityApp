@@ -2,7 +2,7 @@ package de.drehtuer.dinfinity.core.collection
 
 /**
  * What a collection file is called
- * (`docs/dice-notation.adoc`, "Export and import").
+ * (`openspec/specs/saved-rolls/design.adoc`, "Export and import").
  *
  * One rule, in one place, because both ends of the same journey need it. The
  * app names what it exports `<slug>.dinfinity.json`; importing from a git

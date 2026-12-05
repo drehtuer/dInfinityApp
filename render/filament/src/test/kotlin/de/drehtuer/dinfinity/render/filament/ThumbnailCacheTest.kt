@@ -10,7 +10,7 @@ import org.junit.Test
 
 /**
  * Which pictures are kept, which are asked for again, and which go when there
- * is no more room (`docs/tables.adoc`, "Thumbnails").
+ * is no more room (`openspec/specs/tables/design.adoc`, "Thumbnails").
  *
  * All of it plain arithmetic over a map, so all of it is asked here rather
  * than by installing seventeen packages on a phone and scrolling.

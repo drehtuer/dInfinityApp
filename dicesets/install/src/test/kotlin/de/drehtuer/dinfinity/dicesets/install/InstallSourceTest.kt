@@ -6,7 +6,7 @@ import org.junit.Test
 
 /**
  * Which URLs the app will fetch from, and what it fetches
- * (`docs/dice-sets.adoc`, "Installing from a URL or file").
+ * (`openspec/specs/dice-set-install/design.adoc`, "Installing from a URL or file").
  *
  * The forge cases exist so a user can paste the URL they are looking at. They
  * are **not** what makes an install safe: an unknown host is treated as a

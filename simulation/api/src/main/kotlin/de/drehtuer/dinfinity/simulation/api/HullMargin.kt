@@ -4,7 +4,7 @@ import de.drehtuer.dinfinity.core.model.DieMaterial
 
 /**
  * How round the solver makes a die's edges, said once for the solver and for
- * the picture of it (`docs/physics-and-rendering.adoc`, "Dice bodies" and
+ * the picture of it (`openspec/specs/roll-physics/design.adoc`, "Dice bodies" and
  * "Rounded edges"; `docs/architecture.adoc`, decisions 91 and 94).
  *
  * The solver does not collide the sharp solid. Jolt's convex hull takes a

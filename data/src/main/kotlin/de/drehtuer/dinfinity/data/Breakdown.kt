@@ -14,7 +14,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 /**
- * A roll's breakdown, as it is stored (`docs/statistics.adoc`, "Storage").
+ * A roll's breakdown, as it is stored (`openspec/specs/statistics/design.adoc`, "Storage").
  *
  * Written whole rather than normalised into rows, and the reason is not
  * convenience. **A roll's breakdown means what it meant then.** Normalising it
@@ -147,7 +147,7 @@ object Breakdown {
  *
  * The groups and the numbers the formula added, which together are what the
  * history screen draws under the total — the same two things the result sheet
- * shows the moment a roll lands (`docs/dice-notation.adoc`, "Evaluation",
+ * shows the moment a roll lands (`openspec/specs/dice-notation/design.adoc`, "Evaluation",
  * step 7).
  *
  * [adjustments] is empty both for a formula that added nothing and for a roll

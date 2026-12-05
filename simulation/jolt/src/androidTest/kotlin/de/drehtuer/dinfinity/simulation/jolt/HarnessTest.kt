@@ -23,7 +23,7 @@ import java.util.concurrent.locks.LockSupport
 
 /**
  * The Step 5 harness: N rolls, headless, and a JSON document of what they did
- * (`docs/TODO.adoc`, Step 5.1).
+ * (`docs/build-setup.adoc`, "The physics harness").
  *
  * **Almost nothing happens here.** The run is asked for in instrumentation
  * arguments, which `HarnessRequest` parses; the throw is worked out by
@@ -62,14 +62,14 @@ import java.util.concurrent.locks.LockSupport
  * question, which is the whole of what soak mode is. The third changes how a
  * roll is stepped and nothing about what it comes to: the same seed comes to
  * the same faces paced or flat out, because `FrameClock` decides when steps are
- * taken and never how big they are (`docs/physics-and-rendering.adoc`, "The
+ * taken and never how big they are (`openspec/specs/roll-physics/design.adoc`, "The
  * simulation clock").
  *
  * ### What it asserts
  *
  * Every target in `HarnessTargets`, and it **fails** when one is missed. Two
  * of them are missed today and known to be missed — the correction rate and
- * `100d4` running out of the cap (`docs/TODO.adoc`, Steps 5.3 and 5.5). That is
+ * `100d4` running out of the cap (`openspec/changes/`, Steps 5.3 and 5.5). That is
  * the plan being behind the check, which is the right way round; the bound
  * that records where the engine has actually got to lives in `JoltBridgeTest`,
  * where it belongs.
@@ -262,7 +262,7 @@ class HarnessTest {
           model = Build.MODEL,
           // The ABI the physics was actually compiled for on this device, and
           // the first thing to look at when two tiers disagree about a seed
-          // (`docs/TODO.adoc`, Step 5.2).
+          // (`openspec/changes/`, Step 5.2).
           abi = Build.SUPPORTED_ABIS.firstOrNull() ?: "unknown",
           androidApi = Build.VERSION.SDK_INT,
           hardware = Build.HARDWARE,

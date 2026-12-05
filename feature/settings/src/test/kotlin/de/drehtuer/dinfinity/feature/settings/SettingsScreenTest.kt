@@ -345,7 +345,7 @@ class SettingsScreenTest {
   @Test
   fun `the debugging tools are off, and the switch says so`() {
     // Off on every install, and the default of the type rather than of the
-    // screen (`docs/physics-and-rendering.adoc`, "Debug tooling").
+    // screen (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling").
     compose.setContent { SettingsScreen(settings = AppSettings(), onAccentSelected = {}) }
 
     compose.onNodeWithTag(SettingsTestTags.DEVELOPER).performScrollTo().assertIsOff()

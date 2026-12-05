@@ -9,7 +9,7 @@ import de.drehtuer.dinfinity.core.model.ShapeAtlas
  * How much room that polygon has and where in it a number goes is
  * `core/glyphs`' [de.drehtuer.dinfinity.core.glyphs.LabelRoom], because the
  * face designer solves the same question about the same kind of polygon and
- * two solves would eventually disagree (`docs/face-designer.adoc`, "The stamp").
+ * two solves would eventually disagree (`openspec/specs/face-designer/design.adoc`, "The stamp").
  * What is left here is the one thing only the renderer can answer: which
  * polygon it is.
  *

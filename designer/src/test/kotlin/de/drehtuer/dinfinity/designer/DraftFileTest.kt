@@ -9,7 +9,7 @@ import org.junit.Test
 
 /**
  * A drawing written down and read back
- * (`docs/face-designer.adoc`, "Drawing tools").
+ * (`openspec/specs/face-designer/design.adoc`, "Drawing tools").
  *
  * What the file has to hold is a drawing that is *the same drawing* — the
  * strokes in fractions of the canvas, their ink and their width — and what it
@@ -37,7 +37,7 @@ class DraftFileTest {
 
   @Test
   fun `the undo stack is not written down, because undo belongs to the sitting`() {
-    // `docs/face-designer.adoc` promises undo "per face, unlimited within the
+    // `openspec/specs/face-designer/design.adoc` promises undo "per face, unlimited within the
     // session". A history restored from disk would rewind a drawing past the
     // point somebody opened it.
     val drawn = Draft(die = d6).onFace(0) { it.draw(stroke()).draw(stroke()) }
@@ -382,7 +382,7 @@ class DraftFileTest {
   fun `pips come back as pips rather than as a stamp of circles`() {
     // The rings alone cannot say which it is, and the difference matters:
     // "fill all with eyes" and "fill all with numbers" both look for pips
-    // (`docs/face-designer.adoc`, "Fill all with eyes").
+    // (`openspec/specs/face-designer/design.adoc`, "Fill all with eyes").
     val pips = requireNotNull(FaceEyes.of(3, RED))
     val drawn = Draft(die = d6).onFace(2) { it.draw(pips) }
 

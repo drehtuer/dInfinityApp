@@ -12,7 +12,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * One throw and the throws of its unread dice (`docs/physics-and-rendering.adoc`,
+ * One throw and the throws of its unread dice (`openspec/specs/roll-physics/design.adoc`,
  * "Avoiding stacked and cocked dice"; `docs/architecture.adoc`, decision 70).
  *
  * What is tested is the arithmetic the screen and the harness share: which die

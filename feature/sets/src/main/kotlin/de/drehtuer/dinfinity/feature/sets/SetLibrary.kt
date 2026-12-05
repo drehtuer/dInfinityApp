@@ -19,7 +19,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * The dice sets, as a screen wants them (`docs/dice-sets.adoc`).
+ * The dice sets, as a screen wants them (`openspec/specs/dice-set-format/design.adoc`).
  *
  * **The one place the two halves are joined.** [InstalledSets] says what is on
  * disk and whether it still validates; [InstalledSetRepository] says what the
@@ -54,7 +54,7 @@ class SetLibrary(
   private val defaultSetId: () -> String,
   /**
    * The personal packages, built from the drawings on the phone: "My dice"
-   * and every set somebody named (`docs/face-designer.adoc`; design `8c`;
+   * and every set somebody named (`openspec/specs/face-designer/design.adoc`; design `8c`;
    * `docs/architecture.adoc`, decision 79).
    *
    * Here because this is already the place where "what is on disk" is
@@ -97,7 +97,7 @@ class SetLibrary(
   val changes: StateFlow<Int> = revisions.asStateFlow()
 
   /**
-   * Which set plain notation reaches for first (`docs/dice-notation.adoc`;
+   * Which set plain notation reaches for first (`openspec/specs/dice-notation/design.adoc`;
    * design `6a`).
    *
    * The setting [catalogue] is built from, said out loud so a row can be
@@ -108,7 +108,7 @@ class SetLibrary(
   val defaultId: String get() = defaultSetId()
 
   /**
-   * What a formula resolves against (`docs/dice-notation.adoc`).
+   * What a formula resolves against (`openspec/specs/dice-notation/design.adoc`).
    *
    * Built on the way out rather than cached, because it has two inputs that
    * change at different times: which packages are on disk, which only [all]
@@ -164,7 +164,7 @@ class SetLibrary(
 
   /**
    * Installs the package in [archive], or leaves the phone exactly as it was
-   * (`docs/dice-sets.adoc`, "Installing from a URL or file"; design `1t`).
+   * (`openspec/specs/dice-set-install/design.adoc`, "Installing from a URL or file"; design `1t`).
    *
    * Nothing here decides whether the package is any good. [PackageInstaller]
    * fetches into a temporary folder, extracts into another, validates *there*,
@@ -198,7 +198,7 @@ class SetLibrary(
    * It goes through the validator on the way out, like every other package —
    * a set the app itself wrote is not a privileged path, and a package that
    * does not validate is a bug caught here rather than an install failure on
-   * somebody else's phone (`docs/dice-sets.adoc`, "Validation").
+   * somebody else's phone (`openspec/specs/dice-set-validation/design.adoc`, "Validation").
    *
    * The licence is written into the installed folder as well as into the file,
    * so the details screen goes on saying what was chosen after the share sheet
@@ -211,7 +211,7 @@ class SetLibrary(
 
   /**
    * What the dice of the personal set [id] are made of — weight, translucency and size
-   * (`docs/dice-sets.adoc`, "Weight, translucency and size, as a person sets
+   * (`openspec/specs/dice-set-format/design.adoc`, "Weight, translucency and size, as a person sets
    * them").
    *
    * Null for a library with no designer behind it, and that is not the same
@@ -261,7 +261,7 @@ class SetLibrary(
    *
    * Statistics are kept. They are keyed by set id and die id rather than by
    * anything on disk, so the rolls this set made last week stay the player's
-   * (`docs/statistics.adoc`).
+   * (`openspec/specs/statistics/design.adoc`).
    */
   suspend fun remove(row: SetRow) {
     if (row.bundled) return

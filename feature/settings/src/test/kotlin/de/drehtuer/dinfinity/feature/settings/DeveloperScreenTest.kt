@@ -36,7 +36,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * The developer screen, drawn (`docs/physics-and-rendering.adoc`, "Debug
+ * The developer screen, drawn (`openspec/specs/debug-tooling/design.adoc`, "Debug
  * tooling").
  *
  * It is a tool rather than a screen a player uses, but it is still a screen:

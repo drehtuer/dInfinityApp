@@ -19,7 +19,7 @@ import org.junit.Test
 import java.util.Locale
 
 /**
- * The set file the app writes (`docs/dice-sets.adoc`, "`diceset.toml`").
+ * The set file the app writes (`openspec/specs/dice-set-format/design.adoc`, "`diceset.toml`").
  *
  * Written by hand, so the thing worth asserting is that it is read back by the
  * real parser as the set that went in. Every test here that says "and it
@@ -95,7 +95,7 @@ class DiceSetTomlTest {
   @Test
   fun `what the dice are made of goes out as a defaults table, and comes back`() {
     // The three a person sets on the details screen, written once for the
-    // whole package rather than once per die (`docs/dice-sets.adoc`, "Weight,
+    // whole package rather than once per die (`openspec/specs/dice-set-format/design.adoc`, "Weight,
     // translucency and size, as a person sets them").
     val heavy = DieMaterial(sizeMm = 20.0, density = 2.4, translucency = 0.2)
 

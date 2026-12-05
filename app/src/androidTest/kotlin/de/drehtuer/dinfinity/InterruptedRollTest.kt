@@ -18,7 +18,7 @@ import org.junit.runner.RunWith
 
 /**
  * A roll that is interrupted finishes or is given up, and never stops half way
- * (`docs/TODO.adoc`, Step 5.3).
+ * (`openspec/changes/`, Step 5.3).
  *
  * The four interruptions that item names are a call, backgrounding, rotation
  * and low memory. Three of them reach an app as lifecycle events and are
@@ -153,7 +153,7 @@ class InterruptedRollTest {
     }
     // The field is behind the tab: the formula is put away until it is asked
     // for, and pressing the tab is what slides it in and brings the keyboard
-    // up (`docs/physics-and-rendering.adoc`, "What is drawn over the table").
+    // up (`openspec/specs/roll-screen/design.adoc`, "What is drawn over the table").
     compose.onNodeWithTag(RollTestTags.FORMULA_TAB).performClick()
     compose.onNodeWithTag(RollTestTags.FORMULA).performTextInput(FORMULA)
     shake()

@@ -150,9 +150,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # The three files that have to stay Markdown: SECURITY.md,
-      # .claude/CLAUDE.md and examples/README.md (docs/build-setup.adoc, "The
-      # documentation site").
+      # The Markdown that is not AsciiDoc on purpose: SECURITY.md,
+      # .claude/CLAUDE.md, examples/README.md and OpenSpec's files under
+      # openspec/ (docs/build-setup.adoc, "The documentation site").
       - name: Markdown lint
         uses: DavidAnson/markdownlint-cli2-action@696eb3f2509270d7b882d2aa68347bc676e7af34 # v25.0.0
 
@@ -164,6 +164,15 @@ jobs:
       # rather than a glob, so a document added anywhere is covered.
       - name: AsciiDoc lint
         run: git ls-files -z '*.adoc' | xargs -0 node_modules/.bin/asciidoctor --failure-level=WARN --out-file /dev/null
+
+      # Every capability in openspec/specs and every change in openspec/changes,
+      # strictly: a requirement with no scenario or a scenario with no WHEN and
+      # THEN is the kind of fault nobody reads past. Anonymous usage reporting
+      # off: CI has no business telling OpenSpec it ran.
+      - name: OpenSpec validate
+        env:
+          OPENSPEC_TELEMETRY: "0"
+        run: node_modules/.bin/openspec validate --all --strict --no-interactive
 
       - name: Site assembly tests
         run: python3 -m unittest discover -s tools/docs-site

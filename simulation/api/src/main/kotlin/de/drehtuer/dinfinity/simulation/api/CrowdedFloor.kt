@@ -4,7 +4,7 @@ import kotlin.math.sqrt
 
 /**
  * Where a die dropped onto the board starts when something is in its way
- * (`docs/physics-and-rendering.adoc`, "The dice waiting to be thrown").
+ * (`openspec/specs/roll-screen/design.adoc`, "The dice waiting to be thrown").
  *
  * [BoardDrops] lets every die go over one spot, and the die before it may
  * still be falling through there, or a heap may have formed under it. A die

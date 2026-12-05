@@ -49,7 +49,7 @@ import de.drehtuer.dinfinity.simulation.api.ThrowSpec
 class TrayRenderer(
   /**
    * How far the camera leans over the table — the player's **Table view**
-   * setting (`docs/physics-and-rendering.adoc`, "Rendering (normal mode)").
+   * setting (`openspec/specs/tray-rendering/design.adoc`, "Rendering (normal mode)").
    *
    * Held here rather than in [FilamentDiceRenderer] because this is the thing
    * that outlives a surface: a rotation builds a new drawing renderer, and it
@@ -192,7 +192,7 @@ class TrayRenderer(
     clearBoard()
     // A throw is watched from the whole table. The dice can land anywhere in
     // it, and a camera left closed in on one corner would hide most of what
-    // was just rolled (`docs/physics-and-rendering.adoc`).
+    // was just rolled (`openspec/specs/roll-physics/design.adoc`).
     view = TrayView.Whole
     drawing?.begin(spec, geometry, look)
   }
@@ -213,7 +213,7 @@ class TrayRenderer(
    *
    * What is left is the table they were thrown onto, not nothing: taking the
    * dice away is not the same as taking the table away, and a player who puts
-   * a result away is still sitting in front of one (`docs/TODO.adoc`, Step 4.1).
+   * a result away is still sitting in front of one (`openspec/changes/`, Step 4.1).
    * A renderer that was never told about a table has nothing to fall back to,
    * and goes back to drawing nothing.
    */
@@ -233,7 +233,7 @@ class TrayRenderer(
   /**
    * Asks for the dice waiting to be thrown to be put on the table, dropping in
    * the ones that were not there a moment ago
-   * (`docs/physics-and-rendering.adoc`, "The dice waiting to be thrown").
+   * (`openspec/specs/roll-screen/design.adoc`, "The dice waiting to be thrown").
    *
    * Returns the board to let fall, or null when there is none to ask for —
    * no table yet, or no dice, which is the empty table again. Nothing on
@@ -324,7 +324,7 @@ class TrayRenderer(
    * roll is ([RenderFrame.blended]). A board that has come to rest is shown as
    * *settled* and only once: it is dice on a table, not moving, and a surface
    * that arrives afterwards has to be given it back that way rather than
-   * mid-drop (`docs/physics-and-rendering.adoc`).
+   * mid-drop (`openspec/specs/roll-physics/design.adoc`).
    */
   private fun draw() {
     val step = track.stepAt(trackSeconds)

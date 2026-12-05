@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 /**
- * Past rolls, to read (`docs/statistics.adoc`, "History").
+ * Past rolls, to read (`openspec/specs/statistics/design.adoc`, "History").
  *
  * Apart from [StatisticsRepository], which writes them, because they are two
  * different jobs with two different shapes: writing a roll is one transaction
@@ -36,7 +36,7 @@ class HistoryRepository(
     database.rollHistory().forSavedRoll(savedRollId).map { rows -> rows.map(RollHistoryRow::asEntry) }
 
   /**
-   * A copy of the history, taken now (`docs/statistics.adoc`, "Export and reset").
+   * A copy of the history, taken now (`openspec/specs/statistics/design.adoc`, "Export and reset").
    *
    * @param sessionId only this session's rolls, or null for every session.
    * @param savedRollId only this saved roll's throws, or null for all of them.
@@ -55,7 +55,7 @@ class HistoryRepository(
       .map(RollHistoryRow::asEntry)
 
   /**
-   * Forgets every roll made in one session (`docs/statistics.adoc`, "Export and
+   * Forgets every roll made in one session (`openspec/specs/statistics/design.adoc`, "Export and
    * reset").
    *
    * **The session itself stays**, and so does every per-die record. This
@@ -96,7 +96,7 @@ class HistoryRepository(
  * No seed and no inputs: they are in the row and they stay there. Reproducing
  * a stored roll is a developer action rather than a feature, and a type that
  * cannot carry them is a better guarantee of that than a rule somebody has to
- * remember (`docs/statistics.adoc`, "Storage").
+ * remember (`openspec/specs/statistics/design.adoc`, "Storage").
  *
  * @param groups the breakdown as it was stored — the labels the faces carried,
  *   which dice were dropped, which showed a natural maximum. It is read out of
@@ -104,7 +104,7 @@ class HistoryRepository(
  *   after the set that threw it is uninstalled.
  * @param anomalies corrections, re-throws and forced settles. Zero for almost
  *   every roll; a number that climbs is a physics bug
- *   (`docs/physics-and-rendering.adoc`).
+ *   (`openspec/specs/roll-physics/design.adoc`).
  */
 data class HistoryEntry(
   val id: Long,
@@ -117,7 +117,7 @@ data class HistoryEntry(
   val groups: List<StoredGroup>,
   /**
    * The numbers the formula added or took away, signed, as they were written
-   * down (`docs/dice-notation.adoc`, "Evaluation", step 7).
+   * down (`openspec/specs/dice-notation/design.adoc`, "Evaluation", step 7).
    *
    * Empty both for a formula that added nothing and for a roll recorded before
    * these were stored. Nothing tells those apart, and nothing should: the

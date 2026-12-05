@@ -30,7 +30,7 @@ import de.drehtuer.dinfinity.ui.common.Ink
 
 /**
  * The debug overlay: what the roll is doing, over the tray it is doing it on
- * (`docs/physics-and-rendering.adoc`, "Debug tooling").
+ * (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling").
  *
  * Drawn only when the developer toggle is on, which it is on no install until
  * somebody turns it on (`AppSettings.developerTools`).
@@ -105,7 +105,7 @@ fun DebugOverlay(
     // Only when there is one, and in the error colour when there is: this is
     // the line that says the app has done the thing it promises never to do,
     // and it should not be one row among five that are always there
-    // (`docs/TODO.adoc`, Step 5.5 — zero post-rest corrections).
+    // (`openspec/changes/`, Step 5.5 — zero post-rest corrections).
     if (anomalies > 0) {
       Line(
         text =
@@ -124,7 +124,7 @@ fun DebugOverlay(
 
 /**
  * The two timing rows: how fast the tray is being drawn, and how many steps
- * frames have been too late to pay for (`docs/TODO.adoc`, Steps 5.6 and 5.7).
+ * frames have been too late to pay for (`openspec/changes/`, Steps 5.6 and 5.7).
  *
  * The frame rate says "no frames yet" rather than nought until there is a
  * reading — power-saving mode draws none at all, and "0 fps" would read as a

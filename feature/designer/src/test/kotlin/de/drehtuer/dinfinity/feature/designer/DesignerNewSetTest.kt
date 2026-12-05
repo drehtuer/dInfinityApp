@@ -14,7 +14,7 @@ import org.junit.Test
 
 /**
  * "New set…" in the Save-to-set sheet, as the presenter keeps it
- * (`docs/face-designer.adoc`, "Save to set"; `docs/architecture.adoc`,
+ * (`openspec/specs/face-designer/design.adoc`, "Save to set"; `docs/architecture.adoc`,
  * decision 79).
  *
  * Apart from [DesignerSavingTest] because it is one more question the sheet

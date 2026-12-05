@@ -33,7 +33,7 @@ import de.drehtuer.dinfinity.ui.common.TOUCH_TARGET
 
 /**
  * The developer screen: the anomaly log, and the two ways of throwing the last
- * roll again (`docs/physics-and-rendering.adoc`, "Debug tooling").
+ * roll again (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling").
  *
  * Reached only from the menu, and only while `AppSettings.developerTools` is
  * on. **It is a separate surface**: no screen a player uses gains a field, a
@@ -289,7 +289,7 @@ private fun AnomalyRow(anomaly: Anomaly) {
 object DeveloperTestTags {
   const val SCREEN: String = "developer:screen"
 
-  /** Throwing the last roll again (`docs/physics-and-rendering.adoc`). */
+  /** Throwing the last roll again (`openspec/specs/roll-physics/design.adoc`). */
   const val REPLAY_LAST: String = "developer:replay-last"
   const val REPLAY_SEED: String = "developer:replay-seed"
   const val SEED: String = "developer:seed"

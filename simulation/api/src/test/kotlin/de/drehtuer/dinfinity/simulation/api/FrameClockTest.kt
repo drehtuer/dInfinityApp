@@ -8,7 +8,7 @@ import kotlin.test.assertTrue
 
 /**
  * The clock that lets a roll be watched without letting the watcher change it
- * (`docs/physics-and-rendering.adoc`, "The simulation clock").
+ * (`openspec/specs/roll-physics/design.adoc`, "The simulation clock").
  *
  * The property worth asserting is not "it divides": it is that however the
  * frame times fall, the *same* steps come out, in the same order, in the same
@@ -74,7 +74,7 @@ class FrameClockTest {
 
   @Test
   fun `the catch-up cap is the published figure`() {
-    // `docs/physics-and-rendering.adoc` says "up to 4 sub-steps per rendered
+    // `openspec/specs/roll-physics/design.adoc` says "up to 4 sub-steps per rendered
     // frame", and a document that says a number the code does not use is worse
     // than one that says nothing.
     assertEquals(4, FrameClock.MAX_STEPS_PER_FRAME)

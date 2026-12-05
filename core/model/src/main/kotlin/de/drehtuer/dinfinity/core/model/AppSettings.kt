@@ -25,7 +25,7 @@ data class AppSettings(
   val appearance: Appearance = Appearance.System,
   /**
    * Which way division rounds unless a throw says otherwise
-   * (`docs/dice-notation.adoc`, "Division rounding").
+   * (`openspec/specs/dice-notation/design.adoc`, "Division rounding").
    *
    * Down by default, which is what most game rules say. The result sheet can
    * re-round the throw in front of you, and that override is not remembered.
@@ -33,7 +33,7 @@ data class AppSettings(
   val rounding: Rounding = Rounding.Default,
   /**
    * How far the camera leans over the table
-   * (`docs/physics-and-rendering.adoc`, "Rendering (normal mode)").
+   * (`openspec/specs/tray-rendering/design.adoc`, "Rendering (normal mode)").
    *
    * Straight down by default: a leaning shot on a tall phone spends more of
    * the frame on the wooden rim than on the felt. It is read when the roll
@@ -53,7 +53,7 @@ data class AppSettings(
   val powerSaving: Boolean = false,
   /**
    * Whether the phone ticks when a die hits something
-   * (`docs/physics-and-rendering.adoc`, "Haptics and sound").
+   * (`openspec/specs/impact-feedback/design.adoc`, "Haptics and sound").
    *
    * On by default. Only real impacts fire one — never a die sliding and never
    * a die at rest — and the ticks go out under Android's touch-feedback usage,
@@ -63,16 +63,16 @@ data class AppSettings(
   val haptics: Boolean = true,
   /**
    * Whether a die hitting something makes a noise
-   * (`docs/physics-and-rendering.adoc`, "Haptics and sound").
+   * (`openspec/specs/impact-feedback/design.adoc`, "Haptics and sound").
    *
    * On by default. The sound is the table's — one of five presets a package
-   * names rather than ships (`docs/tables.adoc`) — with its pitch following how
+   * names rather than ships (`openspec/specs/tables/design.adoc`) — with its pitch following how
    * hard the impact was and how big the die is.
    */
   val sound: Boolean = true,
   /**
    * Whether the debugging tools are on
-   * (`docs/physics-and-rendering.adoc`, "Debug tooling").
+   * (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling").
    *
    * **Off, on every install, and nothing about the app changes until it is
    * on.** It is not a feature and it is not half of one: what it turns on is a
@@ -83,7 +83,7 @@ data class AppSettings(
    * screens a player uses. The history still has no replay and still never
    * shows a seed with this on — `HistoryEntry` has no seed to show and the
    * exports have no column for one, whatever this says
-   * (`docs/architecture.adoc`, decisions 13 and 56; `docs/statistics.adoc`).
+   * (`docs/architecture.adoc`, decisions 13 and 56; `openspec/specs/statistics/design.adoc`).
    */
   val developerTools: Boolean = false,
   /**
@@ -97,7 +97,7 @@ data class AppSettings(
   val welcomeSeen: Boolean = false,
   /**
    * The group of saved rolls the app is currently in
-   * (`docs/dice-notation.adoc`, "Saved rolls").
+   * (`openspec/specs/saved-rolls/design.adoc`, "Saved rolls").
    *
    * A preference in the sense that matters: it outlives the screen that
    * changed it, and it is what the home strip and the default statistics
@@ -105,7 +105,7 @@ data class AppSettings(
    */
   val activeGroupId: String = SavedRollGroup.UNFILED_ID,
   /**
-   * The session new rolls are filed under (`docs/statistics.adoc`, per session).
+   * The session new rolls are filed under (`openspec/specs/statistics/design.adoc`, per session).
    *
    * A preference in the sense that matters: it outlives the screen that chose
    * it, the roll screen reads it on every throw, and the history reads it to
@@ -114,7 +114,7 @@ data class AppSettings(
   val activeSessionId: String = DEFAULT_SESSION_ID,
   /**
    * The set plain notation resolves against first
-   * (`docs/dice-notation.adoc`; `docs/dice-sets.adoc`, design `6a`).
+   * (`openspec/specs/dice-notation/design.adoc`; `openspec/specs/dice-set-format/design.adoc`, design `6a`).
    *
    * `d20` with no set named in front of it means *this* set's d20, falling
    * back to the bundled one for any die it does not define. The bundled set
@@ -124,7 +124,7 @@ data class AppSettings(
   val defaultSetId: String = DiceSet.BUILTIN_ID,
   /**
    * The table every roll happens on, unless something more specific pins one
-   * (`docs/tables.adoc`, "Selecting a table").
+   * (`openspec/specs/tables/design.adoc`, "Selecting a table").
    *
    * A [TablePin] rather than an id, because table ids are unique only within
    * their package and two packages may both ship a `green-felt`.

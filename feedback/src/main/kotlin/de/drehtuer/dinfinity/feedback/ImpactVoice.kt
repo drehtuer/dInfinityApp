@@ -15,7 +15,7 @@ data class Voice(
 
 /**
  * Turns an impact into a [Voice] — the "pitch tracks impulse and die size" half
- * of Step 5.6 (`docs/TODO.adoc`).
+ * of Step 5.6 (`openspec/changes/`).
  *
  * Both halves are physical rather than decorative. A small solid rings higher
  * than a big one of the same stuff, in inverse proportion to its size, so a
@@ -84,7 +84,7 @@ data class Tick(
 
 /**
  * Turns an impact into a tick — "haptics fire on real impacts only"
- * (`docs/TODO.adoc`, Step 5.6).
+ * (`openspec/changes/`, Step 5.6).
  *
  * The "only" is not enforced here and could not be: by the time an impact
  * exists it *is* a real one, because a die sliding and a die at rest change

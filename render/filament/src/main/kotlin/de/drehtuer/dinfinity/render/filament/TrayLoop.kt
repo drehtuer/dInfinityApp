@@ -37,7 +37,7 @@ import de.drehtuer.dinfinity.simulation.api.ThrowSpec
  *   paced out over enough wall clock to be watched
  *   ([RollPace]) — and where it is not, while a hand is still throwing the
  *   dice. It changes no step, no order and no face; it changes when the steps
- *   are asked for (`docs/physics-and-rendering.adoc`, "The simulation clock").
+ *   are asked for (`openspec/specs/roll-physics/design.adoc`, "The simulation clock").
  *
  * Not thread-safe: one thread owns a roll, and [TrayDriver] is the thread that
  * does (`docs/architecture.adoc`, "Threading").
@@ -54,13 +54,13 @@ class TrayLoop(
    * A watcher like the renderer and with the same promise: it is handed what
    * happened and returns nothing, so hearing a roll cannot change it. On a
    * watched tray the clock is the frame callback, so each frame's impacts are
-   * played as they happen (`docs/physics-and-rendering.adoc`, "Haptics and
+   * played as they happen (`openspec/specs/impact-feedback/design.adoc`, "Haptics and
    * sound").
    */
   private val impacts: Impacts = Impacts.NONE,
   /**
    * What watches the roll's diagnostics, if anything does — the debug overlay
-   * (`docs/physics-and-rendering.adoc`, "Debug tooling").
+   * (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling").
    *
    * The third watcher, after the renderer and the player of impacts, and it
    * makes the same promise as both: handed a snapshot, asked for nothing back.
@@ -71,7 +71,7 @@ class TrayLoop(
   private val debug: DebugWatch = DebugWatch.NONE,
   /**
    * How far the camera leans over the table — the player's **Table view**
-   * setting (`docs/physics-and-rendering.adoc`, "Rendering (normal mode)").
+   * setting (`openspec/specs/tray-rendering/design.adoc`, "Rendering (normal mode)").
    *
    * Handed to the renderer this loop makes and never changed afterwards, for
    * the reason the debug overlay is handed over here: it is read when the
@@ -128,7 +128,7 @@ class TrayLoop(
    *
    * Drawing is the part that needs a surface, and [TrayRenderer] already has
    * nothing to say without one. The physics does not, and must not wait for a
-   * player to be looking (`docs/physics-and-rendering.adoc`).
+   * player to be looking (`openspec/specs/roll-physics/design.adoc`).
    *
    * A still picture is the other half, and it does need somewhere to draw: an
    * empty table is worth one frame, but Filament may decline the one it is
@@ -138,7 +138,7 @@ class TrayLoop(
    * neither: it is a recorded drop being played back, with no world under it
    * any more. It wants frames while the recording plays and none before or
    * after, and it wants them only when there is somewhere to draw — nobody is
-   * owed a drop they cannot see (`docs/physics-and-rendering.adoc`, "The dice
+   * owed a drop they cannot see (`openspec/specs/roll-screen/design.adoc`, "The dice
    * waiting to be thrown").
    */
   val wantsFrames: Boolean get() = roll != null || (stage != null && (owed || renderer.falling))
@@ -173,7 +173,7 @@ class TrayLoop(
    *
    * Told when the screen opens, before any roll, so that what a player sees on
    * arrival is a table waiting rather than a black rectangle
-   * (`docs/TODO.adoc`, Step 4.1). Remembered, so a surface that arrives
+   * (`openspec/changes/`, Step 4.1). Remembered, so a surface that arrives
    * afterwards gets it too.
    */
   fun table(
@@ -182,7 +182,7 @@ class TrayLoop(
   ) {
     renderer.table(geometry, look)
     // Which table's impacts these will be. A package names one of five sound
-    // sets rather than shipping audio (`docs/tables.adoc`).
+    // sets rather than shipping audio (`openspec/specs/tables/design.adoc`).
     impacts.on(look.sound)
     owed = true
   }
@@ -427,7 +427,7 @@ class TrayLoop(
    * steps of them, and the player thins them down to one tick anyway. The
    * other clock — the whole roll over about a second — is power-saving mode,
    * where there are no frames to pace anything
-   * (`docs/physics-and-rendering.adoc`, "Power-saving mode").
+   * (`openspec/specs/power-saving/design.adoc`, "Power-saving mode").
    */
 
   private fun hear(live: WatchedRoll) {

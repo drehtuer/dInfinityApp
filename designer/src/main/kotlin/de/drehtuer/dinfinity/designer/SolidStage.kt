@@ -9,7 +9,7 @@ import kotlin.math.sqrt
 
 /**
  * How the die is turned on the stage, in degrees
- * (`docs/face-designer.adoc`, "The solid, not just the face").
+ * (`openspec/specs/face-designer/design.adoc`, "The solid, not just the face").
  *
  * Two angles rather than a quaternion, because they are what a finger does:
  * [yaw] is the drag across, [pitch] the drag down. The pitch stops short of
@@ -126,7 +126,7 @@ data class StageShape(
  * @param marks what is drawn on it, furthest back first.
  * @param reach the face's sharp polygon, projected — what its marks are
  *   clipped to. A drawing that runs to the edge of a face runs round the bend
- *   on the tray, as paint would (`docs/physics-and-rendering.adoc`, "Rounded
+ *   on the tray, as paint would (`openspec/specs/tray-rendering/design.adoc`, "Rounded
  *   edges"), so it is not cut off where the flat part ends.
  * @param light how much of the light this face catches, `0..1`.
  * @param depth how far the middle of the face is from the eye. What the stage
@@ -163,7 +163,7 @@ data class Stage(
 
 /**
  * The die in the hand: the real polyhedron, turned, projected and drawn flat
- * (`docs/face-designer.adoc`, "The solid, not just the face").
+ * (`openspec/specs/face-designer/design.adoc`, "The solid, not just the face").
  *
  * **The arithmetic is here and the picture is not.** Where a corner lands,
  * which faces are facing away, what order the rest are drawn in and how much
@@ -303,7 +303,7 @@ object SolidStage {
    * One light, over the viewer's left shoulder, and a floor under it so that a
    * face turned away from it is still a face rather than a hole. What the die
    * is *made of* is the renderer's business and this is not a renderer
-   * (`docs/physics-and-rendering.adoc`); all this has to do is say which face is
+   * (`openspec/specs/roll-physics/design.adoc`); all this has to do is say which face is
    * which at a glance.
    */
   private fun lightOn(normal: Vector3): Float = (AMBIENT + (1 - AMBIENT) * max(0.0, normal dot LAMP)).toFloat()

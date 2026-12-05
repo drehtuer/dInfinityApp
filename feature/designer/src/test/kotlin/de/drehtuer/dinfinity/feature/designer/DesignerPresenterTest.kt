@@ -21,7 +21,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Drawing the faces of a die (`docs/face-designer.adoc`).
+ * Drawing the faces of a die (`openspec/specs/face-designer/design.adoc`).
  *
  * The die is copied, so nothing here can change what it scores — which is what
  * makes the guide trustworthy. The rest is about the pen.
@@ -212,7 +212,7 @@ class DesignerPresenterTest {
   @Test
   fun `changing die writes down what was on the canvas`() {
     // What made the confirmation this used to ask unnecessary: the drawing is
-    // not thrown away, it is put down (`docs/face-designer.adoc`).
+    // not thrown away, it is put down (`openspec/specs/face-designer/design.adoc`).
     val drafts = Remembered()
     val presenter = DesignerPresenter(d6, choosable = listOf(d6, d4), drafts = drafts)
     presenter.drew(line())
@@ -492,7 +492,7 @@ class DesignerPresenterTest {
     assertEquals("1", presenter.state.stamping)
     presenter.show(4)
     // Cell 4 of a d6, not the fifth number: a die is numbered in opposite
-    // pairs, so the face across from the 3 carries the 4 (`docs/dice-sets.adoc`,
+    // pairs, so the face across from the 3 carries the 4 (`openspec/specs/dice-set-format/design.adoc`,
     // "Numbering").
     assertEquals("4", presenter.state.stamping)
   }

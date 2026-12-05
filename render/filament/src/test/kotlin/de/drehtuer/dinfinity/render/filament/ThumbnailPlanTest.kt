@@ -82,7 +82,7 @@ class ThumbnailPlanTest {
 
   @Test
   fun `the tray is the shape of the picture, because a table is its screen`() {
-    // `docs/tables.adoc`: the long side is always 240 mm and the short one
+    // `openspec/specs/tables/design.adoc`: the long side is always 240 mm and the short one
     // follows the shape of what it is drawn on.
     assertEquals(TableGeometry.LONG_SIDE_MM, plan.geometry.longSideMm, TOLERANCE)
     assertEquals(TableGeometry.LONG_SIDE_MM * plan.aspectRatio, plan.geometry.shortSideMm, TOLERANCE)

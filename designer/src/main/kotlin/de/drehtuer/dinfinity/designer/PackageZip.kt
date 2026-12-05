@@ -5,7 +5,7 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
 /**
- * A package as the one file it is shared as (`docs/face-designer.adoc`,
+ * A package as the one file it is shared as (`openspec/specs/face-designer/design.adoc`,
  * "Export details": "a zip of the set folder, which can be uploaded to a git
  * repository as-is").
  *
@@ -13,7 +13,7 @@ import java.util.zip.ZipOutputStream
  * mail client and a forge's "upload files" all understand, and because it is
  * one of the two archives the installer already accepts — so a set exported
  * from one phone installs on the next one down the same path as anything
- * downloaded (`docs/dice-sets.adoc`, "Installing from a URL or file").
+ * downloaded (`openspec/specs/dice-set-install/design.adoc`, "Installing from a URL or file").
  *
  * The files sit at the root of the archive rather than inside a folder named
  * after the set: the installer looks for `diceset.toml` anywhere in the

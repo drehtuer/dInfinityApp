@@ -7,7 +7,7 @@ import kotlin.test.assertNull
 /**
  * Reading a picture's size out of its first few bytes, which is how a texture
  * too large to decode is refused without decoding it
- * (`docs/dice-sets.adoc`, "Textures").
+ * (`openspec/specs/dice-set-format/design.adoc`, "Textures").
  */
 class ImageHeaderTest {
   @Test

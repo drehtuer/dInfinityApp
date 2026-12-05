@@ -11,7 +11,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 /**
- * The capacity rule, against the worked table published in `docs/tables.adoc`.
+ * The capacity rule, against the worked table published in `openspec/specs/tables/design.adoc`.
  *
  * Those numbers are the specification: if one of them moves, the document
  * moves with it in the same pull request (`.claude/CLAUDE.md`). They also say
@@ -53,7 +53,7 @@ class TableCapacityTest {
   fun `the published footprints are what the rule computes`() {
     // Every shape of the same size covers the same circle now: `size_mm` is
     // the die's width, so its bounding sphere is the same whatever solid is
-    // inside it (`docs/dice-sets.adoc`, "Size").
+    // inside it (`openspec/specs/dice-set-format/design.adoc`, "Size").
     assertEquals(2.01, footprintCm2(StandardDice.d20), 0.01)
     assertEquals(2.01, footprintCm2(StandardDice.d6), 0.01)
   }
@@ -84,7 +84,7 @@ class TableCapacityTest {
     // The floor rule no longer refuses anything the engine would take. Dice of
     // the right size are small enough that it would take about two hundred and
     // forty of them to shrink past the minimum, and the engine stops at a
-    // hundred (`docs/tables.adoc`).
+    // hundred (`openspec/specs/tables/design.adoc`).
     val scale = scaleFor(StandardDice.d6, TableCapacity.MAX_DICE)
 
     assertEquals(0.62, scale, 0.005)
@@ -177,7 +177,7 @@ class TableCapacityTest {
   @Test
   fun `the scale floor cannot refuse anything the engine would take`() {
     // Which constant actually stops a throw, measured rather than assumed
-    // (`docs/TODO.adoc`, Step 4.1 and 5.3). `FLOOR_SHARE` shrinks and `MIN_SCALE`
+    // (`openspec/changes/`, Step 4.1 and 5.3). `FLOOR_SHARE` shrinks and `MIN_SCALE`
     // refuses — and at the engine's cap the shrink is nowhere near the floor,
     // so the refusal a player meets is always the body count.
     val atTheCap = scaleFor(StandardDice.d6, TableCapacity.MAX_DICE)

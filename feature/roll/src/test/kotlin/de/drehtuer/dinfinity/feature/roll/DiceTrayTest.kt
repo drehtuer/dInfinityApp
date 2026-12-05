@@ -53,7 +53,7 @@ class DiceTrayTest {
   @Test
   fun `one finger does not move the camera`() {
     // It belongs to picking a die up, and to the tap that deliberately does
-    // not roll (`docs/physics-and-rendering.adoc`).
+    // not roll (`openspec/specs/roll-physics/design.adoc`).
     tray(from = TrayView(zoom = CLOSE_IN))
 
     compose.onNodeWithTag(RollTestTags.TRAY).performTouchInput {
@@ -78,7 +78,7 @@ class DiceTrayTest {
     // the felt appears to slide *down*. Fingers going up must therefore take
     // the target the other way — which is the sign the second device session
     // reported as inverted, and this is the assertion that was agreeing with
-    // it (`docs/physics-and-rendering.adoc`, "Rendering").
+    // it (`openspec/specs/tray-rendering/design.adoc`, "Rendering").
     assertTrue("the table did not come up with the fingers: ${seen.last()}", seen.last().panAlongMm < 0.0)
   }
 

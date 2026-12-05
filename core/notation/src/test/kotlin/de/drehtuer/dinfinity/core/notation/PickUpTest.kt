@@ -18,7 +18,7 @@ import kotlin.test.assertTrue
  * was thrown because of cannot be thrown again, or the roll ends up holding a
  * die the formula does not ask for — and the only ways out of that are to take
  * a die off the table or to keep one whose reason has gone
- * (`docs/physics-and-rendering.adoc`).
+ * (`openspec/specs/roll-physics/design.adoc`).
  *
  * So the assertions are mostly about **refusals**, and the ones about what is
  * offered are there to keep the refusal from swallowing everything.

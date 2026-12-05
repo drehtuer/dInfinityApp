@@ -1,9 +1,10 @@
 {
   "name": "dinfinity-docs",
   "private": true,
-  "description": "The documentation toolchain: Antora builds the site, asciidoctor-kroki draws its diagrams, Asciidoctor.js lints each page. Installed with `npm ci`; see docs/build-setup.adoc, 'The documentation site'.",
+  "description": "The documentation toolchain: Antora builds the site, asciidoctor-kroki draws its diagrams, Asciidoctor.js lints each page, and OpenSpec validates the specification and the changes to it. Installed with `npm ci`; see docs/build-setup.adoc, 'The documentation site' and 'The specification'.",
   "license": "GPL-2.0-or-later",
   "devDependencies": {
+    "@fission-ai/openspec": "2.3.0",
     "antora": "3.2.3",
     "asciidoctor": "2.2.9",
     "asciidoctor-kroki": "0.18.1"

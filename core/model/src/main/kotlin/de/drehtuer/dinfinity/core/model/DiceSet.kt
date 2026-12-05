@@ -1,7 +1,7 @@
 package de.drehtuer.dinfinity.core.model
 
 /**
- * An installed package: dice, table looks, or both (`docs/dice-sets.adoc`).
+ * An installed package: dice, table looks, or both (`openspec/specs/dice-set-format/design.adoc`).
  *
  * The built-in set is one of these and nothing more. It is parsed and
  * validated by the same code as a set downloaded from a stranger's repository,
@@ -15,7 +15,7 @@ package de.drehtuer.dinfinity.core.model
  * @param dice the dice this package defines, in file order.
  * @param tables the table looks it defines. Tables are global: installing a
  *   dice set adds its tables to every picker, and a set never overrides the
- *   selected table (`docs/tables.adoc`).
+ *   selected table (`openspec/specs/tables/design.adoc`).
  */
 data class DiceSet(
   val id: String,
@@ -46,7 +46,7 @@ data class DiceSet(
    * An atlas is a grid of cells and the grid is the *die's* — the same picture
    * on a d6 and on a d20 is cut two different ways — so whoever decodes one
    * has to ask the set which die it belongs to before it can say anything
-   * about the cells (`docs/dice-sets.adoc`, "Textures"). The first die that
+   * about the cells (`openspec/specs/dice-set-format/design.adoc`, "Textures"). The first die that
    * names it answers, which is the only answer there is: two dice of different
    * shapes sharing one file is an authoring mistake the grid cannot resolve,
    * and the cell check is a warning either way.
@@ -54,7 +54,7 @@ data class DiceSet(
   fun facesForTexture(texturePath: String): Int? = dice.firstOrNull { it.texturePath == texturePath }?.shape?.faceCount
 
   companion object {
-    /** The slug rule for a set id (`docs/dice-sets.adoc`). */
+    /** The slug rule for a set id (`openspec/specs/dice-set-format/design.adoc`). */
     val IdPattern: Regex = Regex("[a-z0-9][a-z0-9-]{1,38}[a-z0-9]")
 
     /** The id of the bundled package, which is always installed. */
@@ -65,7 +65,7 @@ data class DiceSet(
 
     /**
      * The die ids plain notation resolves without a `setref`
-     * (`docs/dice-notation.adoc`). A set is free to leave any of them out;
+     * (`openspec/specs/dice-notation/design.adoc`). A set is free to leave any of them out;
      * notation then falls back to the built-in set for that one die.
      *
      * They are lower case because a die id is a slug. Notation reads `d`,

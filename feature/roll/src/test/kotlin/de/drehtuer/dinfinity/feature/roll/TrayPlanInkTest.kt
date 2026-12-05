@@ -26,7 +26,7 @@ import kotlin.math.roundToInt
 
 /**
  * The debug overlay's plan of the tray, as pixels
- * (`docs/physics-and-rendering.adoc`, "Debug tooling").
+ * (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling").
  *
  * Which tint a die gets is `TrayPlanTest`'s, and the counts are said in words
  * (`DebugOverlayTest`). What neither can see is the colour each tint is drawn

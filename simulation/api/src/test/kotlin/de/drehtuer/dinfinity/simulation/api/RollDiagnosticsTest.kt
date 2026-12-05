@@ -7,7 +7,7 @@ import kotlin.test.assertTrue
 
 /**
  * What the debug overlay is handed, and what it can say about it
- * (`docs/physics-and-rendering.adoc`, "Debug tooling").
+ * (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling").
  *
  * All of it is arithmetic over numbers a roll already keeps, so all of it is
  * tested here rather than by looking at a phone.

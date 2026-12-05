@@ -11,7 +11,7 @@ import java.io.File
 import java.nio.file.Files
 
 /**
- * Drafts on disk (`docs/face-designer.adoc`, "Drawing tools" and "Constraints").
+ * Drafts on disk (`openspec/specs/face-designer/design.adoc`, "Drawing tools" and "Constraints").
  *
  * Against real files rather than a fake filesystem: what is worth asserting
  * here is about *files* — that one die's drawing is one file, that a write
@@ -72,7 +72,7 @@ class DraftStoreTest {
 
   @Test
   fun `fifty drafts is fifty, and the one nobody touched for longest goes`() {
-    // `docs/face-designer.adoc` caps them to bound storage and export time.
+    // `openspec/specs/face-designer/design.adoc` caps them to bound storage and export time.
     val store = DraftStore(directory, limit = SMALL)
     val dice = (0 until SMALL + 1).map { Die.standard(id = "d$it-x", shape = DieShape.Cube) }
     dice.forEachIndexed { index, die ->

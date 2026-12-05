@@ -10,7 +10,7 @@ import kotlin.test.assertTrue
 /**
  * The rule that makes a package a sandbox, tested with the paths an archive
  * written by somebody unfriendly would actually contain
- * (`SECURITY.md`, `docs/dice-sets.adoc`).
+ * (`SECURITY.md`, `openspec/specs/dice-set-format/design.adoc`).
  */
 class ReferencedFileTest {
   private val images = DiceSetLimits.IMAGE_EXTENSIONS

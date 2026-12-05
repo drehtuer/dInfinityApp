@@ -14,13 +14,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The outcome graph's state (`docs/TODO.adoc`, Step 4.2).
+ * The outcome graph's state (`openspec/changes/`, Step 4.2).
  *
  * The claim it exists for: **every number on the chart is the exact one**.
  * `core/probability` computes the distribution by convolution over the same
  * `RollPlan` a roll uses, and this is the layer between that and a picture —
  * so the test that matters most is that nothing is rounded, sampled or
- * approximated on the way (`docs/probability.adoc`).
+ * approximated on the way (`openspec/specs/outcome-graph/design.adoc`).
  */
 class GraphMachineTest {
   private val catalog = DiceCatalog.of(listOf(BuiltinDiceSet.set))
@@ -227,7 +227,7 @@ class GraphMachineTest {
   fun `an exploding formula carries the probability its chains ran out of depth for`() {
     // Under 1e-15 for a d6, and zero for anything that cannot explode. Worth
     // carrying because it is the one place the exact graph is not quite exact
-    // (`docs/probability.adoc`).
+    // (`openspec/specs/outcome-graph/design.adoc`).
     val machine = machine()
 
     machine.type("1d6!")
@@ -242,7 +242,7 @@ class GraphMachineTest {
   @Test
   fun `a throw the table would refuse still graphs`() {
     // The graph is about the formula. `500d6` is refused at the tray and
-    // nowhere else (`docs/probability.adoc`, `docs/tables.adoc`).
+    // nowhere else (`openspec/specs/outcome-graph/design.adoc`, `openspec/specs/tables/design.adoc`).
     val machine = machine()
 
     machine.type("500d6")

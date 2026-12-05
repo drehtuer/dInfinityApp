@@ -1,0 +1,202 @@
+= Picking a die up and throwing it again
+:idprefix:
+:idseparator: -
+ifdef::env-github[]
+:outfilesuffix: .adoc
+endif::[]
+
+== Picking a die up and throwing it again
+
+A player who does not like how a die landed picks it up and throws it again.
+That is the third way a die can be thrown, and it is the only one that is not
+the app's idea. The tray's *one-finger tap is spent on it*, and on nothing
+else — which is why a tap on the biggest target on the screen still does not
+roll. *The finger picks; the shake throws* (`docs/architecture.adoc`, decision
+68): a finger that threw would be a throw no shake started, which decision 66
+rules out for a roll.
+
+*It is not the invisible hand.* The rule further down — _nothing touches a
+die that has come to rest_ — is about the *app* reaching into a finished roll,
+and what makes that intolerable is that nobody sees it happen: the player is
+shown a number that was arranged rather than rolled. A hand is the opposite in
+every particular. The player chooses the die, watches it go, watches it land,
+and the face that comes back is the physics' exactly as the first one was. The
+die is still never shoved, never tilted and never snapped to a face. It is
+thrown, in front of everybody, which is what a person does at a table.
+
+That is the easy half. The hard half is that a feature like this can _become_
+the invisible hand by accident, and the rest of this section is what stops it.
+
+=== It is the throw an explosion already makes
+
+There is one way to throw dice in this app and one path to a number
+(`docs/architecture.adoc`, goal 1), and the throw a hand asks for already exists:
+it is the one `8d6!` makes when a six comes up. One die, into a tray that
+already has dice at rest in it, seeded from the roll's own seed through
+`Seeds.derived`, dropped rather than hurled into the floor `ClearSpace` picks
+out — and *with none of the settled dice in its world*. That is how the rule
+is kept here, exactly as it is kept there: not by tuning a spawn until it
+usually misses the pile, but because there is nothing in that world for a die
+to hit (see "The dice an explosion or a reroll adds"). The settled dice travel
+as `ThrowSpec.among` so the picture is honest too, and the renderer puts them
+back where the simulation left them and never moves them again.
+
+[source,mermaid]
+----
+flowchart LR
+  shake["Shake"] --> spec["ThrowSpec"]
+  chain["An explosion or a reroll<br/>(ThrowSpec.among)"] --> spec
+  unread["Dice a throw could not read,<br/>thrown by the next shake<br/>(ThrowSpec.among)"] --> spec
+  stalled["Dice a throw gave up on<br/>(ThrowSpec.among)"] --> spec
+  hand["Dice a finger picked,<br/>thrown by a shake<br/>(ThrowSpec.among)"] --> spec
+  spec --> sim["DiceSimulator"]
+  sim --> faces["The faces, and where each die stopped"]
+  faces --> score["Scoring, which decides no number"]
+  faces -.-> chain
+  faces -.-> unread
+  faces -.-> hand
+----
+
+So there is nothing to invent, and nothing new to keep in step with
+power-saving mode: a hand re-throw is a throw, and it settles, is read and is
+scored the way every other throw is.
+
+=== What happens to the face the die already showed
+
+*It stands, and it counts.* The die is not picked up in the literal sense —
+nothing moves it — so it stays where it fell, and its face stays in the
+breakdown, struck through, with the new die listed beside it. That is not a
+special presentation invented for this: it is exactly what `r n` already does
+(`openspec/specs/dice-notation/design.adoc`, "The order modifiers are applied in"), and a player
+who has seen `4d6r1` has seen it.
+
+It also stays in the statistics. ``openspec/specs/statistics/design.adoc``'s rule for a dropped die
+is that it is still counted, "the die was thrown and landed on that face", and
+a die thrown again is the same case: *two throws happened, so two throws are
+counted*. A die that was counted once would be a histogram quietly missing the
+rolls somebody did not like, which is the exact shape of a lie about fairness.
+
+The roll itself is *rescored, not re-rolled*. Scoring is pure — the same
+faces always give the same total — so it is run again from the beginning with
+the new face in hand, which is what the tray already does every time an
+explosion lands (`RunningScore`). Nothing about the other dice changes, because
+nothing about the other dice happened.
+
+=== Which die, and whether it may be thrown again at all
+
+Two decisions, and neither of them belongs inside a gesture.
+
+*Which die the finger is on* is arithmetic over the camera and the places the
+dice stopped: a ray through the touch point, against the ball around each die
+at the scale the capacity rule threw it, nearest to the camera first. It is the
+inverse of `TrayCamera` and it lives beside it, as `TrayPick`, with JVM tests
+that project a die through the frustum it was drawn in and ask for it back
+(`docs/architecture.adoc`, decision 62). Where two dice lie against each other,
+the answer is the one the player can see, and the answer to _that_ ambiguity is
+the pinch: looking closer separates them on screen.
+
+*Whether that die may be thrown again* is a question about the formula, and
+it is the one that keeps this from becoming the invisible hand. `8d6!` threw a
+seventh die because the sixth came up six; `4d6r1` threw a fifth because the
+second came up one. Those dice are lying in the tray, their faces have been
+read, and they are in the statistics. Throwing the die that called for them
+again would leave the roll holding a die the formula no longer asks for — and
+the only two ways out of that are to take a die off a table nobody threw it
+off, or to keep a die whose reason has gone. Both are the app moving dice
+behind the player's back.
+
+So the offer stops at the *group*: a group carrying `!` or `r n` offers
+nothing, and every other group offers all of its dice, including the ones
+`kh`/`dl` struck through — which are the dice a player most wants to throw
+again, and which cost nothing, because which die a keep/drop leaves out is
+arithmetic over the faces and is redone from whatever faces there are. That is
+`PickUp`, beside `GroupRoller`, which is what built the chains it refuses to
+guess at. It is conservative on purpose: a die it refuses is a die the player
+throws again by shaking the whole roll again, and a die it wrongly allowed
+would be a roll the app had rearranged.
+
+=== Can this be used to roll until you like the answer
+
+Yes, and *it is deliberately the player's business*, exactly as it is at a
+table. The app is not a referee and has no way to be one: it cannot see who is
+at the table, what was agreed, or whether the die went off the mat. What it can
+do — and what makes a hand at a table tolerable in the first place — is make
+sure the throw is _visible_ and that the record does not flatter it:
+
+* every face is in the breakdown, the replaced one struck through beside its
+replacement, so the sheet in front of the player says how the total was
+reached;
+* every face is in the statistics, counted once per time it was actually
+thrown, so "are my dice fair" is answered from every roll and not from the
+ones somebody kept;
+* and no number anywhere comes from anything but the simulation. A player who
+throws a die five times has rolled five times. There is no version of this
+where the app decides the fifth.
+
+What the app must never do is let a re-throw _cost_ nothing to the record, and
+that is decided (below).
+
+=== How it works on the screen
+
+*Once a roll has a total, one finger on a die picks it up.* A tap — one
+finger, down and up again within the touch slop and before a long press would
+fire — is read through `TrayPick` against the camera, the pinch and the lean
+the picture was drawn with, and `PickUp` says whether that die may go; the
+machine keeps the pick (`RollMachine.pick`). *A second tap on the same die
+puts it back* (`docs/architecture.adoc`, decision 76). A finger that wanders, a
+finger held down and any gesture a second finger joins are not taps: the last
+of those is the camera's. *A tap is a tap only once the double-tap timeout has
+passed without a second* — two taps in quick succession clear the controls off
+the table instead ("Clearing the table", decision 83) — so a pick shows about
+300 ms after the finger lifts, and the first half of a double tap never picks. A tap on the bare floor, on a die no hand may go
+near, or before the roll has a total does nothing.
+
+*Picking moves nothing.* The die stays exactly where it lies; what changes is
+a ring drawn round it over the picture, in the accent on a halo of the plates'
+ground, and a shake prompt over the tray — "Shake to throw the 2 picked
+dice", and under it "Tap a ringed die again to put it back" — announced as it
+changes, and gone with the shake (`docs/architecture.adoc`, decisions 76 and
+84). The tray's spoken description says the count too.
+A pick that would need more clear floor than the tray has left is refused, for
+the reason a chain stops at `TrayFull`: the new die is dropped into clear floor
+and there would be none.
+
+[source,mermaid]
+----
+stateDiagram-v2
+  [*] --> Settled: every die read
+  Settled --> Settled: tap a die (pick, or put back)
+  Settled --> Rolling: shake with dice picked (those dice only)
+  Settled --> Rolling: shake with nothing picked (the whole roll again)
+  Rolling --> ThrowAgain: a die lands cocked
+  ThrowAgain --> Rolling: shake (the unread dice)
+  Rolling --> Settled: rescored, old face struck through
+----
+
+*The next shake throws the picked dice, and only those*
+(`RollMachine.throwPicked`), through the path the unread dice and an
+explosion's die already take: a world of its own, seeded from the roll's seed
+and the count of hand throws (`Seeds.byHand`), every die still down carried as
+`ThrowSpec.among` — the picked one among them, drawn where it lies — and the
+new die dropped into the clearest floor. A shake with nothing picked throws the
+whole roll again, as it always has.
+
+*Unread dice come first.* Nothing can be picked until every die of a throw is
+read: a roll waiting on dice that landed cocked (decision 70) has no total, so
+it offers nothing to pick, and the shake it is owed throws those. A throw by
+hand that lands a die cocked waits the same way before it is scored.
+
+*The roll is rescored, not re-rolled.* When the new dice are read their faces
+replace the old ones in the faces the roll is scored from, the scoring runs
+again from the beginning, and `PickUp.withEarlierThrows` puts each replaced
+face back in front of its replacement, struck through, exactly as `r n` shows
+a reroll. A die thrown again lies on the felt beside the one it replaced, and
+only the newer of the two can be picked again.
+
+*The history keeps every throw of the die and one total for the roll.* The
+roll is written down when it first lands; a throw by hand amends that same row
+with the new total and breakdown and counts only the dice thrown again, once
+more each (`openspec/specs/statistics/design.adoc`, "A die thrown again by hand"). A `d6` that
+went `6, 6, 6, 4` contributes four readings to its own fairness figure, because
+it really did land on those faces four times, and the roll contributes one
+total.

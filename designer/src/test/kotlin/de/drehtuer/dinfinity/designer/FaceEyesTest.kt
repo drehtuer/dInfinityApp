@@ -11,7 +11,7 @@ import org.junit.Test
 import kotlin.math.abs
 
 /**
- * Pips, on a d6 and only on a d6 (`docs/face-designer.adoc`, "Fill all with
+ * Pips, on a d6 and only on a d6 (`openspec/specs/face-designer/design.adoc`, "Fill all with
  * eyes").
  *
  * All of it is arithmetic over the stored dots, so all of it is tested here

@@ -1,7 +1,7 @@
 package de.drehtuer.dinfinity.core.notation
 
 /**
- * The grammar of `docs/dice-notation.adoc`, as recursive descent over a
+ * The grammar of `openspec/specs/dice-notation/design.adoc`, as recursive descent over a
  * [Cursor].
  *
  * Every production hands back a node carrying the character range it came

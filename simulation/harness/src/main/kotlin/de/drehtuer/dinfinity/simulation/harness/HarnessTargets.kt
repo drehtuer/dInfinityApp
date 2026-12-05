@@ -7,7 +7,7 @@ import java.util.Locale
 /**
  * The bars Step 5 sets, written down as data so that a run can be scored
  * against them by a function rather than by somebody reading a table
- * (`docs/TODO.adoc`, Steps 5.3 to 5.7).
+ * (`openspec/changes/`, Steps 5.3 to 5.7).
  *
  * **Nothing here is relaxed to match what the engine does today.** Two of
  * these targets are currently missed and known to be missed — the correction
@@ -309,7 +309,7 @@ data class HarnessTargets(
  * missed, and calling it either is a lie in one direction or the other: a
  * headless run that reported "pass" on a frame-rate target would be a harness
  * claiming a frame rate it never saw, and one that reported "FAIL" would stop
- * every run that is not about frames (`docs/TODO.adoc`, Step 5.1).
+ * every run that is not about frames (`docs/build-setup.adoc`, "The physics harness").
  */
 enum class TargetOutcome(
   /** The word the table prints in the result column. */

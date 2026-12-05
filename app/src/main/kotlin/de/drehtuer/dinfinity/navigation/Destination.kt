@@ -38,12 +38,12 @@ enum class Destination(
    * Every one of them is optional and defaults to empty, so a destination can
    * always be reached by its bare route — from the menu, from a restored back
    * stack, from a test. A screen that could only be opened with an argument
-   * would be a screen the menu could not open (`docs/TODO.adoc`, Step 4.10).
+   * would be a screen the menu could not open (`openspec/changes/`, Step 4.10).
    */
   val arguments: List<String> = emptyList(),
   /**
    * Whether this screen is listed only while `AppSettings.developerTools` is
-   * on (`docs/physics-and-rendering.adoc`, "Debug tooling").
+   * on (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling").
    *
    * The *route* is always registered, because a route that came and went would
    * be a back stack that could not be restored. What the toggle governs is
@@ -60,7 +60,7 @@ enum class Destination(
     // The die is what makes the tray offer a way *back* to the face designer:
     // a throw that came from "Roll it" is a throw being looked at, and the
     // screen it came from is the screen to return to
-    // (`docs/face-designer.adoc`, "Flow", Roll it). Empty for every other way
+    // (`openspec/specs/face-designer/design.adoc`, "Flow", Roll it). Empty for every other way
     // in, which is every other way in.
     arguments = listOf(GraphArgument.FORMULA, DesignerArgument.DIE),
   ),
@@ -99,7 +99,7 @@ enum class Destination(
 
   /**
    * The debugging tools: the anomaly log and the two replays
-   * (`docs/physics-and-rendering.adoc`, "Debug tooling").
+   * (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling").
    *
    * In the App section beside Settings, and **listed only while the developer
    * toggle is on** — which it is on no install until somebody turns it on. It
@@ -116,7 +116,7 @@ enum class Destination(
   ),
 
   /**
-   * What the formula field understands (`docs/dice-notation.adoc`).
+   * What the formula field understands (`openspec/specs/dice-notation/design.adoc`).
    *
    * In the App section rather than under Play, because it is a thing to look
    * up rather than a thing to do — and because somebody reaching for it is
@@ -293,7 +293,7 @@ object DesignerArgument {
    * The die to draw on, by id. Empty opens on the usual one.
    *
    * What "Doodle this die" carries from the roll screen
-   * (`docs/face-designer.adoc`, "Quick mode"). Empty is the menu's way in, and
+   * (`openspec/specs/face-designer/design.adoc`, "Quick mode"). Empty is the menu's way in, and
    * an id nothing answers to opens on the usual die rather than on nothing —
    * a package can be removed while its result is still on the tray
    * (`designer`'s `OpeningDie`).

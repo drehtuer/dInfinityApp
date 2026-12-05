@@ -28,7 +28,7 @@ import org.robolectric.annotation.Config
  * careful way they use it to read something, and the system takes the
  * difference — a quarter turn, a swipe in from an edge, fifteen seconds with
  * no touch — as input, or as the absence of it
- * (`docs/physics-and-rendering.adoc`, "Shake input").
+ * (`openspec/specs/shake-input/design.adoc`, "Shake input").
  */
 @RunWith(RobolectricTestRunner::class)
 class HoldTheScreenStillTest {

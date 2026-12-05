@@ -6,7 +6,7 @@ import de.drehtuer.dinfinity.simulation.api.Vector3
 /**
  * One shake, from the first hard movement to the release: the detector, the
  * gravity tracker, the swing correction and the recorder wired together
- * (`docs/physics-and-rendering.adoc`, "Shake input").
+ * (`openspec/specs/shake-input/design.adoc`, "Shake input").
  *
  * It is deliberately free of Android. `SensorShakeSource` turns
  * `SensorManager` callbacks into calls on this, and everything that decides
@@ -26,7 +26,7 @@ class ShakeSession {
    * This is what drives a roll that is *already running*: the dice are spawned
    * when the shake begins, so every sample after that has to reach them as it
    * arrives rather than waiting for the hand to stop
-   * (`docs/physics-and-rendering.adoc`, "Shake input").
+   * (`openspec/specs/shake-input/design.adoc`, "Shake input").
    */
   var latest: ShakeSample? = null
     private set
@@ -73,7 +73,7 @@ class ShakeSession {
    *   Numbered from zero its moments would name steps the running roll took a
    *   second ago, `ShakeDriver` would never reach them, and shaking a phone at
    *   moving dice would do nothing at all — which is what it used to do
-   *   (`docs/physics-and-rendering.adoc`, "Shake input"). Answering false keeps
+   *   (`openspec/specs/shake-input/design.adoc`, "Shake input"). Answering false keeps
    *   the numbering on the running roll's clock, so the hand reaches it.
    */
   fun acceleration(

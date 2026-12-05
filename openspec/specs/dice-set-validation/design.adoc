@@ -1,0 +1,159 @@
+= Validating and isolating dice sets
+:idprefix:
+:idseparator: -
+ifdef::env-github[]
+:outfilesuffix: .adoc
+endif::[]
+
+== Validation
+
+The validator runs the same way for URL installs, local archive imports,
+face designer exports and the built-in set. It produces a report of
+`error` / `warning` lines with file and line references.
+
+Errors (set is rejected):
+
+* TOML syntax error, unknown `format`, missing required fields, a field of the
+wrong kind
+* Bad slug, duplicate die id, duplicate table id
+* Unknown shape (including `mesh`, which v1 does not implement); `faces` length
+≠ shape face count; a face value outside −9999..9999
+* A `read`, `sound`, `light` or `color_mode` naming something the app does not have
+* Referenced file missing, outside the folder, absolute, wrong extension, over
+size; the package's textures over 24 MiB together
+* Texture over the dimension limit, or not a picture of the kind its name
+claims
+* Any numeric physics value non-finite
+* `homepage` that is not `https`
+
+Warnings (set installs, user sees them):
+
+* Physics value clamped, table tiling or tile size clamped
+* A standard die id missing (e.g. no `d12`) — notation will fall back
+* Label longer than 4 chars truncated
+* Unknown key, ignored
+* A texture that does not divide into square atlas cells
+
+Two of the checks need a decoder, so they are *not* in either list above:
+they cannot be answered from bytes alone and are raised where a texture is
+first decoded, at load time, by `AtlasDecoder` in `dicesets/install`. They
+produce the same `ValidationMessage` lines as everything else.
+
+|===
+| Code | Severity | What it means
+
+| `TextureWillNotDecode`
+| error
+| The header check passed and the pixels are not there — a truncated download, a corrupt file, or a `.png` whose `IHDR` is the only sound thing about it. The die falls back to its printed labels and the package is otherwise untouched
+
+| `AtlasCellsEmpty`
+| warning
+| The atlas leaves one or more of a die's face cells undrawn, so those faces are printed instead. Legal, and often meant; it is said because an atlas saved at the wrong size or in the wrong grid looks exactly the same from outside
+|===
+
+Neither can refuse an _install_, and that is deliberate: a package is installed
+from its files and validated from its header, and a picture that goes bad on
+disk afterwards is a die that prints its labels rather than a set that stops
+working.
+
+Every error is reported, not only the first: an author fixing a set wants the
+whole list, and the screen that shows a failed install has room for it
+(option 6b).
+
+The whole check runs over an abstraction of the package's files rather than
+over a folder, so the same code validates a temporary extraction during an
+install, a zip, the app's own assets and a test's memory. A validator that
+could only read one of those would only ever be tested on one of those.
+
+*Dimensions before decoding.* A texture's width and height are read out of
+its PNG `IHDR` or WebP header, in plain Kotlin, before any decoder sees the
+bytes — that is what makes refusing a 30,000-pixel image safe, since the
+decoder is the part with the attack surface. The same read is what rejects a
+truncated download or a `.png` that is not one. The full decode happens later,
+on the IO dispatcher at load time, inside these same caps; a file that
+survives the header check but cannot actually be decoded is reported then, and
+the die falls back to its label.
+
+The parser is https://github.com/tomlj/tomlj[tomlj], a TOML 1.0 reader,
+chosen over a hand-written one because parsing TOML is exactly the sort of
+thing that should not be hand-rolled (`.claude/CLAUDE.md`) and over the
+alternatives because it reports the line and column of every key it read —
+without which the report above could not carry `file:line` at all. It is used
+through its document tree only: every field is asked for by name and checked by
+hand into a plain data class. No reflection, no polymorphic deserialization, no
+default-on-error, and no deserializer ever sees a downloaded file. Unknown keys
+are ignored with a warning to allow future extensions.
+
+== Runtime isolation
+
+* Each set's data lives in its own folder; file references are resolved
+against that folder and rejected if canonicalised paths escape it.
+* Loading a set at startup is lazy and wrapped: if a previously installed set
+fails to load (corrupted storage, app upgrade with stricter rules), it is
+marked _disabled_ with a reason, and the app continues with the built-in
+set. Plain notation (no `setref`) that would have taken a die from it falls
+back per die to the built-in set, and the breakdown says which set each die
+came from. Notation that names it with a `setref` gets no fallback: it is a
+parse error naming the missing set (`openspec/specs/dice-notation/design.adoc`).
+* *What is installed is read off the disk and validated again every time, not
+remembered from the install.* `InstalledSets` answers with a package that is
+either ready or broken-with-its-report, and the two cases exist precisely
+because passing the validator once does not make a folder valid for ever. A
+broken package *keeps its folder*: an update is the way out of that state
+and an update needs somewhere to update from (design `6b`).
+* *One installed set can be made the one plain notation reaches for first*
+(design `6a`). `d20` with no set in front of it then means that set's d20,
+falling back to the bundled set per die for anything it does not define
+(`openspec/specs/dice-notation/design.adoc`). A set that is switched off or will not load is not
+offered the job, and one that stops being usable after being given it falls
+back without the setting being rewritten.
+* *What is installed is what a formula resolves against.* `SetLibrary` builds
+the catalogue every time it reads the `dicesets/` folder, from the bundled set
+plus every installed package that is _on and still validates_ — the same test
+a row's status shows. Reading the folder and deciding what a `d20` means are
+the same facts, and keeping them apart is how a set comes to be listed as
+installed and still not roll.
+* The folder is read once as the process starts, not when the dice-set screen
+is first opened. The roll screen is home, so the first formula can be typed a
+moment after launch; a set that only became rollable once somebody visited a
+list would be a set that worked for the people who happened to look.
+* *A file somebody picked is copied bounded, into the app's own cache.* A
+content URI is a handle to something another application controls: its size
+is not knowable in advance, the provider may report one figure and hand over
+another, and it may stream for ever. So the copy stops one byte past
+`InstallLimits.MAX_DOWNLOAD_BYTES` — the same cap a download gets, because
+the limit is about what the extractor is willing to open rather than about
+where the bytes came from. The copy is deleted however the install ends.
+* *A rejection lists every error, not the first.* An author fixing a set
+wants the whole list, and a report that stopped at the first problem would be
+one round trip per mistake (design `1t`).
+* *The report is shown where the dice would be.* A set's details screen
+answers one question — what is in this set — and for a package that no longer
+validates the answer is "nothing yet, and here is why", so the report takes
+the dice grid's place rather than appearing beside it (design `6b`). Each
+line carries `file:line`, because the person who can fix it is the author.
+* *A link only when there is somewhere to go.* A set installed from a file,
+or a folder the app never installed, records a source that is a name rather
+than a URL; making that tappable would promise something it cannot do. Only
+`https` is ever handed to the system, and the check happens where the intent
+is started — the string came off a file on disk.
+* *A row says which of the two ways a set can be unusable it is in.* Switched
+off and will-not-load are not the same thing and the remedies are opposite —
+one is a tap, the other is an update — so a list that showed only
+"unavailable" would send the player to the wrong one (design `5a`).
+* *Whether a set is switched on is the database's to say, not the folder's.*
+`installed_set` holds one row per package the player has had an opinion
+about, and a package with no row is enabled — which is what a set does the
+moment it installs (`openspec/specs/statistics/design.adoc`, "Storage"). Disabling keeps the
+folder, the `.meta.json` and every statistic recorded against the set's dice,
+which is what makes it a reversible decision and why the screen offers both
+it and removal (design `5a`).
+* The bundled set cannot be switched off. Every fallback resolves against it
+(`openspec/specs/dice-notation/design.adoc`), and unlike every other set there would be no way
+to install it back.
+* A folder whose `diceset.toml` gives an id other than the folder's own name is
+refused. Notation resolves a set by folder, so the dice it handed out would
+come from a set the player never named — and the app cannot have produced it,
+because an install names the folder after the id the validator accepted.
+* Physics/rendering never trust set data directly: every value passes through
+the clamps again at load time, and the convex hull is recomputed on load.

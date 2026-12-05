@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * What the bucket decides (`docs/face-designer.adoc`, "The fill bucket").
+ * What the bucket decides (`openspec/specs/face-designer/design.adoc`, "The fill bucket").
  *
  * All of it is arithmetic over the dots a finger left, which is the point of
  * it being here: a bucket tested through a canvas would be a bucket nobody

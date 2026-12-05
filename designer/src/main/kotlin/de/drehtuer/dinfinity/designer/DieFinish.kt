@@ -5,7 +5,7 @@ import kotlin.math.abs
 
 /**
  * What a die is made of, what colour it is and how round it is, as the face
- * designer sets it (`docs/face-designer.adoc`, "Material, colour and edges";
+ * designer sets it (`openspec/specs/face-designer/design.adoc`, "Material, colour and edges";
  * `docs/architecture.adoc`, decisions 94 and 97).
  *
  * Six fields of a [DieMaterial] and no others. **The colour is here**: with
@@ -21,7 +21,7 @@ import kotlin.math.abs
  * glass die *is* its translucency — a "Glass" that left it at nought would be
  * a shiny plastic die. A die with a finish of its own keeps its own; the
  * details screen's stepper moves every other die, and says what each one is
- * (`docs/dice-sets.adoc`, "Weight, translucency and size, as a person sets
+ * (`openspec/specs/dice-set-format/design.adoc`, "Weight, translucency and size, as a person sets
  * them").
  *
  * Every value is held inside the set file's limits, so nothing this writes is
@@ -108,14 +108,14 @@ data class DieFinish(
 }
 
 /**
- * What the face designer's **Material** menu offers (`docs/face-designer.adoc`,
+ * What the face designer's **Material** menu offers (`openspec/specs/face-designer/design.adoc`,
  * "Material, colour and edges").
  *
  * A short list of names rather than three sliders, because "glass" is a thing
  * somebody wants and "translucency 1.0, roughness 0.05" is how it is made.
  * Each sets the three fields a material is and leaves the colour and the
  * rounding alone. The values are tuned against how the renderer draws them
- * (`docs/physics-and-rendering.adoc`, "A die you can see into"): the blur of what
+ * (`openspec/specs/tray-rendering/design.adoc`, "A die you can see into"): the blur of what
  * is seen through a die is the larger of its roughness and
  * `0.6 × (1 − translucency)`, so a quarter translucent is milky, three fifths
  * is clear enough to see the felt bent through it, and wholly translucent with
@@ -165,7 +165,7 @@ enum class MaterialPreset(
 
 /**
  * How round the face designer's **Edges** slider makes a die
- * (`docs/face-designer.adoc`, "Material, colour and edges";
+ * (`openspec/specs/face-designer/design.adoc`, "Material, colour and edges";
  * `docs/architecture.adoc`, decision 98).
  *
  * **A slider over the range a set file may ask for**, in steps of half a per
@@ -219,7 +219,7 @@ private const val SAME = 1e-9
 
 /**
  * How see-through the face designer's **Opacity** slider makes a die
- * (`docs/face-designer.adoc`, "Material, colour and edges";
+ * (`openspec/specs/face-designer/design.adoc`, "Material, colour and edges";
  * `docs/architecture.adoc`, decision 102).
  *
  * **Opacity on the screen, translucency in the file.** The set file has had

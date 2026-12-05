@@ -2,7 +2,7 @@ package de.drehtuer.dinfinity.core.stats
 
 /**
  * One face of a die, and how often it has come up
- * (`docs/statistics.adoc`, "Screens"; design option `1w`).
+ * (`openspec/specs/statistics/design.adoc`, "Screens"; design option `1w`).
  *
  * @param share what fraction of this die's throws landed here, `0.0` when it
  *   has never been thrown.
@@ -33,7 +33,7 @@ data class FaceBar(
  * not per face.** A die's values are counted, not its faces, so a d6 labelled
  * `1,2,3,1,2,3` is a d3 whose fair share is a third — and drawing it against a
  * sixth would show a die that looks twice as lucky as it is on every value
- * (`docs/statistics.adoc`, per die).
+ * (`openspec/specs/statistics/design.adoc`, per die).
  */
 object FaceHistogram {
   /**
@@ -60,7 +60,7 @@ object FaceHistogram {
 
   /**
    * The bars for a **pool** of dice rolled up together — "all my d20s"
-   * (`docs/statistics.adoc`, per standard die type; design option `5c`).
+   * (`openspec/specs/statistics/design.adoc`, per standard die type; design option `5c`).
    *
    * The fair line cannot be taken from one die's values here, because two sets'
    * d20s need not be labelled the same way and, more to the point, need not

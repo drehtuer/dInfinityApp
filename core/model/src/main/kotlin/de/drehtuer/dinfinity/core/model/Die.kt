@@ -2,13 +2,13 @@ package de.drehtuer.dinfinity.core.model
 
 /**
  * One die of a dice set: a catalogue solid with a value on every readable
- * position (`docs/dice-sets.adoc`).
+ * position (`openspec/specs/dice-set-format/design.adoc`).
  *
  * A die knows nothing about how many sides its *name* suggests. `d6` is the id
  * plain notation resolves to, but what it rolls is whatever [faces] says — so
  * a d6 with faces `1,2,1,2,1,2` is a d2 to the physics, to the breakdown and
  * to the outcome graph alike, with no special case anywhere
- * (`docs/dice-notation.adoc`, "d2").
+ * (`openspec/specs/dice-notation/design.adoc`, "d2").
  *
  * @param id the slug notation resolves, e.g. `d20` or `skull-d6`, unique
  *   within its set.
@@ -53,7 +53,7 @@ data class Die(
   fun values(): List<Int> = faces.map(Face::value)
 
   companion object {
-    /** Set files come from the internet; die ids are slugs (`docs/dice-sets.adoc`). */
+    /** Set files come from the internet; die ids are slugs (`openspec/specs/dice-set-format/design.adoc`). */
     val IdPattern: Regex = Regex("[a-z0-9][a-z0-9-]{0,39}")
 
     /**

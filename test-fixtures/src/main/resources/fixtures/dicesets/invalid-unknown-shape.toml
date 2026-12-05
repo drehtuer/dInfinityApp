@@ -1,4 +1,4 @@
-# Rejected: the shape catalogue is closed in v1 (docs/dice-sets.adoc).
+# Rejected: the shape catalogue is closed in v1 (openspec/specs/dice-set-format/design.adoc).
 format = 1
 
 [set]

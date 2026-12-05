@@ -16,11 +16,11 @@ import kotlinx.coroutines.launch
  *
  * The set is carried because **tables are global**: every look from every
  * installed package is offered, whatever dice set it shipped with
- * (`docs/tables.adoc`, "Selecting a table"). Two packages may each ship a
+ * (`openspec/specs/tables/design.adoc`, "Selecting a table"). Two packages may each ship a
  * `green-felt`, so the name alone does not say which one this is.
  *
  * @param own whether this look is the player's own photograph, which is the
- *   one kind of row that can be taken away from here (`docs/tables.adoc`, "Your
+ *   one kind of row that can be taken away from here (`openspec/specs/tables/design.adoc`, "Your
  *   own photo"). A look from a downloaded package is removed by removing the
  *   package, on the screen that is about packages.
  */
@@ -69,7 +69,7 @@ data class TablesState(
    * Absent is the ordinary case rather than the failure: a row is drawn the
    * moment it is on screen and its picture arrives afterwards, if it arrives —
    * a device that cannot draw one keeps its swatch and nobody is told
-   * (`docs/tables.adoc`, "Thumbnails"). Keyed by the pin rather than the look's
+   * (`openspec/specs/tables/design.adoc`, "Thumbnails"). Keyed by the pin rather than the look's
    * id, because two packages may each ship a `green-felt`.
    */
   val thumbnails: Map<TablePin, ImageBitmap> = emptyMap(),
@@ -91,7 +91,7 @@ data class TablesState(
    * It should not happen — the bundled package ships five — so it is drawn as
    * a state rather than assumed away: a package that stopped validating takes
    * its tables with it, and the bundled one is revalidated on every launch
-   * like any other (`docs/dice-sets.adoc`).
+   * like any other (`openspec/specs/dice-set-format/design.adoc`).
    *
    * No `loaded` beside it, unlike the presenters that collect a flow. This one
    * is built from a list it is handed, in its own constructor, so there is no
@@ -113,7 +113,7 @@ data class TablesState(
 
 /**
  * Which table the dice are thrown onto
- * (`design/dInfinity.dc.html`, option `1u`; `docs/tables.adoc`).
+ * (`design/dInfinity.dc.html`, option `1u`; `openspec/specs/tables/design.adoc`).
  *
  * **Every look from every installed package, in one list.** A dice set never
  * brings its own table along and never overrides the chosen one: a roll that
@@ -123,7 +123,7 @@ data class TablesState(
  * What is *not* here is the pin precedence. A saved roll and a group can each
  * pin a table, and this screen chooses the app default they fall back to — the
  * bottom of that order and the only one of the three that is a setting
- * (`docs/tables.adoc`). Where the other two are chosen is the saved-roll editor,
+ * (`openspec/specs/tables/design.adoc`). Where the other two are chosen is the saved-roll editor,
  * which already has the field.
  *
  * A photograph becomes one more look in the same list, and by the same route
@@ -143,7 +143,7 @@ data class TablesState(
  * @param thumbnails where a picture of a table comes from, or null where none
  *   can be drawn — power-saving mode, and a test of this screen that has no
  *   business opening a graphics engine. The swatch is then what every row
- *   shows, which is what it was built to be (`docs/tables.adoc`).
+ *   shows, which is what it was built to be (`openspec/specs/tables/design.adoc`).
  */
 class TablesPresenter(
   private val sets: () -> List<DiceSet>,
@@ -190,7 +190,7 @@ class TablesPresenter(
    * `LazyColumn` composes what fits and a picture costs a scene and a wait on
    * the GPU. Somebody with thirty installed looks pays for the six they can
    * see, and for the next six when they scroll to them
-   * (`docs/tables.adoc`, "Thumbnails").
+   * (`openspec/specs/tables/design.adoc`, "Thumbnails").
    *
    * Safe to call from a composition and safe to call again: the second ask for
    * a pin does nothing at all, so a recomposition costs a set lookup.
@@ -322,7 +322,7 @@ class TablesPresenter(
  *
  * Outside the presenter because it decides nothing about the screen: it is a
  * list of packages turned into a list of rows, and a plain function is the
- * thing a test can hold still (`docs/TODO.adoc`, "Coverage").
+ * thing a test can hold still (`openspec/changes/`, "Coverage").
  */
 private fun tablesOf(installed: List<DiceSet>): List<TableChoice> =
   installed.flatMap { set ->

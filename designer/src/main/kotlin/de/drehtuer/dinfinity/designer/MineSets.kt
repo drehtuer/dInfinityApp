@@ -40,7 +40,7 @@ sealed interface ExportResult {
 
 /**
  * What came of making a table out of a photograph
- * (`docs/tables.adoc`, "Your own photo").
+ * (`openspec/specs/tables/design.adoc`, "Your own photo").
  *
  * Every refusal is a *reason*, never a silent nothing: the photo was chosen on
  * purpose and the player is owed an answer. [Rejected] carries the validator's
@@ -72,7 +72,7 @@ sealed interface PhotoResult {
 }
 
 /**
- * A personal set: "My dice" (`docs/face-designer.adoc`, "Flow", step 5;
+ * A personal set: "My dice" (`openspec/specs/face-designer/design.adoc`, "Flow", step 5;
  * design option `8c`), or one somebody named in the face designer, which is
  * the same class on records of its own ([PersonalSets];
  * `docs/architecture.adoc`, decision 79).
@@ -94,7 +94,7 @@ sealed interface PhotoResult {
  * @param dice every die a draft may name, from the installed catalogue. A
  *   draft stores its die by id rather than carrying a copy, so this is how one
  *   is turned back into a die; a draft whose die is not installed is not in
- *   the package, and its file is kept (`docs/face-designer.adoc`).
+ *   the package, and its file is kept (`openspec/specs/face-designer/design.adoc`).
  * @param author what to write in the `author` field, or null for none.
  * There are three records and each of them has a way in and a way out, which
  * is what carries this class past detekt's count: the functions are a package
@@ -105,12 +105,12 @@ sealed interface PhotoResult {
  * @param photos the photographs somebody has made tables of. The second record
  *   this package is built from, beside the drafts, and kept apart from the
  *   folder for the same reason they are: the package is a view of both
- *   (`docs/tables.adoc`, "Your own photo").
+ *   (`openspec/specs/tables/design.adoc`, "Your own photo").
  * @param physical what the dice are made of — weight, translucency and size,
  *   as the steppers on the details screen set them. The third record, kept
  *   apart from the folder for exactly the reason the other two are: a number
  *   written only into `dicesets/mine/diceset.toml` would be rewritten away by
- *   the next stroke somebody drew (`docs/dice-sets.adoc`, "Weight, translucency
+ *   the next stroke somebody drew (`openspec/specs/dice-set-format/design.adoc`, "Weight, translucency
  *   and size, as a person sets them").
  * @param id which personal set this is. [MinePackage.ID] — "My dice", whose
  *   records are where they have always been — unless [PersonalSets] made it
@@ -256,7 +256,7 @@ class MineSets(
    * says afterwards and what the next person to install it reads.
    *
    * Validated before it is offered, like every other package
-   * (`docs/dice-sets.adoc`, "Validation").
+   * (`openspec/specs/dice-set-validation/design.adoc`, "Validation").
    */
   fun export(license: SetLicense): ExportResult {
     val drawings = drawings()
@@ -314,7 +314,7 @@ class MineSets(
    *
    * For "My dice" that record is the designer's drafts folder, so this is the
    * write the canvas makes anyway; for a named set it is that set's copy of
-   * the drawing (`docs/face-designer.adoc`, "Save to set").
+   * the drawing (`openspec/specs/face-designer/design.adoc`, "Save to set").
    */
   fun keep(draft: Draft) {
     drafts.save(draft)
@@ -367,7 +367,7 @@ class MineSets(
 
   /**
    * What the dice are made of, as the details screen shows and sets it
-   * (`docs/dice-sets.adoc`, "Weight, translucency and size, as a person sets
+   * (`openspec/specs/dice-set-format/design.adoc`, "Weight, translucency and size, as a person sets
    * them").
    *
    * Reading goes to the record rather than to the folder, because the record

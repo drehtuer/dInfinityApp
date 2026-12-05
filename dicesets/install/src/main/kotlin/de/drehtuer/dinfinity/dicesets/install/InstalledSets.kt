@@ -11,7 +11,7 @@ import java.io.File
 
 /**
  * One folder in `dicesets/`, as it is *now* rather than as it was when it
- * installed (`docs/dice-sets.adoc`, "Runtime isolation").
+ * installed (`openspec/specs/dice-set-validation/design.adoc`, "Runtime isolation").
  *
  * The distinction is the reason this type has two cases. A package that passed
  * the validator once is not thereby valid for ever: storage corrupts, a backup
@@ -62,7 +62,7 @@ sealed interface InstalledPackage {
 }
 
 /**
- * What is installed, read off the disk (`docs/dice-sets.adoc`).
+ * What is installed, read off the disk (`openspec/specs/dice-set-format/design.adoc`).
  *
  * The app's `dicesets/` folder is a list of packages and nothing else, so this
  * is the one thing that needs saying about it: what is in there, and does it

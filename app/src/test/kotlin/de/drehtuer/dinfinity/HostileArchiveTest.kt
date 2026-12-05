@@ -22,7 +22,7 @@ import java.util.zip.ZipOutputStream
 
 /**
  * A hostile archive, all the way from a server to the disk
- * (`docs/TODO.adoc`, Step 4.4; `SECURITY.md`).
+ * (`openspec/changes/`, Step 4.4; `SECURITY.md`).
  *
  * Every layer refuses these on its own and is tested where it lives:
  * `SafeExtractorTest` for paths that climb out, symbolic links, entry counts

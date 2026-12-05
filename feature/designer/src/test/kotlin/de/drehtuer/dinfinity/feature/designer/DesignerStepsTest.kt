@@ -29,7 +29,7 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * The three steps a die is designed in: shape, material, faces
- * (`docs/face-designer.adoc`, "Flow").
+ * (`openspec/specs/face-designer/design.adoc`, "Flow").
  */
 @RunWith(RobolectricTestRunner::class)
 class DesignerStepsTest {

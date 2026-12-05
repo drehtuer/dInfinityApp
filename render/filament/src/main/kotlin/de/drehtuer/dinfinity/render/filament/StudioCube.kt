@@ -9,7 +9,7 @@ import kotlin.math.min
 
 /**
  * The studio panorama folded into the cube a polished die reflects
- * (`docs/physics-and-rendering.adoc`, "Rendering (normal mode)";
+ * (`openspec/specs/tray-rendering/design.adoc`, "Rendering (normal mode)";
  * `docs/architecture.adoc`, decision 89).
  *
  * [StudioLight] says where the room is; this turns the decoded file

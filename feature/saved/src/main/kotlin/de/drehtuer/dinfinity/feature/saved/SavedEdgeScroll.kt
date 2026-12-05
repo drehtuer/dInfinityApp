@@ -5,7 +5,7 @@ import kotlin.math.min
 
 /**
  * How fast the saved-rolls list scrolls under a row held near its edge
- * (`docs/dice-notation.adoc`, "Saved rolls").
+ * (`openspec/specs/saved-rolls/design.adoc`, "Saved rolls").
  *
  * A drag can only put a row where the finger can reach, and the finger can
  * only reach what the list shows. Holding the row in a band along the top or

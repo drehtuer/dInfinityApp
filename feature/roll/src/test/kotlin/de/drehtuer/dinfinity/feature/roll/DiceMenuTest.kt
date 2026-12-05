@@ -21,7 +21,7 @@ import org.robolectric.RobolectricTestRunner
  * What it checks is that the dice are *put away* — that is the whole point of
  * the thing. With the straight-down table view, a plate over the tray is a
  * place a die can land and not be seen
- * (`docs/physics-and-rendering.adoc`, "What is drawn over the table").
+ * (`openspec/specs/roll-screen/design.adoc`, "What is drawn over the table").
  */
 @RunWith(RobolectricTestRunner::class)
 class DiceMenuTest {
@@ -32,7 +32,7 @@ class DiceMenuTest {
   fun `the dice are put away until the pull-down is opened`() {
     // The picker was the third of four plates along the bottom edge, which on
     // a phone with the straight-down table view covered the felt a die may
-    // well have landed on (`docs/physics-and-rendering.adoc`, "What is drawn
+    // well have landed on (`openspec/specs/roll-screen/design.adoc`, "What is drawn
     // over the table").
     show()
 

@@ -22,7 +22,7 @@ import kotlin.math.roundToInt
 
 /**
  * One throw, from the first step to the reading
- * (`docs/physics-and-rendering.adoc`, "Avoiding stacked and cocked dice").
+ * (`openspec/specs/roll-physics/design.adoc`, "Avoiding stacked and cocked dice").
  *
  * **One pass, and never more.** When the dice have stopped, every die that can
  * be read is read and the throw is over. A die that came to rest cocked or
@@ -41,7 +41,7 @@ import kotlin.math.roundToInt
  * on [CorrectionLadder.mayTouch], which is false the moment a die is at rest,
  * and a correction that slipped through anyway would be counted in
  * [SimulationOutcome.postRestCorrections] — a number the device harness
- * asserts is zero (`docs/TODO.adoc`, Step 5.5).
+ * asserts is zero (`openspec/changes/`, Step 5.5).
  */
 class RollLoop(
   private val spec: ThrowSpec,
@@ -53,7 +53,7 @@ class RollLoop(
    * A reading of the roll and never an input to it: it is handed the states
    * this loop has already read and is asked for nothing back, so the same seed
    * comes to the same faces with it listening and with it [ImpactRecorder.deaf]
-   * (`docs/physics-and-rendering.adoc`, "Impacts").
+   * (`openspec/specs/impact-feedback/design.adoc`, "Impacts").
    */
   private val recorder: ImpactRecorder =
     ImpactRecorder(spec.dice.map { it.die.material.sizeMm * spec.dieScale }),
@@ -84,7 +84,7 @@ class RollLoop(
 
   /**
    * How wide each die is at the scale the capacity rule threw it
-   * (`docs/tables.adoc`).
+   * (`openspec/specs/tables/design.adoc`).
    *
    * The footprint the debug overlay draws, and the same number the impact
    * recorder is built with — computed once here rather than per snapshot,
@@ -100,7 +100,7 @@ class RollLoop(
    *
    * Read-only, and the only thing the loop lets out while a roll is in
    * progress. A renderer is shown these and can do nothing with them but draw
-   * them (`docs/physics-and-rendering.adoc`).
+   * them (`openspec/specs/roll-physics/design.adoc`).
    */
   val dice: List<DieState> get() = states
 
@@ -141,7 +141,7 @@ class RollLoop(
 
   /**
    * True while a hand is throwing these dice, rather than a player watching
-   * them (`docs/physics-and-rendering.adoc`, "The simulation clock").
+   * them (`openspec/specs/roll-physics/design.adoc`, "The simulation clock").
    *
    * The same question [nothingLeftToStep] asks before the roll is allowed to
    * end, and deliberately the same one: the part of a roll that may not be
@@ -165,7 +165,7 @@ class RollLoop(
    * whatever face they were nearest and handed back as a result — that is
    * making a number up, and it is what the twelve-second cap used to do. The
    * roll says it could not finish and the player is offered the throw again
-   * (`docs/physics-and-rendering.adoc`).
+   * (`openspec/specs/roll-physics/design.adoc`).
    */
   var stalled: Boolean = false
     private set
@@ -180,7 +180,7 @@ class RollLoop(
    * until the throw is over, and after it. The dice of a throw that left some
    * unread come off only when the player's shake throws the rest, and that is
    * a new throw's picture rather than anything this loop does to its world
-   * (`docs/physics-and-rendering.adoc`, "Avoiding stacked and cocked dice").
+   * (`openspec/specs/roll-physics/design.adoc`, "Avoiding stacked and cocked dice").
    */
   val countedOut: List<Boolean> get() = counted.toList()
 
@@ -189,7 +189,7 @@ class RollLoop(
    *
    * What the screen follows while a roll is going: dice leave the table as
    * they are counted, so the running total is the only thing left to watch
-   * (`docs/TODO.adoc`, Step 5.5). A die that has not been counted is not in it.
+   * (`openspec/changes/`, Step 5.5). A die that has not been counted is not in it.
    */
   val countedSoFar: Map<Int, Int>
     get() = counted.indices.filter { counted[it] }.associateWith { countedFace[it] }
@@ -199,7 +199,7 @@ class RollLoop(
 
   /**
    * The roll as a developer sees it, right now
-   * (`docs/physics-and-rendering.adoc`, "Debug tooling").
+   * (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling").
    *
    * Built when somebody asks rather than kept up to date, so a roll nobody is
    * watching does none of this work — which is what lets the overlay be a
@@ -394,7 +394,7 @@ class RollLoop(
    * What could be read is read first: a die at rest showing a face is an
    * answer the roll has, and giving up on it would throw away a die that did
    * settle along with the ones that did not. What is left is offered back to
-   * whoever is watching (`docs/physics-and-rendering.adoc`).
+   * whoever is watching (`openspec/specs/roll-physics/design.adoc`).
    */
   private fun giveUp(): Boolean {
     count(states)
@@ -409,7 +409,7 @@ class RollLoop(
    * that look still while the phone is still being shaken are not a roll that
    * is over — they are a roll caught at the top of a swing — so the settle rule
    * is the dice's answer and [ShakeDriver.stillShaking] is the hand's
-   * (`docs/physics-and-rendering.adoc`, "Shake input").
+   * (`openspec/specs/shake-input/design.adoc`, "Shake input").
    *
    * There is no third thing any more. A roll used to end when it ran out of
    * time as well, and every die still moving was then read off whatever face
@@ -451,7 +451,7 @@ class RollLoop(
         // next: it is aimed at the floor this one left clear and drawn among
         // the dice standing on the rest of it, and neither is something the
         // screen could work out for itself
-        // (`docs/physics-and-rendering.adoc`).
+        // (`openspec/specs/roll-physics/design.adoc`).
         //
         // **None of them, when dice are left unread.** The throw that comes
         // next is theirs, and it lifts every die this one read to free the
@@ -471,7 +471,7 @@ class RollLoop(
         // Zero, and not by luck. There is no correction left in this loop to
         // count: a die is either read or left for the player to throw again,
         // and neither is a hand on a die
-        // (`docs/physics-and-rendering.adoc`, "Avoiding stacked and cocked dice").
+        // (`openspec/specs/roll-physics/design.adoc`, "Avoiding stacked and cocked dice").
         corrections = 0,
         // And nought here too: a loop throws once. Re-throws are counted by
         // whoever makes them (`Passes`).

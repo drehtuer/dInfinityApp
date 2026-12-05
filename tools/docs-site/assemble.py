@@ -2,8 +2,10 @@
 """Assemble the Antora component the documentation site is built from.
 
 The documents live where the repository needs them -- `README.adoc` at the
-root, the specification in `docs/`, a README beside the folder it describes --
-and are referenced by those paths from hundreds of comments in the code.
+root, the project documents in `docs/`, the specification in
+`openspec/specs/<capability>/` (its requirements in `spec.md`, the reasoning
+behind them in `design.adoc`), a README beside the folder it describes -- and
+are referenced by those paths from hundreds of comments in the code.
 Antora insists on `modules/<name>/pages/`, so rather than move the sources to
 suit the tool, this copies them into a generated component under
 `build/antora` and rewrites what Antora resolves differently from GitHub:
@@ -15,7 +17,9 @@ suit the tool, this copies them into a generated component under
 - a link to the clickable prototype stays relative, because the build copies
   `design/` next to the component (`tools/build-docs.sh`);
 - `[source,mermaid]`, the spelling GitHub draws, becomes `[mermaid]`, the one
-  asciidoctor-kroki draws.
+  asciidoctor-kroki draws;
+- a capability's `spec.md`, which OpenSpec keeps in Markdown, is converted to
+  AsciiDoc (`spec_markdown.py`).
 
 Nothing in the repository changes; the component is gitignored build output,
 always written to build/antora in this repository and nowhere else: the
@@ -31,6 +35,10 @@ import shutil
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import spec_markdown  # noqa: E402
+
 REPOSITORY_URL = "https://github.com/drehtuer/dInfinityApp"
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 COMPONENT_DIR = Path("build") / "antora"
@@ -40,27 +48,34 @@ LINK = "link:"
 GIT_REF = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]*$")
 COMPONENT = "dinfinity"
 
-# Repository path -> page. Every document the README's table lists that is
-# AsciiDoc; the order is the order of the navigation.
+# Repository path -> page, for the project's own documents. Every one the
+# README's table lists that is AsciiDoc; the order is the order of the
+# navigation. The specification's pages are not listed: every capability under
+# openspec/specs/ has them by its folder's name (`spec_page`).
 PAGES: dict[str, str] = {
     "README.adoc": "index.adoc",
     "docs/STATUS.adoc": "STATUS.adoc",
-    "docs/TODO.adoc": "TODO.adoc",
-    "docs/build-setup.adoc": "build-setup.adoc",
+    "docs/open-questions.adoc": "open-questions.adoc",
     "docs/architecture.adoc": "architecture.adoc",
-    "docs/physics-and-rendering.adoc": "physics-and-rendering.adoc",
-    "docs/dice-notation.adoc": "dice-notation.adoc",
-    "docs/dice-sets.adoc": "dice-sets.adoc",
-    "docs/tables.adoc": "tables.adoc",
-    "docs/probability.adoc": "probability.adoc",
-    "docs/face-designer.adoc": "face-designer.adoc",
-    "docs/statistics.adoc": "statistics.adoc",
+    "docs/build-setup.adoc": "build-setup.adoc",
     "docs/assets/README.adoc": "assets.adoc",
     "docs/design-handover.adoc": "design-handover.adoc",
     "design/README.adoc": "design.adoc",
     "sample-sets/README.adoc": "sample-sets.adoc",
     "keystore/README.adoc": "keystore.adoc",
 }
+
+SPECS_DIR = "openspec/specs"
+SPEC_PATH = re.compile(r"^openspec/specs/([a-z0-9-]+)/(spec\.md|design\.adoc)$")
+# The order the capabilities appear in down the side of the site: the way a
+# roll goes, then what surrounds it. One not named here is listed after these,
+# so a new capability is never missing from the site, only unsorted.
+SPEC_ORDER = [
+    "dice-notation", "roll-screen", "shake-input", "roll-physics", "die-rethrow",
+    "dice-fairness", "tray-rendering", "impact-feedback", "power-saving", "tables",
+    "outcome-graph", "saved-rolls", "statistics", "dice-set-format", "dice-set-install",
+    "dice-set-validation", "face-designer", "app-settings", "accessibility", "debug-tooling",
+]
 
 # Pictures a page shows. They are published as Antora images, under the same
 # names below `assets/`.
@@ -73,9 +88,33 @@ LINK_ATTRIBUTE = re.compile(r"(\bimage::?[^\s\[\]]+\[[^\]]*?\blink=)([^,\]\s]+)"
 EXTERNAL = re.compile(r"^(?:[a-z][a-z0-9+.-]*:|#|\{)")
 
 
+def spec_page(repo_path: str) -> str | None:
+    """A capability's page: `<capability>.adoc` for its design, `-requirements` for its spec."""
+    match = SPEC_PATH.match(repo_path)
+    if not match:
+        return None
+    capability, kind = match.groups()
+    return f"{capability}.adoc" if kind == "design.adoc" else f"{capability}-requirements.adoc"
+
+
 def page_for(repo_path: str) -> str | None:
     """The page a repository path is published as, or None if it is not one."""
-    return PAGES.get(repo_path)
+    return PAGES.get(repo_path) or spec_page(repo_path)
+
+
+def capabilities(root: Path) -> list[str]:
+    """Every capability under openspec/specs, in navigation order."""
+    found = {p.parent.name for p in root.joinpath(SPECS_DIR).glob("*/spec.md")}
+    found |= {p.parent.name for p in root.joinpath(SPECS_DIR).glob("*/design.adoc")}
+    return [c for c in SPEC_ORDER if c in found] + sorted(found - set(SPEC_ORDER))
+
+
+def capability_title(root: Path, capability: str) -> str:
+    """The name a capability goes by: its design's title, or its folder name in words."""
+    design = root / SPECS_DIR / capability / "design.adoc"
+    if design.is_file():
+        return title_of(design.read_text(encoding="utf-8"))
+    return capability.replace("-", " ").capitalize()
 
 
 def resolve(source: str, target: str) -> tuple[str, str]:
@@ -146,15 +185,28 @@ def rewrite_page(source: str, text: str, ref: str, root: Path) -> str:
     return text
 
 
-def nav(pages: list[str], titles: dict[str, str]) -> str:
-    """The navigation down the side of every page, in the README's order."""
+def nav(pages: list[str], titles: dict[str, str], specs: list[tuple[str, str, bool]] = ()) -> str:
+    """The navigation down the side of every page, in the README's order.
+
+    `specs` is (capability, title, has a design) for each capability: its design
+    page, with its requirements under it, or the requirements alone.
+    """
     lines = []
     for page in pages:
-        if page == "index.adoc":
+        if page == "index.adoc" or page in [p for c, _, _ in specs for p in (f"{c}.adoc", f"{c}-requirements.adoc")]:
             continue
         lines.append(f"* xref:{page}[{titles[page]}]")
     lines.append("* link:../design/dInfinity.dc.html[The clickable prototype]")
     lines.append(f"* {REPOSITORY_URL}/blob/main/SECURITY.md[Security policy]")
+    if specs:
+        lines.append("")
+        lines.append(".Specification")
+        for capability, title, has_design in specs:
+            if has_design:
+                lines.append(f"* xref:{capability}.adoc[{title}]")
+                lines.append(f"** xref:{capability}-requirements.adoc[Requirements]")
+            else:
+                lines.append(f"* xref:{capability}-requirements.adoc[{title}]")
     return "\n".join(lines) + "\n"
 
 
@@ -189,7 +241,24 @@ def assemble(root: Path, out: Path, ref: str) -> list[str]:
         titles[page] = title_of(text)
         (pages_dir / page).write_text(rewrite_page(source, text, ref, root), encoding="utf-8")
         written.append(page)
-    (module / "nav.adoc").write_text(nav(written, titles), encoding="utf-8")
+    specs = []
+    for capability in capabilities(root):
+        title = capability_title(root, capability)
+        folder = f"{SPECS_DIR}/{capability}"
+        design = root / folder / "design.adoc"
+        if design.is_file():
+            text = design.read_text(encoding="utf-8")
+            page = f"{capability}.adoc"
+            (pages_dir / page).write_text(rewrite_page(f"{folder}/design.adoc", text, ref, root), encoding="utf-8")
+            written.append(page)
+        requirements = root / folder / "spec.md"
+        if requirements.is_file():
+            text = spec_markdown.convert(requirements.read_text(encoding="utf-8"), f"{title}: requirements")
+            page = f"{capability}-requirements.adoc"
+            (pages_dir / page).write_text(rewrite_page(f"{folder}/spec.md", text, ref, root), encoding="utf-8")
+            written.append(page)
+        specs.append((capability, title, design.is_file()))
+    (module / "nav.adoc").write_text(nav(written, titles, specs), encoding="utf-8")
     return written
 
 
@@ -201,12 +270,16 @@ def main(argv: list[str], root: Path = REPOSITORY_ROOT) -> int:
     if not GIT_REF.match(ref) or ".." in ref:
         print(f"Not a git ref: {ref!r}", file=sys.stderr)
         return 2
+    documents = [*root.joinpath("docs").rglob("*.adoc"), *root.joinpath(SPECS_DIR).rglob("*.adoc")]
     unlisted = sorted(
-        str(path.relative_to(root)) for path in root.joinpath("docs").rglob("*.adoc")
-        if str(path.relative_to(root)) not in PAGES
+        str(path.relative_to(root)) for path in documents
+        if page_for(path.relative_to(root).as_posix()) is None
     )
     if unlisted:
-        print("Documents with no page on the site (add them to PAGES):", *unlisted, sep="\n  ", file=sys.stderr)
+        print(
+            "Documents with no page on the site (add them to PAGES; a capability's narrative is its design.adoc):",
+            *unlisted, sep="\n  ", file=sys.stderr,
+        )
         return 1
     out = root / COMPONENT_DIR
     try:
@@ -216,6 +289,7 @@ def main(argv: list[str], root: Path = REPOSITORY_ROOT) -> int:
         return 1
     print(f"Assembled {len(pages)} pages into {COMPONENT_DIR}, linking sources at {ref}.")
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv))

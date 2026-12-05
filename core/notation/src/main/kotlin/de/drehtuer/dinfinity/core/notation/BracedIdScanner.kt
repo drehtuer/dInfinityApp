@@ -2,7 +2,7 @@ package de.drehtuer.dinfinity.core.notation
 
 /**
  * Scans the `{…}` of a braced die: `{skull-d6}`, `{brass:skull-d6}`,
- * `{skull:d6}` (`docs/dice-notation.adoc`, "A set's own dice").
+ * `{skull:d6}` (`openspec/specs/dice-notation/design.adoc`, "A set's own dice").
  *
  * The braces are the whole point. A die id and a modifier are made of the same
  * characters, so `brass:skull-d6kh1` has no reading the parser could find

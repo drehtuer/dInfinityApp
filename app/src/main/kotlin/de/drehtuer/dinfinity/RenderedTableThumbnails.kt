@@ -14,7 +14,7 @@ import de.drehtuer.dinfinity.render.filament.TrayThumbnails
 
 /**
  * The table picker's pictures, joined to the renderer that draws them
- * (`docs/tables.adoc`, "Thumbnails").
+ * (`openspec/specs/tables/design.adoc`, "Thumbnails").
  *
  * The two ends of the seam: `feature/tables` asks for a picture of a look and
  * knows nothing about a graphics engine; `render/filament` draws a frame and
@@ -57,7 +57,7 @@ class RenderedTableThumbnails(
      * without the package being reinstalled. It is not enough for a
      * photograph: removing `photo-oak` and making another table out of another
      * photograph gives back the same id, and the picture kept under it would
-     * be of the table that is gone (`docs/tables.adoc`, "Your own photo").
+     * be of the table that is gone (`openspec/specs/tables/design.adoc`, "Your own photo").
      */
     fun keyOf(
       pin: TablePin,

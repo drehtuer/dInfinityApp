@@ -47,7 +47,7 @@ import java.io.File
  *
  * Fields on the Application rather than a dependency-injection framework: a
  * handful of things hang off it, each built once and lazily. The list is
- * growing, and `docs/TODO.adoc` says when it becomes a real container — the
+ * growing, and `openspec/changes/` says when it becomes a real container — the
  * point is a judgement about honesty, not a count.
  */
 class DInfinityApplication : Application() {
@@ -62,14 +62,14 @@ class DInfinityApplication : Application() {
    */
   val database: DInfinityDatabase by lazy { DInfinityDatabase.open(this) }
 
-  /** The saved rolls (`docs/dice-notation.adoc`). */
+  /** The saved rolls (`openspec/specs/dice-notation/design.adoc`). */
   val savedRolls: SavedRollRepository by lazy { SavedRollRepository(database) }
 
   /**
    * The folders they live in.
    *
    * Apart from [savedRolls] rather than beside it: the two grew at different
-   * rates and one class had reached the size detekt allows (`docs/TODO.adoc`,
+   * rates and one class had reached the size detekt allows (`openspec/changes/`,
    * 4.3). A screen that needs both takes both.
    */
   val savedRollGroups: SavedRollGroupRepository by lazy { SavedRollGroupRepository(database) }
@@ -90,7 +90,7 @@ class DInfinityApplication : Application() {
   val statistics: StatisticsRepository by lazy { StatisticsRepository(database) }
 
   /**
-   * What turns a finished throw into rows (`docs/statistics.adoc`).
+   * What turns a finished throw into rows (`openspec/specs/statistics/design.adoc`).
    *
    * The active session is read per roll rather than captured, because it is a
    * preference and a preference changes while the app is running: a recorder
@@ -118,7 +118,7 @@ class DInfinityApplication : Application() {
 
   /**
    * The set plain notation resolves against first
-   * (`docs/dice-sets.adoc`, design `6a`).
+   * (`openspec/specs/dice-set-format/design.adoc`, design `6a`).
    *
    * A field for the same reason [activeSession] is one: it is a preference,
    * and what reads it is `SetLibrary` building a catalogue rather than a
@@ -133,13 +133,13 @@ class DInfinityApplication : Application() {
   /** What every die has done, to read. */
   val dieStatistics: DieStatisticsRepository by lazy { DieStatisticsRepository(database) }
 
-  /** The buckets statistics are filtered by (`docs/statistics.adoc`). */
+  /** The buckets statistics are filtered by (`openspec/specs/statistics/design.adoc`). */
   val sessions: SessionRepository by lazy { SessionRepository(database) }
 
   /**
    * What the developer toggle remembers while the app runs: the anomalies,
    * which should never have any, and the last throw, which replays it
-   * (`docs/physics-and-rendering.adoc`, "Debug tooling").
+   * (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling").
    *
    * Held here rather than per visit because both outlive the roll screen, and
    * **in memory rather than in the database** because it carries seeds: a
@@ -170,7 +170,7 @@ class DInfinityApplication : Application() {
 
   /**
    * A die's artwork and a table's pictures, read out of the package they came
-   * in (`docs/dice-sets.adoc`, "Textures").
+   * in (`openspec/specs/dice-set-format/design.adoc`, "Textures").
    *
    * Here rather than in [RollWiring] because it is made of [packages], which
    * is this class's one Android-shaped fact — where `dicesets/` is — and
@@ -180,7 +180,7 @@ class DInfinityApplication : Application() {
   private val artwork: InstalledArtwork by lazy {
     // The bundled package is never put on disk, so its pictures — the felt and
     // the oak — are read from the files it was validated from
-    // (`docs/tables.adoc`, "Textures").
+    // (`openspec/specs/tables/design.adoc`, "Textures").
     InstalledArtwork(
       installed = packages,
       bundled = InstalledArtwork.BundledPackage(BuiltinDiceSet.set, BuiltinDiceSet.files()),
@@ -198,7 +198,7 @@ class DInfinityApplication : Application() {
   @Volatile
   var chosenTable: TablePin? = null
 
-  /** Which sets the player has switched off (`docs/dice-sets.adoc`, design `5a`). */
+  /** Which sets the player has switched off (`openspec/specs/dice-set-format/design.adoc`, design `5a`). */
   val installedSets: InstalledSetRepository by lazy { InstalledSetRepository(database) }
 
   /**
@@ -243,7 +243,7 @@ class DInfinityApplication : Application() {
 
   /**
    * "My dice": the drawings on this phone, as an installed package
-   * (`docs/face-designer.adoc`; design `8c`).
+   * (`openspec/specs/face-designer/design.adoc`; design `8c`).
    *
    * Built here because it is the one place that has all four of the things it
    * needs — the drafts folder, the `dicesets/` folder, a device to rasterise on
@@ -271,7 +271,7 @@ class DInfinityApplication : Application() {
 
   /**
    * What the dice of "My dice" are made of, as the details screen's steppers
-   * set them (`docs/dice-sets.adoc`, "Weight, translucency and size, as a person
+   * set them (`openspec/specs/dice-set-format/design.adoc`, "Weight, translucency and size, as a person
    * sets them").
    *
    * The third record the personal package is built from, and under the app's
@@ -282,7 +282,7 @@ class DInfinityApplication : Application() {
   private val physicalStore: PhysicalStore by lazy { PhysicalStore(File(filesDir, PhysicalStore.FILE_NAME)) }
 
   /**
-   * The photographs somebody has made tables of (`docs/tables.adoc`, "Your own
+   * The photographs somebody has made tables of (`openspec/specs/tables/design.adoc`, "Your own
    * photo").
    *
    * Under the app's own files beside the drafts, and deliberately **not**
@@ -308,7 +308,7 @@ class DInfinityApplication : Application() {
    * Every die a draft can have been drawn on: the installed packages first and
    * the bundled set behind them.
    *
-   * That order is the fallback rule (`docs/dice-notation.adoc`): a set that
+   * That order is the fallback rule (`openspec/specs/dice-notation/design.adoc`): a set that
    * defines a `d20` is what `d20` means, and the bundled die stands in for
    * anything nobody else defines.
    */
@@ -329,7 +329,7 @@ class DInfinityApplication : Application() {
    * On a scope of the application's own, because nothing else here has one and
    * a scan must not hold up `onCreate`. A failure is not fatal: the catalogue
    * starts as the bundled set alone, which is what everything falls back to
-   * anyway (`docs/dice-notation.adoc`).
+   * anyway (`openspec/specs/dice-notation/design.adoc`).
    */
   override fun onCreate() {
     super.onCreate()
@@ -344,7 +344,7 @@ class DInfinityApplication : Application() {
   /**
    * Installs the sample sets the app carries ([SampleSets]) on the first
    * launch of this install or update, through the installer a picked file
-   * goes through (`docs/dice-sets.adoc`, "Sets that come installed").
+   * goes through (`openspec/specs/dice-set-install/design.adoc`, "Sets that come installed").
    */
   private fun seedSampleSets() {
     val info = packageManager.getPackageInfo(packageName, 0)
@@ -361,7 +361,7 @@ class DInfinityApplication : Application() {
 
   /**
    * The designer's drafts, kept under the app's own files
-   * (`docs/face-designer.adoc`, "Drawing tools").
+   * (`openspec/specs/face-designer/design.adoc`, "Drawing tools").
    *
    * On the application because the folder is one thing whichever screen is
    * looking at it, and the writes go to [background] so a stroke is never

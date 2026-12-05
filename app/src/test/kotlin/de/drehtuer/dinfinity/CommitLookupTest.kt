@@ -9,7 +9,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * What a forge's answer becomes (`docs/dice-sets.adoc`, "Updates").
+ * What a forge's answer becomes (`openspec/specs/dice-set-install/design.adoc`, "Updates").
  *
  * The asking is `RefResolver`'s and is tested where it lives, against a real
  * HTTPS server. What is left here is the **mapping**, and the mapping is the

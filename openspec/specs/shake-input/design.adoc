@@ -1,0 +1,750 @@
+= Shake input
+:idprefix:
+:idseparator: -
+ifdef::env-github[]
+:outfilesuffix: .adoc
+endif::[]
+
+== Starting a roll
+
+*A shake is the throw.* It is the only way to put dice in the air, and every
+other control in the app stops at filling the formula field. That is absolute
+(`docs/architecture.adoc`, decision 66): no button, no key, no accessibility
+action and no setting that switches shaking off. The dice are spawned when
+the shake begins and are driven by the phone's motion until the hand stops
+("Shake input", below), and the hand then tosses them ("The hand lets go",
+below).
+
+There was a Roll button, and it is gone. It was not a second way to throw so
+much as a way of making the shake optional: a tap on a saved roll threw, the
+button threw, the welcome threw, and a player could use the app for a week
+without discovering the thing it is for. The button also owned the one line of
+the screen that said what a throw would be worth, which is now the ready plate
+(see "What the screen says before the throw").
+
+The initial angular velocity is large enough that the outcome is not
+predictable from the starting orientation. (A die dropped from 2 cm with no
+spin _would_ be predictable. We do not do that.)
+
+*A shake finishes what it starts.* Three states leave a roll part-way
+through — a chain that earned a throw, a throw that left dice it could not read,
+and a throw that gave up on dice that never stopped — and the same shake
+answers all three. None has a button, and the screen says how many dice the
+next shake will throw, both on the plate across the bottom and in an accent
+*shake prompt* over the tray that announces itself to a screen reader and
+stays until the shake (`docs/architecture.adoc`, decision 84). They never compete for one shake: the
+dice nobody could read come first, because a throw earns a chain's next die
+only once every die of it has a face.
+
+*Tapping the tray does not roll* — decided, not pending. It is the largest
+target on the screen and the most tempting one, which is exactly why it is not
+spent here: the tray is
+where the camera is moved and where individual dice are picked up for the next
+shake to throw again ("Picking a die up and throwing it again"), and a surface
+that threw the whole formula the moment it is touched would have nowhere left
+to put either. A roll is also not something to start by
+accident — it replaces a result somebody may still be reading.
+
+=== The hand lets go
+
+Decision 105; what is still to tune is `docs/TODO.adoc`, Step 5.8.
+
+*Shaking a box is not throwing dice.* Put side by side with a slow-motion
+film of four real d6 being thrown, the tray showed the difference plainly: the
+real dice leave a hand with height, speed and spin, land hard, bounce several
+of their own heights and tumble over two to four faces before they stop. On the
+Pixel 10a, four d6 shaken in the tray raced about while the phone moved and
+were all still about 0.3 s after it stopped — the last stroke braked them into
+a wall or each other, and nothing was left to tumble with.
+
+So *the shake is as it was, and the hand tosses the dice when it stops.*
+The dice are spawned when the shake begins and rattle about the tray under
+it, in sight, as they always did ("Shake input") — the first version of the
+toss, tried on a branch, took them off the table while the phone was
+shaken, and the owner rejected it: with nothing on the table, nothing said the
+shake was reaching the dice. Then:
+
+* *The hand lets go once, a moment after its last hard stroke*
+(`ShakeDriver.lettingGo`): 8 steps, a fifteenth of a second, after the last
+hard moment — over the shake detector's 0.6 g and at least a quarter of the
+recent peak — and never before the shake has gone on for 0.3 s. *A slow
+shake waits for its own rhythm* (`ShakeDriver.quietToLetGo`): a hand that
+has already gone quiet between two of its strokes for longer than that has
+to stay quiet half as long again before it has stopped, up to 0.3 s. Far sooner than the detector's 0.4 s of quiet, which is right
+for deciding a roll may end and too late for a throw. *Once per throw, and
+for good*: a shake after the toss drives nothing and tosses nothing. Two
+other rules were tried on the Pixel 10a and dropped. Let go only after the
+hand had fallen under 0.6 g, a hand braking from several gravities was let go
+of a quarter of a second after it stopped, from a heap the stop had slammed
+into a wall, and the dice jumped. Let go once it fell under a quarter of its
+own recent peak, slow strokes along the phone's length counted as stopping —
+six let-gos in one throw, the dice tossed and grabbed back on every stroke,
+each a hop and a lurch from real speed to slow motion and back. And with
+the fixed wait alone, a slow shake was let go of mid-shake: at two strokes
+a second the acceleration stays under 0.6 g for about a tenth of a second
+in the middle of every stroke, the hand let go there, and the dice settled
+while the phone was still being shaken (the owner, 2026-10-20).
+* *Which way, and how hard, is the hand's last stroke* (`Release.of`). The
+moments are the phone's acceleration in the tray's frame; summed over time
+they are its velocity, with the drift taken out as a straight line because a
+phone picked up still and stopped still begins and ends at rest. The throw
+is the last stroke in the final 0.35 s before the hand went quiet — the last
+run of moments at 60 % or more of the fastest there, and its peak — not the
+fastest moment, which in a window one stroke long is as likely to be the
+stroke before, going the other way. The dice leave at 1.5 times the hand's
+speed, held to 600–1,600 mm/s, tapered for a crowded tray as the spawn
+throw is. A shake straight at the glass has no direction along the floor; its
+toss takes one from the seed.
+* *Every die is tossed from where it lies* (`Toss`): up, at the speed that
+would lift it 15–60 mm, and along the stroke within 17° and 15 % of its
+speed, with a fresh spin of 60–120 rad/s. Its pose is kept exactly. *One
+after another*: each die leaves the hand on its own step, within a tenth of
+a second of the let-go (`Toss.Handful`). And *onward*: a die already
+sliding is tossed the way it is going, at the hand's speed or its own if
+faster; only a die barely moving takes the stroke's direction — tossed along
+the stroke whatever it was doing, a sliding heap reversed. And *never into
+a wall it is against* (`Toss.offTheWalls`): within 30 mm of a wall, the part
+of a toss aimed at it is turned back. A stroke that stops slams the heap into
+the wall it was heading for, and tossed along the stroke the dice bounced off
+it as one. Tossed on one step and lifted
+40–90 mm, every die hopped together and the owner saw the dice jump. Every
+die, because every die is still in the hand: no die is read before the table
+has settled and the hand is off it, and a die lying still under a hand that
+is still shaking is a roll caught at the top of a swing, not a die at rest —
+nothing touches a die that has come to rest, and none has.
+* *Then nothing but gravity.* The hand drives nothing after it lets go, the
+roll stops counting as driven, and the settle rule no longer waits on the
+quiet tail of the shake. The watched pace takes over *eased*, over 0.3 s of
+the roll ("The simulation clock"): dropped in one frame, the dice went from
+fast to slow motion just as they flew their fastest, which the owner read as
+the roll lagging and catching up.
+
+It is a function of the record and nothing else: the let-go step and the toss
+are read off the moments `ShakeDriver` already files by step, so a live roll and
+its replay toss on the same step, the same way. A throw thrown by a shake says
+so (`ThrowSpec.toss`); a throw recorded before there was a toss — every golden
+case — does not, and replays exactly as it did.
+
+Measured on the Pixel 10a with `tools/harness.sh --release 1200`, which shakes
+each roll with a synthetic hand (`HandStroke`: four strokes along a line the
+roll's seed draws, then quiet) and tosses it as a live one is, 500 rolls a row:
+
+|===
+|  | re-thrown | median / p99 settle | deepest overlap | turns after first touch
+
+| 4d6, grid throw, no shake
+| 0.20 %
+| 0.80 / 1.03 s
+| 4.8 mm
+| 2.96
+
+| 4d6, shaken and tossed
+| 0.40 %
+| 1.53 / 2.13 s
+| 5.8 mm
+| 10.5
+
+| 20d20, grid throw, no shake
+| 1.17 %
+| 0.96 / 1.99 s
+| 5.9 mm
+| 2.67
+
+| 20d20, shaken and tossed
+| 3.93 %
+| 1.81 / 2.86 s
+| 6.4 mm
+| 9.1
+|===
+
+The settle times include the synthetic shake, about half a second, and the
+turns include the tumbling under it, so neither column is yet the figure that
+matters — the turns _after the hand lets go_ (`docs/TODO.adoc`, Step 5.8). What
+does read straight off: twenty dice tossed one way pile against the far wall
+and are thrown again three times as often, so a crowded toss needs less speed.
+On the phone, four d6 shaken by hand rattled in sight while the phone moved,
+left the felt as it stopped and tumbled for about a second before they rested. The owner's first verdict, on the phone: "The tumbling looks much better.
+Dice twirl around and tilt over."
+Every constant here is a first guess, to be set from the owner's recordings of
+real throws.
+
+=== No way in that is not a hand
+
+There used to be two: a custom accessibility action on the table, _Throw the
+dice_, and Enter in the formula editor. *Both are gone* (`docs/architecture.adoc`,
+decision 66). The editor's key says Done and only closes the editor; the
+table carries a spoken description of what is on it and no action. Nothing in
+Settings turns shaking off either, because with it off nothing could roll.
+
+The cost is stated rather than hidden: somebody who cannot shake the phone —
+including a TalkBack user who cannot also shake it — cannot start a roll. The
+owner accepted that as the price of the throw being the hand's
+(`docs/architecture.adoc`, "Accessibility").
+
+=== What the screen says before the throw
+
+A button said "Roll". With no button, the plate in its place says what rolling
+would get you: *the lowest the formula can come to, the highest, and the exact
+average*. The ends are `RollBounds`, the same calculation the counting plate
+draws mid-roll, asked of a throw that has read no dice at all; the average is
+``core/probability``'s exact distribution (`openspec/specs/outcome-graph/design.adoc`). A formula too
+large to graph exactly keeps its range and loses only its average.
+
+*It is on the screen for as long as a shake is the next thing that happens*,
+and in exactly one place at a time. Before the throw it is on the ready plate;
+while the dice are moving it is the counting plate's live range; on the three
+plates a roll can wait on — a chain that earned a throw, dice nobody could
+read, a throw that gave up — it is that same live range under a `STILL TO
+COME` kicker; and once the dice
+have landed it is in the *result sheet's grip*, beside the total, where it
+survives the sheet being pushed down.
+
+That last move is the fix for what the second device session found: during a
+chain of re-rolls the figures appeared for an instant and were then covered by
+the result. They were under the breakdown, so they went away with it, and a
+player deciding whether to shake again was left with nothing to decide with
+(see "What is drawn over the table").
+
+== What a shake's spread currently rests on
+
+Measured on the Pixel 10a and worth knowing, though it is now history rather
+than advice: while there was still a correction ladder, the reason a shaken
+throw ended up spread across the tray rather than packed into one end was
+*not* prevention. It was two accidents.
+
+The first was the bias. A bias always carried a little upward, so it was what
+lifted a die out of a pile; take it away and the dice stayed where the shake put
+them. It has been taken away — there is no bias any more — and the dice do now
+stay where the shake puts them. That is no longer treated as a failure: a
+cluster of dice that can all be read is what a sideways shake looks like, and a
+heap that cannot be read is counted and left for the player's shake to throw
+again rather than spread by a hand nobody can see.
+The second is the solver's own error. At 1/120 s a die travelling a metre a
+second crosses half its own width between collision checks, so two dice are
+first seen already deep inside each other and are pushed apart hard. Resolve
+collision in sub-steps and that stops happening — and the dice were expected to
+pack, because the popping apart was doing the spreading.
+
+*That expectation has now been measured, and it was too pessimistic.* The
+solver takes two collision steps per simulation step, and on 200 rolls of
+20d20 on the Pixel 10a it costs nothing that shows: no die is left standing on
+another either way, and what it buys is the deepest die-into-die overlap
+falling from 9.9 mm to 6.6 mm and the re-throw share from 3.1 % to 2.8 %. It
+does take 17 % off how far the middle die turns after it lands — 1.72 turns to
+1.43 — which is the packing the old reasoning feared, showing up as less
+tumbling rather than as a heap. The throw buys that back
+("How hard the dice are thrown" below). A step costs 0.37 ms against a budget
+of 8.33.
+
+*Four and eight were tried against the livelier throw, and two stays*
+(`docs/architecture.adoc`, decision 77). On the Pixel 10a, 2026-10-04, the
+harness's 20d20 over seeds 1–3 (1,000 + 5,000 + 5,000 rolls) and 60d20 over
+1,000:
+
+|===
+| collision steps | 2 (kept) | 4 | 8
+
+| deepest overlap, 20d20
+| 6.94–7.90 mm
+| 4.66–4.98 mm
+| 2.51–2.67 mm
+
+| dice re-thrown, 20d20
+| 1.19–1.23 %
+| 1.20–1.22 %
+| 1.20–1.38 %
+
+| median / p99 settle, 20d20
+| 0.95–0.96 s / 1.94–1.96 s
+| 0.98 s / 1.98 s
+| 0.98 s / 2.00–2.03 s
+
+| turns after landing, 20d20
+| 2.69–2.72
+| 2.62
+| 2.79–2.80
+
+| p99 step, 20d20 / 60d20
+| 0.18–0.23 / 0.46 ms
+| 0.23–0.27 ms / —
+| 0.37–0.42 / 1.63 ms
+
+| 60d20 overlap / re-thrown / median settle
+| 6.17 mm / 2.62 % / 1.67 s
+| —
+| 2.45 mm / 2.87 % / 1.75 s
+
+| shaken 20d6 seeds ending clustered
+| 7 of 16
+| 7 of 16
+| 7 of 16
+|===
+
+The packing that sub-stepping was feared for *did not happen*: the same
+seven of sixteen shaken throws ended in one end of the tray at every count, and
+the dice turned no less. What eight steps cost is small but the same on every
+seed — two to four steps more to settle at twenty dice, ten at sixty, and a
+quarter of a point more re-throws at sixty — and it still leaves the overlap at
+twelve times the 0.2 mm bar. So the count was not changed: a change that moves
+every golden case and wants the fairness run again has to meet a target, and
+this one cuts a miss to a third and still misses. Eight is one constant away
+in `World::Step` if the owner, watching the tray, finds the overlap visible
+(`docs/TODO.adoc`, 5.4).
+
+Both are measured, with numbers, in `docs/TODO.adoc` (Step 5.5). The point for
+anyone changing this file is that *the re-throw rate and the overlap depth
+cannot be fixed independently of deciding what a sustained sideways shake should
+do to a tray of dice*, which is an open question below. A tray of dice under a
+1.8 g lateral drive packing against the far wall may well be right — it is what
+a hand does — but until that is decided, a change that improves the overlap will
+look like a regression in how a shaken roll reads. (Collision sub-steps no
+longer do: at the current throw they leave the shaken heap exactly where it
+was, as the table above says.)
+
+== Shake input
+
+____
+*The hand also lets go* ("The hand lets go", under "Starting a roll";
+decision 105). Everything below holds while the phone is shaken; a moment
+after the last hard stroke the hand tosses the dice and drives them no more
+for the rest of the throw.
+____
+
+* Sensors: linear acceleration (gravity removed) and gyroscope, at
+`SENSOR_DELAY_GAME`. Registered while the roll screen is resumed and let go
+when it is not — an accelerometer running behind a backgrounded app is a
+battery bill for nothing.
+* *The roll screen holds the display on while it is in front.* A shake takes
+both hands and puts neither of them on the glass, and reading the dice
+afterwards puts nothing on it either, so the display timeout counts a throw
+as idle and blanks mid-roll. `KeepTheScreenAwake` (`HoldTheScreenStill.kt`)
+sets `View.keepScreenOn` for as long as the screen is composed and clears it
+on the way out — the view's flag rather than the window's, so leaving the
+screen gives it back by itself. Only this screen: the rest of the app is
+reading and scrolling, which is what the system timeout is for. It is not a
+wake lock, needs no permission, and does not keep the display on once the
+app is not in front. There is no setting for it, because the only thing a
+setting could offer is a display that goes out in the middle of a throw.
+* *The display's rotation has to stay truthful, which is why the roll screen
+is not pinned to one.* `PhoneAxes` maps a sensor vector into the tray using
+`Display.getRotation()`, so a screen held at the rotation it opened at
+reports an upright phone while it is being shaken upside down. The map is
+right and is handed a lie, and the dice pool at the end away from the hand
+rather than the end towards it. The screen asks to keep its _shape_ instead —
+a quarter turn still refused, because that rebuilds the table; a half turn
+allowed, because it does not (`openspec/specs/tables/design.adoc`).
+* *Shaking a phone hard can trip Android's Theft Detection Lock.* It watches
+for the motion of a phone being snatched, and a good throw is not far off.
+Nothing in the app can suppress it and nothing should try: it is a security
+feature doing its job, and the player can turn it off in their own settings.
+Worth knowing about before it is reported as a crash — the app is not
+involved and carries on where it left off.
+* *The dice are spawned when the shake begins*, and every moment after that
+reaches them while they are already in the air. What the player sees is dice
+answering their hand, not dice thrown once the hand has stopped.
+* *A live sample drives the step the world is about to take*, whatever its
+own clock says. `ShakeRecorder` counts steps from the start of the shake at
+the simulation's own 120 Hz, which is a _wall_ clock; the world counts the
+steps it has actually taken. The two are not the same clock — a watched roll
+is paced ("The simulation clock"), and a frame that ran long drops steps
+either way — so `ShakeDriver.add` files each arriving sample on the step the
+world will take next and *rewrites the sample to that step*. The record it
+hands back is therefore what actually drove the roll, and replaying it drives
+exactly the same steps. No gate, no waiting, and the live roll and its replay
+are the same roll.
+* Filing them by arrival is what makes the hand immediate rather than merely
+eventual. A sample kept on the recorder's number would reach the dice as late
+as the two clocks had drifted, and once the world had gone past that number
+it would never reach them at all — which is what shaking a phone at tumbling
+dice used to do.
+* *A second shake at dice still in the air keeps them moving.* A hand that
+shakes again has not waited for the dice to stop, so that shake starts no
+throw: nothing is spawned, nothing replaces the roll in progress, and its
+moments simply join the ones already driving it. The roll also cannot end
+while it lasts, because the settle rule waits on the last sample and there is
+now a later one.
++
+The mechanism is one thing, and it is the thing that was wrong. A second
+shake that numbered its moments from zero named steps the running roll had
+taken a second earlier, and `ShakeDriver` never reached them: shaking the
+phone at moving dice did nothing at all. Two things keep it reaching them
+now. A shake that begins while a roll is running goes on numbering from
+where the first one left off, and only a shake that actually throws dice
+starts the clock over — `SensorShakeSource` is told which it is, asked per
+sample because a roll may settle between two readings. And the driver files
+every arriving sample on the step the world is about to take, whatever
+number it came with, so no amount of drift between the two clocks can put
+the hand out of reach.
++
+*The pace comes off the moment the hand is back.* A roll being watched is
+slowed so the dice can be seen to land; a roll being driven is not, and a
+second shake makes it driven again on the frame it starts
+("The simulation clock"). The dice answer the hand immediately, and the slow
+motion returns a tenth of a second after the last reading.
++
+What it deliberately does *not* do is replace the roll. The dice are the
+ones already tumbling; a second shake is more of the same throw, which is
+what it is at a table.
+
+* *The hand's force is held between readings.* `SENSOR_DELAY_GAME` is about
+50 Hz and the simulation runs at 120, so most steps have no reading of their
+own. A step with no reading keeps the last one rather than falling back to
+plain gravity: an arm does not stop between two moments of a shake, and
+letting the force go on every step without a sample drove the dice on two
+steps in five and let them coast through the rest. The hold lasts a tenth of
+a second, which is long against the gap between readings and short against a
+shake — so a shake that has actually ended stops driving and the dice come
+down.
+* The samples are handed to the roll on the thread the roll lives on. A shake
+written into a world that is mid-step is a race with a physics engine on the
+other end of it.
+* *A roll cannot end while the phone is still being shaken.* Dice that look
+still for a moment under a hand that is still going are not a roll that is
+over; they are a roll caught at the top of a swing. The settle rule is the
+dice's answer and this is the hand's, and both have to agree before a throw
+is read. A shake is not the signal to tumble the dice — it is what is
+throwing them, for as long as it lasts.
+* A sample that arrives after the dice have stopped is dropped. Nothing touches
+a die that has come to rest, and a hand is not an exception. That is not in
+tension with the rule above: the dice only come to rest once the hand has
+stopped, so by then there is nothing left to drop.
+* *The roll keeps the shake that threw it, and hands it back with the
+result.* A shake-driven throw's `ThrowSpec` goes into the world empty — the
+dice are spawned the instant the shake is confirmed and the moments arrive
+afterwards — so the spec a roll _started_ as is not the spec that would
+replay it. The moments are accumulated where they land, in `ShakeDriver`,
+which is also where they are deduplicated by step and kept in step order; the
+roll reports them as `drivenBy`, the tray hands them back beside the outcome,
+and the roll screen writes them into the spec it kept: `spec.copy(shake =
+drivenBy)`. What comes out is one object that rolls these dice again, rather
+than a spec and a list of samples that somebody has to join up.
+ ** Dropped samples are not in it. The record is what _drove_ the roll, so a
+moment the roll refused — after the dice had stopped, or past the cap below
+— shaped nothing and would replay a different throw.
+ ** It dies with the roll. A throw the player walked away from never reports an
+outcome, so nothing asks for its record and nothing keeps it.
+ ** *It stops at the roll screen.* A past roll is a record, not something to
+re-run: `HistoryEntry` has no seed on it to show and the exports have no
+column for one, so neither has anywhere to put a shake
+(`docs/architecture.adoc`, decision 13, and `openspec/specs/statistics/design.adoc`). The record
+is for a bug report about a roll that is still in front of you.
+* *The record is capped at 1,440 samples*, which is the twelve-second cap at
+the simulation's own 120 Hz — every step a roll can possibly take, and a step
+holds one sample. It is not a number picked to feel safe: a moment naming a
+later step has no step to drive and never will, so keeping it would grow the
+record of a thirty-second shake without adding anything a replay could use.
+Both `ShakeRecorder` and `ShakeDriver` stop there.
+* *The cap is also the hand's limit on the roll.* A shake holds a roll open,
+but not past twelve seconds: the safety valve is not something the hand gets
+a vote on, and steps counted past it would be a roll nothing can describe.
+* A shake session starts when acceleration magnitude stays above 6,000 mm/s²
+(about 0.6 g) for 100 ms, and ends after 400 ms below 1,500 mm/s². The start
+was 0.35 g once and was raised because picking the phone up, setting it down
+or handing it over registered as a shake (`ShakeThresholds`).
+Two thresholds rather than one, with a gap between them: a single threshold
+would flicker on and off through the quiet moment at the top of every swing.
+A session that runs past 30 s is ended anyway — it has stopped being an
+input.
+* During the session the phone's acceleration is applied *inverse*, added to
+gravity. The dice slam into the walls the same way they would in a cupped
+hand, because that is what a hand yanking a tray sideways is: in the frame
+the player is looking at, everything inside gets thrown the other way. It
+feels far more physical than applying random impulses to the dice, and it is
+the same thing a moving tray would do without the tray having to move.
+* *The tray never moves.* It is the phone's screen, so in that frame it is
+nailed down — and it has to stay that way for a second reason: a tray carried
+at the speed a hand shakes crosses more than its own wall thickness in one
+simulation step, and continuous collision detection sweeps a fast _die_
+against the world, never a fast wall against a die. The wall then arrives
+already inside a die and the solver pushes that die out of whichever face is
+nearer, which half the time is the outside. It was built with a moving tray
+first and the dice escaped.
+* *Every sensor vector is turned into the tray's frame before it is used.*
+Android reports in the device's own: `{plus}x` across the screen to the right,
+`{plus}y` up it, `{plus}z` out of the glass. The tray's long side is the screen's long
+side and runs along `{plus}x`, its short side along `{plus}y` — so the two frames are a
+quarter turn apart before the phone is turned at all, and the roll screen
+holds its shape but not its rotation, so the map follows the display's.
+Used straight,
+a sideways shake loads the dice along the length of the tray and the dice
+move in a direction with nothing to do with the hand. `PhoneAxes` is the one
+place that map lives, and both the accelerometer and the gyroscope go through
+it.
+* *The gyroscope no longer turns the world.* It did, and a tray that tips
+with the phone is a nice idea that does not survive being shaken:
+`GravityTracker` starts each shake at "straight down relative to the screen"
+and integrates rates with nothing to re-anchor them, so a vigorous shake
+could leave down pointing sideways in the tray — and it stayed there for the
+rest of the roll, because the last sample's direction is the one that sticks.
+A tray whose down points at a wall is a chute: the dice slide into it, pack
+against it and stop tumbling, which is what a hundred d6 heaped into one
+corner looked like on the Pixel 10a. Twenty dice shaken along the tray's own
+length end in a heap at every seed tried with the tilt and at none without
+it.
+* The direction is still *recorded* with every sample. It costs nothing, it
+is what a replay would need if this is revisited, and the question of what a
+tilted phone should mean is deferred rather than answered
+(`docs/TODO.adoc`, Step 5.6).
+* *The wrist's swing is taken out of the shake before it is recorded*
+(`SwingCorrection`, `docs/architecture.adoc`, decision 87). The owner, on the
+Pixel 10a: "Dice tend to group at the top of the phone. When shaking up and
+down, left and right, and back and forth." A hand does not only carry the
+phone, it swings it about the wrist, and the wrist is below the sensor.
+Anything turning about a point it is not on is pulled towards that point by
+`ω × (ω × p)`, `p` running from the pivot to the sensor — a pull that goes
+with the _square_ of the rate of turn, so it does not reverse with the
+stroke: left or right, up or down, towards the player or away, every stroke
+pulls towards the bottom of the phone. Applied inverse, it is a steady push
+up the tray. The tray here does not turn ("The gyroscope no longer turns the
+world", above), so the one part of a swing only a turning tray would feel
+does not belong in it.
++
+The pivot depends on the grip, so it is estimated from the shake itself: the
+gyroscope gives `ω`, each acceleration sample is one equation
+`a ≈ (ωωᵀ − |ω|²I)·p`, and `p` is their least-squares answer, started afresh
+with each shake's first hard moment and weighted by the time each sample
+stands for, so a faster sensor is not more certain. The carrying and the
+tangential part of the swing reverse every stroke and fall out of the fit;
+what is subtracted is the pull for the rate of turn _now_. A phone that has
+stopped turning has nothing taken away — which is why this is not a
+high-pass filter, which would answer the hand stopping with a kick the other
+way. The detector still hears the shake as it was, so nothing about what
+counts as a shake changes, and the record holds the corrected moments, so a
+roll replays from its record as before.
++
+Measured off the phone, through `ShakeSession` and the linux-x86_64 build of
+the bridge the coin replay used ("Why a die could rock for ever"): 300 throws of 10d6 per row, each a different
+synthetic hand — 2.5–4.5 Hz, four to seven strokes, carried 20–50 mm, swung
+10–25° about a pivot 70–150 mm below the sensor, sampled at 50 Hz. "Where"
+is the dice's mean position along the tray, −1 at the bottom wall and +1 at
+the top; one die in three in the top third is an even spread.
++
+|===
+| shake | where, before | top third, before | where, after | top third, after
+
+| none
+| −0.01
+| 35.5 %
+| −0.01
+| 35.5 %
+
+| carried only, any of the three directions
+| −0.02 to −0.01
+| 31.6–35.0 %
+| the same
+| the same
+
+| swung, left and right
+| +0.22
+| 51.6 %
+| +0.02
+| 36.2 %
+
+| swung, up and down
+| +0.16
+| 45.3 %
+| −0.01
+| 34.6 %
+
+| swung, back and forth
+| +0.16
+| 47.4 %
+| +0.01
+| 36.2 %
+
+| swung, any direction and axis
+| +0.28
+| 55.1 %
+| +0.00
+| 33.4 %
+
+| swung 20–50°, any direction and axis
+| +0.51
+| 74.3 %
+| +0.01
+| 34.0 %
+|===
++
+A shake that only carries the phone was never the problem: it leaves the
+dice spread with and without the correction, and is passed through
+unchanged. The stiffness of the estimate (`SwingCorrection.DAMPING`) was
+picked from these runs: a tenth of it pushed the up-and-down shake's dice
+towards the bottom, three times it left a sixth of the pull in and thirty
+times two thirds. The hands are synthetic; with a real one, on the Pixel
+10a, the owner found the dice no longer pool at the top of the screen.
+
+* An acceleration above 40,000 mm/s² — about four gravities, harder than anyone
+shakes a fistful of dice — is clamped. Past that it is a sensor fault or a
+dropped phone, and no thickness of wall survives it.
+* Sensor samples are quantised — acceleration to 1 mm/s², direction components
+to 1/4096 — and indexed by _simulation step_ rather than by wall-clock
+moment. Both are what make a roll reproducible from its own record: a
+quantised value survives being written down, stored and read back, and a
+record indexed by step feeds the same steps in normal mode, where it is
+consumed as it arrives, and in power-saving mode, where the session is
+replayed as a batch afterwards.
+* A shake raises the bar an impact has to clear before it is felt or heard,
+and deliberately: the allowance a change in speed is forgiven is measured
+against the gravity of the step, and under a hand that is throwing four
+gravities at the dice only real slams get through ("Impacts, haptics and
+sound").
+
+== How hard the dice are thrown, and how anyone can tell
+
+A roll is only honest if the dice _roll_. ``v0.1.1``'s did not: they arrived,
+gripped the felt and stopped, which reads as a number being placed on the
+table rather than thrown onto it.
+
+*Nothing could see it, and that was the real fault.* Every bar the harness
+scored was met by those rolls — they settled fast, never stacked, never ran
+out the cap — because settle time cannot tell a die that tumbled from a die
+that landed flat and slid to a halt. So the measurement came first.
+
+`Tumble` (`simulation/api`) counts how far a die turns *after it first
+touches the table*, in whole turns, and the harness scores the middle die of
+each roll against a floor of one turn — its only target that is a floor rather
+than a ceiling, for the reason above. The spin a die is given in the air is a
+constant somebody chose, so counting that would be marking our own homework;
+what nobody sets directly is how much of it survives the landing. One turn is
+the bar because that is about what it takes to watch a die topple off the face
+it landed on onto the one it is read from.
+
+Like `RollDiagnostics`, it is *a reading and never an input*: nothing it
+computes reaches the solver, so the same seed comes to the same faces whether
+or not anybody is counting turns. A die that has been read stops counting, so
+one slow neighbour cannot make a throw look worse than it was; a die the player
+throws again is a throw of its own and is counted there. A roll of several
+passes reports its first pass's figure, which threw every die.
+
+*And it is a throw, not a drop.* A die leaves the hand at up to 1100 mm/s
+sideways with 60–120 rad/s of spin, from 60 mm above the floor. Those numbers
+were chosen against the figure above rather than by eye: at the 250 mm/s it
+used to be, a die travelled about 34 mm before it landed — it came down
+roughly where it was let go, with nothing left to turn into tumbling.
+
+*A handful is thrown; a hundred is tipped in.* The sideways speed tapers
+with how many dice are in the tray, from the full throw at one die to a
+quarter of it at the capacity rule's hundred. A tray that is already full has
+no floor to tumble across, and throwing each of a hundred dice at a metre a
+second piles them against a wall: a hundred coins, the flattest shape in the
+catalogue, stacked 28 deep at a bound of 10 before the taper existed.
+
+The taper reads the *count*, not the room in a die's cell, and that was
+measured the wrong way round first. Cell slack sounds like the better
+measure, because it is what actually says whether a die has anywhere to go;
+but twenty d20 have barely a third of a radius of slack each and throw
+perfectly well, so tapering on slack throttled the ordinary roll to under
+half speed and gave back most of the tumbling, while a hundred coins — whose
+slack is a rounding error — stayed stacked either way. What separates the two
+cases is how many dice are in the tray.
+
+Measured on the Pixel 10a, 200 rolls of 20d20, before and after the four
+changes (the throw, the taper, the restitution floor and two collision steps):
+
+|===
+|  | `v0.1.1` | now
+
+| turns after landing (middle die)
+| 0.89
+| 1.52
+
+| deepest die-into-die overlap
+| 9.02 mm
+| 5.04 mm
+
+| dice re-thrown
+| 3.20 %
+| 2.20 %
+
+| median settle
+| 0.78 s
+| 0.81 s
+
+| p99 settle
+| 1.48 s
+| 1.47 s
+
+| p99 step time
+| 0.32 ms
+| 0.37 ms
+|===
+
+Every bar is better than it was or unchanged; the dice simply roll now. The
+two that still fail — the re-throw share and the overlap depth — fail by less
+than they did, and both were failing before any of this.
+
+*Then the owner held it and said it stopped too soon.* "The tumble feels a
+bit too quick and stops too early; the dice do not have enough initial spin."
+Each candidate was measured on the Pixel 10a over 1,000 rolls of 20d20 (seed
+1), and the spin turned out to be the smaller half of the answer:
+
+|===
+|  | turns after landing | median / p99 settle | re-throws | overlap, deepest / p99 roll
+
+| 37.5–75 rad/s, restitution 0.3 (before)
+| 1.55
+| 0.82 s / 1.53 s
+| 2.65 %
+| 5.29 / 4.67 mm
+
+| 60–120 rad/s
+| 1.67
+| 0.83 s / 1.50 s
+| 2.76 %
+| 5.86 / 5.12 mm
+
+| 60–120 rad/s, restitution 0.4
+| 2.01
+| 0.84 s / 1.57 s
+| 1.87 %
+| 6.75 / 5.47 mm
+
+| 60–120 rad/s, restitution 0.5
+| 2.42
+| 0.91 s / 1.70 s
+| 1.47 %
+| 6.68 / 5.45 mm
+
+| *60–120 rad/s, restitution 0.55 (shipped)*
+| *2.70*
+| *0.96 s / 1.76 s*
+| *1.18 %*
+| *7.76 / 5.68 mm*
+
+| 60–120 rad/s, restitution 0.6
+| 2.97
+| 1.01 s / 1.85 s
+| 0.93 %
+| 6.30 / 5.62 mm
+
+| 37.5–75 rad/s, restitution 0.55
+| 2.55
+| 0.95 s / 1.77 s
+| 1.38 %
+| 6.98 / 5.31 mm
+|===
+
+More spin on its own is mostly spent in the air and on the first contact;
+what had been ending the tumble was the bounce. A die that rolls over an edge
+lands on the next face, and at 0.3 each of those landings took most of what
+was left. At 0.55 it keeps enough to roll over the next one. The dice also
+come apart better — the re-throw share halves — at the cost of about a
+millimetre on the typical roll's deepest overlap. 0.55 rather than 0.6
+because the larger throws pay for the last tenth: at sixty d20 one roll in a
+thousand took 10.5 s against a twelve-second cap (none gave up), where 0.5
+kept its slowest at 2.4 s.
+
+Two other things were tried and dropped. Die-on-felt friction (0.5 against
+0.65) moved nothing. A forward roll added to the spin in the direction of the
+throw — what a hand puts on a die it bowls — gained nothing at half the rolling
+rate and, at the full rate, gave a roll enough energy to run out the cap.
+`RollPace.WATCHED` stayed at 0.5 for this table: the roll lasts longer
+because the dice are doing more, and slowing the picture as well was a
+judgement for the phone, not one this table could make. Judged there, the
+tumble was right and the travel still a little fast, so the pace went to 0.4
+("The simulation clock") and none of the numbers above moved.
+
+None of it touches a die that has come to rest. What changed is what a die is
+given _before_ it lands, what it is made of, and how well the solver resolves
+what happens after — which is the only half of this the app is allowed to work
+on.

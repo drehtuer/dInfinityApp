@@ -27,7 +27,7 @@ import kotlin.math.tan
 
 /**
  * The printed numbers, read back off a frame the GPU drew
- * (`docs/physics-and-rendering.adoc`, "Rendering (normal mode)").
+ * (`openspec/specs/tray-rendering/design.adoc`, "Rendering (normal mode)").
  *
  * Every glyph on every die was drawn reflected for the whole of `v0.1.0`, and
  * the fix was confirmed by a photograph. A photograph cannot pin it down: a

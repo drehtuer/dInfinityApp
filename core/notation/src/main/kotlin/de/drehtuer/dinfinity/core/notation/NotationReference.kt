@@ -2,7 +2,7 @@ package de.drehtuer.dinfinity.core.notation
 
 /**
  * The notation, written out for somebody to read
- * (`docs/dice-notation.adoc`; `docs/TODO.adoc`, 4.10).
+ * (`openspec/specs/dice-notation/design.adoc`; `openspec/changes/`, 4.10).
  *
  * The same grammar `FormulaGrammar` implements, in sentences rather than in
  * recursive descent. It is **here, beside the parser**, rather than in the
@@ -84,7 +84,7 @@ object NotationReference {
 
   /**
    * What the notation will not do, and what happens when you ask
-   * (`docs/dice-notation.adoc`, "Limits").
+   * (`openspec/specs/dice-notation/design.adoc`, "Limits").
    *
    * The numbers come from [NotationLimits] rather than from this prose, so a
    * limit that moves moves here too.

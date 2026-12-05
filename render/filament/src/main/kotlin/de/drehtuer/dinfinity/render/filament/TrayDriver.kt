@@ -59,7 +59,7 @@ class TrayDriver(
   /**
    * What watches the roll's diagnostics, and draws nothing itself — the debug
    * overlay behind the developer toggle
-   * (`docs/physics-and-rendering.adoc`, "Debug tooling").
+   * (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling").
    *
    * Given here rather than switched on later, for the reason power saving,
    * the haptics and the sound are all read when the screen opens: an overlay
@@ -69,7 +69,7 @@ class TrayDriver(
   debug: DebugWatch = DebugWatch.NONE,
   /**
    * How far the camera leans over the table — the player's **Table view**
-   * setting (`docs/physics-and-rendering.adoc`, "Rendering (normal mode)").
+   * setting (`openspec/specs/tray-rendering/design.adoc`, "Rendering (normal mode)").
    *
    * Given here for the reason the overlay is: this driver is one visit to the
    * roll screen, so reading the setting when it is built is exactly what
@@ -79,7 +79,7 @@ class TrayDriver(
   tableView: TableView = TableView.Angled,
   /**
    * What lets the dice waiting to be thrown fall onto the table
-   * (`docs/physics-and-rendering.adoc`, "The dice waiting to be thrown").
+   * (`openspec/specs/roll-screen/design.adoc`, "The dice waiting to be thrown").
    *
    * Run on this visit's board thread, never on the roll thread: a drop is a
    * few milliseconds of physics worked out in one go, and the roll thread is

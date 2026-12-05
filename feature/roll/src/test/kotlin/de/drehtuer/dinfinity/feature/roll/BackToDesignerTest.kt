@@ -19,7 +19,7 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * The way back to the face designer, for a throw that came from it
- * ([BackToDesigner]; `docs/face-designer.adoc`, "The way back").
+ * ([BackToDesigner]; `openspec/specs/face-designer/design.adoc`, "The way back").
  *
  * Its own file rather than another corner of `RollScreenTest`, for the reason
  * `DiceMenuTest` is: it is a control of its own, and it can be drawn without

@@ -24,7 +24,7 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * That the wiring the app actually uses builds every screen
- * (`docs/TODO.adoc`, 4.10).
+ * (`openspec/changes/`, 4.10).
  *
  * `Presenters` makes a *missing* screen a compile error, and
  * `DInfinityScreensTest` proves every menu destination draws — but that test
@@ -69,7 +69,7 @@ class ScreenWiringTest {
     // proves nothing about either: a `notationOf` closed over the wrong
     // catalogue and a designer with no library behind it both look exactly
     // like a designer that works until one of them is called
-    // (`docs/face-designer.adoc`, "Flow", Roll it).
+    // (`openspec/specs/face-designer/design.adoc`, "Flow", Roll it).
     val designer = wiring().presenters().faceDesigner("d20")
 
     assertEquals("1d20", designer.rollable)
@@ -95,7 +95,7 @@ class ScreenWiringTest {
   @Test
   fun `the designer opens on its first step from the menu and on the faces when a die is named`() {
     // "Doodle this die" and the way back from a test throw already know the
-    // die and want it drawn on (`docs/face-designer.adoc`, "Flow").
+    // die and want it drawn on (`openspec/specs/face-designer/design.adoc`, "Flow").
     assertEquals(
       DesignerStep.Shape,
       wiring()
@@ -124,7 +124,7 @@ class ScreenWiringTest {
   @Test
   fun `the designer opens on the die quick mode named`() {
     // "Doodle this die" carries an id and nothing else, and the screen it
-    // opens is the same screen (`docs/face-designer.adoc`, "Quick mode").
+    // opens is the same screen (`openspec/specs/face-designer/design.adoc`, "Quick mode").
     val designer = wiring().presenters().faceDesigner("d20")
 
     assertEquals("d20", designer.state.draft.die.id)
@@ -221,7 +221,7 @@ class ScreenWiringTest {
     // Power-saving mode creates no Filament engine on any screen, so the
     // thumbnails are null and the picker shows its swatches — which is the
     // same thing it does on a device that cannot read a frame back
-    // (`docs/tables.adoc`, "Thumbnails").
+    // (`openspec/specs/tables/design.adoc`, "Thumbnails").
     assertNotNull(wiring(AppSettings(powerSaving = true)).presenters().tables())
     assertNotNull(wiring(AppSettings(powerSaving = false)).presenters().tables())
   }

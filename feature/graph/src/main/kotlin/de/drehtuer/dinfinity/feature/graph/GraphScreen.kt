@@ -106,7 +106,7 @@ fun GraphScreen(
 
         // Legal, and past what can be worked out exactly. Saying so is the
         // only honest answer: an approximated curve presented as the odds
-        // would be a number somebody bets on (`docs/probability.adoc`).
+        // would be a number somebody bets on (`openspec/specs/outcome-graph/design.adoc`).
         is GraphState.TooLarge ->
           Note(text = state.reason, tag = GraphTestTags.TOO_LARGE)
 

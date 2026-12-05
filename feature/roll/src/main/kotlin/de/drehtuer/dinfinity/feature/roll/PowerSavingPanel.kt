@@ -23,7 +23,7 @@ import de.drehtuer.dinfinity.ui.common.SectionKicker
  *
  * Power-saving mode puts **no surface on the screen at all** — not a surface
  * nothing draws to, which would be a buffer the compositor keeps for nothing
- * (`docs/physics-and-rendering.adoc`, "Power-saving mode"). What a player saw
+ * (`openspec/specs/power-saving/design.adoc`, "Power-saving mode"). What a player saw
  * was therefore an empty screen and a total arriving from nowhere, which is
  * indistinguishable from a renderer that has failed: the first session on a
  * phone lost twenty minutes to exactly that, convinced Filament was broken.

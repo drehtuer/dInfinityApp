@@ -14,7 +14,7 @@ import org.junit.Test
 
 /**
  * Making a drawing real, and throwing the die that carries it
- * (`docs/face-designer.adoc`, "Save to set" and "Flow", Roll it).
+ * (`openspec/specs/face-designer/design.adoc`, "Save to set" and "Flow", Roll it).
  *
  * Apart from [DesignerPresenterTest] because it is a different subject: that
  * one is about the pen and what it leaves on a face, and this is about what
@@ -28,7 +28,7 @@ class DesignerSavingTest {
     // `dicesets/mine/` is a view of them, and nothing on this screen ever
     // wrote that view — so the formula named a set in which the drawing did
     // not exist, and the tray threw a plain die
-    // (`docs/face-designer.adoc`, "Flow", Roll it).
+    // (`openspec/specs/face-designer/design.adoc`, "Flow", Roll it).
     val sets = OneSet()
     val presenter = DesignerPresenter(d6, notationOf = { "1${it.id}" }, sets = sets)
     presenter.drew(line())
@@ -166,7 +166,7 @@ class DesignerSavingTest {
   fun `which face it is is the face's own label, not its place in the list`() {
     // What the header says, and why it says a label: a set may call a face
     // `crit`, so "face 3 of 6" is a fact about a list where "face crit of 6"
-    // is a fact about this die (`docs/face-designer.adoc`).
+    // is a fact about this die (`openspec/specs/face-designer/design.adoc`).
     val presenter = DesignerPresenter(lettered)
 
     presenter.show(2)

@@ -158,7 +158,7 @@ private fun Header(
 }
 
 /**
- * Which order the list is in (`docs/TODO.adoc`, 4.7).
+ * Which order the list is in (`openspec/specs/statistics/`).
  *
  * Drawn only once there is more than one die, because an order is a choice
  * between arrangements and one row has none. The same rule the set chooser
@@ -214,7 +214,7 @@ private fun noteFor(state: StatsState): Int =
   }
 
 /**
- * Which session the statistics are cut to (`docs/statistics.adoc`, per session;
+ * Which session the statistics are cut to (`openspec/specs/statistics/design.adoc`, per session;
  * design option `6c`).
  *
  * Its own row above the set chooser rather than another chip in it, because it

@@ -1,7 +1,7 @@
 package de.drehtuer.dinfinity.simulation.api
 
 /**
- * When a die has stopped, and when a roll has (`docs/physics-and-rendering.adoc`,
+ * When a die has stopped, and when a roll has (`openspec/specs/roll-physics/design.adoc`,
  * "Settling and reading the result").
  *
  * The thresholds are in simulated time, never wall time. That is what makes
@@ -61,7 +61,7 @@ object SettleRule {
    * The window opens at [WATCH_SPEED_MM_PER_SECOND], which is deliberately
    * well above the resting threshold: a bias applied here is of the order of
    * the energy the die still has, so it reads as the die finishing its tumble
-   * rather than as a kick (`docs/physics-and-rendering.adoc`, rung 2).
+   * rather than as a kick (`openspec/specs/roll-physics/design.adoc`, rung 2).
    */
   fun isSettling(motion: DieMotion): Boolean = !isStill(motion) && motion.speedMmPerSecond < WATCH_SPEED_MM_PER_SECOND
 
@@ -113,7 +113,7 @@ class RestTracker(
    * How many steps the die at [index] has been still for — its rest timer.
    *
    * Read by the debug overlay, which draws the timer filling
-   * (`docs/physics-and-rendering.adoc`, "Debug tooling"). Reading it cannot
+   * (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling"). Reading it cannot
    * change it, which is the whole of why the overlay is allowed to exist.
    */
   fun stillSteps(index: Int): Int = stillFor[index]

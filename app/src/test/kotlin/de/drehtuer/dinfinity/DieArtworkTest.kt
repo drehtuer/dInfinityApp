@@ -29,7 +29,7 @@ class DieArtworkTest {
   @Test
   fun `a path with no package is never looked for`() {
     // A table look's floor texture: a path, and nothing saying whose
-    // (`docs/TODO.adoc`, "Open questions").
+    // (`openspec/changes/`, "Open questions").
     var asks = 0
     val artwork =
       DieArtwork { _, _ ->

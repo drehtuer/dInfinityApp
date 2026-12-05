@@ -7,7 +7,7 @@ import kotlin.math.max
  *
  * Two implementations of one operation. Below a threshold the direct
  * double loop is faster than setting an FFT up; above it, it is hopeless
- * (`docs/probability.adoc`). Which one ran is never visible in the answer:
+ * (`openspec/specs/outcome-graph/design.adoc`). Which one ran is never visible in the answer:
  * [FFT_THRESHOLD] is chosen so both agree to well inside the tolerance the
  * outcome graph is tested against.
  */

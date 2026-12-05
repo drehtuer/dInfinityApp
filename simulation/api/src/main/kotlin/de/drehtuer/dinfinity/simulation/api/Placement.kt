@@ -12,7 +12,7 @@ package de.drehtuer.dinfinity.simulation.api
  * @param linearVelocity mm/s.
  * @param angularVelocity rad/s. Large on purpose: a die dropped without spin
  *   would land predictably from its starting orientation, which is not a roll
- *   (`docs/physics-and-rendering.adoc`, "Starting a roll").
+ *   (`openspec/specs/shake-input/design.adoc`, "Starting a roll").
  */
 data class Placement(
   val position: Vector3,

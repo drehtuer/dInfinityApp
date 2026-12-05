@@ -34,7 +34,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 
 /**
- * The debug overlay, drawn (`docs/physics-and-rendering.adoc`, "Debug tooling").
+ * The debug overlay, drawn (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling").
  *
  * It draws what a roll is doing and can do nothing to it, so what is worth
  * checking here is that the numbers reach the screen, that the line saying
@@ -123,7 +123,7 @@ class DebugOverlayTest {
 
     // Corrections and re-throws are ordinary. The anomaly row is for the two
     // things that are supposed to be impossible, and a row that is always
-    // there is a row nobody reads (`docs/TODO.adoc`, Step 5.5).
+    // there is a row nobody reads (`openspec/changes/`, Step 5.5).
     assertEquals(0, compose.onAllNodesWithTag(DebugTestTags.ANOMALY).fetchSemanticsNodes().size)
   }
 

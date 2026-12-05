@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** The ids a collection uses (`docs/dice-notation.adoc`, "Export and import"). */
+/** The ids a collection uses (`openspec/specs/saved-rolls/design.adoc`, "Export and import"). */
 class SlugsTest {
   @Test
   fun `a plain name becomes a plain id`() {

@@ -44,7 +44,7 @@ interface Speaker : AutoCloseable {
 }
 
 /**
- * Plays a roll's impacts (`docs/physics-and-rendering.adoc`, "Haptics and
+ * Plays a roll's impacts (`openspec/specs/impact-feedback/design.adoc`, "Haptics and
  * sound").
  *
  * **One player, and the clock is a parameter.** A watched tray hands over each
@@ -118,7 +118,7 @@ class ImpactFeedback(
    * Dice hitting each other sound like dice rather than like the table they
    * are on, whatever the table is made of — so they take the plastic preset,
    * which is what a set of acrylic dice is. The table decides everything else,
-   * which is what a `sound` preset means (`docs/tables.adoc`).
+   * which is what a `sound` preset means (`openspec/specs/tables/design.adoc`).
    */
   private fun soundOf(impact: Impact): TableSound = if (impact.struck == Struck.Die) TableSound.Plastic else table
 }

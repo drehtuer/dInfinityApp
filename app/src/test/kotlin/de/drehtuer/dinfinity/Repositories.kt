@@ -13,7 +13,7 @@ import java.io.ByteArrayOutputStream
  * wrapped one folder deep — `repo-<sha>/` — so that is what these write. The
  * point of building the real thing rather than stubbing the extractor is that
  * the wrapper, the paths and the compression are exactly the parts an import
- * from a repository has to get right (`docs/dice-notation.adoc`).
+ * from a repository has to get right (`openspec/specs/dice-notation/design.adoc`).
  */
 internal object Repositories {
   /** The smallest collection that imports. */

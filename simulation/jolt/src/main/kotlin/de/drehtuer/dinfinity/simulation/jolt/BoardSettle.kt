@@ -44,7 +44,7 @@ internal const val PARKED_BELOW_MM: Double = 1000.0
 
 /**
  * Lets [request]'s dice fall in [world] until they stop, and records every
- * step (`docs/physics-and-rendering.adoc`, "The dice waiting to be thrown").
+ * step (`openspec/specs/roll-screen/design.adoc`, "The dice waiting to be thrown").
  *
  * Plain Kotlin over [PhysicsWorld], so it is tested on the JVM against a fake
  * world like the roll loop is (`docs/architecture.adoc`, decision 40). And what

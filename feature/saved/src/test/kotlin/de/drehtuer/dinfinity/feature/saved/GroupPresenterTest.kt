@@ -32,7 +32,7 @@ import org.robolectric.Shadows.shadowOf
 
 /**
  * Making a group, renaming one, and taking one away
- * (`docs/dice-notation.adoc`, "Saved rolls").
+ * (`openspec/specs/saved-rolls/design.adoc`, "Saved rolls").
  *
  * Against a real database, because every rule here is a fact about the group
  * list and a fake repository would only be asserting that the fake agrees with
@@ -168,7 +168,7 @@ class GroupPresenterTest {
   @Test
   fun `a name another group already has is refused, and the clash is named`() {
     // The rule an import enforces holds here too: a name that is taken is
-    // taken, wherever the group came from (`docs/dice-notation.adoc`).
+    // taken, wherever the group came from (`openspec/specs/dice-notation/design.adoc`).
     given(SavedRollGroup(id = "dnd", name = "D&D"))
     val presenter = presenter()
     presenter.create()

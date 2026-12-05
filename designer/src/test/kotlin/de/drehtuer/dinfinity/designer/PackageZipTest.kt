@@ -7,7 +7,7 @@ import org.junit.Test
 import java.io.ByteArrayInputStream
 import java.util.zip.ZipInputStream
 
-/** The one file a package is shared as (`docs/face-designer.adoc`). */
+/** The one file a package is shared as (`openspec/specs/face-designer/design.adoc`). */
 class PackageZipTest {
   @Test
   fun `every file goes in and comes back out unchanged`() {

@@ -66,7 +66,7 @@ interface PhysicsWorld : AutoCloseable {
    * the deepest overlap of a roll is usually reported on a step nobody kept.
    * A solver resolves overlaps rather than forbidding them, so this is never
    * exactly zero; Step 5.4 asks that it stays under two tenths of a
-   * millimetre (`docs/TODO.adoc`).
+   * millimetre (`openspec/changes/`).
    */
   val deepestDiePenetrationMm: Double
 
@@ -85,7 +85,7 @@ interface PhysicsWorld : AutoCloseable {
 
   /**
    * Picks one die up and throws it again, leaving every other die where it is.
-   * The visible last resort, not a nudge (`docs/physics-and-rendering.adoc`).
+   * The visible last resort, not a nudge (`openspec/specs/roll-physics/design.adoc`).
    */
   fun respawn(
     index: Int,
@@ -103,7 +103,7 @@ interface PhysicsWorld : AutoCloseable {
  * @param touchingWall against a wall. Together with a cocked reading this is
  *   the "leaning on a wall" case of the ladder's rung 2; on its own it is
  *   nothing to act on, and it is carried because the debug overlay
- *   (`docs/physics-and-rendering.adoc`, "Debug tooling") has no other source for
+ *   (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling") has no other source for
  *   it.
  * @param supportedByDie standing on another die. One of the two questions rung
  *   2 actually acts on.

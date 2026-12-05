@@ -6,7 +6,7 @@ import de.drehtuer.dinfinity.simulation.api.SolidFaces
 /**
  * The one kite the canvas used to draw for both trapezohedra, and how a
  * drawing made against it is carried onto the kite its die has now
- * (`docs/face-designer.adoc`, "Export details"; `docs/architecture.adoc`,
+ * (`openspec/specs/face-designer/design.adoc`, "Export details"; `docs/architecture.adoc`,
  * decision 86).
  *
  * Up to draft format 1 the d10 and the d18 were masked into the same

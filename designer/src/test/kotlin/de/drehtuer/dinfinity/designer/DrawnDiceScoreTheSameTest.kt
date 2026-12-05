@@ -95,7 +95,7 @@ class DrawnDiceScoreTheSameTest {
   fun `the opposite-face pairing survives the export`() {
     // The bundled set is numbered the way a moulded die is — opposite faces
     // adding up — and `FaceNumbering` is the app's account of that
-    // (`docs/dice-sets.adoc`, "Numbering"). A generated set inherits the
+    // (`openspec/specs/dice-set-format/design.adoc`, "Numbering"). A generated set inherits the
     // numbering rather than re-deriving it, so the way to say "the same rule
     // was applied" is that the array is still the one `FaceNumbering` would
     // lay out for those values.

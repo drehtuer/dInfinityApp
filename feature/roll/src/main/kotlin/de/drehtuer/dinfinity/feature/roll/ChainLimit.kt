@@ -5,7 +5,7 @@ import de.drehtuer.dinfinity.core.model.RolledGroup
 
 /**
  * Why a group stopped throwing dice before the notation said it could
- * (`docs/dice-notation.adoc`, "Limits").
+ * (`openspec/specs/dice-notation/design.adoc`, "Limits").
  *
  * Every other thing a die has to say about itself is visible on the sheet
  * already: a dropped die is struck through, a rerolled one stands beside its
@@ -21,7 +21,7 @@ import de.drehtuer.dinfinity.core.model.RolledGroup
  * something anybody needs to know.
  *
  * Lifted out of the sheet's draw lambda because it is a decision rather than a
- * drawing, which is the rule the coverage section of `docs/TODO.adoc` records:
+ * drawing, which is the rule the coverage section of `openspec/changes/` records:
  * what a group has to say is arithmetic over its notes and is tested as such.
  */
 internal enum class ChainLimit {
@@ -38,7 +38,7 @@ internal enum class ChainLimit {
    * Both an explosion and a reroll end this way, and the sheet says the same
    * thing about either: an added die is dropped into the floor the settled
    * dice leave clear, and a tray with none left cannot take one
-   * (`docs/physics-and-rendering.adoc`, "The dice an explosion or a reroll
+   * (`openspec/specs/roll-physics/design.adoc`, "The dice an explosion or a reroll
    * adds").
    */
   TrayFull,

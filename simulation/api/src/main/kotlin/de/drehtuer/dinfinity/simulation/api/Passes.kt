@@ -2,7 +2,7 @@ package de.drehtuer.dinfinity.simulation.api
 
 /**
  * One throw, and the throws of the dice it could not read that follow it
- * (`docs/physics-and-rendering.adoc`, "Avoiding stacked and cocked dice").
+ * (`openspec/specs/roll-physics/design.adoc`, "Avoiding stacked and cocked dice").
  *
  * A throw is counted when its dice stop: every die showing a face is read, and
  * a die that came to rest cocked or standing on another one is **not thrown

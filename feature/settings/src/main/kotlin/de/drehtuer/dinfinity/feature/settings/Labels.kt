@@ -10,7 +10,7 @@ import de.drehtuer.dinfinity.core.model.TableView
  *
  * Here rather than on the enums, because `core/model` is pure Kotlin with no
  * Android in it and a string resource is an Android thing. The enum knows what
- * it *is*; this knows what to call it (`docs/TODO.adoc`, Step 6, translations).
+ * it *is*; this knows what to call it (`openspec/changes/`, Step 6, translations).
  */
 
 /** What to call this appearance on screen. */

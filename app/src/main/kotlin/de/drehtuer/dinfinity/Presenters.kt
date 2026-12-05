@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.emptyFlow
 
 /**
  * How to build every screen's state — all of them, in one place
- * (`docs/TODO.adoc`, 4.10).
+ * (`openspec/changes/`, 4.10).
  *
  * **This exists so that a screen cannot be built and then never plugged in.**
  * It happened: the sessions screen was finished, tested and unreachable for a
@@ -69,10 +69,10 @@ data class Presenters(
   val savedStatistics: () -> SavedStatsPresenter,
   /** What is installed. */
   val diceSets: () -> SetsPresenter,
-  /** Which table the dice are thrown onto (`docs/tables.adoc`). */
+  /** Which table the dice are thrown onto (`openspec/specs/tables/design.adoc`). */
   val tables: () -> TablesPresenter,
   /**
-   * Drawing the faces of a die (`docs/face-designer.adoc`).
+   * Drawing the faces of a die (`openspec/specs/face-designer/design.adoc`).
    *
    * Takes the die to open on, by id, or empty for the usual one: quick mode
    * opens the same screen on the die a player long-pressed in the breakdown
@@ -81,7 +81,7 @@ data class Presenters(
    */
   val faceDesigner: (String) -> DesignerPresenter,
   /**
-   * The debugging tools (`docs/physics-and-rendering.adoc`, "Debug tooling").
+   * The debugging tools (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling").
    *
    * A field here like every other screen, because a screen that can be built
    * and not plugged in is the thing this class exists to prevent — the

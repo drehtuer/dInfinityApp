@@ -12,7 +12,7 @@ import androidx.core.graphics.withClip
 import java.io.ByteArrayOutputStream
 
 /**
- * The painter that actually puts pixels down (`docs/face-designer.adoc`,
+ * The painter that actually puts pixels down (`openspec/specs/face-designer/design.adoc`,
  * "Export details").
  *
  * The only file in the export that touches an Android API, and it holds no
@@ -24,7 +24,7 @@ import java.io.ByteArrayOutputStream
  *
  * **The paper is transparent, not white.** A cell nobody drew on is left
  * exactly as the bitmap was created, so the die's own colour shows through it
- * and its printed label with it (`docs/dice-sets.adoc`, "Textures"). That is why
+ * and its printed label with it (`openspec/specs/dice-set-format/design.adoc`, "Textures"). That is why
  * the **eraser clears** here where it paints white on the canvas: on screen the
  * paper is white and the eraser is a white pen, and in the atlas the paper is
  * nothing at all.

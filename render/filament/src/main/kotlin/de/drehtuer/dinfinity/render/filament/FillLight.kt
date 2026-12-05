@@ -4,7 +4,7 @@ import de.drehtuer.dinfinity.simulation.api.Vector3
 import kotlin.math.PI
 
 /**
- * The fill lamp, drawn as part of the room (`docs/physics-and-rendering.adoc`,
+ * The fill lamp, drawn as part of the room (`openspec/specs/tray-rendering/design.adoc`,
  * "Rendering (normal mode)"; `docs/architecture.adoc`, decision 89).
  *
  * Filament shades exactly one directional light per scene — the brightest; its

@@ -14,7 +14,7 @@ import org.junit.Test
 
 /**
  * Where a point in the tray falls on the debug overlay's plan of it
- * (`docs/physics-and-rendering.adoc`, "Debug tooling").
+ * (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling").
  *
  * Plain arithmetic and therefore a plain JVM test, which is the point of
  * keeping it out of the composable: what the overlay draws is decided here,
@@ -35,7 +35,7 @@ class TrayPlanTest {
   @Test
   fun `the far end of the tray is the top of the plan, because plus x is up`() {
     // The same convention `TrayCamera` builds its `up` from, so the plan and
-    // the picture agree about which end is which (`docs/tables.adoc`).
+    // the picture agree about which end is which (`openspec/specs/tables/design.adoc`).
     val far = TrayPlan.spot(Vector3(geometry.longSideMm / 2, 0.0, 0.0), geometry)
     val near = TrayPlan.spot(Vector3(-geometry.longSideMm / 2, 0.0, 0.0), geometry)
 
@@ -79,7 +79,7 @@ class TrayPlanTest {
   @Test
   fun `a die outside the tray is drawn outside it rather than tidied back in`() {
     // A die past the wall is the bug somebody turned the overlay on to find.
-    // Clamping it would hide exactly that (`docs/TODO.adoc`, Step 5.4).
+    // Clamping it would hide exactly that (`openspec/changes/`, Step 5.4).
     val escaped = TrayPlan.spot(Vector3(geometry.longSideMm, 0.0, 0.0), geometry)
 
     assertTrue(escaped.along < 0.0)
@@ -135,7 +135,7 @@ class TrayPlanTest {
   fun `a die standing on another is drawn as trouble even once it has stopped`() {
     // The one thing on the plan somebody turned the overlay on to find. A
     // stacked die that is also at rest must not read as an ordinary settled
-    // one (`docs/physics-and-rendering.adoc`, rung 2).
+    // one (`openspec/specs/roll-physics/design.adoc`, rung 2).
     val mark = TrayPlan.markOf(die(still = SettleRule.REST_STEPS, stacked = true), geometry)
 
     assertEquals(PlanTint.Trouble, mark.tint)

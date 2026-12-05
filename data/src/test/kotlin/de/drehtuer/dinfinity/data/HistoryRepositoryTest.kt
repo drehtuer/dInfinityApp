@@ -22,7 +22,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * Past rolls, to read (`docs/statistics.adoc`, "History").
+ * Past rolls, to read (`openspec/specs/statistics/design.adoc`, "History").
  *
  * The thing worth asserting here is what does *not* come out: a past roll is a
  * record, not something to re-run, and the guarantee is that the type the
@@ -124,7 +124,7 @@ class HistoryRepositoryTest {
   fun `and so do the numbers its formula added`() =
     runTest {
       // The history's breakdown adds up to the total beside it, the way the
-      // result sheet's does (`docs/dice-notation.adoc`, "Evaluation", step 7).
+      // result sheet's does (`openspec/specs/dice-notation/design.adoc`, "Evaluation", step 7).
       given(formula = "4d6dl1 + 4", breakdown = fourD6DropLowest().copy(total = 19, adjustments = listOf(4L)))
 
       val entry = history.recent().first().single()

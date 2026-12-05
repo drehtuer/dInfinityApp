@@ -25,7 +25,7 @@ import java.nio.ByteBuffer
  * settled by the real physics and drawn through the real renderer onto a
  * surface the size of the screen, written out as PNGs. Run it before and after
  * a rendering change and the two sets are the comparison
- * (`docs/physics-and-rendering.adoc`, "Rendering (normal mode)").
+ * (`openspec/specs/tray-rendering/design.adoc`, "Rendering (normal mode)").
  *
  * **Opt-in, like the harness.** It draws every step of every throw, which is
  * minutes rather than seconds, so the ordinary device suite skips it; pass
@@ -44,7 +44,7 @@ class RenderGalleryTest {
     FilamentStage.ready()
     val out = outDirectory()
     // The bundled package's own pictures, so felt is drawn as felt and oak as
-    // oak (`docs/tables.adoc`, "Textures").
+    // oak (`openspec/specs/tables/design.adoc`, "Textures").
     FilamentEngine(artwork = BundledPictures).use { filament ->
       scenes().forEach { scene ->
         filament.stage(surface = null, width = WIDTH, height = HEIGHT).use { stage ->

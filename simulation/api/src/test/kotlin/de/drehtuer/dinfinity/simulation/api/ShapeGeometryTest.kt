@@ -75,7 +75,7 @@ class ShapeGeometryTest {
   fun `a sixteen millimetre die is sixteen millimetres across, whatever shape it is`() {
     // What `size_mm` means, asserted once for every shape in the catalogue.
     // It used to mean the edge length, which a dice maker quotes and nobody
-    // else means: it made a 16 mm d12 45 mm across (`docs/dice-sets.adoc`).
+    // else means: it made a 16 mm d12 45 mm across (`openspec/specs/dice-set-format/design.adoc`).
     StandardDice.all.forEach { die ->
       val sized = die.copy(material = die.material.copy(sizeMm = 16.0))
 
