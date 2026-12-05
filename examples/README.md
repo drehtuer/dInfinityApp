@@ -74,11 +74,11 @@ stops the example drifting away from the format it is teaching.
 
 ## Where the rules are written down
 
-- [../docs/dice-sets.md](../docs/dice-sets.md) — the format, the shape
+- [../docs/dice-sets.adoc](../docs/dice-sets.adoc) — the format, the shape
   catalogue, the limits, how installing and validating work
-- [../docs/tables.md](../docs/tables.md) — table looks, which a package may
+- [../docs/tables.adoc](../docs/tables.adoc) — table looks, which a package may
   ship instead of or alongside dice
-- [../docs/face-designer.md](../docs/face-designer.md) — drawing faces on the
+- [../docs/face-designer.adoc](../docs/face-designer.adoc) — drawing faces on the
   phone instead, and exporting the result as a package like this one
 
 ## Licence

@@ -159,7 +159,7 @@ fun SavedScreen(
  * list stay where they are and the rolls move under them, which is what
  * `weight(1f)` buys: a list that scrolled the whole screen would take the
  * group name away exactly when somebody is looking for it
- * (`docs/dice-notation.md`, "Saved rolls").
+ * (`docs/dice-notation.adoc`, "Saved rolls").
  *
  * The drag itself is here and the arithmetic is not: where the pointer is and
  * which row is under it is a question about a layout, and what the list should
@@ -430,7 +430,7 @@ private fun TopBar(
  * An ellipsis is a picture, so the name is what TalkBack reads and the target
  * around it is the platform's 48 dp rather than the glyph's — both of which
  * `ModernistIconButton` is the place for
- * (`docs/architecture.md`, "Accessibility").
+ * (`docs/architecture.adoc`, "Accessibility").
  */
 @Composable
 private fun EditGroup(
@@ -451,7 +451,7 @@ private fun EditGroup(
  *
  * One level, so a child is drawn as its parent's name above its own rather
  * than as an indent: an indent is a tree control waiting to happen, and
- * `docs/dice-notation.md` says there is no tree.
+ * `docs/dice-notation.adoc` says there is no tree.
  */
 @Composable
 private fun GroupSwitcher(
@@ -524,7 +524,7 @@ private fun GroupSwitcher(
  * [onStep] is the same move by a different route — a screen reader has no
  * drag, so "move up" and "move down" are offered as actions on the grip. A
  * reordering that can only be done by dragging is a list somebody using
- * TalkBack cannot order at all (`docs/architecture.md`, "Accessibility").
+ * TalkBack cannot order at all (`docs/architecture.adoc`, "Accessibility").
  *
  * The grip sits *inside* the row rather than beside it, so those two actions
  * merge upward with the row's own roll and edit: one thing on the screen is
@@ -636,7 +636,7 @@ private fun SavedRow(
         overflow = TextOverflow.Ellipsis,
       )
       // A roll whose dice are not installed says so rather than failing when
-      // it is thrown (`docs/dice-notation.md`).
+      // it is thrown (`docs/dice-notation.adoc`).
       if (entry.broken) {
         Text(
           text = stringResource(R.string.saved_broken),

@@ -2,7 +2,7 @@ package de.drehtuer.dinfinity.feature.graph
 
 /**
  * What the chart contains, in the numbers a screen reader can say
- * (`docs/architecture.md`, "Accessibility").
+ * (`docs/architecture.adoc`, "Accessibility").
  *
  * The distribution is a `Canvas`: to a reader it is a rectangle with nothing in
  * it, and a chart nobody can read is the worst case of the lot — this is the

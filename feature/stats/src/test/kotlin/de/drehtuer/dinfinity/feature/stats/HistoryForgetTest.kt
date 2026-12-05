@@ -35,7 +35,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * Forgetting part of the history (`docs/statistics.md`, "Export and reset").
+ * Forgetting part of the history (`docs/statistics.adoc`, "Export and reset").
  *
  * Apart from `HistoryScreenTest` because it is the one thing on the screen
  * that destroys anything, and the cases worth having — what is offered, what

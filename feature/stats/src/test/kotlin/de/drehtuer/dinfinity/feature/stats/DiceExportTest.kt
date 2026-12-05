@@ -8,8 +8,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * What every die has done, as a file (`docs/statistics.md`, "Export and
- * reset"; `docs/TODO.md`, 4.7).
+ * What every die has done, as a file (`docs/statistics.adoc`, "Export and
+ * reset"; `docs/TODO.adoc`, 4.7).
  *
  * The file exists so somebody can check the app's central claim somewhere
  * other than in the app — so what these tests are mostly about is the file

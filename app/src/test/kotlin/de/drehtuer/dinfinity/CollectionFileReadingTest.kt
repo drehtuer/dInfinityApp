@@ -18,7 +18,7 @@ import java.io.InputStream
 
 /**
  * Reading a file somebody chose
- * (`docs/dice-notation.md`, "Export and import").
+ * (`docs/dice-notation.adoc`, "Export and import").
  *
  * A content URI is a handle to something another application controls, so the
  * tests that matter are the ones where it does not behave: a file bigger than

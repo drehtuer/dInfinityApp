@@ -14,7 +14,7 @@ import kotlin.test.assertTrue
  * colours; a picker makes that useless, because the seventh colour is whatever
  * somebody's finger lands on. So the claim is made about **every** colour
  * instead — which is both the stronger statement and the only one that can
- * still be made (`docs/architecture.md`, "Settings").
+ * still be made (`docs/architecture.adoc`, "Settings").
  */
 class AccentRampTest {
   /**

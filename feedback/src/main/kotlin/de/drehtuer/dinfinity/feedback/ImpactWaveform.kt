@@ -10,7 +10,7 @@ import kotlin.random.Random
 
 /**
  * The five impact sounds, made rather than shipped
- * (`docs/tables.md`, "Table looks"; `docs/physics-and-rendering.md`).
+ * (`docs/tables.adoc`, "Table looks"; `docs/physics-and-rendering.adoc`).
  *
  * A package names one of these and never brings audio with it, because an audio
  * file is large and every decoder is an attack surface. The app therefore has

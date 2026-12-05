@@ -38,7 +38,7 @@ import de.drehtuer.dinfinity.ui.common.TOUCH_TARGET
 
 /**
  * The formula, put away at the side of the table until it is asked for
- * (`design/dInfinity.dc.html`, option 2a; `docs/physics-and-rendering.md`,
+ * (`design/dInfinity.dc.html`, option 2a; `docs/physics-and-rendering.adoc`,
  * "What is drawn over the table").
  *
  * **The formula used to be on the felt.** It sat under the menu button as a
@@ -68,7 +68,7 @@ import de.drehtuer.dinfinity.ui.common.TOUCH_TARGET
  *   screen's rule rather than either control's.
  * @param onDone the keyboard's action key, which says Done: the screen shuts
  *   the drawer with it. It throws nothing — a shake is the only way to start a
- *   roll (`docs/architecture.md`, decision 66).
+ *   roll (`docs/architecture.adoc`, decision 66).
  */
 @Composable
 internal fun FormulaDrawer(
@@ -117,7 +117,7 @@ internal fun FormulaDrawer(
             wrong = wrong,
             // Done puts the editor away and nothing more. It used to throw;
             // it does not, because only a shake starts a roll
-            // (`docs/architecture.md`, decision 66).
+            // (`docs/architecture.adoc`, decision 66).
             onDone = onDone,
             takeFocus = true,
           )
@@ -132,7 +132,7 @@ internal fun FormulaDrawer(
  *
  * One node to a screen reader carrying what it is, what a press will do and
  * what is behind it — a chevron is a drawing and says none of that, and
- * neither does a red one (`docs/architecture.md`, "Accessibility").
+ * neither does a red one (`docs/architecture.adoc`, "Accessibility").
  *
  * The word is drawn only on the shut tab. Inside the drawer the field is
  * already labelled `Formula`, and a heading repeating its own label is a

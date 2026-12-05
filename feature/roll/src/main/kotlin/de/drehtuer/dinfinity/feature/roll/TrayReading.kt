@@ -1,7 +1,7 @@
 package de.drehtuer.dinfinity.feature.roll
 
 /**
- * What the tray has on it, in words (`docs/architecture.md`, "Accessibility").
+ * What the tray has on it, in words (`docs/architecture.adoc`, "Accessibility").
  *
  * The tray is a `Surface` the roll thread draws to, and there is nothing in the
  * view hierarchy under it: to a screen reader it is a rectangle the size of the

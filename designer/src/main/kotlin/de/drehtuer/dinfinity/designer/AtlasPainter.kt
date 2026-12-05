@@ -7,7 +7,7 @@ package de.drehtuer.dinfinity.designer
  * test can assert on. What is left behind this interface is putting an
  * anti-aliased line down and encoding a PNG — a thing that can fail but cannot
  * be *wrong* — which is the same seam `PhysicsWorld` and `Stage` draw
- * (`docs/architecture.md`, decisions 40 and 47).
+ * (`docs/architecture.adoc`, decisions 40 and 47).
  */
 fun interface AtlasPainter {
   /**

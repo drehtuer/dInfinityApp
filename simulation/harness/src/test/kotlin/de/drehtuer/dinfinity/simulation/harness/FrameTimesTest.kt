@@ -10,7 +10,7 @@ import kotlin.test.assertTrue
  *
  * The device times them and does nothing else with them; whether there is
  * anything to report, and what a report of nothing looks like, is decided here
- * (`docs/architecture.md`, decision 53).
+ * (`docs/architecture.adoc`, decision 53).
  */
 class FrameTimesTest {
   @Test

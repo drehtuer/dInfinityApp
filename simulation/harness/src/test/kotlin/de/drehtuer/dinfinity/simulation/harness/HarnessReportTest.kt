@@ -14,7 +14,7 @@ import kotlin.test.assertTrue
  *
  * All of it on the JVM, because none of it is physics: the device rolls and
  * times, and every number derived from that is derived here
- * (`docs/architecture.md`, decision 40).
+ * (`docs/architecture.adoc`, decision 40).
  */
 class HarnessReportTest {
   @Test

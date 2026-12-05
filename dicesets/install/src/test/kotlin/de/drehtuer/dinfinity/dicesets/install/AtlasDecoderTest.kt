@@ -12,7 +12,7 @@ import org.junit.Test
 /**
  * What the decoder decides, with the platform's decoder replaced.
  *
- * The two halves are tested apart on purpose (`docs/architecture.md`,
+ * The two halves are tested apart on purpose (`docs/architecture.adoc`,
  * decision 40): every refusal, its order and its wording is plain Kotlin and is
  * driven from here, and whether a real PNG comes back as pixels is a question
  * for a device, where `AtlasPixelsTest` asks it over Robolectric.

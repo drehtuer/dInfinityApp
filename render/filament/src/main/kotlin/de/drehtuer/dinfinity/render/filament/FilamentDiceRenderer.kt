@@ -9,13 +9,13 @@ import de.drehtuer.dinfinity.simulation.api.TableGeometry
 import de.drehtuer.dinfinity.simulation.api.ThrowSpec
 
 /**
- * The renderer that draws (`docs/physics-and-rendering.md`, "Rendering").
+ * The renderer that draws (`docs/physics-and-rendering.adoc`, "Rendering").
  *
  * A **passive observer**, and the interface it implements is that sentence
  * made enforceable: it is shown a scene and then shown where the bodies are,
  * and it returns nothing anywhere. Turning it off cannot change how a roll is
  * produced, which is what makes power-saving mode honest rather than a second
- * implementation to keep in step (`docs/architecture.md`, goal 1).
+ * implementation to keep in step (`docs/architecture.adoc`, goal 1).
  *
  * It is also nearly all glue. Where the camera stands, what shape a die is,
  * how its mesh packs, which numbers its material takes and where it is between
@@ -30,11 +30,11 @@ class FilamentDiceRenderer(
   private val stage: Stage,
   /**
    * How far the camera leans over the table — the player's **Table view**
-   * setting (`docs/physics-and-rendering.md`, "Rendering (normal mode)").
+   * setting (`docs/physics-and-rendering.adoc`, "Rendering (normal mode)").
    *
    * Given when this is made and never changed, because it is read when the
    * roll screen opens: a camera that moved under a roll in progress is not a
-   * setting taking effect (`docs/architecture.md`, decision 16). A rotation
+   * setting taking effect (`docs/architecture.adoc`, decision 16). A rotation
    * makes a new renderer with the same answer, which is why [TrayRenderer]
    * carries it rather than this.
    *
@@ -60,7 +60,7 @@ class FilamentDiceRenderer(
    *
    * What a player sees before they have thrown anything and after the result
    * has been put away: a table waiting, rather than the black rectangle a
-   * scene that is never built leaves behind (`docs/TODO.md`, Step 4.1).
+   * scene that is never built leaves behind (`docs/TODO.adoc`, Step 4.1).
    *
    * Nothing here is a frame — the caller draws when it is ready to, because an
    * empty table does not move and is worth exactly one draw.
@@ -97,7 +97,7 @@ class FilamentDiceRenderer(
    *
    * The view is not carried over from before it. The dice can land anywhere in
    * the tray, and a camera left closed in on one corner would hide most of what
-   * was just rolled (`docs/physics-and-rendering.md`).
+   * was just rolled (`docs/physics-and-rendering.adoc`).
    *
    * A throw an explosion or a reroll added arrives in a tray that already has
    * dice in it, and those dice are put back exactly where the simulation left
@@ -134,7 +134,7 @@ class FilamentDiceRenderer(
     // and it frames the whole tray now: a player watching dice land wants to
     // see where they landed *on the table*, and a camera that closes in on
     // them takes the table away and leaves no way to tell four dice from two
-    // (`docs/TODO.md`, Step 4.1 — panning and pinching are the way to look
+    // (`docs/TODO.adoc`, Step 4.1 — panning and pinching are the way to look
     // closer, and they are the player's to do).
     show(frame)
   }
@@ -185,12 +185,12 @@ class FilamentDiceRenderer(
     // down the inside of the table that reads as a smear rather than as a
     // rim, and the thing the device session asked to be rid of. The dice go
     // on casting theirs, which is the promise the README makes and the only
-    // shadow that says anything (`docs/physics-and-rendering.md`).
+    // shadow that says anything (`docs/physics-and-rendering.adoc`).
     stage.add(GpuMesh.of(tray.partsOf(TrayPart.Floor)), floor, casts = false)
     stage.add(GpuMesh.of(tray.partsOf(TrayPart.Wall)), wall, casts = false)
     // The rim is the top of the wall and is drawn in the wall's material,
     // pictures and all. A wall drawn from oak takes a colour that only comes
-    // out right *times the oak* (`docs/tables.md`, "Textures"), so a rim in
+    // out right *times the oak* (`docs/tables.adoc`, "Textures"), so a rim in
     // that colour alone would be a band of something else around the tray.
     stage.add(GpuMesh.of(tray.partsOf(TrayPart.Rim)), wall, casts = false)
   }
@@ -202,13 +202,13 @@ class FilamentDiceRenderer(
    * relative to *its own set's folder*, and two sets may both ship
    * `textures/d20.png`, so the path alone names nothing: what the stage is
    * given is an [AtlasKey], and what fills it is on the far side of [Stage]
-   * (`docs/dice-sets.md`, "Textures").
+   * (`docs/dice-sets.adoc`, "Textures").
    *
    * **A face the artwork draws on is not printed**, and every other face is.
    * Which faces those are is read off the decoded atlas, on the far side of
    * the stage ([Stage.drawnCells]): a face somebody drew carries the drawing
    * alone, and a number showing through the clear parts of a drawing is a
-   * number nobody drew (`docs/dice-sets.md`, "Labels, and the artwork over
+   * number nobody drew (`docs/dice-sets.adoc`, "Labels, and the artwork over
    * them"; [PrintedDice]).
    */
   private fun addDie(

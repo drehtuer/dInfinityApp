@@ -12,7 +12,7 @@ import kotlin.test.assertTrue
 
 /**
  * `examples/`, the package a set author is told to copy
- * (`docs/dice-sets.md`, "Authoring tips"), held to the rules a downloaded one
+ * (`docs/dice-sets.adoc`, "Authoring tips"), held to the rules a downloaded one
  * is held to.
  *
  * It is worth a suite of its own for two reasons. It is the only *second*

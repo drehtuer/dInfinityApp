@@ -60,7 +60,7 @@ class PullUpSavedRollsTest {
   @Test
   fun `the handle pulls it up without a drag, and puts it back`() {
     // Every rest is reachable from a tap: a gesture is not an interface
-    // (`docs/architecture.md`, "Accessibility").
+    // (`docs/architecture.adoc`, "Accessibility").
     show()
     val top = { compose.onNodeWithTag(RollTestTags.SAVED_PULL_UP).getUnclippedBoundsInRoot().top }
     val parked = top()

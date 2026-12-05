@@ -15,7 +15,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * The × in the formula drawer (`docs/dice-notation.md`, "Emptying the field").
+ * The × in the formula drawer (`docs/dice-notation.adoc`, "Emptying the field").
  *
  * The owner's note from the Pixel 10a asked for a way to delete the formula in
  * one tap. What the cross itself looks like and says is `FormulaFieldTest`'s;

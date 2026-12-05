@@ -7,7 +7,7 @@ import kotlin.test.assertTrue
 
 /**
  * That two rolls which are nearly the same seed are not nearly the same roll
- * (`docs/physics-and-rendering.md`, "Timestep and determinism").
+ * (`docs/physics-and-rendering.adoc`, "Timestep and determinism").
  *
  * This is a **fairness** test rather than a tidiness one, and it is written as
  * one. A die is fair because its solid is isohedral and its starting turn is
@@ -90,7 +90,7 @@ class SeedsTest {
   fun `a stirred seed is still the same seed`() {
     // Everything above would also be true of a stir that threw the seed away.
     // A roll has to replay to itself, so the same seed has to give the same
-    // stream, every time and on every device (`docs/architecture.md`).
+    // stream, every time and on every device (`docs/architecture.adoc`).
     val once = Seeds.stream(seed = 99L, dieIndex = 3, purpose = Seeds.SPAWN).nextDouble()
     val again = Seeds.stream(seed = 99L, dieIndex = 3, purpose = Seeds.SPAWN).nextDouble()
 
@@ -119,7 +119,7 @@ class SeedsTest {
   fun `a board's drops come from the board's number, the die and their own purpose`() {
     // The board is not a roll. Its stream is the board number's, under a
     // purpose no throw draws on, so building a board cannot move a number in
-    // the throw that follows it (`docs/architecture.md`, decision 67).
+    // the throw that follows it (`docs/architecture.adoc`, decision 67).
     val board = Seeds.waiting(board = 3, dieIndex = 2).nextDouble()
 
     assertEquals(Seeds.stream(seed = 3L, dieIndex = 2, purpose = Seeds.WAITING).nextDouble(), board)

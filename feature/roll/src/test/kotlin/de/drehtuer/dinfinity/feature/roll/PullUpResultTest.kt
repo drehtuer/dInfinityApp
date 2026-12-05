@@ -35,7 +35,7 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * The result as a sheet that comes up and can be pushed back down
- * (`docs/physics-and-rendering.md`, "What is drawn over the table").
+ * (`docs/physics-and-rendering.adoc`, "What is drawn over the table").
  *
  * Where it rests and what a drag does to that is [SheetSlideTest]'s, on the
  * JVM. What is left here is the half a screen is needed for: that the sheet
@@ -60,7 +60,7 @@ class PullUpResultTest {
   @Test
   fun `the handle pushes it down without a drag, and pulls it back up`() {
     // Every state of the sheet is reachable from a tap: a gesture is not an
-    // interface (`docs/architecture.md`, "Accessibility").
+    // interface (`docs/architecture.adoc`, "Accessibility").
     show()
     val top = { compose.onNodeWithTag(RollTestTags.PULL_UP).getUnclippedBoundsInRoot().top }
     val arrived = top()

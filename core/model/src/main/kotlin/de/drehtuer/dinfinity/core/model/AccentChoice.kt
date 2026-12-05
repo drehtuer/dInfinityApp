@@ -10,7 +10,7 @@ package de.drehtuer.dinfinity.core.model
  * invisible. The design of 2026-09-17 opens it and keeps the defence by moving
  * it: **whatever colour arrives goes through [AccentRamp.clamp] before it is
  * painted**, so the guarantee is a property of every colour rather than a list
- * of six (`docs/architecture.md`, "Settings").
+ * of six (`docs/architecture.adoc`, "Settings").
  *
  * What is stored is [id], and what is painted is [argb] *after* the clamp.
  * The two are deliberately different: the swatch and the hex label show the

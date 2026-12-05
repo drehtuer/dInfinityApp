@@ -5,7 +5,7 @@ import de.drehtuer.dinfinity.core.model.RolledDie
 
 /**
  * What a die on the result sheet says once the colour is taken away
- * (`docs/architecture.md`, "Accessibility").
+ * (`docs/architecture.adoc`, "Accessibility").
  *
  * The sheet has exactly three kinds of die and draws each of them with a mark
  * only an eye can read: a dropped die is struck through, and one that showed

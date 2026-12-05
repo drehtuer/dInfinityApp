@@ -53,7 +53,7 @@ class FixturesTest {
   @Test
   fun `a recorded case comes back out as the line the fixture carries`() {
     // What a recording run logs has to be pasteable into the file unedited,
-    // or re-recording is a transcription exercise (`docs/build-setup.md`).
+    // or re-recording is a transcription exercise (`docs/build-setup.adoc`).
     val original = Fixtures.read(Fixtures.GOLDEN_CASES).lineSequence().filterNot { it.startsWith("#") }
     val rewritten = Fixtures.goldenCases().map { Fixtures.goldenLine(it, assertNotNull(it.expected)) }
 

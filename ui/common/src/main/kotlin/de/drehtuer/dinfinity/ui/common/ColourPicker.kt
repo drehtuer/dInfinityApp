@@ -39,7 +39,7 @@ import de.drehtuer.dinfinity.core.model.Hsv
  * which is an argument for this file rather than for a careful third one.
  *
  * It is in `ui/common` for the reason everything here is: **more than one
- * screen needs it, and it needs no screen** (`docs/architecture.md`, Modules).
+ * screen needs it, and it needs no screen** (`docs/architecture.adoc`, Modules).
  * Nothing in it knows what the colour is *for* — it hands back an opaque
  * `0xAARRGGBB` and the caller decides what to do with it. The arithmetic is
  * `core/model`'s [Hsv], which is plain Kotlin under a JVM test, so what is
@@ -54,7 +54,7 @@ import de.drehtuer.dinfinity.core.model.Hsv
  * `AccentRamp.clamp` before anything is drawn in it, and a picker whose patch
  * answered a drag with a slightly different colour is a picker nobody can aim.
  * Where the clamp can move a colour, the screen says so in words beside the
- * swatches instead (`docs/architecture.md`, decision 22).
+ * swatches instead (`docs/architecture.adoc`, decision 22).
  *
  * @param start the colour the sheet opens on — what is already in the pen,
  *   already the accent, already the tag. Opening on a colour nobody chose

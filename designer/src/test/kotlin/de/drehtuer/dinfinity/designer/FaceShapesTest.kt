@@ -10,7 +10,7 @@ import kotlin.math.hypot
 
 /**
  * Where an outline's corners are, and where a guide number sits
- * (`docs/face-designer.md`; design `8d`).
+ * (`docs/face-designer.adoc`; design `8d`).
  *
  * The arithmetic lives outside the `Canvas` draw lambda for the reason
  * `ChartShapes` does: a draw lambda is the one place a test cannot reach, so

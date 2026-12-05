@@ -10,10 +10,10 @@ import kotlin.math.abs
 
 /**
  * A catalogue solid with its edges rounded, flattened into the pieces a
- * drawing of it needs (`docs/face-designer.md`, "Material, colour and edges").
+ * drawing of it needs (`docs/face-designer.adoc`, "Material, colour and edges").
  *
  * The solver collides a die whose face planes are pulled in by a radius and
- * grown back out by a ball of it (`docs/physics-and-rendering.md`, "Dice
+ * grown back out by a ball of it (`docs/physics-and-rendering.adoc`, "Dice
  * bodies"), and the tray draws that die (`render/filament`'s `RoundedEdges`).
  * The turning die in the designer is a drawing in Compose, not a mesh, so it
  * draws the same construction with flat pieces: every face shrunk on its own

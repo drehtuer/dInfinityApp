@@ -68,7 +68,7 @@
   <!-- %1$d is how many dice the set defines. -->
   <!--
     The Physical block (design/dInfinityPhone.dc.html, the Dice set details
-    screen; docs/dice-sets.md, "Weight, translucency and size, as a person sets
+    screen; docs/dice-sets.adoc, "Weight, translucency and size, as a person sets
     them"). A set file writes density, translucency and size_mm; these are the
     same three said the way a dice shop says them.
   -->
@@ -157,7 +157,7 @@
   <string name="sets_outdated">Update available</string>
   <!--
     The download bar, for a screen reader: a bar is a picture of a number, and
-    the number is what it cannot see (`docs/architecture.md`, "Accessibility").
+    the number is what it cannot see (`docs/architecture.adoc`, "Accessibility").
   -->
   <string name="sets_downloading">Downloading</string>
   <string name="sets_downloading_far">Downloading, %1$d %%</string>

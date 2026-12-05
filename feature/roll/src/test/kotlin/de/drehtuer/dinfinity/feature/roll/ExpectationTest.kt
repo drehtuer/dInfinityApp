@@ -69,7 +69,7 @@ class ExpectationTest {
   fun `a formula past the graph keeps its range and loses only its average`() {
     // A set file is free to define a d20 with faces in the thousands, and a
     // thousand of those reach more totals than the graph computes exactly
-    // (`docs/probability.md`, limits). The ends do not care.
+    // (`docs/probability.adoc`, limits). The ends do not care.
     val expected = expectationOf("1000d20", vast)
 
     assertEquals(500_000L, expected.range.lowest)
@@ -80,7 +80,7 @@ class ExpectationTest {
   @Test
   fun `the rounding it is asked for is the rounding it answers with`() {
     // `Down` and `Up` disagree about `1d6 / 4`, and the screen's setting is
-    // what decides (`docs/dice-notation.md`, "Division rounding").
+    // what decides (`docs/dice-notation.adoc`, "Division rounding").
     assertEquals(1L, expectationOf("1d6 / 4", rounding = Rounding.Down).range.highest)
     assertEquals(2L, expectationOf("1d6 / 4", rounding = Rounding.Up).range.highest)
   }

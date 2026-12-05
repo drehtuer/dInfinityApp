@@ -25,7 +25,7 @@ import de.drehtuer.dinfinity.core.model.RolledGroup
  *    came to together.
  *
  * Every die that was ever thrown stays in the breakdown, dropped ones struck
- * through (`docs/dice-notation.md`, "Evaluation"). A player wants to see the 1
+ * through (`docs/dice-notation.adoc`, "Evaluation"). A player wants to see the 1
  * that `4d6dl1` threw away.
  */
 internal class GroupRoller(
@@ -118,7 +118,7 @@ internal class GroupRoller(
 
   /**
    * What a unit scored. A percentile pair is tens plus units, with `00` and `0`
-   * reading as 100 (`docs/dice-notation.md`, "d100 and d%").
+   * reading as 100 (`docs/dice-notation.adoc`, "d100 and d%").
    */
   private fun score(
     instances: List<DieInstance>,
@@ -243,7 +243,7 @@ internal fun DieRole.note(): Set<DieNote> =
  * dice a roll needs is not known until the first ones land: `8d6!` might add
  * none or a dozen. In normal mode the dice visibly drop into the tray; in
  * power-saving mode they simply do not get drawn
- * (`docs/dice-notation.md`, "Evaluation", step 5).
+ * (`docs/dice-notation.adoc`, "Evaluation", step 5).
  */
 fun interface ExtraThrow {
   /** The index of the face [die] landed on. */
@@ -256,7 +256,7 @@ fun interface ExtraThrow {
    * dice already down leave clear, and a tray with no clear floor left has
    * nowhere to drop one. A chain that runs out of table stops there and says so
    * in the breakdown, which is the same shape the depth limit has
-   * (`docs/dice-notation.md`, "Limits"; `docs/tables.md`, "Capacity rule").
+   * (`docs/dice-notation.adoc`, "Limits"; `docs/tables.adoc`, "Capacity rule").
    *
    * It defaults to yes for the callers that are not throwing anything into a
    * real tray — the brute-force check behind the outcome graph, and the

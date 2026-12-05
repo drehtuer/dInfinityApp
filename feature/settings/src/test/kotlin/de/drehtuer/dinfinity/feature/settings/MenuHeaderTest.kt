@@ -6,7 +6,7 @@ import org.junit.Test
 
 /**
  * When the menu names the session it is rolling into
- * (`design/dInfinity.dc.html`, option 1q; `docs/statistics.md`).
+ * (`design/dInfinity.dc.html`, option 1q; `docs/statistics.adoc`).
  *
  * One rule, and it is about restraint: every install starts with exactly one
  * session, and a line naming it would never change and never tell anybody

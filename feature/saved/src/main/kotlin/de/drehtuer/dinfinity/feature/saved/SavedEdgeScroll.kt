@@ -5,7 +5,7 @@ import kotlin.math.min
 
 /**
  * How fast the saved-rolls list scrolls under a row held near its edge
- * (`docs/dice-notation.md`, "Saved rolls").
+ * (`docs/dice-notation.adoc`, "Saved rolls").
  *
  * A drag can only put a row where the finger can reach, and the finger can
  * only reach what the list shows. Holding the row in a band along the top or
@@ -49,7 +49,7 @@ object SavedEdgeScroll {
    * being picked up: the band starts where the drag started ([origin]) when
    * that is nearer the edge than the band's inner edge, so the list only
    * scrolls once the finger has moved towards the edge, and gathers speed
-   * from there (`docs/architecture.md`, decision 78).
+   * from there (`docs/architecture.adoc`, decision 78).
    *
    * @param pointer where the finger is.
    * @param origin where the drag started.

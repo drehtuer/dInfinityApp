@@ -2,13 +2,13 @@ package de.drehtuer.dinfinity.render.filament
 
 /**
  * The table pictures already drawn, and which one goes when there are too many
- * (`docs/tables.md`, "Thumbnails").
+ * (`docs/tables.adoc`, "Thumbnails").
  *
  * A thumbnail costs a swap chain, a scene and a wait on the GPU, and the
  * answer never changes: a look's colours, textures and lighting are fixed by
  * the package that shipped it. So it is drawn once and kept — across a visit
  * to the picker and across the next one, because the engine it was drawn with
- * outlives both ([RollThread], `docs/architecture.md`, decision 50).
+ * outlives both ([RollThread], `docs/architecture.adoc`, decision 50).
  *
  * Kept is not the same as kept for ever. Every installed package may ship
  * tables and a picture is a quarter of a megabyte, so the room is bounded here

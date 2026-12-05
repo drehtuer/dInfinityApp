@@ -25,7 +25,7 @@ private const val SMALLEST = 0.1
 
 /**
  * What the observed-against-expected chart contains, in words
- * (`docs/architecture.md`, "Accessibility").
+ * (`docs/architecture.adoc`, "Accessibility").
  *
  * The chart is a `Canvas` that draws each total's ink bar and lays the exact
  * distribution across it as a mark in the error colour. Which of the two a

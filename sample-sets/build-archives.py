@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pack every sample set in sample-sets/ into <id>.zip beside it.
 
-The zips are what the app's file picker installs from (sample-sets/README.md),
+The zips are what the app's file picker installs from (sample-sets/README.adoc),
 so they are committed. This writes the same bytes every time it is run on the
 same folders — fixed timestamps, sorted entries, no host metadata — so a zip
 shows up in `git status` only when its set has changed, and

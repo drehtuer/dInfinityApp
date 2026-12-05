@@ -2,12 +2,12 @@ package de.drehtuer.dinfinity.core.model
 
 /**
  * The look of the dice tray: floor and wall surfaces, how grippy they are, and
- * which of the built-in sound and lighting presets to use (`docs/tables.md`).
+ * which of the built-in sound and lighting presets to use (`docs/tables.adoc`).
  *
  * The tray's *mesh* is not here and never will be — it is the phone's screen,
  * and nobody gets to ship a table with a hole in the floor. Only the look is
  * exchangeable, and it travels inside the same package format as dice
- * (`docs/dice-sets.md`).
+ * (`docs/dice-sets.adoc`).
  *
  * Power-saving mode ignores everything visual here but still uses [friction]
  * and [restitution], so the same seed gives the same roll with or without a
@@ -16,7 +16,7 @@ package de.drehtuer.dinfinity.core.model
  * **Every texture is named by a path inside [packageId]'s package**, and only
  * there. A package cannot reach another package's files: it never writes
  * [packageId] — that is not a key of the format — the validator does, from the
- * package the look was read out of (`docs/tables.md`, "Textures").
+ * package the look was read out of (`docs/tables.adoc`, "Textures").
  *
  * @param id slug, unique within its package.
  * @param name what the picker shows.
@@ -115,7 +115,7 @@ data class TableLook(
 
 /**
  * How a table's colour meets its colour picture (`color_mode`,
- * `docs/tables.md`, "Textures").
+ * `docs/tables.adoc`, "Textures").
  */
 enum class TableColorMode(
   val id: String,
@@ -144,7 +144,7 @@ enum class TableColorMode(
 /**
  * The impact sound set a table uses. A package names one of these rather than
  * shipping audio: audio files are large and every decoder is attack surface
- * (`docs/tables.md`).
+ * (`docs/tables.adoc`).
  */
 enum class TableSound(
   val id: String,

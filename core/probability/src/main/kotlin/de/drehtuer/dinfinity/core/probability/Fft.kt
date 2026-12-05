@@ -8,7 +8,7 @@ import kotlin.math.sin
  * imaginary arrays.
  *
  * It exists for one job: convolving two large distributions in
- * `O(n log n)` instead of `O(n²)`. `docs/probability.md` calls for it above
+ * `O(n log n)` instead of `O(n²)`. `docs/probability.adoc` calls for it above
  * roughly 64 dice, and the difference is real — a thousand d20 have a support
  * twenty thousand wide, which the direct method would walk four hundred
  * million times.

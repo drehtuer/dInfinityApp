@@ -23,13 +23,13 @@ import kotlin.math.abs
 
 /**
  * The bridge's first end-to-end run: dice that actually settle
- * (`docs/TODO.md`, Step 3).
+ * (`docs/TODO.adoc`, Step 3).
  *
  * The spike proved Jolt configures, builds and links for this project's
  * toolchain. It could not prove that a scene settles, because an Android
  * binary needs an Android device — so that is what is here, and it runs on the
  * emulator in the devcontainer and on the Pixel 10a
- * (`docs/build-setup.md`).
+ * (`docs/build-setup.adoc`).
  *
  * This is deliberately not the Step 5 harness. It asks whether the physics
  * runs at all: do dice fall, do they stop, do they stay in the tray, does the
@@ -186,7 +186,7 @@ class JoltBridgeTest {
     // with the whole record written into it up front, stepped by nobody. If
     // those two disagreed, every roll on the phone would be unreproducible
     // and `FinishedThrow.thrown` would be a lie
-    // (`docs/physics-and-rendering.md`, "Shake input").
+    // (`docs/physics-and-rendering.adoc`, "Shake input").
     val dice = List(TEN) { d6() }
     val started = spec(dice, seed = 11L)
     val hand = handShaking()
@@ -201,7 +201,7 @@ class JoltBridgeTest {
           // wall clock and the frame clock never runs the simulation faster
           // than real time, so on a phone the step a sample names is always
           // still ahead of the step the world is on
-          // (`docs/physics-and-rendering.md`, "Shake input"). A test that
+          // (`docs/physics-and-rendering.adoc`, "Shake input"). A test that
           // handed them over late would be testing a race the app does not
           // have, and the replay would rightly disagree.
           val reached = roll.stepsTaken + STEPS_PER_FRAME
@@ -247,7 +247,7 @@ class JoltBridgeTest {
     // The throw from the phone: 2d4 + 3d6 + 95d20, which is the engine's cap.
     // Two things were seen there that no roll may contain — a die at rest on
     // the *wall*, outside the floor entirely, and dice stopped in mid-air with
-    // their shadows well below them (`docs/TODO.md`, Step 5.4).
+    // their shadows well below them (`docs/TODO.adoc`, Step 5.4).
     //
     // The older containment check allows a die a whole half-tray outside the
     // wall before it complains, which is why neither showed up in a suite.
@@ -315,7 +315,7 @@ class JoltBridgeTest {
     // `100d4` is the worst case the engine will accept: the sharpest solid,
     // the one that cannot rest flat on another, at the capacity cap. On the
     // phone this throw never finished — the screen said "Rolling…" for good
-    // (`docs/TODO.md`, Step 5.3).
+    // (`docs/TODO.adoc`, Step 5.3).
     val dice = List(100) { d4() }
     val verdict = TableCapacity.check(dice, geometry)
     val scale = (verdict as CapacityVerdict.Fits).scale
@@ -346,7 +346,7 @@ class JoltBridgeTest {
     println("100d4: " + report.joinToString { (seed, o) -> "$seed:" + (o?.steps?.toString() ?: "gave up") })
 
     // The rule that may never bend, whatever the pile does: nothing touches a
-    // die that has come to rest (`docs/physics-and-rendering.md`, rung 4).
+    // die that has come to rest (`docs/physics-and-rendering.adoc`, rung 4).
     assertTrue(
       "a die was touched after it had stopped: " +
         report.joinToString { (seed, o) -> "$seed:${o?.postRestCorrections}" },
@@ -366,7 +366,7 @@ class JoltBridgeTest {
     // And nothing that *did* finish was finished for it. A forced settle is a
     // die read off a face it never landed on, and there is no longer any code
     // that can produce one — a roll either reads every die or says it could
-    // not (`docs/physics-and-rendering.md`).
+    // not (`docs/physics-and-rendering.adoc`).
     assertEquals(
       "a roll that finished still reported a forced settle",
       0,
@@ -377,7 +377,7 @@ class JoltBridgeTest {
   @Test
   fun twentyD6sEndSpreadOutAndNoneStandingOnAnotherIsRead() {
     // `20d6` on the phone came to rest as a neat column of cubes stacked
-    // against one wall (`docs/TODO.md`, Step 5.5: **zero** dice at rest
+    // against one wall (`docs/TODO.adoc`, Step 5.5: **zero** dice at rest
     // supported by another die). This asks the same question of 24 seeds, of
     // one throw: a die it leaves standing on another is not read, and waits
     // for the shake that throws it again.
@@ -434,7 +434,7 @@ class JoltBridgeTest {
     // The table is horizontal whatever the phone is doing, so a shaken roll has
     // to end up as spread out as a tapped one. It did not: the gyroscope turned
     // the world, a vigorous shake left down pointing at a wall, and the dice
-    // slid into it and packed (`docs/physics-and-rendering.md`).
+    // slid into it and packed (`docs/physics-and-rendering.adoc`).
     //
     // The shake here is the awkward one — the phone waved along its own long
     // axis, which is what put a hundred dice in one corner on the Pixel 10a.
@@ -485,7 +485,7 @@ class JoltBridgeTest {
     // the hand does to where the dice go, every die must end up readable and
     // none may end up standing on another. A heap is allowed to happen — it is
     // then counted, cleared and thrown again until there is no heap left
-    // (`docs/TODO.md`, Step 5.5).
+    // (`docs/TODO.adoc`, Step 5.5).
     val dice = List(TWENTY) { d6() }
     val alongTheTray =
       List(SHAKE_STEPS) { step ->
@@ -524,7 +524,7 @@ class JoltBridgeTest {
     // reached the point where anything is counted. That is a settling problem
     // and not a counting one — it is the same family as `100d4` — and it is
     // bounded here at today's worst case so the next change to the shake or the
-    // settle rule either improves it or is noticed (`docs/TODO.md`, Step 5.5).
+    // settle rule either improves it or is noticed (`docs/TODO.adoc`, Step 5.5).
     assertTrue(
       "a shaken throw left dice nobody could read at more seeds than it used to: $unresolved",
       unresolved.size <= SHAKE_UNRESOLVED_ALLOWED,

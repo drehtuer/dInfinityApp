@@ -6,7 +6,7 @@ import de.drehtuer.dinfinity.core.model.RollResult
  * Whether a result's rows carry their own subtotals, or whether that would
  * only be the total written down twice.
  *
- * **The design has one total** (`docs/design-handover.md`: "Where does the
+ * **The design has one total** (`docs/design-handover.adoc`: "Where does the
  * total go, and how many times? — Once, in the result sheet"). The sheet's own
  * promise is that nobody should have to add anything up, and a group's
  * subtotal is how it keeps that promise: `3d6 + 1d20` is two numbers and a
@@ -21,7 +21,7 @@ import de.drehtuer.dinfinity.core.model.RollResult
  * So the rule is the narrowest one that says exactly that: a subtotal is drawn
  * unless it is the whole of the result. It is arithmetic over a
  * [RollResult] and it is here rather than inside the sheet's draw lambda so a
- * JVM test can ask it (`docs/TODO.md`, Step 4.1).
+ * JVM test can ask it (`docs/TODO.adoc`, Step 4.1).
  */
 internal object Subtotals {
   /**

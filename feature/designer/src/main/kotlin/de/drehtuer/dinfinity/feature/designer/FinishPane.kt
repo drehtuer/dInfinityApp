@@ -52,7 +52,7 @@ import de.drehtuer.dinfinity.ui.common.TOUCH_TARGET
 
 /**
  * What the die is made of and how round its edges are
- * (`docs/face-designer.md`, "Material, colour and edges"; `design/dInfinityPhone.dc.html`,
+ * (`docs/face-designer.adoc`, "Material, colour and edges"; `design/dInfinityPhone.dc.html`,
  * the designer's Solid tab).
  *
  * On the Solid tab, under the turning die, because both are about the die in
@@ -95,7 +95,7 @@ internal fun FinishPane(
 
 /**
  * How much light the die stops: a slider from glass to solid in steps of five
- * per cent (`Opacity`; `docs/face-designer.md`, "Material, colour and
+ * per cent (`Opacity`; `docs/face-designer.adoc`, "Material, colour and
  * edges").
  *
  * Opacity rather than the file's translucency because "more solid" is the way
@@ -136,7 +136,7 @@ private fun OpacitySlider(
 
 /**
  * How round the die is: a slider over what a set file may ask for, in steps of
- * half a per cent of its size (`EdgeRounding`; `docs/face-designer.md`,
+ * half a per cent of its size (`EdgeRounding`; `docs/face-designer.adoc`,
  * "Material, colour and edges").
  *
  * Said in words under it twice over — the share of the size the slider moves
@@ -182,7 +182,7 @@ private fun Edges(
 }
 
 /**
- * The die's body colour (`docs/face-designer.md`, "Material, colour and
+ * The die's body colour (`docs/face-designer.adoc`, "Material, colour and
  * edges"): the twelve the pen offers, and the same picker past them — the
  * one idiom this screen has for choosing a colour.
  *

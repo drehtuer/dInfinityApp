@@ -20,7 +20,7 @@ import kotlin.math.abs
 
 /**
  * What a picture of a table is a picture of — every bit of it decided here and
- * therefore asked about here (`docs/architecture.md`, decisions 40 and 47).
+ * therefore asked about here (`docs/architecture.adoc`, decisions 40 and 47).
  *
  * A device can only say a frame was drawn. Whether the tray is the shape of
  * the box the picture goes in, whether the camera is on the table at all,
@@ -82,7 +82,7 @@ class ThumbnailPlanTest {
 
   @Test
   fun `the tray is the shape of the picture, because a table is its screen`() {
-    // `docs/tables.md`: the long side is always 240 mm and the short one
+    // `docs/tables.adoc`: the long side is always 240 mm and the short one
     // follows the shape of what it is drawn on.
     assertEquals(TableGeometry.LONG_SIDE_MM, plan.geometry.longSideMm, TOLERANCE)
     assertEquals(TableGeometry.LONG_SIDE_MM * plan.aspectRatio, plan.geometry.shortSideMm, TOLERANCE)

@@ -33,12 +33,12 @@ import de.drehtuer.dinfinity.ui.common.TOUCH_TARGET
 
 /**
  * The developer screen: the anomaly log, and the two ways of throwing the last
- * roll again (`docs/physics-and-rendering.md`, "Debug tooling").
+ * roll again (`docs/physics-and-rendering.adoc`, "Debug tooling").
  *
  * Reached only from the menu, and only while `AppSettings.developerTools` is
  * on. **It is a separate surface**: no screen a player uses gains a field, a
  * seed or a replay because this exists, and the history still has none of the
- * three (`docs/architecture.md`, decisions 13 and 56).
+ * three (`docs/architecture.adoc`, decisions 13 and 56).
  *
  * Deliberately plain. It is a tool for whoever is debugging the physics, its
  * readers are developers, and the numbers on it are more useful than any
@@ -289,7 +289,7 @@ private fun AnomalyRow(anomaly: Anomaly) {
 object DeveloperTestTags {
   const val SCREEN: String = "developer:screen"
 
-  /** Throwing the last roll again (`docs/physics-and-rendering.md`). */
+  /** Throwing the last roll again (`docs/physics-and-rendering.adoc`). */
   const val REPLAY_LAST: String = "developer:replay-last"
   const val REPLAY_SEED: String = "developer:replay-seed"
   const val SEED: String = "developer:seed"

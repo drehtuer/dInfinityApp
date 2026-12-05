@@ -114,7 +114,7 @@ class SavedScreenTest {
   fun `no row wears a star, because there is no pinning left to show`() {
     // The design took the favourite flag out in the pass of 2026-09-17: a
     // favourite and a roll dragged to the top were solving the same problem
-    // twice (`docs/dice-notation.md`, "Saved rolls").
+    // twice (`docs/dice-notation.adoc`, "Saved rolls").
     given(roll("fireball", name = "Fireball"), roll("plain", name = "Magic missile"))
 
     show()
@@ -139,7 +139,7 @@ class SavedScreenTest {
   fun `the grip moves a row without a drag, for somebody who cannot drag one`() {
     // The same move by the route a screen reader has. A list that can only be
     // ordered by dragging is a list TalkBack cannot order at all
-    // (`docs/architecture.md`, "Accessibility").
+    // (`docs/architecture.adoc`, "Accessibility").
     given(roll("first"), roll("second"), roll("third"))
     show()
 
@@ -343,7 +343,7 @@ class SavedScreenTest {
   @Test
   fun `a roll whose dice are gone says so rather than failing when thrown`() {
     // The set may be installed again tomorrow, so the roll is neither deleted
-    // nor rewritten (`docs/dice-notation.md`).
+    // nor rewritten (`docs/dice-notation.adoc`).
     given(roll("brass", formula = "brass:1d20"))
 
     show()
@@ -380,7 +380,7 @@ class SavedScreenTest {
   /**
    * The export mark and the group's **…** are single glyphs: a picture to a
    * screen reader, and a target the size of one character to a thumb
-   * (`docs/architecture.md`, "Accessibility").
+   * (`docs/architecture.adoc`, "Accessibility").
    */
   @Test
   fun `the controls drawn as one character are labelled and big enough to press`() {

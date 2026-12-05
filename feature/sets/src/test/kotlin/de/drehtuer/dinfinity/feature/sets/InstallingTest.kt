@@ -36,7 +36,7 @@ import java.util.zip.ZipOutputStream
 
 /**
  * Installing a dice set from a file (`design/dInfinity.dc.html`, option `1t`;
- * `docs/dice-sets.md`, "Installing from a URL or file").
+ * `docs/dice-sets.adoc`, "Installing from a URL or file").
  *
  * The order is the thing being relied on and it is [PackageInstaller]'s: fetch,
  * extract, validate *there*, and only then move into place. So what these say

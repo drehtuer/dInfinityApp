@@ -33,7 +33,7 @@ class DeviceTestCountsTest {
     // The whole reason this file exists. The runner writes an assumption as a
     // <failure> and counts it in the root's `failures`, so the plain
     // `./gradlew connectedDebugAndroidTest` failed on a test that said the run
-    // was not for it (`docs/build-setup.md`, the harness).
+    // was not for it (`docs/build-setup.adoc`, the harness).
     val counts =
       DeviceTestCounts.of(
         report(

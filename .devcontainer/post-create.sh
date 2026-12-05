@@ -15,5 +15,15 @@ if [ -e /dev/kvm ]; then
   echo "is fixed when a session starts, and host-access runs after creation."
 else
   echo "No /dev/kvm in this container, so there is no emulator acceleration."
-  echo "Everything else works; see docs/build-setup.md, 'The emulator'."
+  echo "Everything else works; see docs/build-setup.adoc, 'The emulator'."
+fi
+
+# The documentation toolchain, from package-lock.json: Antora and
+# asciidoctor-kroki for the site (tools/build-docs.sh) and the Asciidoctor.js
+# that `./gradlew asciidocLint` runs. `--ignore-scripts`: nothing in it needs
+# an install script, and one that grows one should not get to run it unasked.
+if npm ci --ignore-scripts --no-fund --no-audit --prefix /workspace > /dev/null; then
+  echo "Documentation toolchain installed: ./gradlew asciidocLint lints, tools/build-docs.sh builds the site."
+else
+  echo "npm ci failed, so asciidocLint is skipped and the site will not build; run it again by hand."
 fi

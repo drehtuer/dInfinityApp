@@ -6,7 +6,7 @@ import kotlin.math.sqrt
 
 /**
  * Where a die added to a tray that already has dice in it is dropped
- * (`docs/physics-and-rendering.md`, "The dice an explosion or a reroll adds").
+ * (`docs/physics-and-rendering.adoc`, "The dice an explosion or a reroll adds").
  *
  * An explosion and a reroll each add a die to a roll that has already landed,
  * and the one rule that cannot bend is the app's oldest: **nothing touches a
@@ -93,7 +93,7 @@ object ClearSpace {
    *
    * Asked *before* a die is thrown, because a chain of explosions has to stop
    * somewhere and "there is nowhere left to put it" is the honest place for it
-   * to stop (`docs/dice-notation.md`, "Limits"). Two things can end it: the
+   * to stop (`docs/dice-notation.adoc`, "Limits"). Two things can end it: the
    * engine's hard cap on bodies in a tray, and the floor running out. It is the
    * same code that finds the point, deliberately — a roll told there was room
    * and then unable to find any would be two rules disagreeing.
@@ -105,7 +105,7 @@ object ClearSpace {
    *   them would promise more dice than there is room for. They are counted
    *   rather than placed, because where each one ends up is the spawn's to
    *   decide and this is only asking whether it could
-   *   (`docs/dice-notation.md`, "Evaluation").
+   *   (`docs/dice-notation.adoc`, "Evaluation").
    */
   fun roomForAnother(
     geometry: TableGeometry,

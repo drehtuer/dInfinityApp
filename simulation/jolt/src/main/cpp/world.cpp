@@ -139,7 +139,7 @@ struct World::Impl : public ContactListener {
     // Almost everything here is Jolt's default, and that is the point: at one
     // centimetre to the unit a die is 1.6 units across, which is inside the
     // range Jolt is tuned for, so its tolerances mean what they were written
-    // to mean (`docs/architecture.md`, decision 41). The two exceptions are
+    // to mean (`docs/architecture.adoc`, decision 41). The two exceptions are
     // below.
     //
     // Restitution: Jolt's own default, and it is back because the number that
@@ -150,7 +150,7 @@ struct World::Impl : public ContactListener {
     // dropped. That was half of why v0.1.1's dice did not tumble. Measured on
     // the Pixel 10a: it takes the deepest die-into-die overlap from 9.0 mm to
     // 8.4 mm and the re-throw share from 3.2 % to 1.8 % on its own
-    // (`docs/physics-and-rendering.md`).
+    // (`docs/physics-and-rendering.adoc`).
     settings.mMinVelocityForRestitution = 1.0f;
     // The app decides when a die has stopped, not the engine. Jolt's own
     // sleeping would freeze a body at its thresholds rather than at the ones
@@ -204,7 +204,7 @@ struct World::Impl : public ContactListener {
     //
     // That height is what the *renderer* draws as the rim of the tray; the
     // physics needs a closed box, because "dice cannot leave the table no
-    // matter how hard the phone is shaken" (`docs/tables.md`) is not true of a
+    // matter how hard the phone is shaken" (`docs/tables.adoc`) is not true of a
     // box with a lid two hundred millimetres up and sides only sixty. A die
     // thrown hard goes up through the gap and never comes back.
     const float wall_half = ceiling * 0.5f;
@@ -224,7 +224,7 @@ struct World::Impl : public ContactListener {
     // The rounded inner corners: in each corner, the solid that lies between
     // the two walls and a quarter circle of `corner_radius` tangent to both —
     // a fillet, so a die driven into a corner meets a curve and slides back
-    // out instead of wedging in the angle (`docs/tables.md`).
+    // out instead of wedging in the angle (`docs/tables.adoc`).
     //
     // **It used to be a whole cylinder**, tangent to both walls, which is not
     // a rounded corner but a post: 24 mm across, standing where the renderer
@@ -233,7 +233,7 @@ struct World::Impl : public ContactListener {
     // neighbour has a single contact on a curve and nothing to settle into:
     // two of 10,000 rolls of 60d20 rocked or trembled against one for the
     // whole twelve seconds, and the third-slowest of them ran 1,153 steps the
-    // same way (`docs/physics-and-rendering.md`, "Why a die could rock for
+    // same way (`docs/physics-and-rendering.adoc`, "Why a die could rock for
     // ever").
     //
     // Each quarter is the fan of `kCornerSegments` flat wedges from the
@@ -339,7 +339,7 @@ struct World::Impl : public ContactListener {
     // Die on die. The overlap is worth keeping whichever way the normal
     // points: "how far inside each other did two dice ever get" is one number
     // about the whole throw, and it is the only moment it can be read
-    // (`docs/TODO.md`, Step 5.4).
+    // (`docs/TODO.adoc`, Step 5.4).
     if (manifold.mPenetrationDepth > deepest_die_penetration) {
       deepest_die_penetration = manifold.mPenetrationDepth;
     }
@@ -409,7 +409,7 @@ void World::AddDie(const DieSpec& die, const Placement& placement) {
   body.mAngularVelocity = ToVec3(placement.angular_velocity);
   // A 16 mm die thrown hard in a 240 mm tray crosses its own width in a single
   // step, which discrete collision detection would let it pass straight
-  // through a wall (`docs/TODO.md`, Step 5.4: no tunnelling at maximum shake
+  // through a wall (`docs/TODO.adoc`, Step 5.4: no tunnelling at maximum shake
   // velocity).
   body.mMotionQuality = EMotionQuality::LinearCast;
   body.mAllowSleeping = false;
@@ -450,7 +450,7 @@ void World::Step(float dt) {
   // (1.72 to 1.43 turns) — which the throw itself buys back. Nothing was left
   // standing on another die either way, so the packing the old comment feared
   // does not happen at this count. A step costs 0.35 ms against a budget of
-  // 8.33 (`docs/physics-and-rendering.md`, `Tumble`).
+  // 8.33 (`docs/physics-and-rendering.adoc`, `Tumble`).
   //
   // Four and eight were tried against the livelier throw (decision 77): eight
   // takes the deepest overlap of 20d20 from about 7.5 mm to 2.6 mm and heaps

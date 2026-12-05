@@ -43,7 +43,7 @@ import de.drehtuer.dinfinity.ui.common.TOUCH_TARGET
  * Four rather than the five that fitted before, because six swatches wrapping
  * five and one left an orphan on the second row, and because six presets plus
  * a custom swatch is seven — which comes out 4 + 3 with nothing left over
- * (`docs/architecture.md`, "Settings").
+ * (`docs/architecture.adoc`, "Settings").
  *
  * **The hex above the grid is the colour that was chosen, not the colour that
  * is painted.** Every accent goes through a contrast clamp on its way to the
@@ -211,7 +211,7 @@ private fun RowScope.Swatch(
   }
 }
 
-/** Four across (`docs/design-handover.md`). */
+/** Four across (`docs/design-handover.adoc`). */
 private const val COLUMNS = 4
 
 /** The prototype's `height: 44px`. */

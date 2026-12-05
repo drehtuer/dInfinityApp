@@ -10,12 +10,12 @@ dependencies {
   api(project(":simulation:api"))
 
   // A die with no artwork prints its labels, and they are drawn from the
-  // built-in font (docs/physics-and-rendering.md, "Rendering").
+  // built-in font (docs/physics-and-rendering.adoc, "Rendering").
   api(project(":core:glyphs"))
 
   // For the Renderer contract, which lives with the renderer that does
   // nothing: a headless mode built out of this one, with the drawing switched
-  // off, would still hold a GPU context (docs/physics-and-rendering.md).
+  // off, would still hold a GPU context (docs/physics-and-rendering.adoc).
   api(project(":render:headless"))
 
   // `Tray.shaders` is a StateFlow: written on the roll thread while a material
@@ -31,7 +31,7 @@ dependencies {
   // Not filament-utils-android: the studio panorama is decoded and folded into
   // a cube here (`Radiance`, `StudioLight.faces`) and prefiltered by the engine
   // above, rather than pull in a native library that links gltfio's and costs
-  // 17.5 MB over four ABIs (`docs/architecture.md`, decision 89).
+  // 17.5 MB over four ABIs (`docs/architecture.adoc`, decision 89).
 
   testImplementation(project(":test-fixtures"))
   // `sample-sets/marble` is drawn from this module's printing and checked
@@ -46,7 +46,7 @@ dependencies {
   // The rendered harness: the real physics thrown through this module's tray
   // onto a real surface, scored by the plain harness's arithmetic. Test-only,
   // and only in this direction — nothing this module ships knows Jolt or the
-  // harness exists (`docs/architecture.md`, decision 80).
+  // harness exists (`docs/architecture.adoc`, decision 80).
   androidTestImplementation(project(":simulation:jolt"))
   androidTestImplementation(project(":simulation:harness"))
 

@@ -6,7 +6,7 @@ import kotlin.math.sqrt
 /**
  * The exact probability of every total a formula can produce: a dense array of
  * probabilities with an [offset], one entry per integer in [support]
- * (`docs/probability.md`).
+ * (`docs/probability.adoc`).
  *
  * Dense rather than a map because the outcome graph draws a bar per value and
  * wants them in order, and because a gap in the middle of a distribution — the
@@ -15,7 +15,7 @@ import kotlin.math.sqrt
  *
  * It is exact, not a normal approximation. A bell curve is right for `20d6`
  * and visibly wrong for `2d6`, and flatly wrong for `1d20`, which is the shape
- * a player most wants to see (`docs/probability.md`).
+ * a player most wants to see (`docs/probability.adoc`).
  */
 class Pmf private constructor(
   /** The value the first entry of the array stands for. */
@@ -94,7 +94,7 @@ class Pmf private constructor(
      * This is the only place a die becomes a distribution, and it needs
      * nothing but the face values: a cube labelled `1,2,1,2,1,2` produces the
      * d2 distribution on its own, with no special case anywhere
-     * (`docs/probability.md`).
+     * (`docs/probability.adoc`).
      */
     fun uniformOver(values: List<Int>): Pmf {
       require(values.isNotEmpty()) { "a die with no faces has no distribution" }

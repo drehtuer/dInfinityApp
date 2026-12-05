@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** What a collection file is called (`docs/dice-notation.md`, "Export and import"). */
+/** What a collection file is called (`docs/dice-notation.adoc`, "Export and import"). */
 class CollectionFilesTest {
   @Test
   fun `the extension is the one the app exports with`() {

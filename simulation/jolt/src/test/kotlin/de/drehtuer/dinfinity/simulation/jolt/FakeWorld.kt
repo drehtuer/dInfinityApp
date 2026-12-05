@@ -13,7 +13,7 @@ import de.drehtuer.dinfinity.simulation.api.Vector3
  * but the rules the loop keeps — nothing touches a settled die, a cocked die is
  * thrown again rather than nudged, the cap is a cap — are not physics, and
  * against this they can be tested on the JVM in milliseconds
- * (`docs/architecture.md`, decision 40).
+ * (`docs/architecture.adoc`, decision 40).
  *
  * @param diceCount how many dice the throw has.
  * @param states what each die is doing, asked afresh every step. It is given
@@ -57,7 +57,7 @@ class FakeWorld(
    *
    * Settable, because the loop's only job with it is to carry it into the
    * outcome, and a test that cannot make the world report an overlap cannot
-   * check that it arrives (`docs/TODO.md`, Step 5.4).
+   * check that it arrives (`docs/TODO.adoc`, Step 5.4).
    */
   override var deepestDiePenetrationMm: Double = 0.0
 

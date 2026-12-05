@@ -3,12 +3,12 @@ package de.drehtuer.dinfinity.simulation.api
 /**
  * A roll as a developer sees it, mid-throw: where every die is, how long each
  * has been still, what it is touching, and how often the correction ladder has
- * had to act (`docs/physics-and-rendering.md`, "Debug tooling").
+ * had to act (`docs/physics-and-rendering.adoc`, "Debug tooling").
  *
  * **It is a reading and never an input.** Nothing here reaches the solver,
  * nothing here is consulted by the ladder, and the same seed comes to the same
  * faces whether anybody is watching or not — the same promise `Renderer` makes
- * and for the same reason (`docs/architecture.md`, decision 38).
+ * and for the same reason (`docs/architecture.adoc`, decision 38).
  * `simulation/jolt`'s `RollDiagnosticsTest` asserts it rather than assuming
  * it.
  *
@@ -24,11 +24,11 @@ package de.drehtuer.dinfinity.simulation.api
  *   (rung 2).
  * @param waiting how many dice have come to rest where they cannot be read —
  *   cocked, or standing on another die — and so will wait for the player's
- *   shake (`docs/architecture.md`, decision 70). It replaced a count of the
+ *   shake (`docs/architecture.adoc`, decision 70). It replaced a count of the
  *   dice the roll threw again by itself, which has been nought within a throw
  *   since the roll stopped doing that.
  * @param forcedSettles dice the simulation had to finish for. Should always be
- *   zero; one is a bug (`docs/TODO.md`, Step 5.5).
+ *   zero; one is a bug (`docs/TODO.adoc`, Step 5.5).
  * @param postRestCorrections dice touched after they had come to rest. Must
  *   always be zero. Anything else is the invisible hand this app exists not to
  *   have.
@@ -37,7 +37,7 @@ package de.drehtuer.dinfinity.simulation.api
  *   roll ([FrameClock.droppedSteps]). The roll is unaffected — the same steps
  *   are taken in the same order and come to the same faces — so it is a
  *   smoothness figure, and the one the "is the first throw of a session
- *   different?" question needs on screen (`docs/TODO.md`, Step 5.6). Nought
+ *   different?" question needs on screen (`docs/TODO.adoc`, Step 5.6). Nought
  *   from a roll that keeps no clock.
  */
 data class RollDiagnostics(
@@ -91,7 +91,7 @@ data class RollDiagnostics(
  * @param position where it is, in the tray's millimetres.
  * @param acrossMm how wide its collision shape is at the scale it was thrown —
  *   the footprint the overlay draws, not a picture of the solid
- *   (`docs/tables.md`, the capacity rule).
+ *   (`docs/tables.adoc`, the capacity rule).
  * @param stillForSteps how long it has been slow enough to count as stopped.
  *   The rest timer: it reaches [SettleRule.REST_STEPS] and the die is read.
  * @param atRest true once it has, after which nothing may touch this die.
@@ -152,7 +152,7 @@ data class DieDiagnostic(
  *
  * The position is the die's own at the step it hit, rather than the contact
  * manifold the solver computed: the manifold never crosses the bridge
- * (`docs/architecture.md`, decision 52 — a velocity vector per die per step is
+ * (`docs/architecture.adoc`, decision 52 — a velocity vector per die per step is
  * three floats a hundred and forty thousand times a roll), and a dot on the
  * die that hit something is what a person looking for stacking wants anyway.
  *
@@ -199,8 +199,8 @@ fun interface DebugWatch {
 
   /**
    * One displayed frame came [intervalNanos] after the one before it — the
-   * frame-rate readout on the overlay (`docs/physics-and-rendering.md`,
-   * "Debug tooling"; `docs/architecture.md`, decision 72).
+   * frame-rate readout on the overlay (`docs/physics-and-rendering.adoc`,
+   * "Debug tooling"; `docs/architecture.adoc`, decision 72).
    *
    * Only ever called for two frames in a row, never across a pause in which
    * the tray asked for none: a gap while nothing moved is not a slow frame.

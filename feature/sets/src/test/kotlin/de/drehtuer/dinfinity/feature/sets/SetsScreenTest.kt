@@ -250,7 +250,7 @@ class SetsScreenTest {
   @Test
   fun `the set a plain d20 comes from is badged, and the others are not`() {
     // The app never said which set was the default at all
-    // (`docs/design-handover.md`). It is a state that is simply true, so it is
+    // (`docs/design-handover.adoc`). It is a state that is simply true, so it is
     // the neutral tag — and it is on exactly one row, or it says nothing.
     write("brass", toml("brass", "Brass"))
     val presenter = show(default = "brass")
@@ -261,7 +261,7 @@ class SetsScreenTest {
     compose.onNodeWithTag(SetsTestTags.defaultOf("brass"), useUnmergedTree = true).assertExists()
     compose.onNodeWithTag(SetsTestTags.defaultOf("builtin"), useUnmergedTree = true).assertDoesNotExist()
     // And it is read out with the row rather than being a chip only the eye
-    // gets (`docs/architecture.md`, "Accessibility").
+    // gets (`docs/architecture.adoc`, "Accessibility").
     compose.onNodeWithTag(SetsTestTags.setOf("brass")).assertTextContains("default", substring = true)
   }
 
@@ -420,7 +420,7 @@ class SetsScreenTest {
   /**
    * A bar is a picture of a number, and the number is the one thing a screen
    * reader cannot see. "Downloading" with no idea how far is the state people
-   * give up in (`docs/architecture.md`, "Accessibility").
+   * give up in (`docs/architecture.adoc`, "Accessibility").
    */
   @Test
   fun `the download bar says how far along it is, in words`() {
@@ -649,7 +649,7 @@ class SetsScreenTest {
   @Test
   fun `a set from a plain archive is checked too, and badged when the file has changed`() {
     // It could not be checked at all before: no commits to tell apart, so the
-    // button skipped it (`docs/dice-sets.md`, "Updates").
+    // button skipped it (`docs/dice-sets.adoc`, "Updates").
     fromArchive("brass", etag = "\"v1\"")
     val presenter = show(latestCommit = { _, _ -> LatestCommit.Stamped(etag = "\"v2\"", lastModified = null) })
     compose.waitUntil(PATIENCE) { presenter.state.checkable }

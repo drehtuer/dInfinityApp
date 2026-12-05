@@ -10,7 +10,7 @@ import kotlin.test.assertTrue
 /**
  * Throwing rounder dice than the built-in set has, from the terminal
  * (`harness.edgeRounding`, and `FairnessTest`'s `edgeRounding`;
- * `docs/architecture.md`, decision 94) — and grippier or bouncier ones
+ * `docs/architecture.adoc`, decision 94) — and grippier or bouncier ones
  * (`harness.friction`, `harness.restitution`).
  */
 class HarnessRoundingTest {
@@ -47,7 +47,7 @@ class HarnessRoundingTest {
   @Test
   fun `a rounding outside what a set file may say is refused, with the range`() {
     // 0.12 among them: it was once the top of the range, and the Pixel 10a's
-    // coins stopped settling there (`docs/physics-and-rendering.md`, "How
+    // coins stopped settling there (`docs/physics-and-rendering.adoc`, "How
     // round a die may be").
     listOf("0", "0.5", "0.12", "-0.03", "round", "NaN").forEach { value ->
       val failure = assertFailsWith<IllegalArgumentException>(value) { HarnessRequest.edgeRoundingOf(value) }

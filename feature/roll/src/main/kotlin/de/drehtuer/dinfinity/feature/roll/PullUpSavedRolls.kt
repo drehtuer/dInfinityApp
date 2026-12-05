@@ -34,7 +34,7 @@ import de.drehtuer.dinfinity.ui.common.SectionKicker
  * away for ever.
  *
  * @param rolls the strip itself, handed in already wired. This module does
- *   not know what a saved roll is (`docs/architecture.md`, "Modules").
+ *   not know what a saved roll is (`docs/architecture.adoc`, "Modules").
  */
 @Composable
 internal fun PullUpSavedRolls(

@@ -44,7 +44,7 @@ import kotlin.math.abs
 
 /**
  * Every roll, with what it was made of
- * (`design/dInfinity.dc.html`, option 1x; `docs/statistics.md`, "History").
+ * (`design/dInfinity.dc.html`, option 1x; `docs/statistics.adoc`, "History").
  *
  * **A past roll is a record, not something to re-run.** There is no replay
  * action here and no seed anywhere on the screen, and that is not enforced by
@@ -216,7 +216,7 @@ private fun Asking(
 }
 
 /**
- * The one question worth asking twice (`docs/statistics.md`, "Export and reset").
+ * The one question worth asking twice (`docs/statistics.adoc`, "Export and reset").
  *
  * It says what stays as well as what goes. The per-die statistics count these
  * throws whether or not the history lists them, so a dialog that only said
@@ -327,7 +327,7 @@ private fun Entry(
       // A roll with a natural maximum in it prints in the accent, which is the
       // one thing a player scanning their history is looking for — and a
       // colour is the one thing a screen reader never gets. So it is said
-      // (`docs/architecture.md`, "Accessibility").
+      // (`docs/architecture.adoc`, "Accessibility").
       val natural = stringResource(R.string.history_natural_max, roll.total)
       Text(
         text = FudgeTotal.write(roll.total, roll.groups.flatMap { g -> g.dice.map { it.dieId } }),
@@ -353,7 +353,7 @@ private fun Entry(
  *
  * Read out of the stored breakdown rather than looked up, so it says what it
  * said then even if the set that threw it has since been uninstalled
- * (`docs/statistics.md`, "Storage").
+ * (`docs/statistics.adoc`, "Storage").
  */
 @Composable
 private fun Groups(roll: HistoryEntry) {
@@ -363,7 +363,7 @@ private fun Groups(roll: HistoryEntry) {
   ) {
     roll.groups.forEach { group -> Group(group) }
     // And what the formula added, so the rows add up to the total the way they
-    // do on the result sheet (`docs/dice-notation.md`, "Evaluation", step 7).
+    // do on the result sheet (`docs/dice-notation.adoc`, "Evaluation", step 7).
     // A roll recorded before these were written down has none, and that is the
     // truth about it: nobody knows what it added.
     roll.adjustments.forEach { amount -> Adjustment(id = roll.id, amount = amount) }
@@ -433,7 +433,7 @@ private fun Group(group: StoredGroup) {
     )
   }
   // A dropped die is shown struck through rather than hidden: a player wants
-  // to see the 1 that `4d6dl1` threw away (`docs/dice-notation.md`).
+  // to see the 1 that `4d6dl1` threw away (`docs/dice-notation.adoc`).
   val dropped = group.dice.filterNot(StoredDie::kept)
   if (dropped.isNotEmpty()) {
     val labels = dropped.joinToString(" ") { it.label }
@@ -478,7 +478,7 @@ private fun Empty() {
 }
 
 /**
- * Which rolls are being looked at (`docs/statistics.md`; design `6c`).
+ * Which rolls are being looked at (`docs/statistics.adoc`; design `6c`).
  *
  * A row of choices rather than a menu, because there are rarely many and a
  * tap beats two. Not drawn at all until there is more than one thing to choose

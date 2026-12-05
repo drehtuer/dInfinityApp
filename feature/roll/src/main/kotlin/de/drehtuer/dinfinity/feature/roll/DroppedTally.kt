@@ -5,11 +5,11 @@ import de.drehtuer.dinfinity.simulation.api.RollDiagnostics
 /**
  * The steps every roll of this visit has dropped, added up — the second
  * number on the debug overlay's dropped-steps line
- * (`docs/physics-and-rendering.md`, "Debug tooling").
+ * (`docs/physics-and-rendering.adoc`, "Debug tooling").
  *
  * A roll counts its own dropped steps and forgets them when it closes; the
  * question this is for — is the first throw of a session different? — is
- * about the rolls before this one as much as this one (`docs/TODO.md`,
+ * about the rolls before this one as much as this one (`docs/TODO.adoc`,
  * Step 5.6).
  *
  * It tells one roll from the next by the snapshots alone: within a roll both

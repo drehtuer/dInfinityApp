@@ -6,7 +6,7 @@ import kotlin.math.abs
 /**
  * Takes out of a shake the pull every swing of the wrist adds, which points
  * at the hand whichever way the phone is shaken
- * (`docs/physics-and-rendering.md`, "Shake input", and decision 87).
+ * (`docs/physics-and-rendering.adoc`, "Shake input", and decision 87).
  *
  * A hand does not only carry a phone back and forth; it swings it, and the
  * pivot — the wrist, the grip — is below the sensor. Anything turning about a

@@ -3,7 +3,7 @@ package de.drehtuer.dinfinity.simulation.api
 /**
  * The rule that nothing touches a die which has come to rest, expressed as
  * something a physics bridge can ask rather than as a paragraph it might
- * remember (`docs/physics-and-rendering.md`, "Avoiding stacked and cocked
+ * remember (`docs/physics-and-rendering.adoc`, "Avoiding stacked and cocked
  * dice").
  *
  * There are two ways to get stacked dice wrong and the second is worse than
@@ -29,7 +29,7 @@ package de.drehtuer.dinfinity.simulation.api
  *
  * [mayTouch] is rung 4 made mechanical. Every correction goes through it, and
  * a correction that reaches a die at rest is a bug the harness counts
- * (`docs/TODO.md`, Step 5: **zero** post-rest corrections).
+ * (`docs/TODO.adoc`, Step 5: **zero** post-rest corrections).
  */
 object CorrectionLadder {
   /** How much of a die's remaining speed a bias may be. Small: it is a nudge in the tumble. */

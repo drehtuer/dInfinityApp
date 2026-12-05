@@ -7,7 +7,7 @@ import android.os.Vibrator
 import android.os.VibratorManager
 
 /**
- * The phone's own actuator (`docs/physics-and-rendering.md`, "Haptics and
+ * The phone's own actuator (`docs/physics-and-rendering.adoc`, "Haptics and
  * sound").
  *
  * It decides nothing — [HapticTick] already said how long and how hard — and it

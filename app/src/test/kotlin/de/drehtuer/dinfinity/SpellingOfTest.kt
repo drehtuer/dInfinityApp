@@ -11,7 +11,7 @@ import org.junit.Test
 
 /**
  * What **Roll it** writes into the tray
- * (`docs/face-designer.md`, "Flow"; `docs/dice-notation.md`).
+ * (`docs/face-designer.adoc`, "Flow"; `docs/dice-notation.adoc`).
  *
  * The rule is *what would resolve*, because the designer's row lists dice by
  * id across every installed set and so has no answer to "which set is this
@@ -65,7 +65,7 @@ class SpellingOfTest {
   @Test
   fun `a set's own die is written braced, naming its set inside the braces`() {
     // Plain notation has no spelling for `skull-d6`; braced notation does
-    // (`docs/architecture.md`, decision 75), and it is the one the picker row
+    // (`docs/architecture.adoc`, decision 75), and it is the one the picker row
     // writes, so Roll it and a tap on the row agree.
     val catalogue = DiceCatalog.of(listOf(builtin, brass))
 
@@ -91,7 +91,7 @@ class SpellingOfTest {
     // The whole of why Roll it can throw a drawing. A bare `1d20` means
     // whichever set is the default, and the set the drawing was just saved
     // into is not that one — so the artwork would be on a die nobody threw
-    // (`DrawnSets`; `docs/face-designer.md`, "Flow", Roll it).
+    // (`DrawnSets`; `docs/face-designer.adoc`, "Flow", Roll it).
     val catalogue = DiceCatalog.of(listOf(builtin, mine))
 
     assertEquals("mine:1d20", spellingOf(die("d20", mine), catalogue, preferred = DiceSet.PERSONAL_ID))

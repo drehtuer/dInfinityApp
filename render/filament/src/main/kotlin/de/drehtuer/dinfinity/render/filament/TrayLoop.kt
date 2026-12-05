@@ -20,7 +20,7 @@ import de.drehtuer.dinfinity.simulation.api.ThrowSpec
  *
  * Everything here is a decision and none of it is Android, so it is tested on
  * a JVM. [TrayDriver] is the thread and the surface it runs on, and is the
- * only part that needs a device (`docs/architecture.md`, decision 40).
+ * only part that needs a device (`docs/architecture.adoc`, decision 40).
  *
  * Three rules are worth naming because they are easy to get subtly wrong and
  * impossible to notice afterwards:
@@ -37,10 +37,10 @@ import de.drehtuer.dinfinity.simulation.api.ThrowSpec
  *   paced out over enough wall clock to be watched
  *   ([RollPace]) — and where it is not, while a hand is still throwing the
  *   dice. It changes no step, no order and no face; it changes when the steps
- *   are asked for (`docs/physics-and-rendering.md`, "The simulation clock").
+ *   are asked for (`docs/physics-and-rendering.adoc`, "The simulation clock").
  *
  * Not thread-safe: one thread owns a roll, and [TrayDriver] is the thread that
- * does (`docs/architecture.md`, "Threading").
+ * does (`docs/architecture.adoc`, "Threading").
  *
  * The function-count suppression is [TrayDriver]'s, for the same reason: seven
  * of these are one per thing a screen can say to a tray, and folding two of
@@ -54,13 +54,13 @@ class TrayLoop(
    * A watcher like the renderer and with the same promise: it is handed what
    * happened and returns nothing, so hearing a roll cannot change it. On a
    * watched tray the clock is the frame callback, so each frame's impacts are
-   * played as they happen (`docs/physics-and-rendering.md`, "Haptics and
+   * played as they happen (`docs/physics-and-rendering.adoc`, "Haptics and
    * sound").
    */
   private val impacts: Impacts = Impacts.NONE,
   /**
    * What watches the roll's diagnostics, if anything does — the debug overlay
-   * (`docs/physics-and-rendering.md`, "Debug tooling").
+   * (`docs/physics-and-rendering.adoc`, "Debug tooling").
    *
    * The third watcher, after the renderer and the player of impacts, and it
    * makes the same promise as both: handed a snapshot, asked for nothing back.
@@ -71,12 +71,12 @@ class TrayLoop(
   private val debug: DebugWatch = DebugWatch.NONE,
   /**
    * How far the camera leans over the table — the player's **Table view**
-   * setting (`docs/physics-and-rendering.md`, "Rendering (normal mode)").
+   * setting (`docs/physics-and-rendering.adoc`, "Rendering (normal mode)").
    *
    * Handed to the renderer this loop makes and never changed afterwards, for
    * the reason the debug overlay is handed over here: it is read when the
    * screen opens, and a camera that moved under a roll in progress is not a
-   * setting taking effect (`docs/architecture.md`, decision 16).
+   * setting taking effect (`docs/architecture.adoc`, decision 16).
    */
   tableView: TableView = TableView.Angled,
 ) : AutoCloseable {
@@ -102,7 +102,7 @@ class TrayLoop(
    * Its own clock rather than [lastFrameNanos]: that one is reset whenever a
    * roll or a drop starts, because the first frame of anything is worth no
    * simulated time, while the time between two frames on screen is a frame
-   * time whatever began in between (`docs/architecture.md`, decision 72).
+   * time whatever began in between (`docs/architecture.adoc`, decision 72).
    */
   private var timedNanos: Long? = null
 
@@ -128,7 +128,7 @@ class TrayLoop(
    *
    * Drawing is the part that needs a surface, and [TrayRenderer] already has
    * nothing to say without one. The physics does not, and must not wait for a
-   * player to be looking (`docs/physics-and-rendering.md`).
+   * player to be looking (`docs/physics-and-rendering.adoc`).
    *
    * A still picture is the other half, and it does need somewhere to draw: an
    * empty table is worth one frame, but Filament may decline the one it is
@@ -138,7 +138,7 @@ class TrayLoop(
    * neither: it is a recorded drop being played back, with no world under it
    * any more. It wants frames while the recording plays and none before or
    * after, and it wants them only when there is somewhere to draw — nobody is
-   * owed a drop they cannot see (`docs/physics-and-rendering.md`, "The dice
+   * owed a drop they cannot see (`docs/physics-and-rendering.adoc`, "The dice
    * waiting to be thrown").
    */
   val wantsFrames: Boolean get() = roll != null || (stage != null && (owed || renderer.falling))
@@ -173,7 +173,7 @@ class TrayLoop(
    *
    * Told when the screen opens, before any roll, so that what a player sees on
    * arrival is a table waiting rather than a black rectangle
-   * (`docs/TODO.md`, Step 4.1). Remembered, so a surface that arrives
+   * (`docs/TODO.adoc`, Step 4.1). Remembered, so a surface that arrives
    * afterwards gets it too.
    */
   fun table(
@@ -182,7 +182,7 @@ class TrayLoop(
   ) {
     renderer.table(geometry, look)
     // Which table's impacts these will be. A package names one of five sound
-    // sets rather than shipping audio (`docs/tables.md`).
+    // sets rather than shipping audio (`docs/tables.adoc`).
     impacts.on(look.sound)
     owed = true
   }
@@ -427,7 +427,7 @@ class TrayLoop(
    * steps of them, and the player thins them down to one tick anyway. The
    * other clock — the whole roll over about a second — is power-saving mode,
    * where there are no frames to pace anything
-   * (`docs/physics-and-rendering.md`, "Power-saving mode").
+   * (`docs/physics-and-rendering.adoc`, "Power-saving mode").
    */
 
   private fun hear(live: WatchedRoll) {

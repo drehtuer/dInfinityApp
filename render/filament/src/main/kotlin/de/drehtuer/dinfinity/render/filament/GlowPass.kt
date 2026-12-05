@@ -19,8 +19,8 @@ import com.google.android.filament.Renderer as FilamentFrameRenderer
 
 /**
  * The halo round a glowing die: the light the dice give off, drawn on its own,
- * blurred and laid over the frame by the tone pass (`docs/physics-and-rendering.md`,
- * "A die that glows"; `docs/architecture.md`, decision 111).
+ * blurred and laid over the frame by the tone pass (`docs/physics-and-rendering.adoc`,
+ * "A die that glows"; `docs/architecture.adoc`, decision 111).
  *
  * **Why not Filament's bloom.** Bloom blurs whatever in the frame is bright,
  * and the frame does not know which light is a glow: with its threshold on,

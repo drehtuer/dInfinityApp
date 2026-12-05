@@ -78,7 +78,7 @@ object GoldenThrow {
    * whole of rung 1; and the gravity of every step, because that is the whole
    * of the shake. Nothing here is physics — which is why a JVM test can assert
    * it, and why asserting it on the device as well is what makes the JVM half
-   * mean anything (`docs/architecture.md`, decision 40).
+   * mean anything (`docs/architecture.adoc`, decision 40).
    */
   fun spawnDigest(spec: ThrowSpec): String {
     val digest = GoldenDigest()

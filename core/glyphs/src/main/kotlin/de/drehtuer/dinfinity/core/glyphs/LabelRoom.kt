@@ -17,7 +17,7 @@ import kotlin.math.hypot
  * die drawn from the designer's "fill all faces with numbers" and the same die
  * printed by the tray should not disagree about where a `6` sits, and two
  * implementations of the same solve are how they would come to
- * (`docs/architecture.md`, decision 45; `docs/face-designer.md`, "The stamp").
+ * (`docs/architecture.adoc`, decision 45; `docs/face-designer.adoc`, "The stamp").
  */
 object LabelRoom {
   /**
@@ -33,7 +33,7 @@ object LabelRoom {
    * So the size is solved rather than chosen: the largest box of this label's
    * own proportions that fits inside this face, times this fraction. What is
    * left to judge is the fraction — how much smaller than the room a numeral
-   * should be — and that needs a phone (`docs/TODO.md`, Step 5.6).
+   * should be — and that needs a phone (`docs/TODO.adoc`, Step 5.6).
    */
   const val FACE_SHARE: Double = 0.78
 
@@ -49,7 +49,7 @@ object LabelRoom {
    * up `FACE_SHARE` squared of the room its face has. That is what the tray
    * has always done and what the size on the Pixel 10a was judged against, so
    * it is kept rather than quietly corrected here; whether to apply it once
-   * and re-judge the fraction is open (`docs/TODO.md`, "Open questions").
+   * and re-judge the fraction is open (`docs/TODO.adoc`, "Open questions").
    *
    * **A [marked] number is measured with its mark on.** `6.` is wider than
    * `6`, so the room it is given is solved for the whole of what is printed —
@@ -87,7 +87,7 @@ object LabelRoom {
    * always has three of those conditions met exactly, so every three are
    * solved and the biggest that satisfies the rest wins. Solved rather than
    * guessed at, like the camera's standing distance
-   * (`docs/physics-and-rendering.md`).
+   * (`docs/physics-and-rendering.adoc`).
    *
    * **Letting it move is not a nicety.** A d10's and a d18's faces are kites,
    * and a d18's are long enough that the middle of the cell is not inside the

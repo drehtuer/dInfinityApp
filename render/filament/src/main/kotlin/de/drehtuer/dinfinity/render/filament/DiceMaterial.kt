@@ -7,11 +7,11 @@ import kotlin.math.sqrt
 
 /**
  * The materials every surface of a roll is drawn with, and the values that
- * make each of them look different (`docs/tables.md`, "Table looks").
+ * make each of them look different (`docs/tables.adoc`, "Table looks").
  *
  * Filament ships no default material: every surface needs one compiled from
  * source, and this app compiles its own on the device at launch
- * (`docs/architecture.md`, decision 46). The source is here as text, and the
+ * (`docs/architecture.adoc`, decision 46). The source is here as text, and the
  * *parameters* — which are the whole of what a dice set or a table look may
  * vary in v1 — are computed here as plain numbers.
  *
@@ -32,7 +32,7 @@ object DiceMaterial {
    * through, which is what a plain multiply could not do: multiplying by a
    * transparent pixel gives black, not the die. Which faces have a label to
    * show at all is decided before this runs — a face the artwork draws on is
-   * left out of the number field ([PrintedDice]; `docs/dice-sets.md`,
+   * left out of the number field ([PrintedDice]; `docs/dice-sets.adoc`,
    * "Labels, and the artwork over them").
    *
    * **Where the artwork is opaque it is the artwork's colour, not a tint of
@@ -41,7 +41,7 @@ object DiceMaterial {
    * colour; tables have their own material now ([TABLE_SOURCE]), and on a die
    * the multiply turned yellow pips on a black die black and red numbers on
    * a blue die nearly so — the face designer's colour never reached the tray
-   * (`docs/face-designer.md`, "Material, colour and edges"). The atlas is
+   * (`docs/face-designer.adoc`, "Material, colour and edges"). The atlas is
    * uploaded as sRGB, so `art.rgb` is linear here, as `base.rgb` is.
    */
   private const val SURFACE: String = """
@@ -110,7 +110,7 @@ object DiceMaterial {
    * colour, a roughness and a metalness, with artwork laid over it. Dice are
    * dice. The tray is a tray. Nothing here is trying to be clever, and
    * everything a package is allowed to vary is a number going in rather than a
-   * line of this changing (`docs/TODO.md`, After v1).
+   * line of this changing (`docs/TODO.adoc`, After v1).
    */
   const val SOURCE: String =
     SURFACE + """
@@ -127,7 +127,7 @@ object DiceMaterial {
    * is the felt, the shadow and the opaque dice actually behind it, moved the
    * way a lens moves them — which is what makes a die read as a solid lump of
    * clear stuff rather than a see-through picture of one
-   * (`docs/physics-and-rendering.md`, "A die you can see into").
+   * (`docs/physics-and-rendering.adoc`, "A die you can see into").
    *
    * **The tint is applied once, by the base colour.** Filament multiplies what
    * it sees through a surface by that surface's base colour on its own, so the
@@ -156,7 +156,7 @@ object DiceMaterial {
 
   /**
    * The material of a table drawn from pictures: felt, oak, a photograph
-   * (`docs/tables.md`, "Textures").
+   * (`docs/tables.adoc`, "Textures").
    *
    * Its own material rather than a parameter of [SOURCE], for two reasons. A
    * normal map moves `material.normal`, and Filament fixes whether a material
@@ -274,7 +274,7 @@ object DiceMaterial {
   /**
    * How hard Filament's *geometric specular anti-aliasing* widens a highlight
    * where the surface's normal turns fast across a pixel
-   * (`docs/physics-and-rendering.md`, "Rounded edges").
+   * (`docs/physics-and-rendering.adoc`, "Rounded edges").
    *
    * A rounded edge turns a die's normal through up to ninety degrees in under
    * a millimetre — two to four pixels of a gallery frame — and the lacquer
@@ -391,7 +391,7 @@ object DiceMaterial {
    * [DieMaterial.numberColorArgb], and its author's artwork laid on top of
    * that where the author drew any. A face whose cell the atlas leaves clear
    * is printed exactly as a die with no atlas at all would be, and a face it
-   * draws on is not (`docs/dice-sets.md`, "Labels, and the artwork over
+   * draws on is not (`docs/dice-sets.adoc`, "Labels, and the artwork over
    * them"): [numbers] carries only the faces to print, and the artwork is laid
    * over the body by its alpha in [SOURCE].
    *
@@ -439,7 +439,7 @@ object DiceMaterial {
    *   with nothing printed on it — which is every surface of the tray.
    * @param ink what [numbers] is printed in.
    * @param resin what light does inside a die it passes through, or null for
-   *   everything but a die a set called translucent (`docs/dice-sets.md`).
+   *   everything but a die a set called translucent (`docs/dice-sets.adoc`).
    * @param clearCoat the lacquer over the body, nought for a surface with
    *   none. A tray has none: varnished felt is a table nobody owns.
    * @param clearCoatRoughness how polished that lacquer is.
@@ -494,7 +494,7 @@ object DiceMaterial {
 /**
  * What light does inside a translucent die, worked out from the three numbers
  * a set already writes — `translucency`, `color` and `size_mm`
- * (`docs/dice-sets.md`). Nothing here is a field of its own in the format:
+ * (`docs/dice-sets.adoc`). Nothing here is a field of its own in the format:
  * every resin a set can describe is one of these, and the constants below are
  * what turn a word an author understands into the ones Filament does.
  *
@@ -598,7 +598,7 @@ data class Resin(
 /**
  * The light a glow-in-the-dark die gives off of its own, worked out from the
  * two fields a set writes for it — `glow` and `glow_color`
- * (`docs/dice-sets.md`; `docs/physics-and-rendering.md`, "A die that glows").
+ * (`docs/dice-sets.adoc`; `docs/physics-and-rendering.adoc`, "A die that glows").
  *
  * It is handed to Filament as an *emissive* colour in the units the screen
  * shows, one being white, rather than in the camera's: the tray is lit by an

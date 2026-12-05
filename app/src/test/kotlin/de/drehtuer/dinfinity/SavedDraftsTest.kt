@@ -20,7 +20,7 @@ import java.nio.file.Files
 
 /**
  * The designer's drafts, written off the thread that drew them
- * (`docs/face-designer.md`, "Drawing tools").
+ * (`docs/face-designer.adoc`, "Drawing tools").
  *
  * What is worth asserting here is the seam and not the store, which has its
  * own tests: that saving does not happen on the caller's thread, that it

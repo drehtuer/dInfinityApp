@@ -2,7 +2,7 @@ package de.drehtuer.dinfinity.navigation
 
 /**
  * What a press of system back on the roll screen means: arm, or leave
- * (`docs/architecture.md`, "Navigation").
+ * (`docs/architecture.adoc`, "Navigation").
  *
  * **Back off the roll screen is two presses, not one.** The first press arms
  * and says so; a second within [window] milliseconds leaves the app; after
@@ -74,7 +74,7 @@ class LeavingTheApp(
   }
 
   companion object {
-    /** The design's window: two seconds (`docs/architecture.md`, "Navigation"). */
+    /** The design's window: two seconds (`docs/architecture.adoc`, "Navigation"). */
     const val WINDOW_MILLIS: Long = 2_000L
   }
 }

@@ -38,7 +38,7 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * What the developer toggle does to the roll screen, and what it does not
- * (`docs/physics-and-rendering.md`, "Debug tooling").
+ * (`docs/physics-and-rendering.adoc`, "Debug tooling").
  *
  * The two halves that matter are that with the toggle off nothing about the
  * screen changes at all, and that with it on the throw the log keeps is the

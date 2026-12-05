@@ -12,7 +12,7 @@ import org.junit.Test
 
 /**
  * Whether a saved formula still means something, and what happens when it does
- * not (`docs/dice-notation.md`, "Saved rolls").
+ * not (`docs/dice-notation.adoc`, "Saved rolls").
  *
  * A saved roll keeps its formula as **text**, so the set it names can be
  * uninstalled after it was written. What the list does about that was tested;
@@ -39,7 +39,7 @@ class SavedFormulaTest {
   @Test
   fun `a roll whose set is gone refuses to be planned rather than quietly using another`() {
     // **This is the one that was claimed the other way round.** Three comments
-    // and `docs/dice-notation.md` said a broken saved roll "falls back to the
+    // and `docs/dice-notation.adoc` said a broken saved roll "falls back to the
     // built-in set when it is thrown". It does not, and should not: somebody
     // who wrote `brass:1d20` asked for brass, and handing them the bundled d20
     // under the same name would be changing their dice without saying so.
@@ -64,7 +64,7 @@ class SavedFormulaTest {
 
   @Test
   fun `the fallback that does exist is the default set's, per die`() {
-    // What `docs/dice-notation.md` step 2 actually describes: a *default* set
+    // What `docs/dice-notation.adoc` step 2 actually describes: a *default* set
     // missing a die falls back to the bundled one for that die alone, so
     // `1d20 + 1d12` still rolls. A set reference is not that case.
     val sparse =

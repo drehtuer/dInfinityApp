@@ -10,8 +10,8 @@ import java.text.Normalizer
 import java.util.Locale
 
 /**
- * What came of naming a new personal set (`docs/face-designer.md`, "Save to
- * set"; `docs/architecture.md`, decision 79).
+ * What came of naming a new personal set (`docs/face-designer.adoc`, "Save to
+ * set"; `docs/architecture.adoc`, decision 79).
  *
  * Every refusal is a reason, and every one of them leaves the phone as it was:
  * nothing is written until the name has passed every check, the validator's
@@ -30,7 +30,7 @@ sealed interface NewSet {
   /** The name is longer than [PersonalSetId.NAME_LIMIT]. */
   data object NameTooLong : NewSet
 
-  /** The id the name comes to is not a set id (`docs/dice-sets.md`, "Fields"). */
+  /** The id the name comes to is not a set id (`docs/dice-sets.adoc`, "Fields"). */
   data class BadId(
     val id: String,
   ) : NewSet
@@ -50,7 +50,7 @@ sealed interface NewSet {
 }
 
 /**
- * How a set's name becomes its id (`docs/architecture.md`, decision 79).
+ * How a set's name becomes its id (`docs/architecture.adoc`, decision 79).
  *
  * Pure, so the sheet can say what the id *will* be while somebody is typing,
  * and so the rule is one function a unit test reads rather than a sequence of
@@ -60,7 +60,7 @@ object PersonalSetId {
   /** The longest name a personal set may have, in characters. */
   const val NAME_LIMIT: Int = 40
 
-  /** The longest id there is (`docs/dice-sets.md`, "Fields"). */
+  /** The longest id there is (`docs/dice-sets.adoc`, "Fields"). */
   private const val ID_LIMIT: Int = 40
 
   private val ACCENTS = Regex("\\p{Mn}+")
@@ -98,8 +98,8 @@ object PersonalSetId {
 
 /**
  * Every personal set on the phone: "My dice", and every set somebody named in
- * the face designer (`docs/face-designer.md`, "Save to set";
- * `docs/architecture.md`, decision 79).
+ * the face designer (`docs/face-designer.adoc`, "Save to set";
+ * `docs/architecture.adoc`, decision 79).
  *
  * **"My dice" is where it always was.** Its drafts, photographs and weight are
  * in the folders they have been in since there was one personal set, and

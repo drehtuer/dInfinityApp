@@ -12,7 +12,7 @@ import org.junit.Test
 
 /**
  * The twelve colour tags, exactly as the design pass of 2026-09-17 named them
- * (`docs/dice-notation.md`, "Saved rolls").
+ * (`docs/dice-notation.adoc`, "Saved rolls").
  *
  * Written out rather than derived, because the point of the list is that these
  * particular twelve span the hue circle: a test that recomputed them would

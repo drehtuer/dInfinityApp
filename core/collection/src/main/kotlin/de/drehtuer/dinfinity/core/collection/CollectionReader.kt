@@ -7,7 +7,7 @@ import kotlinx.serialization.json.JsonObject
 
 /**
  * Reads a collection file, and says everything wrong with it
- * (`docs/dice-notation.md`, "Export and import").
+ * (`docs/dice-notation.adoc`, "Export and import").
  *
  * Through the JSON DOM rather than a deserializer, for the same reason
  * `dicesets/format` reads TOML that way: a file from a stranger is checked
@@ -137,7 +137,7 @@ object CollectionReader {
    *
    * Duplicate *names* are refused here rather than only at import, so a file
    * that could never be imported says so when it is read: the app does not
-   * allow two groups one name either (`docs/dice-notation.md`).
+   * allow two groups one name either (`docs/dice-notation.adoc`).
    */
   private fun checkGroups(
     groups: List<CollectionGroup?>,
@@ -216,7 +216,7 @@ object CollectionReader {
    *
    * A dice set that is not installed is a *warning*. The set may be installed
    * tomorrow, and rewriting what somebody wrote would be worse than carrying
-   * it as written (`docs/dice-notation.md`).
+   * it as written (`docs/dice-notation.adoc`).
    */
   private fun checkFormula(
     roll: CollectionRoll,

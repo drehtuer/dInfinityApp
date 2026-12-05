@@ -37,12 +37,12 @@ import de.drehtuer.dinfinity.ui.common.TOUCH_TARGET
  * draws both screens' filters as `.seg` segmented controls. Moving them there
  * is a visible redesign — a bordered box that inverts, in place of a bare
  * accent word — and a semantics change with it, so it is recorded in
- * `docs/TODO.md` rather than done in a pass about removing duplication.
+ * `docs/TODO.adoc` rather than done in a pass about removing duplication.
  *
  * The accent and the bold are marks only an eye can read, which is what
  * `selected` in the semantics tree is for: TalkBack announces "selected"
  * instead of leaving the state of the whole row a guess
- * (`docs/architecture.md`, "Accessibility").
+ * (`docs/architecture.adoc`, "Accessibility").
  */
 @Composable
 internal fun Cut(

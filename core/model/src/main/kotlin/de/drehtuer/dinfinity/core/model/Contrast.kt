@@ -5,7 +5,7 @@ import kotlin.math.roundToInt
 
 /**
  * Whether two colours can be told apart, in the arithmetic WCAG 2.2 defines
- * (`docs/architecture.md`, "Accessibility").
+ * (`docs/architecture.adoc`, "Accessibility").
  *
  * It is here rather than in the theme because it is arithmetic and nothing
  * else: no Android type, no composition, no screen. That is what lets the

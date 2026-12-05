@@ -26,7 +26,7 @@ import de.drehtuer.dinfinity.core.model.Rounding
  *
  * **Nothing here decides a number.** Every face in [added] came out of a
  * simulation, in the order this asked for them, and re-running the scoring
- * cannot change which face a die landed on (`docs/architecture.md`, goal 1).
+ * cannot change which face a die landed on (`docs/architecture.adoc`, goal 1).
  */
 object RunningScore {
   /** [outcome] scored with what the roll has already added to itself. */
@@ -52,14 +52,14 @@ object RunningScore {
    * second has landed. But chains do not wait on each other — three sixes in
    * `8d6!` each earn a throw, and all three are owed the moment the dice stop.
    * Throwing them one at a time asked the player for three shakes where a
-   * table asks for one (`docs/dice-notation.md`, "Evaluation").
+   * table asks for one (`docs/dice-notation.adoc`, "Evaluation").
    *
    * It works by answering the unthrown dice with a face that is **not** the
    * highest, which is exactly what makes each chain stop at the die it is
    * waiting on and the scoring move on to the next. Nothing about the answer
    * reaches a result: this is thrown away and the real scoring is run again
    * from the beginning once the dice have actually landed, with their real
-   * faces (`docs/architecture.md`, goal 1).
+   * faces (`docs/architecture.adoc`, goal 1).
    */
   fun pending(
     formula: Formula,
@@ -112,7 +112,7 @@ private class Probe(
  * @param room whether the tray could take one more of a given die. A chain of
  *   explosions stops when the answer is no, which is the honest end for it: an
  *   added die is dropped into clear floor and there is none left
- *   (`docs/tables.md`, "Capacity rule").
+ *   (`docs/tables.adoc`, "Capacity rule").
  */
 class AddedDice(
   val faces: List<Int> = emptyList(),

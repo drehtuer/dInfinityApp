@@ -75,7 +75,7 @@ class LabelRoomTest {
   fun `takes the share twice, which is what the tray prints`() {
     // Once off the box the centre is solved clear of and once off what is
     // printed in it. Kept rather than corrected here because the size on the
-    // phone was judged against it (`docs/TODO.md`, "Open questions").
+    // phone was judged against it (`docs/TODO.adoc`, "Open questions").
     val room = LabelRoom.on(square, aspect = Typesetter.inkWidth("6", 1.0), share = LabelRoom.FACE_SHARE).height
     val printed = assertNotNull(LabelRoom.centred(square, "6")).height
 
@@ -138,7 +138,7 @@ class LabelRoomTest {
   fun `a marked numeral is given room for its dot rather than sized as a bare one`() {
     // `6.` is wider than `6`, so it has to be measured with the dot on — a
     // numeral sized as though it were bare would hang its dot over the edge
-    // (`docs/dice-sets.md`, "Labels").
+    // (`docs/dice-sets.adoc`, "Labels").
     val bare = assertNotNull(LabelRoom.centred(triangle, "6")).height
     val marked = assertNotNull(LabelRoom.centred(triangle, "6", marked = true)).height
     assertTrue(marked < bare, "a marked 6 was given $marked, the same room as a bare one's $bare")

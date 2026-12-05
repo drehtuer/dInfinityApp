@@ -9,7 +9,7 @@ package de.drehtuer.dinfinity.core.model
  * same clamp before anything is painted with them ([AccentRamp]). So what
  * these six are is a shortcut to a good answer rather than a fence around a
  * bad one — the fence is the clamp, and it holds for every colour rather than
- * for six (`docs/architecture.md`, "Settings").
+ * for six (`docs/architecture.adoc`, "Settings").
  *
  * Not one of them is safe on both grounds as it stands: [LightBlue] is 2.41:1
  * on paper and [Magenta] and [Cobalt] are under 3:1 on a dark page. That is

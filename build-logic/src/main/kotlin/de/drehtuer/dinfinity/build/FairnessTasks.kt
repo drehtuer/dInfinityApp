@@ -71,7 +71,7 @@ abstract class VerifyFairnessRecordTask : DefaultTask() {
       throw GradleException(
         "This physics has not been shown fair on the reference device:\n" +
           problems.joinToString("\n") { "  - $it" } +
-          "\nRun tools/fairness.sh on the Pixel 10a and commit fairness/record.txt (docs/build-setup.md).",
+          "\nRun tools/fairness.sh on the Pixel 10a and commit fairness/record.txt (docs/build-setup.adoc).",
       )
     }
     logger.lifecycle("fairness record matches physics $fingerprint")

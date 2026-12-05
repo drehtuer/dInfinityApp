@@ -8,7 +8,7 @@ import kotlin.math.sqrt
 
 /**
  * How much solid a die of a given size is made of
- * (`docs/dice-sets.md`, "Weight, translucency and size, as a person sets
+ * (`docs/dice-sets.adoc`, "Weight, translucency and size, as a person sets
  * them").
  *
  * A set file says how *dense* a die is, and nobody holds a die and estimates
@@ -21,7 +21,7 @@ import kotlin.math.sqrt
  * volume is arithmetic rather than a measurement. Each is written here as a
  * multiple of the cube of the die's **circumradius**, because that is what
  * `size_mm` is — half the diameter of the sphere the corners sit on
- * (`docs/dice-sets.md`, "Size") — and because the same radius is what
+ * (`docs/dice-sets.adoc`, "Size") — and because the same radius is what
  * `ShapeGeometry.hullOf` scales the collided hull by. The two therefore agree
  * by construction: the grams on the screen are the mass of the body that is
  * thrown, not an estimate of it.

@@ -69,7 +69,7 @@ data class SetRow(
   val isDefault: Boolean = false,
   /**
    * True for a personal set somebody named in the face designer
-   * (`docs/architecture.md`, decision 79).
+   * (`docs/architecture.adoc`, decision 79).
    *
    * Filled in by [SetLibrary], which is the one place that knows which
    * folders this phone wrote; "My dice" is personal by its id alone and does
@@ -98,8 +98,8 @@ data class SetRow(
 
   /**
    * True for a package built on this phone: "My dice", and every set somebody
-   * named in the face designer (`docs/face-designer.md`; design `8c`;
-   * `docs/architecture.md`, decision 79).
+   * named in the face designer (`docs/face-designer.adoc`; design `8c`;
+   * `docs/architecture.adoc`, decision 79).
    *
    * For "My dice" the id is enough, because that *is* what makes it personal:
    * the exporter writes the folder `mine`, and a folder called `mine` that
@@ -222,7 +222,7 @@ data class SetsState(
 
 /**
  * The dice sets that are installed, and what may be done to them
- * (`docs/dice-sets.md`; `design/dInfinity.dc.html`, option `5a`).
+ * (`docs/dice-sets.adoc`; `design/dInfinity.dc.html`, option `5a`).
  *
  * Everything about *what the sets are* is [SetLibrary]'s; what is here is what
  * the screen is doing — which row the sheet is open on, and whether the first
@@ -235,7 +235,7 @@ class SetsPresenter(
     { _, _ -> FetchedPackage.Failed(NO_NETWORK) },
   /**
    * Asks what the thing a set was installed from is at now
-   * (`docs/dice-sets.md`, "Updates"; design `9h`).
+   * (`docs/dice-sets.adoc`, "Updates"; design `9h`).
    *
    * Given the source **and the commit the install recorded**, because those
    * two decide which question there is to ask: a set with a commit came from a
@@ -341,7 +341,7 @@ class SetsPresenter(
 
   /**
    * Downloads the package at [url] and installs it (design `1t`;
-   * `docs/dice-sets.md`, "Installing from a URL or file").
+   * `docs/dice-sets.adoc`, "Installing from a URL or file").
    *
    * The same install, with a download in front of it. What arrives goes
    * through the validator rule for rule — there is one validator and no path
@@ -353,7 +353,7 @@ class SetsPresenter(
    * installer throws. It is a stranger's archive sitting in a cache nobody
    * empties, and the set it held is on disk by the time anybody wants it again.
    *
-   * **An update is this and nothing else** (`docs/dice-sets.md`, "Updates"):
+   * **An update is this and nothing else** (`docs/dice-sets.adoc`, "Updates"):
    * the same fetch from the source the install recorded, through the same
    * validator, over the top of the folder that is there. `PackageInstaller`
    * replaces a package it recognises and leaves the existing one alone if the
@@ -369,7 +369,7 @@ class SetsPresenter(
         // The bar arrives from the downloading thread. Assigning to `state` is
         // the only thing done with it, which Compose's snapshot state is safe
         // for from anywhere — and it is the reason nothing heavier is done
-        // here (`docs/architecture.md`, "Threading").
+        // here (`docs/architecture.adoc`, "Threading").
         when (val fetched = download(link) { far -> state = state.copy(progress = far) }) {
           is FetchedPackage.Failed ->
             state =
@@ -467,7 +467,7 @@ class SetsPresenter(
 
 /**
  * What the other end said about the thing a set was installed from
- * (`docs/dice-sets.md`, "Updates").
+ * (`docs/dice-sets.adoc`, "Updates").
  *
  * Two answers because there are two kinds of source and they are told apart
  * differently: a forge has commits, and a plain archive has only what its
@@ -581,7 +581,7 @@ internal val PackageMeta.stamped: Boolean get() = etag != null || lastModified !
 
 /**
  * Whether [latest] is a different thing from the one this row was installed
- * from (`docs/dice-sets.md`, "Updates").
+ * from (`docs/dice-sets.adoc`, "Updates").
  *
  * The comparison lives here rather than in whatever made the request, because
  * it is the rule and not the transport — and because it has one shape that is

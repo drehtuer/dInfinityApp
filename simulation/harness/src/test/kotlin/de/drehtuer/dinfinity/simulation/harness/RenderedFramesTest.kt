@@ -11,7 +11,7 @@ import kotlin.test.assertTrue
  * What the rendered harness makes of the frames a device drew.
  *
  * The device only hands frames over; which of them count, and what they add up
- * to, is pinned here (`docs/architecture.md`, decision 80).
+ * to, is pinned here (`docs/architecture.adoc`, decision 80).
  */
 class RenderedFramesTest {
   @Test

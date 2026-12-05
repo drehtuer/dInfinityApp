@@ -7,7 +7,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Every example in the table at the top of `docs/dice-notation.md`, plus the
+ * Every example in the table at the top of `docs/dice-notation.adoc`, plus the
  * parts of the grammar the examples do not reach.
  */
 class FormulaParserTest {
@@ -161,7 +161,7 @@ class FormulaParserTest {
   /**
    * What decides whether the result sheet offers its rounding control: only a
    * formula that divides somewhere can come out differently under `Down`,
-   * `Nearest` and `Up` (`docs/dice-notation.md`, "Division rounding"). A
+   * `Nearest` and `Up` (`docs/dice-notation.adoc`, "Division rounding"). A
    * division buried on either side of a sum, or under a minus, still counts.
    */
   @Test

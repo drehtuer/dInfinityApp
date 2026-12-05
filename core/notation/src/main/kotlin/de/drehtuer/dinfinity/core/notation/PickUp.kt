@@ -9,7 +9,7 @@ import de.drehtuer.dinfinity.core.model.RolledGroup
 
 /**
  * Which dice of a throw a hand may pick up and throw again
- * (`docs/physics-and-rendering.md`, "Picking a die up and throwing it again").
+ * (`docs/physics-and-rendering.adoc`, "Picking a die up and throwing it again").
  *
  * A player reaching into the tray is not the invisible hand the app forbids.
  * The die is not shoved, it is thrown; everybody watching sees it happen; and
@@ -90,7 +90,7 @@ object PickUp {
 
   /**
    * [result] with the faces a hand threw away put back in front of the dice
-   * that replaced them, struck through (`docs/physics-and-rendering.md`, "What
+   * that replaced them, struck through (`docs/physics-and-rendering.adoc`, "What
    * happens to the face the die already showed").
    *
    * [result] is the roll scored from the faces the dice show **now** — the
@@ -104,7 +104,7 @@ object PickUp {
    *
    * The struck-through faces keep the die's own index, so the statistics count
    * them against the die that threw them: **two throws happened, so two
-   * throws are counted** (`docs/statistics.md`).
+   * throws are counted** (`docs/statistics.adoc`).
    *
    * @param earlier every face a die showed before a hand threw it again, by
    *   [DieInstance.index], oldest first. A die not in it is unchanged.

@@ -17,7 +17,7 @@ import java.io.File
 
 /**
  * Handing an exported collection to another app
- * (`docs/dice-notation.md`, "Export and import": "via the share sheet").
+ * (`docs/dice-notation.adoc`, "Export and import": "via the share sheet").
  *
  * In `app` rather than in `feature/saved` because the FileProvider this leans
  * on is declared in the application's manifest and its authority is the

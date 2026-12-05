@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.Flow
  *
  * **One write rather than one setter per setting.** The list of settings is
  * still growing — appearance, shake, haptics, sound, rounding, the default set,
- * the table and the session are all named in `docs/TODO.md` — and an interface
+ * the table and the session are all named in `docs/TODO.adoc` — and an interface
  * with a method for each of them is an interface that has to change every time
  * somebody adds a checkbox. [update] takes what changed; the named operations
  * live beside it as extensions, so call sites still read like English and the

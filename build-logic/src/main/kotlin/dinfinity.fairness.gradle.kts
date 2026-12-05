@@ -1,7 +1,7 @@
 import de.drehtuer.dinfinity.build.PhysicsFingerprintTask
 import de.drehtuer.dinfinity.build.VerifyFairnessRecordTask
 
-// The fairness gate (`docs/build-setup.md`, "Fairness before a release"),
+// The fairness gate (`docs/build-setup.adoc`, "Fairness before a release"),
 // applied by the root build only.
 //
 // What decides how a die lands: the physics bridge and its native code, the

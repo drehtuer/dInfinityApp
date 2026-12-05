@@ -23,7 +23,7 @@ import org.junit.Test
 import kotlin.math.PI
 
 /**
- * A roll being watched while it happens (`docs/physics-and-rendering.md`, "The
+ * A roll being watched while it happens (`docs/physics-and-rendering.adoc`, "The
  * simulation clock").
  *
  * The claim under test is the one the whole roll screen rests on: **watching a
@@ -114,7 +114,7 @@ class LiveRollTest {
   @Test
   fun `a roll run straight through shows no frames at all`() {
     // Power-saving mode's actual claim is not "a cheap renderer" but "nobody
-    // is called per step" (`docs/physics-and-rendering.md`).
+    // is called per step" (`docs/physics-and-rendering.adoc`).
     val watcher = HeadlessRenderer()
     liveOver(FakeWorld(DICE, awkward()), watcher).use { it.runToEnd() }
 
@@ -209,7 +209,7 @@ class LiveRollTest {
   fun `the overlay's snapshot carries the steps the clock dropped`() {
     // The loop under the roll never sees the clock, so a snapshot built by it
     // alone would always say nought — and the first throw of a session is the
-    // one this number was put on the overlay to catch (`docs/TODO.md`, 5.6).
+    // one this number was put on the overlay to catch (`docs/TODO.adoc`, 5.6).
     val world = FakeWorld(DICE, tumblingThenSettling())
     liveOver(world, clock = FrameClock(maxStepsPerFrame = CATCH_UP_CAP)).use { live ->
       assertEquals(0, live.diagnostics.droppedSteps)
@@ -356,7 +356,7 @@ class LiveRollTest {
     // could not are all where they came to rest, which is the picture the
     // player is asked to shake over; the read ones leave when that shake
     // throws the other, in a picture of its own
-    // (`docs/physics-and-rendering.md`, "Avoiding stacked and cocked dice").
+    // (`docs/physics-and-rendering.adoc`, "Avoiding stacked and cocked dice").
     val world = FakeWorld(DICE, awkward())
     val live = liveOver(world)
     val atTheStart = live.frame().current.size

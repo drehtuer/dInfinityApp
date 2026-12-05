@@ -226,7 +226,7 @@ class HistoryScreenTest {
   @Test
   fun `a past roll shows what its formula added, so the rows add up`() {
     // It used to show only the dice, so `2d6 + 4` was rows adding to nine
-    // under a total of thirteen (`docs/dice-notation.md`, "Evaluation").
+    // under a total of thirteen (`docs/dice-notation.adoc`, "Evaluation").
     given(formula = "2d6 + 4", total = 13) {
       copy(breakdownJson = Breakdown.of(twoD6("2d6 + 4", 13).copy(adjustments = listOf(4L))))
     }

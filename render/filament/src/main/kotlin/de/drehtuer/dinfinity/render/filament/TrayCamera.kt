@@ -9,7 +9,7 @@ import kotlin.math.abs
 import kotlin.math.tan
 
 /**
- * Where the camera stands (`docs/physics-and-rendering.md`, "Rendering").
+ * Where the camera stands (`docs/physics-and-rendering.adoc`, "Rendering").
  *
  * How far it leans is the player's: **Table view** in Settings is straight
  * down or [TILT_DEGREES] off it, and the shot is the same arithmetic either
@@ -29,7 +29,7 @@ import kotlin.math.tan
  * is the player's to do, by panning and pinching ([TrayView]).
  *
  * The tray's long side is the screen's *height*: a portrait phone gets a
- * portrait tray (`docs/tables.md`), and the long side is `+x`, so `+x` is up
+ * portrait tray (`docs/tables.adoc`), and the long side is `+x`, so `+x` is up
  * the screen and `+y` is across it.
  *
  * Nothing here touches a GPU. Framing is arithmetic about a frustum, and
@@ -60,7 +60,7 @@ object TrayCamera {
    * camera that closes in while the dice are moving takes the table away, and
    * a player cannot then tell four dice from two. Looking closer is the
    * player's to do, and [view] is them doing it
-   * (`docs/physics-and-rendering.md`).
+   * (`docs/physics-and-rendering.adoc`).
    *
    * @param tiltDegrees how far to lean away from straight down — the Table
    *   view setting, through [tiltDegreesOf]. [TILT_DEGREES] when nobody says,
@@ -150,7 +150,7 @@ object TrayCamera {
     // `cross(forward, up)`, in that order: the other way round is screen-*left*
     // and was written here for a long time, harmless only because its one use
     // is inside an `abs()`. It is right here so that nobody hunting a
-    // handedness bug stops on this line (`docs/TODO.md`, Step 4.9).
+    // handedness bug stops on this line (`docs/TODO.adoc`, Step 4.9).
     val right = cross(forward, up)
     val upward = tan(radians(FIELD_OF_VIEW_DEGREES / 2))
     val across = upward * aspectRatio

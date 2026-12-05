@@ -6,8 +6,8 @@ import kotlin.math.max
 
 /**
  * How bright everything over the tray is, and how it is photographed
- * (`docs/physics-and-rendering.md`, "Rendering (normal mode)";
- * `docs/architecture.md`, decision 89).
+ * (`docs/physics-and-rendering.adoc`, "Rendering (normal mode)";
+ * `docs/architecture.adoc`, decision 89).
  *
  * The lamps used to be constants inside `FilamentStage`, where nothing could
  * reach them but a GPU. They are here because the decisions made about them
@@ -67,7 +67,7 @@ object TrayLighting {
    * Enough that a wall facing away from both lamps reads as a wall rather
    * than as a hole, and low enough that the key still casts the shadow that
    * puts a die on the table. Tuned against the Pixel 10a, which is the only
-   * place it can be judged (`docs/TODO.md`, Step 5.6).
+   * place it can be judged (`docs/TODO.adoc`, Step 5.6).
    *
    * It is the *average* brightness, not the brightness in any one
    * direction: [gradientIntensity] divides it by the room's own average.

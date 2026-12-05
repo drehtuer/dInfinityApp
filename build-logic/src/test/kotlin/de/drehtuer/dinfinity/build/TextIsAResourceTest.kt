@@ -7,7 +7,7 @@ import org.junit.Test
 
 /**
  * The check that keeps the next hard-coded caption out
- * (`docs/architecture.md`, "Text a person reads").
+ * (`docs/architecture.adoc`, "Text a person reads").
  *
  * A linter nobody tested is a linter that passes everything, and this one is
  * the only thing standing between the app and a screen that cannot be

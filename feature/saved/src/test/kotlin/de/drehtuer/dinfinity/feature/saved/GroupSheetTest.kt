@@ -239,7 +239,7 @@ class GroupSheetTest {
   fun `a table pinned on the sheet is written with the group`() {
     // "The Strahd campaign is always played on black felt" — the group's half
     // of the precedence, which had a column and a model field and nowhere to
-    // be typed (`docs/tables.md`, "Selecting a table").
+    // be typed (`docs/tables.adoc`, "Selecting a table").
     show()
     compose.onNodeWithTag(SavedTestTags.SWITCHER).performClick()
     compose.onNodeWithTag(GroupTestTags.NEW).performClick()

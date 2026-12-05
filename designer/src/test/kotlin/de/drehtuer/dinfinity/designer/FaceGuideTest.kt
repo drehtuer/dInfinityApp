@@ -10,7 +10,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * What the guide shows under a face being drawn (`docs/face-designer.md`):
+ * What the guide shows under a face being drawn (`docs/face-designer.adoc`):
  * one number in the middle of the face, on every die.
  */
 class FaceGuideTest {
@@ -55,7 +55,7 @@ class FaceGuideTest {
 
   @Test
   fun `draws the numeral rather than a dot where the numeral goes`() {
-    // What the bullet in `docs/TODO.md` asked for: the guide used to be a dot
+    // What the bullet in `docs/TODO.adoc` asked for: the guide used to be a dot
     // because text in a `Canvas` wants a measurer. `core/glyphs` is that
     // measurer, so the guide is the number itself.
     val mark = FaceGuide.of(d6, cell = 5).single()

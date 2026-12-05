@@ -44,10 +44,10 @@ internal const val PARKED_BELOW_MM: Double = 1000.0
 
 /**
  * Lets [request]'s dice fall in [world] until they stop, and records every
- * step (`docs/physics-and-rendering.md`, "The dice waiting to be thrown").
+ * step (`docs/physics-and-rendering.adoc`, "The dice waiting to be thrown").
  *
  * Plain Kotlin over [PhysicsWorld], so it is tested on the JVM against a fake
- * world like the roll loop is (`docs/architecture.md`, decision 40). And what
+ * world like the roll loop is (`docs/architecture.adoc`, decision 40). And what
  * it does *not* do is as deliberate as what it does: it never nudges a die,
  * never re-throws one, never takes one off, and never asks a die which face
  * is up. Gravity is set once, the world is stepped, the poses are written

@@ -9,7 +9,7 @@ import org.junit.Test
 
 /**
  * The result sheet draws the total once
- * (`docs/design-handover.md`: "Where does the total go, and how many times? —
+ * (`docs/design-handover.adoc`: "Where does the total go, and how many times? —
  * Once, in the result sheet").
  *
  * The rule has to be narrow, and these are the cases that say where its edges
@@ -21,7 +21,7 @@ class SubtotalsTest {
   fun `a lone group that is the whole total does not repeat it`() {
     // `1d20` at 42 dp in the middle of the screen and again at 20 dp hard
     // against the right edge, where the first device session read it as
-    // clipped (`docs/TODO.md`, Step 4.1).
+    // clipped (`docs/TODO.adoc`, Step 4.1).
     assertFalse(Subtotals.shownOn(result(total = 14, groups = listOf(group(0, "1d20", 14)))))
   }
 

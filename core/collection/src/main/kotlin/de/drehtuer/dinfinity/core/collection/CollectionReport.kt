@@ -2,7 +2,7 @@ package de.drehtuer.dinfinity.core.collection
 
 /**
  * What reading a collection came to
- * (`docs/dice-notation.md`, "Export and import").
+ * (`docs/dice-notation.adoc`, "Export and import").
  *
  * Errors are collected rather than thrown one at a time. A collection that
  * fails is refused **entirely** — no merge, nothing deleted, nothing half

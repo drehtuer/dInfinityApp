@@ -7,7 +7,7 @@ import kotlin.test.assertTrue
 
 /**
  * Rung 4 of the ladder, made mechanical: **nothing touches a die that has come
- * to rest** (`docs/physics-and-rendering.md`).
+ * to rest** (`docs/physics-and-rendering.adoc`).
  *
  * This is the rule the whole app's credibility rests on. A die left stacked is
  * a bug; a die visibly shoved after it stopped turns a roll into an

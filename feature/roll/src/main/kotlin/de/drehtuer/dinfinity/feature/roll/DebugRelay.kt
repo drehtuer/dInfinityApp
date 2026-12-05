@@ -12,17 +12,17 @@ import de.drehtuer.dinfinity.simulation.api.RollDiagnostics
 
 /**
  * Carries a roll's diagnostics from the roll thread to the screen, for the
- * debug overlay (`docs/physics-and-rendering.md`, "Debug tooling").
+ * debug overlay (`docs/physics-and-rendering.adoc`, "Debug tooling").
  *
  * It exists because the two ends are on different threads and neither may
  * reach the other's: the roll is stepped on the roll thread and Compose reads
  * on the main one, so a snapshot crosses through [toTheScreen] exactly as a
- * finished throw does (`docs/architecture.md`, "Threading").
+ * finished throw does (`docs/architecture.adoc`, "Threading").
  *
  * **It is a `DebugWatch` and therefore returns nothing.** That is the whole of
  * why an overlay is allowed to exist at all: it is a view, like the renderer,
  * and a view cannot change what the dice come to
- * (`docs/architecture.md`, decision 38; `simulation/jolt`'s
+ * (`docs/architecture.adoc`, decision 38; `simulation/jolt`'s
  * `RollDiagnosticsTest`).
  *
  * One of these is made per visit to the roll screen, and only when the
@@ -51,7 +51,7 @@ class DebugRelay(
 
   /**
    * How fast the tray is being drawn, or null before two frames in a row have
-   * been (`docs/architecture.md`, decision 72).
+   * been (`docs/architecture.adoc`, decision 72).
    */
   var frameRate: FrameRate? by mutableStateOf(null)
     private set

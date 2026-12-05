@@ -7,7 +7,7 @@ import java.util.Locale
 /**
  * The bars Step 5 sets, written down as data so that a run can be scored
  * against them by a function rather than by somebody reading a table
- * (`docs/TODO.md`, Steps 5.3 to 5.7).
+ * (`docs/TODO.adoc`, Steps 5.3 to 5.7).
  *
  * **Nothing here is relaxed to match what the engine does today.** Two of
  * these targets are currently missed and known to be missed — the correction
@@ -99,7 +99,7 @@ data class HarnessTargets(
    * Pure, and the reason the whole module exists: the comparison that decides
    * whether a device run passed is arithmetic, and arithmetic belongs where a
    * JVM test can reach every branch of it — including the ones a phone would
-   * have to misbehave to produce (`docs/architecture.md`, decision 40).
+   * have to misbehave to produce (`docs/architecture.adoc`, decision 40).
    */
   fun score(summary: HarnessSummary): Scorecard =
     Scorecard(
@@ -126,7 +126,7 @@ data class HarnessTargets(
 
   /**
    * A rendered run against Step 5.7's frame rows and nothing else
-   * (`docs/build-setup.md`, "The physics harness", `--rendered`).
+   * (`docs/build-setup.adoc`, "The physics harness", `--rendered`).
    *
    * Only these three, because a rendered run is a run about frames: it throws
    * a handful of rolls at the watched pace, far too few for the settle,
@@ -159,7 +159,7 @@ data class HarnessTargets(
    * cost is the simulation half of one — neither is the figure this bar is
    * about, and neither may be reported as meeting it. What is printed instead
    * is what there is: nothing, or the half that was measured, said to be a
-   * half (`docs/build-setup.md`, "The physics harness").
+   * half (`docs/build-setup.adoc`, "The physics harness").
    */
   private fun frameTime(frames: FrameSummary?): TargetResult =
     when {
@@ -252,7 +252,7 @@ data class HarnessTargets(
    * the run before it, pasted into a pull request and read by whoever is not
    * holding the phone — and a decimal point that depends on whose phone it was
    * is a measurement that cannot be compared with anything
-   * (`docs/build-setup.md`).
+   * (`docs/build-setup.adoc`).
    */
   private fun written(
     how: String,
@@ -309,7 +309,7 @@ data class HarnessTargets(
  * missed, and calling it either is a lie in one direction or the other: a
  * headless run that reported "pass" on a frame-rate target would be a harness
  * claiming a frame rate it never saw, and one that reported "FAIL" would stop
- * every run that is not about frames (`docs/TODO.md`, Step 5.1).
+ * every run that is not about frames (`docs/TODO.adoc`, Step 5.1).
  */
 enum class TargetOutcome(
   /** The word the table prints in the result column. */
@@ -365,7 +365,7 @@ data class TargetResult(
  *
  * It is what the devcontainer script prints and what the instrumented test
  * asserts on, and both get it from here rather than each writing their own
- * (`tools/harness.sh`, `docs/build-setup.md`).
+ * (`tools/harness.sh`, `docs/build-setup.adoc`).
  */
 data class Scorecard(
   val rows: List<TargetResult>,

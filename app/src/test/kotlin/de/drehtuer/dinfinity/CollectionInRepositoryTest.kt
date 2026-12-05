@@ -12,7 +12,7 @@ import java.nio.file.Files
 
 /**
  * Which file in a repository is the collection
- * (`docs/dice-notation.md`, "Export and import").
+ * (`docs/dice-notation.adoc`, "Export and import").
  *
  * The rule is one sentence — one collection, at the root, named the way the
  * app names one — and every test here is a way of not following it. They run

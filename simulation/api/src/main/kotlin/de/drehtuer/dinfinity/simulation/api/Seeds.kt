@@ -4,7 +4,7 @@ import kotlin.random.Random
 
 /**
  * Where every random number in a roll comes from
- * (`docs/physics-and-rendering.md`, "Timestep and determinism").
+ * (`docs/physics-and-rendering.adoc`, "Timestep and determinism").
  *
  * A roll has one seed and needs several streams from it: where each die starts
  * and how hard it is thrown, the nudge a die in trouble gets, the throw an
@@ -27,7 +27,7 @@ import kotlin.random.Random
  * exactly this — a seed sequence that is a counter. It is a bijection, so two
  * different seeds still give two different streams, and it is pure arithmetic,
  * so the same seed still gives the same roll on every device
- * (`docs/architecture.md`, decision 43).
+ * (`docs/architecture.adoc`, decision 43).
  */
 object Seeds {
   /**
@@ -45,7 +45,7 @@ object Seeds {
 
   /**
    * The stream die [dieIndex] of the visit's [board]th board is dropped with
-   * (`docs/physics-and-rendering.md`, "The dice waiting to be thrown").
+   * (`docs/physics-and-rendering.adoc`, "The dice waiting to be thrown").
    *
    * Seeded by the board's number rather than by a throw's seed, because a
    * board has none: every board is built from a spec seeded nought, and a d6
@@ -63,7 +63,7 @@ object Seeds {
    * next die, or a re-throw.
    *
    * A seed rather than a stream, because what needs it is a whole throw of its
-   * own with its own spawn and its own corrections (`docs/dice-notation.md`,
+   * own with its own spawn and its own corrections (`docs/dice-notation.adoc`,
    * "Evaluation").
    */
   fun derived(
@@ -88,7 +88,7 @@ object Seeds {
 
   /**
    * The seed of the [nth] throw of dice a player picked up by hand out of a
-   * roll seeded [seed] (`docs/physics-and-rendering.md`, "Picking a die up and
+   * roll seeded [seed] (`docs/physics-and-rendering.adoc`, "Picking a die up and
    * throwing it again").
    *
    * A purpose of its own for the reason [again] has one: a roll can be thrown

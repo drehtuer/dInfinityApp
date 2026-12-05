@@ -7,7 +7,7 @@ import kotlin.math.hypot
 
 /**
  * A stroke of the pen as the shapes its ink covers, which is how the Solid tab
- * draws it (`docs/face-designer.md`, "What the Solid view shows").
+ * draws it (`docs/face-designer.adoc`, "What the Solid view shows").
  */
 class StrokeOutlineTest {
   private val nib = 0.1f

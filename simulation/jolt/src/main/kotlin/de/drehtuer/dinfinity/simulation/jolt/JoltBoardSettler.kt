@@ -12,7 +12,7 @@ import de.drehtuer.dinfinity.simulation.api.TableGeometry
  *
  * No world outlives the call — not between taps, and not while the board is
  * played back — so there is nothing to keep, nothing to leak and nothing for
- * the throw that follows to share (`docs/architecture.md`, decision 67).
+ * the throw that follows to share (`docs/architecture.adoc`, decision 67).
  *
  * @param open how a world is opened. Jolt's by default; the tests hand in a
  *   world they control.

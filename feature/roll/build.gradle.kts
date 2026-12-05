@@ -10,14 +10,14 @@ dependencies {
   api(project(":core:notation"))
 
   // The formula field and the die silhouettes, which more than this screen
-  // wants (`docs/architecture.md`, Modules).
+  // wants (`docs/architecture.adoc`, Modules).
   api(project(":ui:common"))
   api(project(":simulation:api"))
   api(project(":data"))
 
   // The tray. `render/filament` brings the Renderer contract and the roll a
   // tray can drive with it; which engine is underneath is the app's business,
-  // not this screen's (`docs/architecture.md`, decision 48).
+  // not this screen's (`docs/architecture.adoc`, decision 48).
   api(project(":render:filament"))
 
   // Shake to roll. The sensors are Android's; everything the shake decides is
@@ -28,7 +28,7 @@ dependencies {
   // the average is the half of that which needs the exact distribution. The
   // ends come from `core/notation`'s `RollBounds`, which this module already
   // uses mid-roll; this is the same dependency the saved-roll editor takes for
-  // the same sentence (`Expectation`, `docs/probability.md`).
+  // the same sentence (`Expectation`, `docs/probability.adoc`).
   implementation(project(":core:probability"))
 
   // Sensors are registered while the screen is resumed and let go when it is

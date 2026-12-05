@@ -19,13 +19,13 @@ import de.drehtuer.dinfinity.designer.Stroke
 import androidx.compose.ui.graphics.drawscope.Stroke as DrawStroke
 
 // Putting the canvas on the screen: an outline, the marks on it and the guide
-// under them (`docs/face-designer.md`).
+// under them (`docs/face-designer.adoc`).
 //
 // Apart from `DesignerScreen` because it is the other half of that file's job
 // and a different kind of thing — everything here is a path and a colour, with
 // no state, no layout and nothing to decide. What each mark *is* was settled in
 // `designer/` before any of it reached a `DrawScope`, which is the line this
-// module draws everywhere (`docs/architecture.md`, decision 55).
+// module draws everywhere (`docs/architecture.adoc`, decision 55).
 
 /** Where on the canvas a finger went, as the fractions a mark is stored in. */
 internal fun Offset.asDot(
@@ -66,7 +66,7 @@ internal fun Path.follow(
  * outline is on a part of the atlas no face shows.
  *
  * [paper] is the die's own body colour, so what is drawn here is what the
- * tray shows between the marks (`docs/face-designer.md`, "Material, colour
+ * tray shows between the marks (`docs/face-designer.adoc`, "Material, colour
  * and edges").
  */
 internal fun DrawScope.drawFace(

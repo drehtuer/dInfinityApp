@@ -18,7 +18,7 @@ import org.junit.runner.RunWith
 
 /**
  * A roll that is interrupted finishes or is given up, and never stops half way
- * (`docs/TODO.md`, Step 5.3).
+ * (`docs/TODO.adoc`, Step 5.3).
  *
  * The four interruptions that item names are a call, backgrounding, rotation
  * and low memory. Three of them reach an app as lifecycle events and are
@@ -42,7 +42,7 @@ class InterruptedRollTest {
    * launched — the roll screen asks for its shake input when it is resumed,
    * which is inside the compose rule — and the sensors put back after it.
    *
-   * A shake is the only way to roll (`docs/architecture.md`, decision 66) and
+   * A shake is the only way to roll (`docs/architecture.adoc`, decision 66) and
    * a phone on a desk cannot be shaken on cue, so this stands where the
    * sensors would and reaches the roll by the calls they make (`ShakeInput`).
    */
@@ -153,7 +153,7 @@ class InterruptedRollTest {
     }
     // The field is behind the tab: the formula is put away until it is asked
     // for, and pressing the tab is what slides it in and brings the keyboard
-    // up (`docs/physics-and-rendering.md`, "What is drawn over the table").
+    // up (`docs/physics-and-rendering.adoc`, "What is drawn over the table").
     compose.onNodeWithTag(RollTestTags.FORMULA_TAB).performClick()
     compose.onNodeWithTag(RollTestTags.FORMULA).performTextInput(FORMULA)
     shake()
@@ -196,7 +196,7 @@ class InterruptedRollTest {
 
   /**
    * Whether the throw stopped with dice it could not read, waiting for a
-   * shake to throw them (`docs/architecture.md`, decision 70).
+   * shake to throw them (`docs/architecture.adoc`, decision 70).
    */
   private fun waitingForAShake(): Boolean = showing(RollTestTags.THROW_AGAIN)
 

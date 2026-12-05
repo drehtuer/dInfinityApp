@@ -20,7 +20,7 @@ import kotlin.math.sqrt
  * collides and the face reader reads — because the bug worth spending tests on
  * is not a die that looks wrong. It is a die whose printed face and scored
  * face are different faces, which looks like the physics cheating and is the
- * one thing this app cannot be caught doing (`docs/architecture.md`, goal 1).
+ * one thing this app cannot be caught doing (`docs/architecture.adoc`, goal 1).
  */
 class DieMeshTest {
   @Test

@@ -2,7 +2,7 @@ package de.drehtuer.dinfinity.designer
 
 /**
  * What somebody may share a package they drew under
- * (`design/dInfinity.dc.html`, option `8c`; `docs/face-designer.md`,
+ * (`design/dInfinity.dc.html`, option `8c`; `docs/face-designer.adoc`,
  * "Export details").
  *
  * A short closed list rather than free text. The `license` field of a

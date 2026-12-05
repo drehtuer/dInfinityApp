@@ -20,7 +20,7 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * The screen over an exploding die that has earned a throw
- * (`docs/dice-notation.md`, "Evaluation"; `design/dInfinityPhone.dc.html`, the
+ * (`docs/dice-notation.adoc`, "Evaluation"; `design/dInfinityPhone.dc.html`, the
  * `earned` block).
  *
  * The machine's half — that a six earns a throw rather than taking one — is

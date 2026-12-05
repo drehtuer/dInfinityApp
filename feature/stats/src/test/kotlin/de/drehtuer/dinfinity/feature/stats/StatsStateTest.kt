@@ -11,7 +11,7 @@ import org.junit.Test
  *
  * Three things a list with nothing in it can mean — nothing has arrived, nothing
  * has ever been thrown, and a filter is hiding it all — and the screen says
- * something different for each (`docs/statistics.md`).
+ * something different for each (`docs/statistics.adoc`).
  */
 class StatsStateTest {
   private val d6 = row("builtin", lastRolled = 1_000)

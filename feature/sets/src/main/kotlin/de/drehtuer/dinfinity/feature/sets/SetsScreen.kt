@@ -44,7 +44,7 @@ import kotlin.math.roundToInt
 
 /**
  * What is installed (`design/dInfinity.dc.html`, option `5a`;
- * `docs/dice-sets.md`).
+ * `docs/dice-sets.adoc`).
  *
  * A list, and a sheet on a long press. Everything that can be done to a set
  * from here is reversible or replaceable: switching one off keeps the folder
@@ -150,7 +150,7 @@ private fun Downloading(
     val fraction = far.fraction
     // A bar is a picture of a number. Which number it is is the one thing a
     // screen reader cannot see, and "downloading" with no idea how far is the
-    // state people give up in (`docs/architecture.md`, "Accessibility").
+    // state people give up in (`docs/architecture.adoc`, "Accessibility").
     val farAlong =
       if (fraction == null) {
         stringResource(R.string.sets_downloading)
@@ -175,7 +175,7 @@ private fun Downloading(
 }
 
 /**
- * The other way in: a link to an archive (`docs/dice-sets.md`, "Installing
+ * The other way in: a link to an archive (`docs/dice-sets.adoc`, "Installing
  * from a URL or file").
  *
  * The file comes first of the two, because it is the one that always works
@@ -331,7 +331,7 @@ private fun Header(menu: @Composable () -> Unit) {
  * Only the padding is local: what a kicker *is* — ten sp, tracked out,
  * semibold, in the accent — belongs to the design system, and a second
  * spelling of it here is how the app drifted from the prototype in the first
- * place (`docs/design-handover.md`).
+ * place (`docs/design-handover.adoc`).
  */
 @Composable
 private fun Kicker(text: String) {

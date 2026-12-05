@@ -9,12 +9,12 @@ import java.nio.file.Files
 
 /**
  * Which folder inside an unpacked archive counts as the package
- * (`docs/dice-sets.md`, "Installing from a URL or file").
+ * (`docs/dice-sets.adoc`, "Installing from a URL or file").
  *
  * Tested against folders rather than through an extraction, because that is
  * what it is: the rule lifted out of `SafeExtractor` so that something which
  * is not a dice set can be unpacked by the same hardened loop
- * (`docs/architecture.md`, "Importing").
+ * (`docs/architecture.adoc`, "Importing").
  */
 class PackageRootTest {
   private val unpacked: File = Files.createTempDirectory("dinfinity-root").toFile()

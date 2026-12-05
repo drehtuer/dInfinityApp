@@ -10,7 +10,7 @@ import java.util.zip.CRC32
 
 /**
  * The studio's folded cube kept on disk between launches
- * (`docs/physics-and-rendering.md`, "Rendering (normal mode)").
+ * (`docs/physics-and-rendering.adoc`, "Rendering (normal mode)").
  *
  * Decoding the panorama ([Radiance]) and folding it into six faces
  * ([StudioCube.faces]) is Kotlin running over half a million pixels, and on

@@ -11,7 +11,7 @@ import org.junit.Test
 
 /**
  * The clock over a list of impacts, which is the whole of the difference
- * between the two modes (`docs/physics-and-rendering.md`, "Haptics and sound").
+ * between the two modes (`docs/physics-and-rendering.adoc`, "Haptics and sound").
  */
 class ImpactTrackTest {
   @Test

@@ -12,9 +12,9 @@ import org.junit.runner.RunWith
 
 /**
  * Power-saving mode and the drawn tray come to the same faces, on every golden
- * case (`docs/TODO.md`, Step 5.2).
+ * case (`docs/TODO.adoc`, Step 5.2).
  *
- * This is the claim the whole of `docs/architecture.md`'s goal 1 rests on:
+ * This is the claim the whole of `docs/architecture.adoc`'s goal 1 rests on:
  * **turning the renderer off cannot change what the dice do.** It is easy to
  * believe from the code — there is one `RollLoop` over one world and no mode
  * flag anywhere in the physics — and believing it is not the same as checking

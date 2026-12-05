@@ -13,8 +13,8 @@ import kotlin.math.sqrt
 import kotlin.random.Random
 
 /**
- * How the hand tosses the dice when it lets go (`docs/physics-and-rendering.md`,
- * "The hand lets go"; `docs/architecture.md`, decision 105).
+ * How the hand tosses the dice when it lets go (`docs/physics-and-rendering.adoc`,
+ * "The hand lets go"; `docs/architecture.adoc`, decision 105).
  *
  * Every die is thrown from wherever the shake left it: up, so it leaves the
  * felt and lands as a bounce rather than a slide, and along the hand's last
@@ -176,7 +176,7 @@ object Toss {
    * [heading] turned back from any wall of [tray] a die at [position] is
    * within [WALL_ZONE_MM] of and heading into: the part of it pointing at
    * that wall is reversed, the rest kept. The tray's long side runs along
-   * `x` and its short side along `y` (`docs/physics-and-rendering.md`,
+   * `x` and its short side along `y` (`docs/physics-and-rendering.adoc`,
    * "Coordinates").
    */
   fun offTheWalls(
@@ -234,7 +234,7 @@ object Toss {
    * How high a die is tossed, at the least and the most, in millimetres it
    * would rise to from where it was: enough to leave the felt and land as a
    * bounce, and well under the tray's 200 mm lid. First guesses, to be set
-   * from the owner's recordings (`docs/TODO.md`, Step 5.8).
+   * from the owner's recordings (`docs/TODO.adoc`, Step 5.8).
    */
   const val LEAST_LIFT_MM: Double = 15.0
 

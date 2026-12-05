@@ -46,7 +46,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
  *
  * The 1 dp border is `outline`, the design system's `--color-divider`. That
  * token measures 2.41:1 on the light ground where a control's own boundary
- * wants 3:1 — a known shortfall recorded in `docs/TODO.md`, and one no token
+ * wants 3:1 — a known shortfall recorded in `docs/TODO.adoc`, and one no token
  * in the system currently fixes. The fill and the label carry the state as
  * well, so the boundary is not the only thing saying which option is chosen.
  *

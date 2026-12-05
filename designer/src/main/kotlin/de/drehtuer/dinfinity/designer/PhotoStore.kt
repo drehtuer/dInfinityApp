@@ -4,7 +4,7 @@ import java.io.File
 
 /**
  * The photographs somebody has made tables out of, as files in a folder
- * (`docs/tables.md`, "Your own photo").
+ * (`docs/tables.adoc`, "Your own photo").
  *
  * The same shape as [DraftStore], and for the same reason: the personal
  * package is **built, not accumulated**, so something other than the package

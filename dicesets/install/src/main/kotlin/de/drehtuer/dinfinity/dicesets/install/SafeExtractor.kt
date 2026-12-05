@@ -14,7 +14,7 @@ import java.io.InputStream
 
 /**
  * Unpacks an archive somebody else wrote, into a folder it cannot leave
- * (`docs/dice-sets.md`, "Installing from a URL or file"; `SECURITY.md`).
+ * (`docs/dice-sets.adoc`, "Installing from a URL or file"; `SECURITY.md`).
  *
  * This is the app's whole attack surface in one class, so it is worth saying
  * what it refuses and why the order matters.
@@ -47,10 +47,10 @@ import java.io.InputStream
  *
  * **Written into a temporary folder.** Nothing is moved anywhere real until
  * the validator has passed it, and a refusal deletes what it wrote. There is
- * no partially installed state (`docs/dice-sets.md`, rule 2).
+ * no partially installed state (`docs/dice-sets.adoc`, rule 2).
  *
  * **What it is unpacking is a parameter, and only that.** A saved-roll
- * collection arrives in an archive too (`docs/dice-notation.md`), under
+ * collection arrives in an archive too (`docs/dice-notation.adoc`), under
  * smaller [ArchiveLimits] and looking for a different [PackageRoot]; every
  * refusal above is the same refusal for both, which is the point of there
  * being one extractor. A second one would be a second place for the answer to

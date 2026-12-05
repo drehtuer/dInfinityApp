@@ -7,7 +7,7 @@ import kotlin.test.assertTrue
 
 /**
  * The shared fixtures, each rejected for the reason it was written to be
- * rejected for (`test-fixtures/`, `docs/dice-sets.md`).
+ * rejected for (`test-fixtures/`, `docs/dice-sets.adoc`).
  *
  * A fixture that fails for the wrong reason is worse than one that passes: it
  * looks like the validator is working when it is only unhappy.

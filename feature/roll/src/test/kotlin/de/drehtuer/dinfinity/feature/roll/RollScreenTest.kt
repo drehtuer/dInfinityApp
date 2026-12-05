@@ -87,7 +87,7 @@ class RollScreenTest {
   fun `while the dice are in the air the screen says so and a second shake throws nothing`() {
     // A second throw would replace the first mid-flight, which is not what a
     // second shake means — those moments go to the dice already in the air
-    // (`docs/physics-and-rendering.md`, "Shake input").
+    // (`docs/physics-and-rendering.adoc`, "Shake input").
     show(land = false)
 
     typeFormula("3d6")
@@ -117,7 +117,7 @@ class RollScreenTest {
     // Quick mode through the whole screen rather than through the breakdown on
     // its own: the sheet the chip is in comes up from the bottom edge now, and
     // a long press on something that is still moving is a drag
-    // (`docs/face-designer.md`, "Quick mode"; `PullUpResult`).
+    // (`docs/face-designer.adoc`, "Quick mode"; `PullUpResult`).
     show(faces = mapOf(0 to 0))
     typeFormula("1d20")
     shake()
@@ -132,7 +132,7 @@ class RollScreenTest {
   fun `a tap on the picker row types the formula for you`() {
     // The row is not a second way to describe a roll: it edits the field, and
     // what comes out is a formula somebody could have typed
-    // (`docs/architecture.md`, decision 31).
+    // (`docs/architecture.adoc`, decision 31).
     show(faces = mapOf(0 to 0))
     openDice()
 
@@ -186,7 +186,7 @@ class RollScreenTest {
   fun `power-saving mode puts no tray on the screen at all`() {
     // Not a tray that draws nothing: no surface. A surface is a buffer the
     // compositor keeps, and what power-saving claims is that none of it exists
-    // (`docs/architecture.md`, decision 38).
+    // (`docs/architecture.adoc`, decision 38).
     compose.setContent { RollScreen(presenter = presenter(UndrawnTray(), LandingRolls(mapOf(0 to 0)))) }
 
     compose.onNodeWithTag(RollTestTags.SCREEN).assertExists()
@@ -198,7 +198,7 @@ class RollScreenTest {
     // The fault this is the fix for: no surface, no panel, and a total
     // arriving on an empty screen — which is what a renderer that has failed
     // looks like, and what the first session on a phone spent twenty minutes
-    // believing it was looking at (`docs/physics-and-rendering.md`).
+    // believing it was looking at (`docs/physics-and-rendering.adoc`).
     compose.setContent { RollScreen(presenter = presenter(UndrawnTray(), LandingRolls(mapOf(0 to 0)))) }
 
     compose.onNodeWithTag(RollTestTags.POWER_SAVING).assertExists()
@@ -214,7 +214,7 @@ class RollScreenTest {
   @Test
   fun `while the dice are being read the screen says how far it has got`() {
     // The dice leave the table as they are counted, so the count and the range
-    // are what a player follows instead of them (`docs/TODO.md`, Step 5.5).
+    // are what a player follows instead of them (`docs/TODO.adoc`, Step 5.5).
     val tray = CountingTray(mapOf(0 to 5, 1 to 5))
     compose.setContent { RollScreen(presenter = presenter(tray, LandingRolls(mapOf(0 to 0)))) }
 
@@ -239,7 +239,7 @@ class RollScreenTest {
   @Test
   fun `a roll that gave up says so on screen and asks for a shake`() {
     // Rather than reading them off whatever face they were nearest, which is
-    // the one thing this app may not do (`docs/physics-and-rendering.md`).
+    // the one thing this app may not do (`docs/physics-and-rendering.adoc`).
     // There is no button on the plate any more: the dice go back in the air
     // the same way they went into it.
     val tray = StallingTray(unsettled = listOf(1, 2))
@@ -301,7 +301,7 @@ class RollScreenTest {
   fun `a roll that gave up can be cancelled rather than thrown again`() {
     // The plate offers both, and a player who does not want those dice back
     // needs a way out that is not "type something else"
-    // (`docs/physics-and-rendering.md`, "What is drawn over the table").
+    // (`docs/physics-and-rendering.adoc`, "What is drawn over the table").
     val tray = StallingTray(unsettled = listOf(1, 2))
     compose.setContent { RollScreen(presenter = presenter(tray, LandingRolls(mapOf(0 to 0)))) }
     typeFormula("4d6")
@@ -361,7 +361,7 @@ class RollScreenTest {
     // the screen only when there is something to draw — so in this mode nothing
     // closed the tray at all, and a roll the player walked out on ran to the
     // end and was written into the history for a screen nobody was on
-    // (`docs/TODO.md`, Step 5.3).
+    // (`docs/TODO.adoc`, Step 5.3).
     val tray = UndrawnTray()
     var open by mutableStateOf(true)
     compose.setContent {
@@ -406,7 +406,7 @@ class RollScreenTest {
   fun `the welcome's d20 is put on the table, and the welcome is remembered as seen`() {
     // Not a demonstration and not a canned number: it types `1d20` into the
     // field and gets out of the way, and the throw is the shake the player
-    // makes (`docs/physics-and-rendering.md`, "Starting a roll").
+    // makes (`docs/physics-and-rendering.adoc`, "Starting a roll").
     val seen = mutableListOf<Unit>()
     compose.setContent {
       RollScreen(
@@ -451,7 +451,7 @@ class RollScreenTest {
   fun `a shake while the welcome is up is not heard, so nothing lands behind it`() {
     // A formula can reach the tray while the welcome covers it — a saved roll
     // opened on the way back from an import. A shake then used to throw it and
-    // draw the breakdown under the welcome's buttons (`docs/architecture.md`,
+    // draw the breakdown under the welcome's buttons (`docs/architecture.adoc`,
     // decision 74).
     compose.setContent {
       RollScreen(
@@ -573,7 +573,7 @@ class RollScreenTest {
   @Test
   fun `the result also offers to save the formula as a roll`() {
     // `:feature:roll` does not know what a saved roll is, so what goes out is
-    // the formula and nothing else (`docs/architecture.md`, "Modules").
+    // the formula and nothing else (`docs/architecture.adoc`, "Modules").
     val asked = mutableListOf<String>()
     compose.setContent {
       RollScreen(
@@ -594,7 +594,7 @@ class RollScreenTest {
     // They used to be plates in the column of controls, offered from `Ready`
     // and from a refusal as well. They are the result sheet's now, which is
     // what the device session asked for — and a sheet only exists once the
-    // dice have been read (`docs/physics-and-rendering.md`, "What is drawn
+    // dice have been read (`docs/physics-and-rendering.adoc`, "What is drawn
     // over the table").
     show()
 
@@ -658,7 +658,7 @@ class RollScreenTest {
     // skip it", and this screen has more parameters than any other. A test
     // that draws once only ever takes one side of each; one that skipped
     // wrongly would come back without its tray or its picker row, which a
-    // single pass would never see (`docs/TODO.md`, Coverage).
+    // single pass would never see (`docs/TODO.adoc`, Coverage).
     var tick by mutableStateOf(0)
     val presenter = presenter(DirectTray(), LandingRolls(mapOf(0 to 0)))
     compose.setContent {
@@ -683,7 +683,7 @@ class RollScreenTest {
   fun `the welcome's counts reach it from outside, because it cannot know them`() {
     // `feature/roll` does not know what a saved roll or a session is, so the
     // two counts arrive as a `WhatIsThere` the way the strip arrives as a slot
-    // (`docs/architecture.md`, "Modules").
+    // (`docs/architecture.adoc`, "Modules").
     val presenter = presenter(DirectTray(), LandingRolls(mapOf(0 to 0)))
     compose.setContent {
       RollScreen(presenter = presenter, firstLaunch = true, whatIsThere = WhatIsThere(savedRolls = 5, sessions = 2))
@@ -745,7 +745,7 @@ class RollScreenTest {
   @Test
   fun `Done puts the keyboard away and throws nothing`() {
     // The key used to throw. It does not: a shake is the only way to start a
-    // roll (`docs/architecture.md`, decision 66), so finishing a formula is
+    // roll (`docs/architecture.adoc`, decision 66), so finishing a formula is
     // finishing a formula and the editor goes away so the table can be seen.
     val presenter = show()
     typeFormula("1d20")
@@ -762,7 +762,7 @@ class RollScreenTest {
   fun `the table offers a screen reader nothing that throws`() {
     // There used to be a custom action, "Throw the dice". It is gone with the
     // key, and with it the last way to roll without a shake — decided, and
-    // accepted for what it costs (`docs/architecture.md`, decision 66). The
+    // accepted for what it costs (`docs/architecture.adoc`, decision 66). The
     // table keeps what it says, and the one thing it offers to do is clear
     // the controls off itself (decision 83) — which throws nothing.
     val presenter = show()
@@ -804,7 +804,7 @@ class RollScreenTest {
    * Pulls the dice menu down, the way a player does.
    *
    * The dice are put away until somebody asks for them
-   * (`docs/physics-and-rendering.md`, "What is drawn over the table"), so
+   * (`docs/physics-and-rendering.adoc`, "What is drawn over the table"), so
    * every test that taps a die goes through the head — which is also the only
    * way the head stays tested.
    */
@@ -875,7 +875,7 @@ class RollScreenTest {
   fun `the way back to the designer is on the tray only when there is one`() {
     // The banner itself is `BackToDesignerTest`'s; what this asks is that the
     // screen draws it at all, and that every other way onto the tray has no
-    // banner on it (`docs/face-designer.md`, "The way back").
+    // banner on it (`docs/face-designer.adoc`, "The way back").
     compose.setContent {
       RollScreen(
         presenter = presenter(DirectTray(), LandingRolls(mapOf(0 to 0))),

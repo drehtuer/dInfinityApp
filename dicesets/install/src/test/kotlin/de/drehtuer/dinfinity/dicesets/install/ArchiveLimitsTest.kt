@@ -9,7 +9,7 @@ import org.junit.Test
  * Worth a test of its own for one reason: the defaults are the *documented*
  * ones. A caller that names no bounds gets the dice set's, so lifting these
  * out of `SafeExtractor` cannot have quietly loosened anything
- * (`docs/dice-sets.md`, "Installing from a URL or file").
+ * (`docs/dice-sets.adoc`, "Installing from a URL or file").
  */
 class ArchiveLimitsTest {
   @Test

@@ -14,7 +14,7 @@ import org.junit.Test
 
 /**
  * "Use a photo", as the table picker sees it
- * (`docs/tables.md`, "Your own photo"; design option `1u`).
+ * (`docs/tables.adoc`, "Your own photo"; design option `1u`).
  *
  * Nothing here decodes or writes anything: the presenter's part is the sheet,
  * the name, and what it does with the answer. Whether a photo really becomes a

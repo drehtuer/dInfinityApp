@@ -117,7 +117,7 @@ class EditorScreenTest {
 
   @Test
   fun `a formula that reads says what it is worth`() {
-    // Nothing has to be thrown to know it (`docs/probability.md`).
+    // Nothing has to be thrown to know it (`docs/probability.adoc`).
     show()
 
     compose.onNodeWithTag(FormulaTestTags.FIELD).performTextInput("2d6")
@@ -148,7 +148,7 @@ class EditorScreenTest {
   @Test
   fun `all twelve colour tags are on offer, and none at all`() {
     // Twelve spanning the hue circle is what makes a character sheet tellable
-    // apart at a glance (`docs/dice-notation.md`, "Saved rolls").
+    // apart at a glance (`docs/dice-notation.adoc`, "Saved rolls").
     show()
 
     compose.onNodeWithTag(EditorTestTags.colourOf(null)).performScrollTo().assertExists()
@@ -262,7 +262,7 @@ class EditorScreenTest {
   @Test
   fun `editing a roll leaves it where it was dragged to`() {
     // The editor is not where the order is decided, so a roll saved from it
-    // has to come back exactly where it was (`docs/dice-notation.md`).
+    // has to come back exactly where it was (`docs/dice-notation.adoc`).
     runBlocking {
       repository.save(SavedRoll(id = "first", groupId = SavedRollGroup.UNFILED_ID, name = "First", formula = "1d4"))
       repository.save(SavedRoll(id = "second", groupId = SavedRollGroup.UNFILED_ID, name = "Second", formula = "1d6"))
@@ -318,7 +318,7 @@ class EditorScreenTest {
     // This is the one screen with no menu button — it is about a roll rather
     // than a subject — so without the chevron the only ways out are saving,
     // deleting and the system's own back. Where it goes is the graph's
-    // (`docs/architecture.md`, "Navigation"); that it is here, and that
+    // (`docs/architecture.adoc`, "Navigation"); that it is here, and that
     // pressing it neither writes nor deletes, is this screen's.
     var climbed = 0
     show(onUp = { climbed++ })
@@ -366,7 +366,7 @@ class EditorScreenTest {
   @Test
   fun `a table can be pinned to this roll, and unpinned again`() {
     // A pin here wins over the group's and the app's while this roll is the
-    // one being thrown (`docs/tables.md`).
+    // one being thrown (`docs/tables.adoc`).
     val felt = BuiltinDiceSet.set.tables.first()
     val presenter = show()
     compose.onNodeWithTag(FormulaTestTags.FIELD).performTextInput("1d20")
@@ -561,7 +561,7 @@ class EditorScreenTest {
   @Test
   fun `a formula too big to work out exactly can still be saved, with no numbers beside it`() {
     // Worth saving all the same: refusing it would be the graph's limit
-    // deciding what somebody may write down (`docs/probability.md`).
+    // deciding what somebody may write down (`docs/probability.adoc`).
     val presenter = show()
 
     compose.onNodeWithTag(FormulaTestTags.FIELD).performTextInput("300d20 * 300d20")

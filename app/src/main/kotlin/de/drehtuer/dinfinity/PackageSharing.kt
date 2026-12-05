@@ -7,7 +7,7 @@ import de.drehtuer.dinfinity.designer.PackageFile
 
 /**
  * Handing the personal dice set to whatever the author wants to do with it
- * (`docs/face-designer.md`, "Export details"; design `8c`).
+ * (`docs/face-designer.adoc`, "Export details"; design `8c`).
  *
  * The third of the same arrangement, after [CollectionSharing] and
  * [NumbersSharing], and kept beside them rather than folded into them for the

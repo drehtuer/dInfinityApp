@@ -37,7 +37,7 @@ import de.drehtuer.dinfinity.ui.common.TOUCH_TARGET
  * to the formula field and nothing else: `DicePicker` decides what the text
  * becomes and the same `type` that a keystroke goes through carries it, so the
  * row cannot reach a state the field could not have been typed into
- * (`docs/dice-notation.md`, "Picking dice without typing").
+ * (`docs/dice-notation.adoc`, "Picking dice without typing").
  *
  * It scrolls rather than wrapping. Ten dice at a touch target worth pressing
  * do not fit across a 360 dp phone, and a row that reflows to two lines when a
@@ -84,7 +84,7 @@ internal fun PickerRow(
  * It scrolls beside the dice for the same reason they do — a name is as long
  * as its author made it — and it does **not** change which set a bare `d20`
  * means. That is a preference and it is chosen where the sets are
- * (`docs/dice-sets.md`, design `6a`).
+ * (`docs/dice-sets.adoc`, design `6a`).
  *
  * Drawn as the design system's segmented control (`.seg`), which is what this
  * system has for picking one of a few: one bordered box, the chosen name

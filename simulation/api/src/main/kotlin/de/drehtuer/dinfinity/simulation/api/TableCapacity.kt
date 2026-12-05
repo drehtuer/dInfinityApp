@@ -8,7 +8,7 @@ import kotlin.math.sqrt
 
 /**
  * Whether a roll fits on the table, and how small its dice have to be to
- * (`docs/tables.md`, "Capacity rule").
+ * (`docs/tables.adoc`, "Capacity rule").
  *
  * This runs **before a single physics body is created**. That is the whole
  * point: hundreds of convex bodies packed into a small box tunnel, jitter and
@@ -42,7 +42,7 @@ object TableCapacity {
    *
    * @param diceCount how many dice the table has to make room for, which is
    *   not always [dice]`.size`: an exploding group could add as many again in
-   *   a second throw into the same tray (`docs/dice-notation.md`).
+   *   a second throw into the same tray (`docs/dice-notation.adoc`).
    */
   fun check(
     dice: List<Die>,
@@ -78,7 +78,7 @@ object TableCapacity {
   /**
    * The largest count of these dice that would still fit — the number the
    * refusal message quotes, because "500 dice don't fit" is no use without
-   * "up to 80 do" (`docs/tables.md`).
+   * "up to 80 do" (`docs/tables.adoc`).
    */
   private fun largestThatFits(
     dice: List<Die>,
@@ -97,7 +97,7 @@ sealed interface CapacityVerdict {
    * The roll happens, with every die spawned at [scale].
    *
    * Smaller dice that roll honestly beat big dice that jam
-   * (`docs/physics-and-rendering.md`).
+   * (`docs/physics-and-rendering.adoc`).
    */
   data class Fits(
     val scale: Double,

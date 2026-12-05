@@ -11,7 +11,7 @@ import de.drehtuer.dinfinity.simulation.api.ShakeSample
  * Where [ShakeToRoll] hears a shake from: the motion sensors, everywhere but
  * in a test.
  *
- * **A shake is the only way to start a roll** (`docs/architecture.md`,
+ * **A shake is the only way to start a roll** (`docs/architecture.adoc`,
  * decision 66), so a test that wants dice in the air has to shake — and
  * neither Robolectric nor a phone on a desk can be shaken on cue. This is the
  * one place a test can stand in for the hand, and it stands in *behind*
@@ -76,7 +76,7 @@ fun interface ShakeInput {
  * The display's rotation is read per sample rather than captured once. The
  * tray is the screen however the screen is held, so which device axis runs up
  * the tray changes when the phone is turned — and it can be turned in the
- * middle of a shake (`docs/physics-and-rendering.md`, "Coordinates").
+ * middle of a shake (`docs/physics-and-rendering.adoc`, "Coordinates").
  */
 internal object SensorShakeInput : ShakeInput {
   override fun listen(

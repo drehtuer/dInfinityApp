@@ -30,7 +30,7 @@ import de.drehtuer.dinfinity.ui.common.RuleWeight
  * **This is what connects the navigation graph.** The graph has had all of its
  * destinations from the first commit; what it did not have was a way in to any
  * of them, so every screen but the tray could only be reached by not being
- * there yet (`docs/architecture.md`, "Screens and the states behind them").
+ * there yet (`docs/architecture.adoc`, "Screens and the states behind them").
  *
  * A full-screen list rather than a drawer or a bar. Ten screens is too many for
  * a bar and a drawer would be a thing to learn; a list of ten rows with a line
@@ -72,7 +72,7 @@ fun MenuScreen(
           // ways of saying "heading" that a screen reader gets none of.
           // Marked as one, so the menu can be jumped through by section
           // instead of swiped through row by row
-          // (`docs/architecture.md`, "Accessibility").
+          // (`docs/architecture.adoc`, "Accessibility").
           modifier =
             Modifier
               .semantics { heading() }
@@ -105,7 +105,7 @@ fun MenuScreen(
  * preference at all: it outlives every screen, nothing on the tray should have
  * to carry it, and the menu is the one place a player already looks to find
  * out where they are. A roll is filed under it whether or not anybody
- * remembers that (`docs/statistics.md`).
+ * remembers that (`docs/statistics.adoc`).
  *
  * @param appName the app's own name.
  * @param session the active session's name, or null when there is only the one

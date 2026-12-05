@@ -11,8 +11,8 @@ import org.junit.Test
 import java.lang.reflect.ParameterizedType
 
 /**
- * Where the record of a throw stops (`docs/architecture.md`, decision 13, and
- * `docs/statistics.md`).
+ * Where the record of a throw stops (`docs/architecture.adoc`, decision 13, and
+ * `docs/statistics.adoc`).
  *
  * A finished roll carries the throw that would replay it: the spec it started
  * as, with the shake that actually arrived written back into it. That is for a
@@ -72,7 +72,7 @@ class ShakeStopsAtTheRollScreenTest {
   @Test
   fun `nothing the history screen reads can carry a shake`() {
     // And so nothing the exports draw from can either: they are written out of
-    // `HistoryEntry` and out of nothing else (`docs/statistics.md`).
+    // `HistoryEntry` and out of nothing else (`docs/statistics.adoc`).
     assertEquals(
       "a past roll arrived at the history screen with a shake on it",
       emptySet<String>(),

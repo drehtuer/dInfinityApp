@@ -1,0 +1,11 @@
+{
+  "name": "dinfinity-docs",
+  "private": true,
+  "description": "The documentation toolchain: Antora builds the site, asciidoctor-kroki draws its diagrams, Asciidoctor.js lints each page. Installed with `npm ci`; see docs/build-setup.adoc, 'The documentation site'.",
+  "license": "GPL-2.0-or-later",
+  "devDependencies": {
+    "antora": "3.2.3",
+    "asciidoctor": "2.2.9",
+    "asciidoctor-kroki": "0.18.1"
+  }
+}

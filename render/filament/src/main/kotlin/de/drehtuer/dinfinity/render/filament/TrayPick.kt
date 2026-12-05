@@ -9,7 +9,7 @@ import kotlin.math.sqrt
 import kotlin.math.tan
 
 /**
- * Which die a finger is on (`docs/physics-and-rendering.md`, "Picking a die up
+ * Which die a finger is on (`docs/physics-and-rendering.adoc`, "Picking a die up
  * and throwing it again").
  *
  * The inverse of [TrayCamera]. That one turns a tray into a picture; this one
@@ -19,7 +19,7 @@ import kotlin.math.tan
  * lives beside the camera rather than in the gesture that calls it: a touch
  * point and a die's position are arithmetic, and arithmetic that runs inside a
  * pointer lambda is arithmetic no test ever sees
- * (`docs/architecture.md`, decision 62).
+ * (`docs/architecture.adoc`, decision 62).
  *
  * Nothing here touches a die, a body or a GPU. It reads where the dice
  * *stopped*, which the simulation reported when it read their faces, and says
@@ -115,7 +115,7 @@ class TrayPick(
   /**
    * Where on the picture [die] is, and how big — the other half of
    * [dieUnder], for drawing a mark round a die that has been picked
-   * (`docs/architecture.md`, decision 76).
+   * (`docs/architecture.adoc`, decision 76).
    *
    * The same frustum and the same ball: the mark is drawn round the ball a
    * finger has to land in to pick that die, so what the player sees ringed is

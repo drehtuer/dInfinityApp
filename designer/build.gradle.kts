@@ -12,16 +12,16 @@ dependencies {
   // The stamp and "fill all faces with numbers" place the outlines the tray
   // prints with, at the size and in the place the tray would put them — one
   // font and one solve, so a drawn die and a printed one agree
-  // (`docs/face-designer.md`, "The stamp").
+  // (`docs/face-designer.adoc`, "The stamp").
   api(project(":core:glyphs"))
 
   // The Solid tab turns the real polyhedron over, and `simulation/api` already
   // owns every catalogue solid: its corners, the direction of each readable
   // position, the face order the whole app agrees on and — since the Solid tab
   // — which corners make up which face (`SolidFaces`). A second description of
-  // a die's geometry is the thing `docs/dice-sets.md` warns comes apart the
+  // a die's geometry is the thing `docs/dice-sets.adoc` warns comes apart the
   // first time either is touched, so there is one and the renderer's mesh is
-  // built from it too (`docs/face-designer.md`, "The solid, not just the
+  // built from it too (`docs/face-designer.adoc`, "The solid, not just the
   // face").
   api(project(":simulation:api"))
 

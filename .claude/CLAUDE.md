@@ -1,7 +1,7 @@
 # dInfinity — working agreements
 
 Android dice roller with physics-simulated rolls. Design docs live in
-`README.md` and `docs/`; read `docs/architecture.md` before touching module
+`README.adoc` and `docs/`; read `docs/architecture.adoc` before touching module
 structure.
 
 ## Git workflow
@@ -22,41 +22,49 @@ structure.
 
 ## Tracking files
 
-- `docs/TODO.md` is the implementation plan and the list of open tasks;
-  `docs/STATUS.md` holds the current state of the project (phase, what is
+- `docs/TODO.adoc` is the implementation plan and the list of open tasks;
+  `docs/STATUS.adoc` holds the current state of the project (phase, what is
   done, in progress, blocked, pending decisions).
 - Update them as part of the work, not afterwards: starting a task moves it
-  to "In progress" in `docs/STATUS.md`; finishing it removes it from
-  `docs/TODO.md` and
+  to "In progress" in `docs/STATUS.adoc`; finishing it removes it from
+  `docs/TODO.adoc` and
   moves the status line to "Done" (or drops it once it is old news).
 - **Compact and clean both files regularly** — at least whenever a step
   completes or a PR touches them. Remove finished items, merge duplicates,
-  drop stale "Done" entries that git history already records. `docs/TODO.md`
+  drop stale "Done" entries that git history already records. `docs/TODO.adoc`
   is as long as the remaining plan needs, and gets shorter as steps are
-  deleted; `docs/STATUS.md` stays at roughly one screen. Neither is a
+  deleted; `docs/STATUS.adoc` stays at roughly one screen. Neither is a
   changelog — git history is.
-- Refresh the `Last updated` date in `docs/STATUS.md` when you change it.
+- Refresh the `Last updated` date in `docs/STATUS.adoc` when you change it.
 
 ## Documentation
 
 - Documentation is part of the change. A PR that alters behaviour, module
   layout, file formats, limits or defaults updates the matching document in
-  `docs/` (and `README.md` if the feature list or platform section is
+  `docs/` (and `README.adoc` if the feature list or platform section is
   affected) in the same PR.
-- `docs/architecture.md` must always reflect the real module layout, data
+- `docs/architecture.adoc` must always reflect the real module layout, data
   flow and threading. If the code diverges from it, fix one or the other in
   the same PR — do not leave them apart.
-- **Every document in `docs/` is linked from the table in `README.md`.**
+- **Every document in `docs/` is linked from the table in `README.adoc`.**
   Adding, renaming or removing a document updates that table in the same
   PR; the README is the index and must never be incomplete.
 - The prototype in `design/` is the visual half of the specification. It is
-  linked from `README.md`, each document in `docs/` links to the screens that
-  realise it, and `design/README.md` carries the same map in reverse — a
+  linked from `README.adoc`, each document in `docs/` links to the screens that
+  realise it, and `design/README.adoc` carries the same map in reverse — a
   change to any of the three keeps the other two true. A design decision that
   changes behaviour, limits or defaults is only done when `docs/` says the
   same thing.
-- Diagrams are **mermaid** (` ```mermaid ` fences). No ASCII art, no images
-  for things mermaid can draw.
+- Documentation is **AsciiDoc** (`.adoc`). Three files stay Markdown because
+  something opens them by name: `SECURITY.md` (GitHub), `.claude/CLAUDE.md`
+  (Claude Code) and `examples/README.md` (a dice set, whose format admits
+  `.md` only). A new document copies the header lines of an existing one and
+  gets a page on the site: `PAGES` in `tools/docs-site/assemble.py`, which
+  refuses to build without it (`docs/build-setup.adoc`, "The documentation
+  site").
+- Diagrams are **mermaid**, written as `[source,mermaid]` listing blocks — the
+  form GitHub draws; the site build hands them to Kroki. No ASCII art, no
+  images for things mermaid can draw.
 
 ## Testing
 
@@ -70,7 +78,7 @@ structure.
   Emulator and on-device tests **cannot run on CI**; they run on the
   developer's machine, from inside the devcontainer — on the emulator that
   ships in the image (`dinfinity-emulator`, needs `/dev/kvm`) or against the
-  phone over wireless debugging (`dinfinity-phone`, `docs/build-setup.md`).
+  phone over wireless debugging (`dinfinity-phone`, `docs/build-setup.adoc`).
 - **Run both tiers yourself.** The emulator first, because it is a minute
   away and catches most of what breaks; the phone when the emulator cannot
   answer the question — a real GPU, real sensors, real timing, an API above
@@ -115,7 +123,7 @@ structure.
 - **Before a release, show the dice fair.** Run `tools/fairness.sh` on the
   phone (100,000 throws a shape) and commit the `fairness/record.txt` it
   writes in the release PR. The release workflow refuses a tag whose physics
-  has no passing record of its own (`docs/build-setup.md`, "Fairness before a
+  has no passing record of its own (`docs/build-setup.adoc`, "Fairness before a
   release").
 - Release builds are optimised (R8/ProGuard, shrinking, no debug symbols in
   the APK). Development and testing use **debug** builds.
@@ -133,14 +141,14 @@ structure.
   the domain logic. Adding a dependency is fine; justify it in the PR.
 - Never trust downloaded content: everything from a dice set, table or
   saved-roll collection goes through the validator described in
-  `docs/dice-sets.md`. Do not add code paths that bypass it.
+  `docs/dice-sets.adoc`. Do not add code paths that bypass it.
 - The physics result *is* the roll. Do not introduce any RNG shortcut that
   decides a die's value outside the simulation, in any mode.
 - **Nothing touches a die that has come to rest.** No impulse, no tray tilt,
   no snapping to a face. Dice are kept from stacking by prevention and by
   corrections applied while they are still moving; a die that ends up cocked
   is re-thrown visibly. A settled die that twitches is a bug
-  (`docs/physics-and-rendering.md`).
+  (`docs/physics-and-rendering.adoc`).
 - Run the linters and static checks (ktlint/detekt, Android Lint) before
   opening a PR and keep them clean. New warnings are not acceptable in a PR.
 
@@ -158,7 +166,7 @@ structure.
   BuildContainers), not into a running container.
 - The container has `adb`. A phone is attached over **WiFi debugging** and
   paired from inside the container, so `connectedAndroidTest` runs there like
-  any other Gradle task; `docs/build-setup.md` has the procedure. USB
+  any other Gradle task; `docs/build-setup.adoc` has the procedure. USB
   passthrough is not used — it is awkward in a container and wireless is
   enough.
 - Signing keys are never committed. `keystore/keystore.properties` and the

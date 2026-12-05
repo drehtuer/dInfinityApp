@@ -18,7 +18,7 @@ import kotlin.math.roundToInt
  *
  * The set id is not decoration: a die's `texture` is a path inside *its own*
  * set's folder, so a die drawn without one wears nobody's picture or somebody
- * else's (`docs/architecture.md`, decision 58).
+ * else's (`docs/architecture.adoc`, decision 58).
  */
 data class ThumbnailDie(
   val die: Die,
@@ -50,19 +50,19 @@ data class ThumbnailDie(
 
 /**
  * What a picture of a table look is a picture of
- * (`docs/tables.md`, "Thumbnails"; `design/dInfinity.dc.html`, option `1u`).
+ * (`docs/tables.adoc`, "Thumbnails"; `design/dInfinity.dc.html`, option `1u`).
  *
  * Every decision a thumbnail needs is here, in plain Kotlin, for the reason
  * every decision about a roll is: how big it is, what tray it is a tray of,
  * where the camera stands, which face of the die is up and how high that
  * leaves the die sitting can all be wrong, and none of them needs a GPU to be
  * wrong in. What is left on the far side of [Stage] is a swap chain, a draw
- * call and a buffer of pixels ([TrayThumbnails], `docs/architecture.md`,
+ * call and a buffer of pixels ([TrayThumbnails], `docs/architecture.adoc`,
  * decisions 40 and 47).
  *
  * **The tray is built for the thumbnail rather than for the phone.** A table's
  * long side is always 240 mm and its short side follows the shape of the
- * screen it is drawn on (`docs/tables.md`, "Geometry"), and a thumbnail is a
+ * screen it is drawn on (`docs/tables.adoc`, "Geometry"), and a thumbnail is a
  * very small screen: it gets a table of its own proportions, which is the same
  * rule applied rather than an exception to it. Nothing about a *roll* is
  * decided here — this tray never holds a physics world.
@@ -121,7 +121,7 @@ data class ThumbnailPlan(
    * no world is opened, no step is taken, and the die is put where [standing]
    * says rather than where a solver left it. **The physics result is still the
    * only thing that decides a die's value** — this decides nothing, because
-   * nobody reads a face off a thumbnail (`docs/architecture.md`, goal 1).
+   * nobody reads a face off a thumbnail (`docs/architecture.adoc`, goal 1).
    */
   fun spec(
     look: TableLook,
@@ -222,7 +222,7 @@ data class ThumbnailPlan(
      * the one touching the table, so the middle is exactly that far above it.
      * The alternative is an inradius per shape, which is a fourth description
      * of a solid the catalogue already describes once
-     * (`docs/architecture.md`, decision 35) — and the failure it buys is a die
+     * (`docs/architecture.adoc`, decision 35) — and the failure it buys is a die
      * floating above its own shadow, which is the bug a phone found in the
      * tray's corners.
      */

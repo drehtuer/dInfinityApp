@@ -12,7 +12,7 @@ import org.junit.Test
 
 /**
  * Asking a server what it says about an archive
- * (`docs/dice-sets.md`, "Updates").
+ * (`docs/dice-sets.adoc`, "Updates").
  *
  * Against a real HTTPS server, for the reason `PackageFetcherTest` gives: what
  * is worth asserting is about what a *server* can do, and a faked one would

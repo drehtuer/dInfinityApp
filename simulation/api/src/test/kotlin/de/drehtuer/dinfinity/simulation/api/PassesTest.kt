@@ -12,8 +12,8 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * One throw and the throws of its unread dice (`docs/physics-and-rendering.md`,
- * "Avoiding stacked and cocked dice"; `docs/architecture.md`, decision 70).
+ * One throw and the throws of its unread dice (`docs/physics-and-rendering.adoc`,
+ * "Avoiding stacked and cocked dice"; `docs/architecture.adoc`, decision 70).
  *
  * What is tested is the arithmetic the screen and the harness share: which die
  * of the first throw each die of a later pass is, the throw a shake makes for

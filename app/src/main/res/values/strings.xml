@@ -5,7 +5,7 @@
 
   `tools:locale` names the language this file is written in, so Lint and every
   translation tool know what they would be translating *from*
-  (`docs/architecture.md`, "Text a person reads").
+  (`docs/architecture.adoc`, "Text a person reads").
 -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
   <string name="app_name">dInfinity</string>
@@ -42,7 +42,7 @@
   <string name="screen_notation_description">What you can type, with examples you can roll.</string>
   <!--
     Listed only while the developer toggle is on, which it is on no install
-    until somebody turns it on (`docs/physics-and-rendering.md`, "Debug
+    until somebody turns it on (`docs/physics-and-rendering.adoc`, "Debug
     tooling"). It is still text a person reads, so it is still here.
   -->
   <string name="screen_developer">Developer</string>
@@ -68,18 +68,18 @@
     shipped build; a developer opening an unwired destination does, which is
     the bug it exists to make loud.
   -->
-  <string name="screen_not_built">Not built yet — see docs/TODO.md</string>
+  <string name="screen_not_built">Not built yet — see docs/TODO.adoc</string>
 
   <!--
     The name of the tray's look when there is no look at all: no pin, no
-    choice, and not even the bundled package installed (`docs/tables.md`,
+    choice, and not even the bundled package installed (`docs/tables.adoc`,
     "Selecting a table").
   -->
   <string name="table_look_fallback">Default</string>
 
   <!--
     What the first press of system back on the roll screen says. The second
-    within two seconds leaves the app (`docs/architecture.md`, "Navigation").
+    within two seconds leaves the app (`docs/architecture.adoc`, "Navigation").
     It names the app rather than saying "to exit", because a phone shows more
     than one thing at a time and the sentence should say which one is going.
   -->

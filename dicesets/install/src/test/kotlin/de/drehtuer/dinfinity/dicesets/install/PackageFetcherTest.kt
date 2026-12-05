@@ -24,7 +24,7 @@ import java.io.IOException
 import java.nio.file.Files
 
 /**
- * Downloading from a stranger (`docs/dice-sets.md`; `SECURITY.md`).
+ * Downloading from a stranger (`docs/dice-sets.adoc`; `SECURITY.md`).
  *
  * Against a real HTTPS server rather than a stubbed client. The things worth
  * asserting here — that a redirect to plain `http` is refused, that a server

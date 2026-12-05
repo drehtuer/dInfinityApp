@@ -23,14 +23,14 @@ import java.util.concurrent.Executors
  * **No graphics engine is created — not a hidden one, not an off-screen one.**
  * There is no Filament type in this file, nothing implements [Stage], and the
  * screen is told not to hand over a surface at all, so there is nothing for
- * one to be made from (`docs/architecture.md`, decision 38).
+ * one to be made from (`docs/architecture.adoc`, decision 38).
  *
  * It is nonetheless **the same roll**. The throw is opened the same way, by
  * the same `Rolls`, and stepped by the same loop in the same order; the only
  * difference is who asks for the steps. A frame callback paces them sixty
  * times a second so a player can watch; here they are asked for as fast as the
  * processor will give them, and the dice are on the table before the screen
- * has redrawn. Same seed, same faces (`docs/physics-and-rendering.md`,
+ * has redrawn. Same seed, same faces (`docs/physics-and-rendering.adoc`,
  * "Power-saving mode").
  *
  * It lives beside [TrayDriver] because it is the other implementation of
@@ -45,7 +45,7 @@ import java.util.concurrent.Executors
  *   watched tray uses, with the other clock over it: there are no frames here
  *   to pace the impacts as they happen, so the whole throw's are handed over
  *   once it has landed and played across about a second
- *   (`docs/physics-and-rendering.md`, "Power-saving mode").
+ *   (`docs/physics-and-rendering.adoc`, "Power-saving mode").
  */
 class PowerSavingTray(
   on: Executor? = null,
@@ -58,7 +58,7 @@ class PowerSavingTray(
    * The same rule `TrayDriver` follows about the roll thread, for the same
    * reason: a tray that shut down an executor somebody else handed it would
    * take their next roll with it. One per visit is one per visit only as long
-   * as each is given back (`docs/TODO.md`, Step 5.3).
+   * as each is given back (`docs/TODO.adoc`, Step 5.3).
    */
   private val own: ExecutorService? =
     if (on == null) Executors.newSingleThreadExecutor { runnable -> Thread(runnable, THREAD_NAME) } else null
@@ -79,7 +79,7 @@ class PowerSavingTray(
     // Nothing follows a power-saving roll as it goes. It runs to the end on a
     // worker thread in well under a tenth of a second, with no frames to pace
     // it, so a running total would be a number that appeared and was replaced
-    // by the real one in the same breath (`docs/physics-and-rendering.md`,
+    // by the real one in the same breath (`docs/physics-and-rendering.adoc`,
     // "Power-saving mode"). The one time it is called is on the way to giving
     // up, where it is the only report the faces already read will ever get.
     onCounted: (Map<Int, Int>) -> Unit,
@@ -172,7 +172,7 @@ class PowerSavingTray(
   /**
    * Nothing is drawn, and the look is ignored — but the table still decides
    * what the dice sound like, so that much of it is passed on
-   * (`docs/tables.md`, "Table looks").
+   * (`docs/tables.adoc`, "Table looks").
    */
   override fun table(
     geometry: TableGeometry,

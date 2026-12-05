@@ -33,7 +33,7 @@ import org.junit.Test
  * surface is a stage that may or may not be there, and a roll is something
  * that can be advanced. What needs a device is the thread, the vsync and the
  * GPU, and that is [TrayDriver] — this is everything else
- * (`docs/architecture.md`, decision 40).
+ * (`docs/architecture.adoc`, decision 40).
  */
 class TrayLoopTest {
   private val geometry = TableGeometry.referenceDevice()
@@ -44,7 +44,7 @@ class TrayLoopTest {
   fun `the table view this visit opened with reaches the renderer`() {
     // One visit to the roll screen is one loop, so the lean it was built with
     // is the lean it draws — which is what "takes effect the next time the
-    // screen opens" is, in code (`docs/architecture.md`, decision 16).
+    // screen opens" is, in code (`docs/architecture.adoc`, decision 16).
     val stage = FakeStage()
     val loop = TrayLoop(tableView = TableView.StraightDown)
     loop.stage(stage)
@@ -140,7 +140,7 @@ class TrayLoopTest {
     // A second shake at dice still in the air is more of the same roll, not a
     // new throw — and the moment it starts the player is driving again, so the
     // slow motion stops on that frame rather than on the next roll
-    // (`docs/physics-and-rendering.md`, "Shake input").
+    // (`docs/physics-and-rendering.adoc`, "Shake input").
     val loop = TrayLoop()
     val roll = FakeRoll(steps = 10)
     loop.stage(FakeStage())
@@ -217,7 +217,7 @@ class TrayLoopTest {
   @Test
   fun `a table with nothing on it is drawn once, and then left alone`() {
     // What a player sees before they have thrown anything. It does not move,
-    // so it is worth exactly one frame (`docs/TODO.md`, Step 4.1).
+    // so it is worth exactly one frame (`docs/TODO.adoc`, Step 4.1).
     val stage = FakeStage()
     val loop = TrayLoop()
     loop.stage(stage)
@@ -292,7 +292,7 @@ class TrayLoopTest {
     // Read off the roll before it is closed, which is the only moment it can
     // be: a roll is given up the instant it is read, and the record of a throw
     // belongs to the roll that collected it
-    // (`docs/physics-and-rendering.md`, "Shake input").
+    // (`docs/physics-and-rendering.adoc`, "Shake input").
     val loop = TrayLoop()
     val roll = FakeRoll(steps = 2)
     val hand = List(2) { ShakeSample(it, Vector3(5_000.0, 0.0, 0.0), Vector3(0.0, 0.0, -1.0)) }
@@ -680,7 +680,7 @@ class TrayLoopTest {
      *
      * Counted rather than returned blindly, because the promise the loop makes
      * is that a tray nobody is debugging never asks — building one means
-     * walking every die (`docs/physics-and-rendering.md`, "Debug tooling").
+     * walking every die (`docs/physics-and-rendering.adoc`, "Debug tooling").
      */
     var snapshotsAsked = 0
       private set

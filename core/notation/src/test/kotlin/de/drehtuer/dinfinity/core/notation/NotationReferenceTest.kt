@@ -8,7 +8,7 @@ import kotlin.test.assertTrue
 
 /**
  * That the notation the app explains is the notation the app accepts
- * (`docs/dice-notation.md`; `docs/TODO.md`, 4.10).
+ * (`docs/dice-notation.adoc`; `docs/TODO.adoc`, 4.10).
  *
  * The reference screen exists so a player does not have to leave the app to
  * find out what `kh1` means. That is only worth anything while what it says is

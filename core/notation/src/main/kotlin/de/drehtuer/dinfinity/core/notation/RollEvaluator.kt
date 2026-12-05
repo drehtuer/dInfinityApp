@@ -7,16 +7,16 @@ import de.drehtuer.dinfinity.core.model.Rounding
 
 /**
  * Scores a throw: the faces the dice landed on become a [RollResult]
- * (`docs/dice-notation.md`, "Evaluation", steps 6 and 7).
+ * (`docs/dice-notation.adoc`, "Evaluation", steps 6 and 7).
  *
  * Nothing here decides a number. The face indices come from the simulation and
  * are the only source of randomness in the app; this turns them into a total
- * (`docs/architecture.md`, goal 1).
+ * (`docs/architecture.adoc`, goal 1).
  *
  * [rescore] is the other half of that promise. The result sheet offers Down /
  * Nearest / Up for the throw in front of the player, and it recomputes the
  * total from the dice exactly as they landed — no die is re-read, re-rolled or
- * moved (`docs/dice-notation.md`, "Division rounding").
+ * moved (`docs/dice-notation.adoc`, "Division rounding").
  */
 object RollEvaluator {
   /**
@@ -78,7 +78,7 @@ object RollEvaluator {
  * @param faces the index of the face each die came to rest on, keyed by its
  *   position in the throw.
  * @param rethrows dice that were picked up and thrown again because they
- *   landed cocked or stacked (`docs/physics-and-rendering.md`).
+ *   landed cocked or stacked (`docs/physics-and-rendering.adoc`).
  * @param forcedSettles dice still moving when the 12-second cap fired. Any
  *   value but zero is an anomaly.
  */
@@ -94,7 +94,7 @@ data class ThrowOutcome(
  *
  * Plain `Long` arithmetic with no overflow checks, which is safe because
  * `ResultBounds` proved at plan time that every sub-expression fits
- * (`docs/dice-notation.md`, "Limits").
+ * (`docs/dice-notation.adoc`, "Limits").
  */
 private class Arithmetic(
   private val subtotals: Map<Int, Long>,
@@ -125,7 +125,7 @@ internal fun List<RolledGroup>.subtotals(): Map<Int, Long> = associate { it.id t
 
 /**
  * The plain numbers [root] adds to or takes from the total, signed and in the
- * order they were written (`docs/dice-notation.md`, "Evaluation", step 7).
+ * order they were written (`docs/dice-notation.adoc`, "Evaluation", step 7).
  *
  * **The top-level sum only.** A number anywhere else is not a number added to
  * the total: the `3` in `(2d6 + 3) * 2` is multiplied along with the dice, and

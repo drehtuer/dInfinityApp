@@ -13,7 +13,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Making a group, renaming one, and taking one away
- * (`docs/dice-notation.md`, "Saved rolls").
+ * (`docs/dice-notation.adoc`, "Saved rolls").
  *
  * Its own presenter rather than more methods on [SavedPresenter], because it
  * answers a different question: that one is about which rolls are on screen,
@@ -173,13 +173,13 @@ class GroupPresenter(
  * @param clash the name of the group that already answers to this one's name,
  *   or `null` when the name is free. Names are unique because an import
  *   refuses a collection whose group name is taken, and a rule that only holds
- *   at import is a rule the app can walk into (`docs/dice-notation.md`).
+ *   at import is a rule the app can walk into (`docs/dice-notation.adoc`).
  * @param nestable false when groups are already inside this one, so it cannot
  *   be put inside another without making them two levels deep.
  * @param parents the groups it could be put inside: top-level ones, never
  *   itself.
  * @param tables every table a group can be pinned to, with "Default" at the
- *   front meaning *follow the app's* (`docs/tables.md`).
+ *   front meaning *follow the app's* (`docs/tables.adoc`).
  * @param rolls how many saved rolls are in it, so deleting can say what will
  *   move rather than asking for a leap of faith.
  */

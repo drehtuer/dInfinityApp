@@ -6,9 +6,9 @@ import de.drehtuer.dinfinity.core.model.RollPlan
 
 /**
  * Resolves a parsed formula against the installed dice sets and produces the
- * plan a throw is built from (`docs/architecture.md`, "Data flow of a roll").
+ * plan a throw is built from (`docs/architecture.adoc`, "Data flow of a roll").
  *
- * This is step 2 of `docs/dice-notation.md`'s evaluation: every `dice` node
+ * This is step 2 of `docs/dice-notation.adoc`'s evaluation: every `dice` node
  * becomes concrete dice from concrete sets. Step 3 — does it fit on the
  * table — belongs to `:simulation:api`, which is why a `500d6` plan is a
  * perfectly good plan that the tray will refuse. The outcome graph takes this

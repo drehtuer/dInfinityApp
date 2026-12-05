@@ -22,14 +22,14 @@ runs:
       run: |
         set -euo pipefail
         # One source of truth: the same properties the devcontainer image and
-        # the Gradle build read (docs/build-setup.md).
+        # the Gradle build read (docs/build-setup.adoc).
         api="$(grep '^dinfinity.androidApi=' gradle.properties | cut -d= -f2)"
         build_tools="$(grep '^dinfinity.buildTools=' gradle.properties | cut -d= -f2)"
         ndk="$(grep '^dinfinity.ndk=' gradle.properties | cut -d= -f2)"
         cmake="$(grep '^dinfinity.cmake=' gradle.properties | cut -d= -f2)"
         sdk="${ANDROID_HOME:-}"
         if [ -z "$sdk" ] || ! command -v sdkmanager > /dev/null; then
-          echo "::error::No Android SDK here. This action runs in the job's container: ghcr.io/drehtuer/android (docs/build-setup.md)."
+          echo "::error::No Android SDK here. This action runs in the job's container: ghcr.io/drehtuer/android (docs/build-setup.adoc)."
           exit 1
         fi
         # The image has the platform and build-tools already, and the

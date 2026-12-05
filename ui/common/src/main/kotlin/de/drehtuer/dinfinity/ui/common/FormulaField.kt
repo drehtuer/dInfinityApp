@@ -48,7 +48,7 @@ import de.drehtuer.dinfinity.core.notation.NotationError
  *   as text to be typed like any other.
  * @param onDone what else the keyboard's action key does, after putting the
  *   keyboard away. **The key says Done on every screen and never throws** —
- *   a shake is the only way to start a roll (`docs/architecture.md`,
+ *   a shake is the only way to start a roll (`docs/architecture.adoc`,
  *   decision 66). The tray's drawer uses it to close itself; the editor and the
  *   graph have nothing more to do.
  * @param takeFocus true for a field that has just appeared because somebody

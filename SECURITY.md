@@ -29,12 +29,12 @@ data written by a stranger, and the app treats it that way.**
 
 | Input | Treated as |
 | --- | --- |
-| A downloaded dice set or table (`docs/dice-sets.md`) | Hostile until validated |
-| An imported saved-roll collection (`docs/dice-notation.md`) | Hostile until validated |
+| A downloaded dice set or table (`docs/dice-sets.adoc`) | Hostile until validated |
+| An imported saved-roll collection (`docs/dice-notation.adoc`) | Hostile until validated |
 | A formula typed by the user | Untrusted length and shape; bounded by the notation limits |
 | A photo chosen as a table background | Untrusted image, decoded with explicit bounds |
 
-The defences, all documented in `docs/dice-sets.md`:
+The defences, all documented in `docs/dice-sets.adoc`:
 
 - **Nothing downloaded is ever executed.** Sets are TOML plus images. There is
   no script hook, no build step, no reflection-driven deserialization into
@@ -113,7 +113,7 @@ also carries the APK's own SHA-256 alongside it.
 ## Signing keys
 
 Keystores and their passwords are never committed — see
-[keystore/README.md](keystore/README.md). A leaked release key cannot be
+[keystore/README.adoc](keystore/README.adoc). A leaked release key cannot be
 un-leaked, only rotated. Releases are signed with **v3**, which carries a
 proof-of-rotation record, so a compromised key *can* be replaced without
 stranding everyone who already installed the app — but rotation is still a
@@ -148,7 +148,7 @@ None of these replace review, but they catch the boring half:
   says which artifact was asked for; a checksum says which one arrived. An app
   that installs downloaded content should not be built by a toolchain that
   cannot tell those apart. The metadata is regenerated on a cold cache —
-  [docs/build-setup.md](docs/build-setup.md) says why that matters.
+  [docs/build-setup.adoc](docs/build-setup.adoc) says why that matters.
 
 ## Out of scope
 
@@ -156,4 +156,4 @@ None of these replace review, but they catch the boring half:
 - A rooted device, or a modified build of the app.
 - Denial of service you inflict on yourself — a dice set may be badly designed
   and roll unfairly. That is a quality problem, not a security one, and
-  `docs/dice-sets.md` says how it is surfaced.
+  `docs/dice-sets.adoc` says how it is surfaced.

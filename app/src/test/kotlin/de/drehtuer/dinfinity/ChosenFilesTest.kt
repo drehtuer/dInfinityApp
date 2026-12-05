@@ -47,7 +47,7 @@ import java.nio.file.Files
  *
  * The picker is the application's, not the feature module's: a content URI is
  * read through a `ContentResolver`, bounded, and handed on as text or as a
- * copy (`docs/dice-sets.md`; `docs/dice-notation.md`, "Export and import").
+ * copy (`docs/dice-sets.adoc`; `docs/dice-notation.adoc`, "Export and import").
  * Robolectric has no picker, so the activity's result registry is replaced by
  * one that answers at once with the file a test chose — or with nothing, which
  * is the picker being dismissed.
@@ -124,7 +124,7 @@ class ChosenFilesTest {
   @Test
   fun `a picked archive that is not a dice set is refused, and its copy does not stay behind`() {
     // The bytes are a stranger's, copied into a cache nobody empties: the copy
-    // goes however the install ends, refused included (`docs/dice-sets.md`).
+    // goes however the install ends, refused included (`docs/dice-sets.adoc`).
     open(Destination.DiceSets, answer = file("not-a-set.zip", "these are not the bytes of an archive"))
 
     compose.onNodeWithTag(SetsTestTags.INSTALL).performClick()

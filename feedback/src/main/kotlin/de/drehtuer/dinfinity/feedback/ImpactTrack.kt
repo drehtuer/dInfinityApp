@@ -4,7 +4,7 @@ import de.drehtuer.dinfinity.simulation.api.Impact
 
 /**
  * One impact to play, and how long from now
- * (`docs/physics-and-rendering.md`, "Haptics and sound").
+ * (`docs/physics-and-rendering.adoc`, "Haptics and sound").
  *
  * @param atMillis milliseconds from the moment the list was handed over. Zero
  *   for everything a watched tray plays, because a frame's worth of impacts
@@ -26,7 +26,7 @@ data class Cue(
  * parameter.** A watched tray hands over the impacts of the frame it has just
  * stepped and asks for them now; power-saving mode hands over the whole throw
  * once the dice have stopped and asks for it across about a second, because
- * there were no frames to pace it with (`docs/physics-and-rendering.md`,
+ * there were no frames to pace it with (`docs/physics-and-rendering.adoc`,
  * "Power-saving mode"). Both go through [cues], both come out as the same kind
  * of list, and there is no second player to keep in step with the first.
  *

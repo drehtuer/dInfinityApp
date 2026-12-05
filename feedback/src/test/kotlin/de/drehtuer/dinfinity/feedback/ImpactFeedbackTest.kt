@@ -12,7 +12,7 @@ import org.junit.Test
 
 /**
  * The one player, with a fake actuator and a fake speaker behind it
- * (`docs/physics-and-rendering.md`, "Haptics and sound").
+ * (`docs/physics-and-rendering.adoc`, "Haptics and sound").
  */
 class ImpactFeedbackTest {
   private val buzzer = FakeBuzzer()

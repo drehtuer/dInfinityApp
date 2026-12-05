@@ -56,7 +56,7 @@ android {
     // one day does not quietly turn this off with it. `HardcodedText` only
     // reads layout XML, though, and every screen here is Compose — the check
     // that covers Kotlin is `verifyTextIsAResource` in `dinfinity.quality`
-    // (`docs/architecture.md`, "Text a person reads").
+    // (`docs/architecture.adoc`, "Text a person reads").
     error += setOf("HardcodedText", "MissingTranslation", "ExtraTranslation")
     // Off, on purpose. `NewerVersionAvailable` asks Maven Central on every run
     // whether anything newer exists, so a dependency publishing a release turns
@@ -71,7 +71,7 @@ android {
     // Keeping up to date is Renovate's, which opens a pull request per bump
     // with the verification metadata regenerated beside it — a version arrives
     // as something to review rather than as a broken build
-    // (`docs/build-setup.md`).
+    // (`docs/build-setup.adoc`).
     //
     // All three of them, because turning one off hands the failure to the next.
     // `GradleDependency` asks the same question as `NewerVersionAvailable` —
@@ -95,7 +95,7 @@ kotlin {
 configureDeviceTestVerification()
 
 // Every module's unit tests run against the same API, without every module
-// having to remember to say so (`docs/build-setup.md`).
+// having to remember to say so (`docs/build-setup.adoc`).
 generateRobolectricProperties(android)
 
 dependencies {

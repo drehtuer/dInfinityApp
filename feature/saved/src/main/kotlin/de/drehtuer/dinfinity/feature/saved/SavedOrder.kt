@@ -3,7 +3,7 @@ package de.drehtuer.dinfinity.feature.saved
 /**
  * The arithmetic of a drag: a list, the thing being dragged, and where the
  * finger is, to the list that should now be drawn
- * (`docs/dice-notation.md`, "Saved rolls").
+ * (`docs/dice-notation.adoc`, "Saved rolls").
  *
  * Plain Kotlin, and here rather than inside the gesture, because this is the
  * only part of dragging a list that can be *wrong* — and the only part a JVM

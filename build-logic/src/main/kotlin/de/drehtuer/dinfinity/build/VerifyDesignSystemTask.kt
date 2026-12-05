@@ -22,7 +22,7 @@ import org.gradle.api.tasks.TaskAction
  * JSX, where it cannot see a line of Kotlin. Without it the drift is invisible
  * until somebody opens the prototype and the app side by side — which is how
  * every screen in this app ended up with a corner radius the system says it
- * does not have (`docs/design-handover.md`).
+ * does not have (`docs/design-handover.adoc`).
  *
  * Per module, like `verifyTextIsAResource` and for the same reasons: it runs
  * where the sources are and complains next to the module that has to answer it.
@@ -67,7 +67,7 @@ abstract class VerifyDesignSystemTask : DefaultTask() {
           complaints.joinToString("\n") +
           "\nUse the theme's tokens and ui/common's components, or say why not: " +
           "write \"design-system-exception\" on the line, or in the comment " +
-          "directly above it, with the reason. See docs/design-handover.md.",
+          "directly above it, with the reason. See docs/design-handover.adoc.",
       )
     }
     logger.lifecycle("Design: ${sources.files.size} files follow the system (${excused.size} excused).")

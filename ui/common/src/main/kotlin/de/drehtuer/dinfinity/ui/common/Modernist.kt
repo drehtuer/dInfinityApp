@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.sp
 /**
  * The Modernist design system's tokens, transcribed from
  * `design/_ds/modernist-.../styles.css` — the single source of the look
- * (see `design/README.md`).
+ * (see `design/README.adoc`).
  *
  * Flat, architectural, one red, zero corner radius, strong 2 dp rules. The
  * values here must stay equal to the CSS, and [ModernistTest] reads the
@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.sp
  * modules, so no feature could reach it, and six of them each kept a
  * transcription of the same numbers. Six copies of one scale is six chances
  * for it to drift; the arrow is the reason, so the fix is to move the tokens
- * rather than to check the copies harder (`docs/design-handover.md`).
+ * rather than to check the copies harder (`docs/design-handover.adoc`).
  */
 object Modernist {
   /** Light ground: ink on paper. */

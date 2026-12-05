@@ -7,7 +7,7 @@ import de.drehtuer.dinfinity.dicesets.format.DiceSetValidator
 
 /**
  * The drawings on this phone, as a dice set anybody could install
- * (`docs/face-designer.md`, "Export details"; `docs/dice-sets.md`).
+ * (`docs/face-designer.adoc`, "Export details"; `docs/dice-sets.adoc`).
  *
  * Nothing about the package is special. It is a `diceset.toml` and a folder of
  * atlases, exactly like one somebody wrote by hand, and it goes through
@@ -33,7 +33,7 @@ object MinePackage {
    *
    * A fixed one, because nothing compares it: a package installed from a
    * folder on this phone has no source to check for updates against
-   * (`docs/dice-sets.md`, "Updates"), and a number that went up every time
+   * (`docs/dice-sets.adoc`, "Updates"), and a number that went up every time
    * somebody drew a line would be a version nobody could mean anything by.
    * Whoever publishes the zip is free to edit it — that is what the file is
    * for.
@@ -46,7 +46,7 @@ object MinePackage {
   /**
    * What the details screen shows under the name of a personal set somebody
    * made and named in the face designer — every one of them but "My dice",
-   * which is also where the photo tables go (`docs/architecture.md`,
+   * which is also where the photo tables go (`docs/architecture.adoc`,
    * decision 79).
    */
   const val NAMED_DESCRIPTION: String = "Dice drawn in the face designer on this phone."
@@ -81,17 +81,17 @@ object MinePackage {
    *   out. A field that said "You" would be worse than no field at all on
    *   somebody else's phone.
    * @param photos the photographs somebody has made tables of
-   *   (`docs/tables.md`, "Your own photo"). Each becomes a `[[table]]` entry
+   *   (`docs/tables.adoc`, "Your own photo"). Each becomes a `[[table]]` entry
    *   and its picture, and they are last in the parameter list because they
    *   arrived last — a package of nothing but photos is as ordinary as a
    *   package of nothing but dice.
    * @param physical what the dice are made of, written as the `[defaults]`
    *   table every die of the package inherits. It is the one material the
    *   package *does* declare, because it is the one somebody set on purpose
-   *   (`docs/dice-sets.md`, "Weight, translucency and size, as a person sets
+   *   (`docs/dice-sets.adoc`, "Weight, translucency and size, as a person sets
    *   them").
    * @param id which personal set this is — [ID] for "My dice", and the slug a
-   *   named one was given otherwise (`docs/architecture.md`, decision 79).
+   *   named one was given otherwise (`docs/architecture.adoc`, decision 79).
    * @param name what the set is called on the sets screen.
    */
   @Suppress("LongParameterList")
@@ -142,7 +142,7 @@ object MinePackage {
    * **The finish is carried** ([finishOf]): what the die is made of, its body
    * and number colours and how round it is, laid over the package's own
    * [physical] material. That is what the designer's material step shows, and
-   * what **Roll it** throws (`docs/face-designer.md`, "Material, colour and
+   * what **Roll it** throws (`docs/face-designer.adoc`, "Material, colour and
    * edges"). A cell is transparent where nobody drew, so the body colour is
    * what shows between the marks — and at the rounded edges, which no face
    * reaches.

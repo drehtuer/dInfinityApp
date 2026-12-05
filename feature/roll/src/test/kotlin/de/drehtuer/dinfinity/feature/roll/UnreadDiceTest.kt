@@ -19,8 +19,8 @@ import org.junit.Test
 
 /**
  * Dice that came to rest where they cannot be read, and the shake that throws
- * them again (`docs/physics-and-rendering.md`, "Avoiding stacked and cocked
- * dice"; `docs/architecture.md`, decision 70).
+ * them again (`docs/physics-and-rendering.adoc`, "Avoiding stacked and cocked
+ * dice"; `docs/architecture.adoc`, decision 70).
  *
  * The roll used to throw them again by itself. It stops now: the dice that
  * were read stay read, the others lie where they fell, the screen asks for a

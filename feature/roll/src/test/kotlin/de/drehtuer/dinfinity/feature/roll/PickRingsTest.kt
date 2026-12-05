@@ -30,7 +30,7 @@ import kotlin.math.roundToInt
 
 /**
  * The ring round a picked die is the player's accent, on a halo of the ground
- * (`docs/architecture.md`, decision 84).
+ * (`docs/architecture.adoc`, decision 84).
  *
  * Captured rather than asserted on semantics, because a colour is the one
  * thing the semantics tree cannot show. The accent comes in through the

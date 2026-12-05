@@ -135,7 +135,7 @@ class DesignerScreenTest {
   @Test
   fun `undo and redo are in the header, above the scroll, with which face beside them`() {
     // The design puts them in the app bar with "face N of M"
-    // (`docs/design-handover.md`), and it is not only tidiness: they are not
+    // (`docs/design-handover.adoc`), and it is not only tidiness: they are not
     // tools, and a taking-back that scrolls away with the canvas is one
     // nobody reaches while they are drawing. No `performScrollTo` above
     // proves the first half; this proves the second.
@@ -163,7 +163,7 @@ class DesignerScreenTest {
   fun `every tool says what it is, so a picture is never a nameless button`() {
     // The words came off the faces of the buttons; they did not go anywhere.
     // Each is now what a screen reader says, which is the whole of why the
-    // resources are still there (`docs/face-designer.md`, "Drawing tools").
+    // resources are still there (`docs/face-designer.adoc`, "Drawing tools").
     show(d6)
 
     listOf("Fine", "Medium", "Broad", "Eraser", "Fill", "Stamp", "Undo", "Redo")
@@ -174,7 +174,7 @@ class DesignerScreenTest {
   fun `a face of the strip is the face rather than a word for it`() {
     // 52 x 52 dp thumbnails with the label kept under them: the picture says
     // which face has been drawn on, the label says which face it is, and a
-    // set may call one `crit` (`docs/design-handover.md`).
+    // set may call one `crit` (`docs/design-handover.adoc`).
     show(d6)
 
     compose
@@ -201,7 +201,7 @@ class DesignerScreenTest {
   @Test
   fun `clear face says what it does, in words`() {
     // It used to be a cross among the pens, and a cross was not read as
-    // "take everything off this face" (`docs/face-designer.md`, "Clear face").
+    // "take everything off this face" (`docs/face-designer.adoc`, "Clear face").
     show(d6)
 
     compose.onNodeWithText("Clear face").assertIsDisplayed()
@@ -286,7 +286,7 @@ class DesignerScreenTest {
     // rather than stand for a state, so they are buttons and not options —
     // they have no chosen-ness to report, rather than reporting that they are
     // not chosen. That is the split the row was redrawn around
-    // (`docs/face-designer.md`, "Drawing tools").
+    // (`docs/face-designer.adoc`, "Drawing tools").
     show(d6)
 
     listOf(
@@ -444,7 +444,7 @@ class DesignerScreenTest {
   @Test
   fun `the drawing on the die you left is there when you come back to it`() {
     // It used to ask before throwing the drawing away, and now there is
-    // nothing to throw away: each die keeps its own (`docs/face-designer.md`,
+    // nothing to throw away: each die keeps its own (`docs/face-designer.adoc`,
     // "Drawing tools").
     val presenter = showRemembering(d6, choosable = listOf(d6, d4))
     presenter.drew(listOf(Dot(0.2f, 0.2f), Dot(0.8f, 0.8f)))
@@ -573,7 +573,7 @@ class DesignerScreenTest {
   @Test
   fun `a die whose cells have no turn is offered the mirror and not the turn`() {
     // A kite's only symmetry is the mirror, and a turn would carry the drawing
-    // off the face (`docs/face-designer.md`, "Copy and paste").
+    // off the face (`docs/face-designer.adoc`, "Copy and paste").
     show(BuiltinDiceSet.set.dice.first { it.shape == DieShape.PentagonalTrapezohedron })
 
     compose.onNodeWithTag(DesignerTestTags.TURN).performScrollTo().assertIsNotEnabled()
@@ -803,7 +803,7 @@ class DesignerScreenTest {
   @Test
   fun `a die that is not a d6 is offered no eyes at all`() {
     // A pip pattern writes one to six and nothing else, so the button is
-    // absent rather than there and refusing (`docs/face-designer.md`).
+    // absent rather than there and refusing (`docs/face-designer.adoc`).
     show(d20)
 
     compose.onNodeWithTag(DesignerTestTags.FILL_EYES).assertDoesNotExist()

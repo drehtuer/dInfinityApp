@@ -46,7 +46,7 @@ class MenuScreenTest {
    * A section name is small, capitalised and in the accent — three ways of
    * saying "heading" that a screen reader gets none of. Marked as one, the
    * menu can be jumped through by section instead of swiped through row by row
-   * (`docs/architecture.md`, "Accessibility").
+   * (`docs/architecture.adoc`, "Accessibility").
    */
   @Test
   fun `a section name is a heading, not a small red row`() {

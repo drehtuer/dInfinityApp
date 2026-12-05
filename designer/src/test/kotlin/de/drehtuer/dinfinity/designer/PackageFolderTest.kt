@@ -10,7 +10,7 @@ import java.io.File
 
 /**
  * Writing the personal package, and the state that must not exist
- * (`docs/dice-sets.md`, "Installing from a URL or file").
+ * (`docs/dice-sets.adoc`, "Installing from a URL or file").
  *
  * The rule the type is named for is that **a half-written package is never on
  * disk**: files go into a staging folder and are swapped in, and what was

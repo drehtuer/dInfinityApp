@@ -22,7 +22,7 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * Writing an imported collection down
- * (`docs/dice-notation.md`, "Export and import"; decision 15).
+ * (`docs/dice-notation.adoc`, "Export and import"; decision 15).
  *
  * Against a real database, because the promise being tested is about a
  * transaction: either the whole collection arrived or none of it did, and a
@@ -87,7 +87,7 @@ class CollectionImporterTest {
     runTest {
       // The file's own order is the whole of what a collection says about
       // order, so what comes in is numbered as it is read — per group, because
-      // the list is per group (`docs/dice-notation.md`, "Export and import").
+      // the list is per group (`docs/dice-notation.adoc`, "Export and import").
       importer.import(
         DiceCollection(
           name = "Ordered",

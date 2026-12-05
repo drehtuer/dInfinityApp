@@ -24,7 +24,7 @@ import java.io.File
 import kotlin.math.abs
 
 /**
- * The photographed room on a real GPU (`docs/architecture.md`, decision 89).
+ * The photographed room on a real GPU (`docs/architecture.adoc`, decision 89).
  *
  * Everything about the studio that is arithmetic — the irradiance, which way
  * is up, how bright it is — is tested on a JVM (`StudioLightTest`,
@@ -70,7 +70,7 @@ class StudioLightDeviceTest {
       Log.i(TAG, "studio room read back and prefiltered in ${reading.first} ms")
       assertTrue("the second launch folded the panorama again", reading.second.studioFromDisk)
       // It is paid on the roll thread's first draw of every cold start, which
-      // is 0.8 s in all (`docs/physics-and-rendering.md`).
+      // is 0.8 s in all (`docs/physics-and-rendering.adoc`).
       assertTrue(
         "building the studio took ${reading.first} ms on the roll thread's first draw",
         reading.first < BUDGET_MS,

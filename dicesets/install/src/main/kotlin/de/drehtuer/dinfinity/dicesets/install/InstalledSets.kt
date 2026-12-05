@@ -11,7 +11,7 @@ import java.io.File
 
 /**
  * One folder in `dicesets/`, as it is *now* rather than as it was when it
- * installed (`docs/dice-sets.md`, "Runtime isolation").
+ * installed (`docs/dice-sets.adoc`, "Runtime isolation").
  *
  * The distinction is the reason this type has two cases. A package that passed
  * the validator once is not thereby valid for ever: storage corrupts, a backup
@@ -62,7 +62,7 @@ sealed interface InstalledPackage {
 }
 
 /**
- * What is installed, read off the disk (`docs/dice-sets.md`).
+ * What is installed, read off the disk (`docs/dice-sets.adoc`).
  *
  * The app's `dicesets/` folder is a list of packages and nothing else, so this
  * is the one thing that needs saying about it: what is in there, and does it
@@ -72,7 +72,7 @@ sealed interface InstalledPackage {
  *
  * There is no Android in it, so it is tested as a plain JVM unit test over a
  * temporary folder: the only Android thing about `dicesets/` is *which*
- * directory it is, and that is `:app`'s to say (`docs/architecture.md`,
+ * directory it is, and that is `:app`'s to say (`docs/architecture.adoc`,
  * "Storage layout").
  *
  * @param root the app's `dicesets/` folder.
@@ -143,7 +143,7 @@ class InstalledSets(
   fun folderOf(id: String): File? = root.listFiles().orEmpty().firstOrNull { it.isDirectory && it.name == id }
 
   /**
-   * Takes a package off the disk (`docs/architecture.md`: uninstall deletes
+   * Takes a package off the disk (`docs/architecture.adoc`: uninstall deletes
    * the folder and the registry row — this is the folder half).
    *
    * **Only ever a direct child of [root], named exactly.** An id arrives here

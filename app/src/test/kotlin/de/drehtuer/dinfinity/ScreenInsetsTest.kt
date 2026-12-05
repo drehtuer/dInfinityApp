@@ -20,7 +20,7 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * Every screen starts below the status bar, and exactly one does not
- * (`docs/architecture.md`, "One safe area, applied once").
+ * (`docs/architecture.adoc`, "One safe area, applied once").
  *
  * **This is the test the bug went past.** Each screen used to inset itself,
  * Settings never did, and nothing noticed until a Pixel 10a printed its title

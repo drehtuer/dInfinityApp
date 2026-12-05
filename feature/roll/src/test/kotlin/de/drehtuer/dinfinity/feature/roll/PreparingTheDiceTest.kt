@@ -24,7 +24,7 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * "Preparing the dice" over the tray while a material compiles
- * (`docs/physics-and-rendering.md`, "Preparing the dice"; decision 95).
+ * (`docs/physics-and-rendering.adoc`, "Preparing the dice"; decision 95).
  *
  * The clock is the test's, so what the plate says at a given moment of a
  * compile is a fact rather than a race.

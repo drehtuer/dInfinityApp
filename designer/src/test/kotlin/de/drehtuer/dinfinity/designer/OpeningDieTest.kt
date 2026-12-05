@@ -8,7 +8,7 @@ import org.junit.Test
 
 /**
  * Which die the designer opens on, from the menu and from "Doodle this die"
- * (`docs/face-designer.md`, "Quick mode").
+ * (`docs/face-designer.adoc`, "Quick mode").
  *
  * The cases worth writing down are the ones a wiring function would have
  * swallowed: a name nothing answers to, a set with no dice in it, and the

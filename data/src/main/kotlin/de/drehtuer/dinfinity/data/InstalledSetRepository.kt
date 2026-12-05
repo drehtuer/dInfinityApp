@@ -6,7 +6,7 @@ import de.drehtuer.dinfinity.data.db.InstalledSetRow
 
 /**
  * What the player has decided about the sets they have installed
- * (`docs/dice-sets.md`, design `5a`).
+ * (`docs/dice-sets.adoc`, design `5a`).
  *
  * **The disk is the list; this is the opinion.** Which packages exist is
  * `InstalledSets`' answer and is read off the `dicesets/` folder; nothing here
@@ -45,7 +45,7 @@ class InstalledSetRepository(
    * Switches [id] on or off.
    *
    * The bundled set is refused. It is the one every fallback resolves against
-   * (`docs/dice-notation.md`), so a player who switched it off would have a
+   * (`docs/dice-notation.adoc`), so a player who switched it off would have a
    * `d20` that no longer means anything — and, unlike every other set, there
    * would be no way to install it back. It is not in the `dicesets/` folder at
    * all, so this is a guard against a caller rather than against a player, and
@@ -64,13 +64,13 @@ class InstalledSetRepository(
 
   /**
    * Forgets [id] entirely, which is what uninstalling it means here
-   * (`docs/architecture.md`: uninstall deletes the folder and the registry
+   * (`docs/architecture.adoc`: uninstall deletes the folder and the registry
    * row).
    *
    * Statistics are not touched. They are keyed by set id and die id rather
    * than by anything on disk, so a set removed today keeps the rolls it made
    * last week — which is the player's history, not the package's
-   * (`docs/statistics.md`).
+   * (`docs/statistics.adoc`).
    */
   suspend fun forget(id: String) {
     database.installedSets().delete(id)

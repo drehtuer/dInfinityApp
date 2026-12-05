@@ -11,7 +11,7 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * Thumbnails wired to the real roll thread, on a runtime with no Filament in
- * it (`docs/architecture.md`, decision 60).
+ * it (`docs/architecture.adoc`, decision 60).
  *
  * Robolectric gives a looper, so the thread and the posting are real; what it
  * does not give is Filament's native library, so the engine cannot be opened.

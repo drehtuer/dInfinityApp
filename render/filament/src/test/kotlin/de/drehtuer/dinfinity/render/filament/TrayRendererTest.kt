@@ -147,7 +147,7 @@ class TrayRendererTest {
   fun `a roll that ended leaves its table behind, and no dice`() {
     // Taking the dice away is not taking the table away. A stage arriving
     // after the roll is over gets the tray the dice were thrown onto and
-    // nothing standing on it (`docs/TODO.md`, Step 4.1).
+    // nothing standing on it (`docs/TODO.adoc`, Step 4.1).
     val renderer = TrayRenderer()
     renderer.begin(spec(), geometry, look)
     renderer.show(frame(0.0))
@@ -270,7 +270,7 @@ class TrayRendererTest {
   @Test
   fun `the table view the screen opened with is the one it draws`() {
     // **Table view**, read when the roll screen opens and not watched
-    // (`docs/architecture.md`, decision 16). The renderer is where that answer
+    // (`docs/architecture.adoc`, decision 16). The renderer is where that answer
     // is kept, so the shot is the one the player asked for rather than the one
     // this module drew before the lean was a setting.
     val stage = FakeStage()
@@ -337,7 +337,7 @@ class TrayRendererTest {
   fun `the dice waiting to be thrown are drawn on the table once their drop is back`() {
     // Tapping a saved roll puts its dice down rather than throwing them, so
     // what a player looks at before shaking is what they are about to throw
-    // (`docs/TODO.md`, Step 4.1).
+    // (`docs/TODO.adoc`, Step 4.1).
     val stage = FakeStage()
     val renderer = TrayRenderer()
     renderer.stage(stage)

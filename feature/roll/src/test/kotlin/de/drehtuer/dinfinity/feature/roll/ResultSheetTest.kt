@@ -71,7 +71,7 @@ class ResultSheetTest {
     // The design has one total. `4d6dl1` is one group with nothing added to
     // it, so its subtotal *is* the total — and drawing it put the roll's
     // number at the display size in the middle of the screen and again at
-    // 20 dp hard against the right edge ([Subtotals], `docs/TODO.md`, 4.1).
+    // 20 dp hard against the right edge ([Subtotals], `docs/TODO.adoc`, 4.1).
     compose.setContent { ResultSheet(fourD6DropLowest()) }
 
     compose.onNodeWithTag(RollTestTags.subtotalOf(0)).assertDoesNotExist()
@@ -96,7 +96,7 @@ class ResultSheetTest {
   @Test
   fun `a group that could not have the set it asked for says so`() {
     // Quietly handing a player different dice is the one thing a breakdown
-    // must not do (`docs/dice-sets.md`).
+    // must not do (`docs/dice-sets.adoc`).
     val fellBack =
       fourD6DropLowest().copy(
         groups = listOf(group().copy(setId = "builtin", requestedSetId = "brass")),
@@ -184,7 +184,7 @@ class ResultSheetTest {
   fun `a number the formula adds is a row of its own, so the rows add up`() {
     // It used to be visible only in the formula line at the top, so a
     // breakdown of `4d6dl1 + 4` showed rows adding to fifteen under a total of
-    // nineteen (`docs/dice-notation.md`, "Evaluation", step 7).
+    // nineteen (`docs/dice-notation.adoc`, "Evaluation", step 7).
     compose.setContent { ResultSheet(fourD6DropLowest().plus(4)) }
 
     compose.onNodeWithTag(RollTestTags.adjustmentOf(4)).assertIsDisplayed()
@@ -204,7 +204,7 @@ class ResultSheetTest {
   @Test
   fun `a chain that stopped at the depth limit says so on the sheet`() {
     // Without the line this reads as an explosion that simply did not happen
-    // (`docs/dice-notation.md`, "Limits").
+    // (`docs/dice-notation.adoc`, "Limits").
     compose.setContent { ResultSheet(exploded(DieNote.ExplosionLimitReached)) }
 
     compose
@@ -288,7 +288,7 @@ class ResultSheetTest {
 
   @Test
   fun `a long press on a die offers to draw on it`() {
-    // Quick mode (`docs/face-designer.md`). It offers rather than navigates:
+    // Quick mode (`docs/face-designer.adoc`). It offers rather than navigates:
     // leaving the tray on a gesture nothing announced would be a screen that
     // vanishes when a finger rests on it.
     compose.setContent { ResultSheet(fourD6DropLowest()) }

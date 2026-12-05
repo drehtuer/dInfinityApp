@@ -8,11 +8,11 @@ import org.junit.Test
 
 /**
  * What a group has to say about the dice that are *not* on the sheet
- * (`docs/dice-notation.md`, "Limits").
+ * (`docs/dice-notation.adoc`, "Limits").
  *
  * A plain test with no Compose in it, because this is arithmetic over a
  * group's notes rather than a drawing — the lever the coverage section of
- * `docs/TODO.md` records.
+ * `docs/TODO.adoc` records.
  */
 class ChainLimitTest {
   @Test

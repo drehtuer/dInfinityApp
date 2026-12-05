@@ -40,12 +40,12 @@ import de.drehtuer.dinfinity.simulation.api.Vector3
 
 /**
  * What the roll screen is showing, and what typing or tapping does to it
- * (`docs/TODO.md`, Step 4.1).
+ * (`docs/TODO.adoc`, Step 4.1).
  *
  * No Compose, no Android, no engine: a formula goes in, a throw comes out, a
  * throw's faces go back in and a result comes out. The screen is a rendering
  * of [state] and the two buttons that call [type] and [throwDice]
- * (`docs/architecture.md`, decision 40, one level up from the physics).
+ * (`docs/architecture.adoc`, decision 40, one level up from the physics).
  *
  * The one thing it must never do is produce a number. Every total here comes
  * from faces the simulation reported; there is no branch that scores a roll
@@ -66,7 +66,7 @@ class RollMachine(
   val geometry: TableGeometry,
   /**
    * What a pinned table looks like, and what the app's own default looks like
-   * when nothing is pinned (`docs/tables.md`, "Selecting a table").
+   * when nothing is pinned (`docs/tables.adoc`, "Selecting a table").
    *
    * A function of the pin rather than one fixed look, because which table a
    * throw lands on is a property of the *throw*: a saved roll can pin its own
@@ -78,7 +78,7 @@ class RollMachine(
   private val look: (TablePin?) -> TableLook,
   /**
    * Which way division rounds when a throw lands
-   * (`docs/dice-notation.md`, "Division rounding").
+   * (`docs/dice-notation.adoc`, "Division rounding").
    *
    * The player's setting, read when the screen opens. The result sheet can
    * still re-round the throw in front of them from the same dice, and that
@@ -121,7 +121,7 @@ class RollMachine(
      * outside the solver that an added die needs: the clear floor to drop it
      * onto, and the picture to drop it into. No throw ever puts a body in the
      * world for one of these — a die that has come to rest is finished
-     * (`docs/physics-and-rendering.md`).
+     * (`docs/physics-and-rendering.adoc`).
      *
      * **Only the dice still on the table.** A die that was read and lifted
      * off to make room for one being thrown again has left, and its floor may
@@ -159,7 +159,7 @@ class RollMachine(
     /**
      * The dice of the plan a hand picked up and the shake threw again, by
      * [DieInstance.index], while that throw is in the air — empty otherwise
-     * (`docs/physics-and-rendering.md`, "Picking a die up and throwing it
+     * (`docs/physics-and-rendering.adoc`, "Picking a die up and throwing it
      * again").
      */
     var picking: List<Int> = emptyList()
@@ -286,7 +286,7 @@ class RollMachine(
    *
    * Carried so a throw can be recorded as that roll's — otherwise every throw
    * belongs to nothing, and the saved-roll statistics screen has nothing to
-   * show (`docs/statistics.md`, per saved roll and per group).
+   * show (`docs/statistics.adoc`, per saved roll and per group).
    */
   private var cameFrom: SavedRollSource? = null
 
@@ -337,7 +337,7 @@ class RollMachine(
   val sets: Int get() = catalog.installed.size
 
   /**
-   * The installed sets are now [next]'s (`docs/dice-sets.md`, "Sets that come
+   * The installed sets are now [next]'s (`docs/dice-sets.adoc`, "Sets that come
    * installed").
    *
    * A cold start opens this screen on the bundled set alone and reads the
@@ -379,7 +379,7 @@ class RollMachine(
    * The formula field changed.
    *
    * Validated on every keystroke, which is why `core/notation` has no storage
-   * behind it (`docs/architecture.md`, decision 31). An error keeps its range
+   * behind it (`docs/architecture.adoc`, decision 31). An error keeps its range
    * so the screen can put a squiggle under the part that is wrong rather than
    * under the whole field (`design/dInfinity.dc.html`, options 6f and 9c).
    */
@@ -390,7 +390,7 @@ class RollMachine(
     text = typed
     // Any edit drops it, which is the point of the default: a formula that was
     // Fireball and has since been typed over, or had a die tapped onto it, is
-    // not Fireball's throw any more (`docs/statistics.md`).
+    // not Fireball's throw any more (`docs/statistics.adoc`).
     cameFrom = from
     prepared = null
     inFlight = null
@@ -419,7 +419,7 @@ class RollMachine(
    * Goes through [type], which is not a shortcut but the point. A tap is an
    * edit to the formula, so it has to do everything an edit does — re-validate,
    * re-check the table's capacity, and abandon a throw that is in the air
-   * (`docs/architecture.md`, "Screens and the states behind them").
+   * (`docs/architecture.adoc`, "Screens and the states behind them").
    */
   fun add(die: PickableDie) {
     type(DicePicker.add(text, die))
@@ -452,7 +452,7 @@ class RollMachine(
    * is nothing to throw — an empty field, a formula that does not read, one the
    * table cannot hold, or a throw already in the air. A refusal happens
    * **before a single body is created**, which is what makes `500d6` a message
-   * rather than a hang (`docs/tables.md`).
+   * rather than a hang (`docs/tables.adoc`).
    *
    * @param shake the recorded motion of the phone, or empty for a tap.
    */
@@ -495,7 +495,7 @@ class RollMachine(
    * each add a die, and how many they add is not knowable until the first ones
    * land. So this hands back either the finished throw or the *next* throw to
    * make, and whoever is throwing comes back here when it lands
-   * ([Landed], `docs/dice-notation.md`, "Evaluation", step 5).
+   * ([Landed], `docs/dice-notation.adoc`, "Evaluation", step 5).
    *
    * **Nor is a throw always over when its dice stop.** A die that came to rest
    * cocked or standing on another cannot be read, and the throw does not
@@ -510,7 +510,7 @@ class RollMachine(
    *   than remembered from [throwDice] because for a shake there is nothing to
    *   remember at that point: the dice are spawned when the shake is confirmed
    *   and the moments arrive afterwards, so only the roll itself knows what
-   *   actually threw them (`docs/physics-and-rendering.md`, "Shake input").
+   *   actually threw them (`docs/physics-and-rendering.adoc`, "Shake input").
    */
   fun settled(
     outcome: SimulationOutcome,
@@ -553,7 +553,7 @@ class RollMachine(
             // the question is asked with the ones already owed standing on it.
             // Without that a round could be promised more dice than the tray
             // can hold, and the throw would have nowhere to put the last of
-            // them (`docs/tables.md`, "Capacity rule").
+            // them (`docs/tables.adoc`, "Capacity rule").
             added = AddedDice(faces = flight.added, room = roomForRound(flight)),
           )
         val next = earnedThrow(flight, owed.ifEmpty { listOf(scoring.die) })
@@ -679,7 +679,7 @@ class RollMachine(
    *
    * What the board shows between throws: tap a saved roll and its dice are put
    * down rather than thrown, and the board follows the formula as it is edited
-   * and as the picker adds to it (`docs/TODO.md`, Step 4.1).
+   * and as the picker adds to it (`docs/TODO.adoc`, Step 4.1).
    *
    * It is a [ThrowSpec] because that is what says "these dice, this size, on
    * this table" and the tray already knows how to build bodies for one. It is
@@ -709,7 +709,7 @@ class RollMachine(
    * the answer has been known for a while and the dice that carried it are
    * gone. This is what takes their place: how many have been read, what is on
    * the table, and how high and low the finished roll can still come out
-   * (`docs/TODO.md`, Step 5.5).
+   * (`docs/TODO.adoc`, Step 5.5).
    *
    * Null when there is no roll in the air, or when the throw in the air is an
    * added round rather than the first — a round of two dice reports "two of
@@ -788,7 +788,7 @@ class RollMachine(
    * the heap as it lay until the moment they shook. It is the same throw an
    * explosion's round is — a handful of dice into a tray that may already hold
    * some — so there is one path to a number and this is not a second one
-   * (`docs/architecture.md`, goal 1 and decision 70).
+   * (`docs/architecture.adoc`, goal 1 and decision 70).
    *
    * Null when nothing is waiting, which is every shake that is not the one
    * after a throw stopped short.
@@ -824,7 +824,7 @@ class RollMachine(
 
   /**
    * A finger on the die at [position] in [onTheTable]: picks it up, or — if it
-   * is already picked — puts it back (`docs/architecture.md`, decision 76).
+   * is already picked — puts it back (`docs/architecture.adoc`, decision 76).
    *
    * **Nothing moves.** A pick is a mark on a die for the next shake, and the
    * die stays exactly where it lies; the shake throws a new throw of it
@@ -873,7 +873,7 @@ class RollMachine(
 
   /**
    * Throws the dice a hand picked up, driven by [shake] — and only those
-   * (`docs/architecture.md`, decision 68).
+   * (`docs/architecture.adoc`, decision 68).
    *
    * The throw an explosion's round is: a world of its own with none of the
    * settled dice in it, every die still down carried as `among` so it is drawn
@@ -959,7 +959,7 @@ class RollMachine(
    * reroll.
    *
    * It is a real simulation of one die, not a number from somewhere else.
-   * `docs/architecture.md`'s first goal has no exception for the second die of
+   * `docs/architecture.adoc`'s first goal has no exception for the second die of
    * an exploding six, and a shortcut here would be exactly the shortcut the
    * whole app exists not to take.
    *
@@ -968,7 +968,7 @@ class RollMachine(
    * is created for any of them.** A die that has come to rest is finished, its
    * face is read, and the throw that follows it cannot reach it — not because
    * the spawn was tuned to miss, but because there is nothing there to hit
-   * (`docs/physics-and-rendering.md`, "The dice an explosion or a reroll
+   * (`docs/physics-and-rendering.adoc`, "The dice an explosion or a reroll
    * adds").
    *
    * Seeded from the roll's own seed and the die's position after it, and thrown
@@ -1060,7 +1060,7 @@ class RollMachine(
    * The end of a chain of explosions that the depth limit does not reach: an
    * added die is dropped into clear floor, and a tray with none left cannot
    * take one. The breakdown says which of the two stopped it
-   * (`docs/dice-notation.md`, "Limits").
+   * (`docs/dice-notation.adoc`, "Limits").
    *
    * [ClearSpace] is asked about a tray holding the dice that are down *and* the
    * dice this round has already been promised. A fresh one is made for each
@@ -1124,7 +1124,7 @@ class RollMachine(
  * A roll is not always over when its dice stop. `2d6!` throws two dice, and if
  * one of them shows a six it throws a third — into the same tray, among the
  * dice that set it off, and nobody knows there is a third until the first two
- * have landed (`docs/dice-notation.md`, "Evaluation", step 5).
+ * have landed (`docs/dice-notation.adoc`, "Evaluation", step 5).
  *
  * A sealed pair rather than a nullable result and a nullable spec, for the
  * reason [RollState] is sealed: "finished and also asking for another die" is a
@@ -1142,7 +1142,7 @@ sealed interface Landed {
    * [spec] is a throw of that one die into the same tray, carrying the dice
    * already down so it can be dropped clear of them and drawn among them. It is
    * thrown exactly like any other throw — there is one path to a number
-   * (`docs/architecture.md`, goal 1).
+   * (`docs/architecture.adoc`, goal 1).
    */
   data class OneMore(
     val spec: ThrowSpec,
@@ -1196,7 +1196,7 @@ sealed interface RollState {
    * Ready to throw.
    *
    * [scale] is how far the capacity rule shrank the dice to make them fit
-   * (`docs/tables.md`). It is on screen because a player who asked for forty
+   * (`docs/tables.adoc`). It is on screen because a player who asked for forty
    * dice and got small ones should be able to see why.
    */
   data class Ready(
@@ -1216,7 +1216,7 @@ sealed interface RollState {
    * throw is something a hand does — so the dice that are down stay down, the
    * one that was earned sits ready, and the next shake throws it. Doing it
    * automatically made the app finish a roll the player had not finished
-   * asking for (`docs/dice-notation.md`, "Evaluation").
+   * asking for (`docs/dice-notation.adoc`, "Evaluation").
    *
    * @param diceCount how many dice are down and read so far.
    * @param waiting how many throws the chain has earned and not yet had. One,
@@ -1238,7 +1238,7 @@ sealed interface RollState {
    * they lie — nothing touches a die at rest — and the next shake throws
    * those and only those. The roll used to throw them again by itself, which
    * put dice in the air that nobody's hand had thrown
-   * (`docs/physics-and-rendering.md`, "Avoiding stacked and cocked dice").
+   * (`docs/physics-and-rendering.adoc`, "Avoiding stacked and cocked dice").
    *
    * @param unread how many dice could not be read.
    * @param read how many dice of the same throw were.
@@ -1255,7 +1255,7 @@ sealed interface RollState {
    * that could be read have been, and the rest are still moving — so rather
    * than reading them off whatever face they were nearest, which is making a
    * number up, the roll says it could not finish and offers them back
-   * (`docs/physics-and-rendering.md`).
+   * (`docs/physics-and-rendering.adoc`).
    *
    * @param unsettled how many dice never came to rest.
    * @param read how many were counted before it gave up.
@@ -1271,7 +1271,7 @@ sealed interface RollState {
    * @param divides whether the formula has a division in it, and so whether
    *   the rounding control is worth offering. `Down`, `Nearest` and `Up` all
    *   give the same answer to `3d6 + 4`, and three buttons that change nothing
-   *   are worse than no buttons (`docs/dice-notation.md`).
+   *   are worse than no buttons (`docs/dice-notation.adoc`).
    */
   data class Settled(
     val result: RollResult,
@@ -1293,7 +1293,7 @@ sealed interface RollState {
  * @param range the lowest and highest the finished roll can still come to. The
  *   floor is exact; the ceiling counts dice an explosion has not earned yet,
  *   so an exploding formula's is honest but very high
- *   (`RollBounds`, and `docs/TODO.md`, Step 4.1).
+ *   (`RollBounds`, and `docs/TODO.adoc`, Step 4.1).
  */
 data class RollProgress(
   val read: Int,

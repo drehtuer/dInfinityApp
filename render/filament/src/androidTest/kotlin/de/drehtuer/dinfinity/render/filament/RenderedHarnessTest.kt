@@ -39,8 +39,8 @@ import java.util.concurrent.TimeUnit
 
 /**
  * The rendered harness: twenty d20s thrown through the shipping path onto a
- * real surface, every frame timed (`docs/TODO.md`, Step 5.7;
- * `docs/build-setup.md`, "The physics harness").
+ * real surface, every frame timed (`docs/TODO.adoc`, Step 5.7;
+ * `docs/build-setup.adoc`, "The physics harness").
  *
  * The headless harness in `simulation/jolt` can time only the simulation half
  * of a frame, because it has no surface and no Filament. This is the other
@@ -55,7 +55,7 @@ import java.util.concurrent.TimeUnit
  *
  * What is timed, and what is not, is `RenderedFrames`'s to say and is said
  * there; the arithmetic and the scoring are plain Kotlin in
- * `:simulation:harness` (`docs/architecture.md`, decisions 53 and 80).
+ * `:simulation:harness` (`docs/architecture.adoc`, decisions 53 and 80).
  *
  * ### Running it
  *
@@ -132,7 +132,7 @@ class RenderedHarnessTest {
    * names none (`tools/harness.sh --table`). A look drawn from pictures is
    * drawn with a material of its own and samples three of them over most of
    * the screen, so which table a run is on is part of what it measures
-   * (`docs/tables.md`, "Textures").
+   * (`docs/tables.adoc`, "Textures").
    */
   private fun lookOf(id: String?): TableLook =
     id?.let {

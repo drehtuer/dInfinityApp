@@ -8,7 +8,7 @@ import org.junit.Test
 
 /**
  * Whether what a set was installed from has moved on
- * (`docs/dice-sets.md`, "Updates").
+ * (`docs/dice-sets.adoc`, "Updates").
  *
  * The rule has one shape that is easy to get subtly wrong — **compare like
  * with like, and say nothing otherwise** — and getting it wrong sends somebody

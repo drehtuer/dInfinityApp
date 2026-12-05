@@ -12,7 +12,7 @@ import kotlin.test.assertTrue
  *
  * The device's loop is the same either way and asks only [RunLength.keepGoing],
  * so every boundary of "when does a run stop" is pinned here rather than
- * discovered after five minutes of rolling (`docs/architecture.md`, decision
+ * discovered after five minutes of rolling (`docs/architecture.adoc`, decision
  * 53).
  */
 class RunLengthTest {

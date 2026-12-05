@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.StateFlow
  * level up: everything on this side is a screen saying *throw these* and
  * *there is somewhere to draw*, and everything on the far side is a thread, a
  * GPU and a physics world. [TrayDriver] is the one implementation that ships
- * (`docs/architecture.md`, decision 40).
+ * (`docs/architecture.adoc`, decision 40).
  *
  * It is an interface because a screen's own logic — which throw goes to the
  * tray, what comes back, and what the player is shown while they wait — is
@@ -37,7 +37,7 @@ interface Tray : AutoCloseable {
   /**
    * Whether the far side is compiling a dice material right now, and how far
    * it has probably got ([ShaderWork]) — what the roll screen's "Preparing the
-   * dice" is drawn from (`docs/architecture.md`, decision 95).
+   * dice" is drawn from (`docs/architecture.adoc`, decision 95).
    *
    * Readable from any thread. The default never compiles anything, which is
    * true of power-saving mode, where there is no engine, and of every fake.
@@ -77,7 +77,7 @@ interface Tray : AutoCloseable {
    * [onCounted] arrives wherever the roll is stepped, every time another die
    * is read — which is what the screen follows while a roll is going, because
    * a counted die leaves the table and the running total is all that is left
-   * to watch (`docs/TODO.md`, Step 5.5). It is only called when the reading
+   * to watch (`docs/TODO.adoc`, Step 5.5). It is only called when the reading
    * changes, so a roll nobody is adding to costs nothing.
    */
   fun roll(
@@ -87,7 +87,7 @@ interface Tray : AutoCloseable {
      * Called instead of [onSettled] when a roll gave up: it ran too long and
      * its dice never stopped. The list is the dice that never settled, which
      * are what the player is offered back to throw again rather than being
-     * handed a number nobody rolled (`docs/physics-and-rendering.md`).
+     * handed a number nobody rolled (`docs/physics-and-rendering.adoc`).
      */
     onStalled: (List<Int>) -> Unit = {},
     onSettled: (SimulationOutcome, List<ShakeSample>) -> Unit,
@@ -99,7 +99,7 @@ interface Tray : AutoCloseable {
    * Said when the screen opens, and again whenever the look changes. Without
    * it a tray has no scene until the first throw, and a player arriving at the
    * screen is shown a black rectangle instead of a table waiting
-   * (`docs/TODO.md`, Step 4.1).
+   * (`docs/TODO.adoc`, Step 4.1).
    *
    * It is remembered, so a surface that arrives afterwards — or arrives again
    * after a rotation — is given the table too.
@@ -115,12 +115,12 @@ interface Tray : AutoCloseable {
    * Tapping a saved roll clears the board and puts its dice down rather than
    * throwing them; more can be added from the picker and the formula can be
    * edited, and the board follows along. What the player looks at before they
-   * shake is what they are about to throw (`docs/TODO.md`, Step 4.1).
+   * shake is what they are about to throw (`docs/TODO.adoc`, Step 4.1).
    *
    * **A die that is new to the board is dropped onto it from above and
    * tumbles to a stop under real physics**, among the dice already there — it
    * may knock one, because that is what dropping a die among dice does
-   * (`docs/physics-and-rendering.md`, "The dice waiting to be thrown"). The
+   * (`docs/physics-and-rendering.adoc`, "The dice waiting to be thrown"). The
    * drop is worked out off the thread that draws it, in a world of its own
    * that is closed before the drop is played back ([BoardSettler]).
    *
@@ -144,7 +144,7 @@ interface Tray : AutoCloseable {
    *
    * The one thing that moves the camera. It frames the whole tray otherwise
    * and never moves off it on its own — not even when the dice settle — so
-   * looking closer is the player's to do (`docs/physics-and-rendering.md`).
+   * looking closer is the player's to do (`docs/physics-and-rendering.adoc`).
    *
    * Nothing about the roll changes. A view that would leave the table is
    * brought back to its edge rather than refused.

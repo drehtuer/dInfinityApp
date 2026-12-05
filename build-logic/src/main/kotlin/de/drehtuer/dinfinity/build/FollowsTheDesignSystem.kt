@@ -7,7 +7,7 @@ package de.drehtuer.dinfinity.build
  * of its three rules are about exactly this: **no raw hex colour** and **no raw
  * pixel value** — use a token. That lint is an oxlint config for the prototype's
  * JSX and cannot read Kotlin, so this stands in for it on the app's side
- * (`docs/design-handover.md`).
+ * (`docs/design-handover.adoc`).
  *
  * It checks the rules that are unambiguous, because a check that argues about
  * a defensible value is a check somebody turns off:

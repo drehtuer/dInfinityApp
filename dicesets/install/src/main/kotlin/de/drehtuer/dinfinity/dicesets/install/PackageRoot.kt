@@ -5,7 +5,7 @@ import java.io.File
 
 /**
  * Which folder inside an unpacked archive holds the thing that was wanted
- * (`docs/dice-sets.md`, "Installing from a URL or file").
+ * (`docs/dice-sets.adoc`, "Installing from a URL or file").
  *
  * An archive from a forge is not the package: it wraps everything one folder
  * deep in `repo-<sha>/`, and a repository may keep what matters in a subfolder
@@ -13,7 +13,7 @@ import java.io.File
  * that differs between unpacking a dice set and unpacking a saved-roll
  * collection — everything hostile about an archive is hostile in the same way
  * either way, which is why this is a parameter of [SafeExtractor] rather than
- * a second extractor (`docs/architecture.md`, "Importing").
+ * a second extractor (`docs/architecture.adoc`, "Importing").
  *
  * It runs after the archive is unpacked and before anything is moved anywhere
  * real, so a [Found.Missing] costs the caller nothing: the folder it looked in

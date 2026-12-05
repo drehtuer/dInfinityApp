@@ -6,7 +6,7 @@ import org.junit.Test
 
 /**
  * The note the app writes beside an installed package
- * (`docs/architecture.md`, "Storage layout").
+ * (`docs/architecture.adoc`, "Storage layout").
  *
  * It is a file on a device the app does not own, so the tests are mostly about
  * what happens when it is not what was written: an editor, a backup restore or
@@ -31,7 +31,7 @@ class PackageMetaTest {
   @Test
   fun `what a server said about the archive survives the round trip, quotes and all`() {
     // The only thing an update check has to compare for a plain archive
-    // (`docs/dice-sets.md`, "Updates"). A real `ETag` is quoted, which is the
+    // (`docs/dice-sets.adoc`, "Updates"). A real `ETag` is quoted, which is the
     // reason this goes through a writer rather than into a string by hand.
     val archive =
       PackageMeta(

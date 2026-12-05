@@ -122,11 +122,11 @@ fun DInfinityApp(
   onRepository: () -> Unit = {},
   /**
    * How a piece of text leaves the app — the anomaly log, and nothing else
-   * (`docs/physics-and-rendering.md`, "Debug tooling").
+   * (`docs/physics-and-rendering.adoc`, "Debug tooling").
    *
    * Separate from the statistics export on purpose: that one is built from
    * `HistoryEntry`, which has no seed on it, and this one carries seeds and is
-   * reachable only from the developer screen (`docs/statistics.md`).
+   * reachable only from the developer screen (`docs/statistics.adoc`).
    */
   onShareText: (String) -> Unit = {},
   version: String = "",
@@ -219,7 +219,7 @@ fun DInfinityApp(
           if (!drawn) PlaceholderScreen(destination = destination, menu = { MenuTo(navController) })
           // Two presses to leave, and only from the tray: the handler is in
           // the composition only while the roll screen is
-          // (`docs/architecture.md`, "Navigation").
+          // (`docs/architecture.adoc`, "Navigation").
           if (destination == Destination.home) {
             TwoStageBack(onLeave = onLeave, modifier = Modifier.align(Alignment.BottomCenter))
           }
@@ -237,7 +237,7 @@ fun DInfinityApp(
  * `safeDrawingPadding` itself, which works exactly as long as nobody writes a
  * screen that forgets; Settings forgot, and printed its title under the clock
  * on a phone whose status bar is 58 dp while the tray's menu button cleared it
- * (`docs/TODO.md`, Step 4). Applying it here makes forgetting impossible: a
+ * (`docs/TODO.adoc`, Step 4). Applying it here makes forgetting impossible: a
  * screen does not have to know the window has edges.
  *
  * The padding **consumes** what it applies, so a screen that still insets
@@ -279,7 +279,7 @@ private fun MenuTo(navController: NavHostController) {
 /**
  * The tray, remembered per visit rather than held by the application: a
  * presenter owns a physics world and a scene, and leaving the screen gives
- * both back (`docs/architecture.md`, decision 49). The thread and the Filament
+ * both back (`docs/architecture.adoc`, decision 49). The thread and the Filament
  * engine underneath outlive the visit (decision 50).
  */
 @Composable
@@ -331,10 +331,10 @@ private fun Roll(
     // typed. The same route the outcome graph's "Save as roll" takes, because
     // it is the same act — a roll screen that knew what a saved roll is would
     // be one feature module depending on another
-    // (`docs/architecture.md`, "Modules").
+    // (`docs/architecture.adoc`, "Modules").
     onSaveAsRoll = { formula -> navController.navigate(editorRoute(rollId = null, formula = formula)) },
     // Quick mode: a long press on a die that landed opens the designer on that
-    // die (`docs/face-designer.md`, "Quick mode"). The tray is left behind
+    // die (`docs/face-designer.adoc`, "Quick mode"). The tray is left behind
     // like any other way off this screen, and back comes to it again — which
     // is why the drawing is a draft on disk rather than something to save.
     onDoodle = { dieId -> navController.navigate(designerRoute(dieId)) },
@@ -409,7 +409,7 @@ private fun playing(
   when (destination) {
     // Remembered per visit, not held by the application: a presenter owns a
     // physics world and a scene, and leaving the screen gives both back
-    // (`docs/architecture.md`, decision 49). The thread and the Filament engine
+    // (`docs/architecture.adoc`, decision 49). The thread and the Filament engine
     // underneath outlive the visit (decision 50).
     Destination.Roll if screens != null -> {
       Roll(
@@ -467,7 +467,7 @@ private fun saving(
  * application's business: it is reached through a `ContentResolver`, and the
  * presenter takes a `File`. The bytes are copied bounded into the app's own
  * cache and the copy is deleted however the install ends, including when it
- * throws (`docs/dice-sets.md`).
+ * throws (`docs/dice-sets.adoc`).
  */
 @Composable
 private fun Sets(
@@ -506,7 +506,7 @@ private const val CHOSEN = "chosen-packages"
 
 /**
  * The table picker, with the photo picker that makes a look out of a
- * photograph (`docs/tables.md`, "Your own photo").
+ * photograph (`docs/tables.adoc`, "Your own photo").
  *
  * The launcher is here rather than in `feature/tables` for the reason [Sets]'s
  * is: a content URI is the application's business. What crosses into the
@@ -557,7 +557,7 @@ private const val IMAGES = "image/*"
  * Its own branch rather than one more parameter on [lookingBack], which is
  * already at the limit: a table of screens that has to be split is split by
  * what the screens are about, and this one is about the maths
- * (`docs/statistics.md`).
+ * (`docs/statistics.adoc`).
  */
 @Composable
 private fun counting(
@@ -580,8 +580,8 @@ private fun counting(
  *
  * Its own question rather than a branch of [chrome]: settings are the app's
  * own knobs, and these are the things the player has brought to it
- * (`docs/dice-sets.md`). The table picker and the face designer land here too
- * (`docs/TODO.md`, Steps 4.5 and 4.6).
+ * (`docs/dice-sets.adoc`). The table picker and the face designer land here too
+ * (`docs/TODO.adoc`, Steps 4.5 and 4.6).
  */
 @Composable
 private fun customising(
@@ -605,7 +605,7 @@ private fun customising(
     Destination.FaceDesigner if screens != null -> {
       // On the die the route names — "Doodle this die" off a long press in the
       // breakdown — and on the usual one when it names none
-      // (`docs/face-designer.md`, "Quick mode").
+      // (`docs/face-designer.adoc`, "Quick mode").
       val die = entry.arguments?.getString(DesignerArgument.DIE).orEmpty()
       val designer = remember(entry) { screens.faceDesigner(die) }
       DesignerScreen(
@@ -685,7 +685,7 @@ private fun lookingBack(
  *
  * None of them takes a presenter. The menu *is* a list of destinations,
  * Settings is driven from above the navigation graph because a preference
- * outlives the screen that changed it (`docs/architecture.md`, decision 49),
+ * outlives the screen that changed it (`docs/architecture.adoc`, decision 49),
  * and the notation reference has nothing to remember at all — it is
  * `NotationReference` with a layout on it.
  */
@@ -738,7 +738,7 @@ private fun chrome(
         // Straight to the tray with the example in the field, unrolled. The
         // screen exists to answer "what does this do", and the answer is the
         // throw the player makes next — not one the app makes for them
-        // (`docs/dice-notation.md`).
+        // (`docs/dice-notation.adoc`).
         onRoll = { formula -> navController.navigate(rollRoute(formula)) },
         menu = { MenuTo(navController) },
       )
@@ -901,7 +901,7 @@ internal fun editorRoute(
  *
  * Encoded like every other argument, although a die id is tamer than a
  * formula: an id comes out of a dice set file, and what a stranger may put in
- * one is not this function's to assume (`docs/dice-sets.md`).
+ * one is not this function's to assume (`docs/dice-sets.adoc`).
  */
 internal fun designerRoute(dieId: String): String =
   "${Destination.FaceDesigner.route}?${DesignerArgument.DIE}=${Uri.encode(dieId)}"
@@ -937,7 +937,7 @@ internal fun rollRoute(
  * the same editor opened from the list would go back to the list, and a
  * control that lands somewhere different each time is one nobody can predict.
  * This climbs — the same control, the same destination, every time
- * (`docs/architecture.md`, "Navigation").
+ * (`docs/architecture.adoc`, "Navigation").
  *
  * What is left behind is a stack a player could have built by hand: the tray
  * at the bottom, the screen climbed to on top of it. Climbing *to* the tray
@@ -994,7 +994,7 @@ private fun menuSections(
     val entries =
       // The developer screen is a row only while the toggle is on. With it off
       // there is no way to it from anywhere a player can reach
-      // (`docs/physics-and-rendering.md`, "Debug tooling").
+      // (`docs/physics-and-rendering.adoc`, "Debug tooling").
       Destination
         .inTheMenu(developerTools)
         .filter { it.group == group }

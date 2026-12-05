@@ -14,7 +14,7 @@ import de.drehtuer.dinfinity.simulation.api.Vector3
  * a roll is physics: the spawn, the shake, when a die has stopped, whether it
  * may be touched, what it read and whether it has to be thrown again are all
  * decisions, and decisions belong where a test can reach them
- * (`docs/architecture.md`, decision 40). This interface is the line between
+ * (`docs/architecture.adoc`, decision 40). This interface is the line between
  * the two. [JoltWorld] is the one implementation that ships; the tests drive
  * the same loop against a world they can make do anything.
  *
@@ -29,7 +29,7 @@ interface PhysicsWorld : AutoCloseable {
    *
    * @param hull the die's corners in its own space, already scaled — the same
    *   hull the renderer draws and the face reader reads
-   *   (`docs/architecture.md`, decision 35).
+   *   (`docs/architecture.adoc`, decision 35).
    * @param material friction, restitution and density, already clamped.
    * @param placement where it starts and how hard it was thrown.
    */
@@ -66,7 +66,7 @@ interface PhysicsWorld : AutoCloseable {
    * the deepest overlap of a roll is usually reported on a step nobody kept.
    * A solver resolves overlaps rather than forbidding them, so this is never
    * exactly zero; Step 5.4 asks that it stays under two tenths of a
-   * millimetre (`docs/TODO.md`).
+   * millimetre (`docs/TODO.adoc`).
    */
   val deepestDiePenetrationMm: Double
 
@@ -85,7 +85,7 @@ interface PhysicsWorld : AutoCloseable {
 
   /**
    * Picks one die up and throws it again, leaving every other die where it is.
-   * The visible last resort, not a nudge (`docs/physics-and-rendering.md`).
+   * The visible last resort, not a nudge (`docs/physics-and-rendering.adoc`).
    */
   fun respawn(
     index: Int,
@@ -103,7 +103,7 @@ interface PhysicsWorld : AutoCloseable {
  * @param touchingWall against a wall. Together with a cocked reading this is
  *   the "leaning on a wall" case of the ladder's rung 2; on its own it is
  *   nothing to act on, and it is carried because the debug overlay
- *   (`docs/physics-and-rendering.md`, "Debug tooling") has no other source for
+ *   (`docs/physics-and-rendering.adoc`, "Debug tooling") has no other source for
  *   it.
  * @param supportedByDie standing on another die. One of the two questions rung
  *   2 actually acts on.

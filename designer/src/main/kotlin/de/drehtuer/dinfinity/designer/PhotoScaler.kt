@@ -24,7 +24,7 @@ fun interface PhotoSource {
  * Turning a chosen picture into the bytes of a table texture.
  *
  * The seam [AtlasPainter] draws, in the other direction and for the same
- * reason (`docs/architecture.md`, decision 55): everything that *decides* is
+ * reason (`docs/architecture.adoc`, decision 55): everything that *decides* is
  * [PhotoScaling], in plain Kotlin a JVM test can assert on, and what is left
  * behind this interface is a decode, a scale and an encoder — things that can
  * fail but cannot be wrong.

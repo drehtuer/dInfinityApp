@@ -9,14 +9,14 @@ import de.drehtuer.dinfinity.core.model.ShapeAtlas
  * How much room that polygon has and where in it a number goes is
  * `core/glyphs`' [de.drehtuer.dinfinity.core.glyphs.LabelRoom], because the
  * face designer solves the same question about the same kind of polygon and
- * two solves would eventually disagree (`docs/face-designer.md`, "The stamp").
+ * two solves would eventually disagree (`docs/face-designer.adoc`, "The stamp").
  * What is left here is the one thing only the renderer can answer: which
  * polygon it is.
  *
  * It is measured off the mesh's own texture coordinates, the same mapping the
  * renderer samples the atlas with, so the box is judged against the face the
  * player will actually see rather than against a second account of the same
- * solid (`docs/architecture.md`, decision 45).
+ * solid (`docs/architecture.adoc`, decision 45).
  */
 object FaceRoom {
   /** The face's corners in this cell's own coordinates, which run `0..1`. */

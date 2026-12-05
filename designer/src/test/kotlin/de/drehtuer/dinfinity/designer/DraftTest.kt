@@ -10,7 +10,7 @@ import org.junit.Assert.fail
 import org.junit.Test
 
 /**
- * A die being drawn (`docs/face-designer.md`).
+ * A die being drawn (`docs/face-designer.adoc`).
  *
  * Strokes are vectors in fractions of the canvas, because a draft outlives the
  * screen it was drawn on and is re-rendered at export resolution. What is
@@ -97,7 +97,7 @@ class DraftTest {
 
   @Test
   fun `clearing a face takes every kind of mark off it and leaves the other faces alone`() {
-    // `Clear face` (`docs/face-designer.md`, "Clear face"): pips, a fill, a
+    // `Clear face` (`docs/face-designer.adoc`, "Clear face"): pips, a fill, a
     // stroke — whatever the face holds — and only the face in front of the
     // player. The whole die is cleared by leaving it, not by a button.
     val pipped = FaceEyes.fill(draft(), Drawings.INK)

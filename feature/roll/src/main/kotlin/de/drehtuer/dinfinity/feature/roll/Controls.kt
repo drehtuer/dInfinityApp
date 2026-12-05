@@ -4,8 +4,8 @@ import androidx.compose.runtime.saveable.Saver
 
 /**
  * What of the roll screen's controls is over the table, and what is put away
- * (`docs/physics-and-rendering.md`, "Clearing the table";
- * `docs/architecture.md`, decision 83).
+ * (`docs/physics-and-rendering.adoc`, "Clearing the table";
+ * `docs/architecture.adoc`, decision 83).
  *
  * Four facts, held together because every one of them answers the same
  * question — how much of the felt the player can see — and because the rules

@@ -121,7 +121,7 @@
   </plurals>
   <!--
     What a screen reader is told where the drawing says it with a colour or a
-    mark only an eye can read (`docs/architecture.md`, "Accessibility").
+    mark only an eye can read (`docs/architecture.adoc`, "Accessibility").
   -->
   <string name="stats_back">Back to the list of dice</string>
   <!--

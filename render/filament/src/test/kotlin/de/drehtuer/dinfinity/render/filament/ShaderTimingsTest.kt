@@ -76,7 +76,7 @@ class ShaderTimingsTest {
 
   @Test
   fun `a figure kept for the glass table an earlier version had still loads the rest`() {
-    // The glass floor's own material was withdrawn (`docs/architecture.md`,
+    // The glass floor's own material was withdrawn (`docs/architecture.adoc`,
     // decision 104); a phone that timed it has a `glass=` line on disk.
     val read = ShaderTimings.decode("opaque=2600\nglass=2300\nresin=1900\n")
 

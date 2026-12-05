@@ -40,7 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     # The build container: JDK and SDK, as the user builder. The devcontainer
-    # is built on the same image (docs/build-setup.md, "Build environment").
+    # is built on the same image (docs/build-setup.adoc, "Build environment").
     container:
       image: ghcr.io/drehtuer/android:latest@sha256:bb40dd3da627c901231473110385d357cda3fe8ed7f3a108c7dfb4d2df5d3e07
     # Java takes user.home from /etc/passwd (/home/builder), not from $HOME
@@ -111,7 +111,7 @@ jobs:
           # Falls back to GITHUB_TOKEN when the secret is absent. The secret is
           # worth having only because it is a *different* credential: GitHub
           # holds runs caused by GITHUB_TOKEN for approval so that a workflow
-          # cannot set itself off again (docs/build-setup.md). A Renovate run
+          # cannot set itself off again (docs/build-setup.adoc). A Renovate run
           # reads the Actions secret of this name, a Dependabot run the
           # Dependabot secret, so it is stored in both.
           GH_TOKEN: ${{ secrets.DEPENDENCY_METADATA_TOKEN || github.token }}

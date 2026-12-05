@@ -23,7 +23,7 @@ import de.drehtuer.dinfinity.simulation.api.ThrowSpec
  * and is tested on the JVM.
  *
  * The pattern of taking the numbers from instrumentation arguments is
- * `FairnessTest`'s (`docs/physics-and-rendering.md`, "Are the dice fair") — the
+ * `FairnessTest`'s (`docs/physics-and-rendering.adoc`, "Are the dice fair") — the
  * honest number of rolls and the affordable one are not the same, so the run
  * says which it wants.
  *
@@ -42,13 +42,13 @@ import de.drehtuer.dinfinity.simulation.api.ThrowSpec
  * @param table the id of the built-in table look to throw onto, or null for
  *   [PLAIN]. Only the rendered harness reads it — a look is what a frame
  *   costs to draw, and a table drawn from pictures has a material of its own
- *   (`docs/tables.md`, "Textures"). Which
+ *   (`docs/tables.adoc`, "Textures"). Which
  *   looks exist is the built-in package's to say, and this module does not
  *   know it, so the id travels as it was typed and is looked up on the
  *   device.
  * @param edgeRounding how round every die is, as the share of its size a set
  *   file's `edge_rounding` would give, or null for the default every die has
- *   when nothing says otherwise (`docs/architecture.md`, decision 94). What
+ *   when nothing says otherwise (`docs/architecture.adoc`, decision 94). What
  *   lets a run measure a rounder die than the built-in set has.
  * @param friction the dice's friction, or null for the default. What lets a
  *   run measure the dice at a grip other than the one they ship with — the
@@ -86,7 +86,7 @@ data class HarnessRequest(
    *
    * Here rather than in the instrumented test because every line of it is a
    * decision — which dice, how far shrunk, refused or not — and a decision
-   * belongs where a JVM test can reach it (`docs/architecture.md`, decision
+   * belongs where a JVM test can reach it (`docs/architecture.adoc`, decision
    * 40).
    */
   fun plan(
@@ -99,7 +99,7 @@ data class HarnessRequest(
       when (val verdict = TableCapacity.check(dice, geometry)) {
         is CapacityVerdict.Fits -> verdict.scale
         // Refused before a body is created, and said in the words the roll
-        // screen would use (`docs/tables.md`). A harness asked for a throw the
+        // screen would use (`docs/tables.adoc`). A harness asked for a throw the
         // app would not make is measuring nothing.
         is CapacityVerdict.Refused ->
           throw IllegalArgumentException("the harness asked for a throw the table refuses: ${verdict.reason}")
@@ -174,7 +174,7 @@ data class HarnessRequest(
      *
      * Null rather than a default run, so that the harness can sit in the
      * ordinary device suite without adding minutes to it: no
-     * `harness.rolls` and no `harness.soak`, no run (`docs/build-setup.md`).
+     * `harness.rolls` and no `harness.soak`, no run (`docs/build-setup.adoc`).
      */
     fun from(arguments: (String) -> String?): HarnessRequest? {
       val length = RunLength.from(arguments(ROLLS), arguments(SOAK)) ?: return null

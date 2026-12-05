@@ -20,7 +20,7 @@ import java.util.zip.ZipInputStream
 
 /**
  * "My dice", as a folder on disk and as a file on its way out
- * (`docs/face-designer.md`, "Flow", step 5; design `8c`).
+ * (`docs/face-designer.adoc`, "Flow", step 5; design `8c`).
  *
  * Nothing here uses a device. The one part that does is the painter, which is
  * handed in — so what these tests can say is the whole of what the export
@@ -203,7 +203,7 @@ class MineSetsTest {
     sets.bringUpToDate()
 
     // The draft file is kept — re-installing the package brings the drawing
-    // back (`docs/face-designer.md`) — but a die nothing defines is not a die
+    // back (`docs/face-designer.adoc`) — but a die nothing defines is not a die
     // this package can carry.
     assertEquals(listOf("d6"), installed().dice.map(Die::id))
     assertTrue(drafts.known().contains("d8"))
@@ -364,7 +364,7 @@ class MineSetsTest {
   fun `a rejection carries every line of the report, not the first`() {
     // It should be unreachable — the app's own package validates — and it is
     // carried rather than swallowed because a drawing that produces an invalid
-    // set is a bug, and the lines say which (`docs/dice-sets.md`, rule 2).
+    // set is a bug, and the lines say which (`docs/dice-sets.adoc`, rule 2).
     val lines =
       DiceSetValidator.validate(PackageFiles.ofDiceSetToml("format = 9")).messages
 

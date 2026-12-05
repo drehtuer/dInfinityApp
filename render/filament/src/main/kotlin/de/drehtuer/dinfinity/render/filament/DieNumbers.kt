@@ -13,14 +13,14 @@ import de.drehtuer.dinfinity.core.model.ShapeAtlas
 
 /**
  * What is printed on a die that has no artwork
- * (`docs/physics-and-rendering.md`, "Rendering").
+ * (`docs/physics-and-rendering.adoc`, "Rendering").
  *
  * The built-in set has no textures at all, so this is what the dice in
  * everybody's hand on the first launch are made of. It is laid out in the
  * shape's own atlas grid, cell by cell — the same grid an author's image fills
  * and the same grid the face designer draws into — so a printed die and a
  * drawn one are the same kind of surface with the same coordinates, and the
- * renderer samples them the same way (`docs/dice-sets.md`, "Shape catalogue").
+ * renderer samples them the same way (`docs/dice-sets.adoc`, "Shape catalogue").
  *
  * It is decided here and drawn nowhere: what comes out is a field of bytes,
  * and the only thing that needs a GPU is uploading it. That is the same line
@@ -33,9 +33,9 @@ object DieNumbers {
    *
    * Named here because this is where the judgement is made — it is the one
    * knob left in how big a printed numeral is, and the phone is what settles
-   * it (`docs/TODO.md`, Step 5.6). The number itself lives with the solve it
+   * it (`docs/TODO.adoc`, Step 5.6). The number itself lives with the solve it
    * belongs to, in `core/glyphs`, because the face designer prints at the same
-   * size (`docs/face-designer.md`, "The stamp").
+   * size (`docs/face-designer.adoc`, "The stamp").
    */
   const val FACE_SHARE: Double = LabelRoom.FACE_SHARE
 
@@ -46,7 +46,7 @@ object DieNumbers {
    * it became a long die read from the face on top (decision 109). [mesh] is
    * asked for the face's shape rather than the catalogue, because a printed
    * face and a scored face are the same face only if they come from one
-   * construction (`docs/architecture.md`, decision 45).
+   * construction (`docs/architecture.adoc`, decision 45).
    */
   fun plan(
     die: Die,
@@ -76,8 +76,8 @@ object DieNumbers {
    * [drawn] are the faces the die's artwork draws on, and they are **not
    * printed**: a face somebody drew carries the drawing and nothing else, and
    * a number showing through the clear parts of a drawing is a number nobody
-   * drew (`docs/dice-sets.md`, "Labels, and the artwork over them";
-   * `docs/architecture.md`, decision 96).
+   * drew (`docs/dice-sets.adoc`, "Labels, and the artwork over them";
+   * `docs/architecture.adoc`, decision 96).
    */
   fun fieldOf(
     die: Die,
@@ -204,7 +204,7 @@ class NumberField(
  * answers for every copy of it.
  *
  * One of these belongs to a renderer and goes when the renderer does, which is
- * when the player leaves the roll screen (`docs/architecture.md`, decision 49).
+ * when the player leaves the roll screen (`docs/architecture.adoc`, decision 49).
  * A visit is a handful of dice thrown over and over, so the second throw of a
  * d20 costs nothing and the map never grows past the dice somebody actually
  * rolled.
@@ -223,7 +223,7 @@ class PrintedDice(
    * **A die with artwork is printed where the artwork leaves a face clear.**
    * [drawn] are the faces its atlas draws on, which the stage reads off the
    * decoded pixels ([Stage.drawnCells]); those faces carry the drawing alone
-   * and every other face carries its label (`docs/dice-sets.md`, "Labels,
+   * and every other face carries its label (`docs/dice-sets.adoc`, "Labels,
    * and the artwork over them"). Within a printed face the material still
    * lays the artwork over the label by its alpha ([DiceMaterial.SOURCE]) —
    * which, on a face the atlas leaves clear, is the label.

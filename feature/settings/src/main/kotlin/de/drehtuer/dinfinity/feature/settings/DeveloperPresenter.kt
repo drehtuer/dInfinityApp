@@ -14,19 +14,19 @@ import kotlinx.coroutines.launch
 
 /**
  * The developer screen's state: the anomaly log, and the two ways of throwing
- * the last roll again (`docs/physics-and-rendering.md`, "Debug tooling").
+ * the last roll again (`docs/physics-and-rendering.adoc`, "Debug tooling").
  *
  * **It is a separate surface, not a flag on an existing one.** Nothing here is
  * reachable with the developer toggle off, and nothing here puts a seed or a
  * replay anywhere the ordinary app can: the history has neither and cannot
- * grow either from this screen existing (`docs/architecture.md`, decisions 13
+ * grow either from this screen existing (`docs/architecture.adoc`, decisions 13
  * and 56).
  *
  * The replay is a physics run and is therefore handed in as [throwAgain]
  * rather than reached for: a screen that could open a physics world is a
  * screen that will one day open one on the main thread, and a lambda is what
  * lets every rule below be tested on a JVM without an engine
- * (`docs/architecture.md`, decision 40).
+ * (`docs/architecture.adoc`, decision 40).
  *
  * @param log what the toggle has remembered this run.
  * @param throwAgain runs a throw and reports what the dice came to, somewhere
@@ -90,7 +90,7 @@ class DeveloperPresenter(
    * What comes back is compared with what came back the first time, because
    * that comparison is the whole value of the action — a replay that agrees
    * proves the determinism claim on this device, and one that does not is the
-   * most serious bug this app can have (`docs/architecture.md`, goal 4).
+   * most serious bug this app can have (`docs/architecture.adoc`, goal 4).
    */
   fun replayLast() {
     val spec = log.lastThrow ?: return
