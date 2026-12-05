@@ -32,6 +32,9 @@ done yet. Read `docs/architecture.adoc` before touching module structure.
   the owner can make on the phone is a task in the change it belongs to, and
   records the verdict; a question with no work attached yet goes in a
   `decide-…` change or the matching change's `design.md` "Open Questions".
+  Every open question also gets one line in `docs/open-questions.adoc`, the
+  owner's index; answering one records the answer in the change's
+  `design.md` and deletes the line, in the same commit.
 - **Working on a change** (the `openspec-apply-change` skill) ticks its tasks as they land, in the
   same commits as the work. A change that turns out wrong is updated
   (`openspec-update-change`), not worked around.

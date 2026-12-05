@@ -1392,7 +1392,9 @@ capabilities it adds or changes; `specs/<capability>/spec.md` inside it holds
 the requirements it adds, modifies or removes (a change with nothing to say
 at that level — tooling, an investigation, a judgement on the phone, a
 decision not yet taken — says `skip_specs: true` in its `.openspec.yaml`);
-`design.md` holds the decision and its open questions; `tasks.md` the work,
+`design.md` holds the decision and its open questions — each also one line in
+`docs/open-questions.adoc`, the owner's index of what is still to be decided;
+`tasks.md` the work,
 each task saying how it is verified. Archiving the finished change merges its
 requirements into the capability and moves the change to
 `openspec/changes/archive/`.

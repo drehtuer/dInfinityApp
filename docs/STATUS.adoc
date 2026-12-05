@@ -165,8 +165,8 @@ fixed yet (change `fix-test-pass-findings`).
 
 == Decisions pending
 
-Each is a change in `openspec/changes/` (`openspec list`); the ones that block
-code first.
+The ones that block code; every open question, with its options, is in
+`docs/open-questions.adoc`, and each belongs to a change in `openspec/changes/`.
 
 * *Does the impact sound go?* The design has no switch for it.
 * *What the re-throw bar should bound* — duration and passes, probably.

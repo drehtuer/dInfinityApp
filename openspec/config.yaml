@@ -40,6 +40,8 @@ rules:
   design:
     - A decision that will be worth finding later gets a number in docs/architecture.adoc's
       key decisions log, and the design names it.
+    - Every question under "Open Questions" gets one line in docs/open-questions.adoc,
+      the owner's index; an answered question is recorded here and its line deleted there.
   tasks:
     - Every group lands its own tests (JVM, Robolectric, or device, as the code demands) and
       the matching update to design.adoc, docs/architecture.adoc or docs/build-setup.adoc.

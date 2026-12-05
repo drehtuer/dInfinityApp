@@ -275,6 +275,9 @@ site as it stood at its tag
 | xref:docs/STATUS.adoc[docs/STATUS.adoc]
 | Where the project stands right now: phase, latest release, device runs, blocked, known risks, pending decisions
 
+| xref:docs/open-questions.adoc[docs/open-questions.adoc]
+| Every question the owner has yet to answer, one line each, linked to the change that holds its options and costs; what blocks work first
+
 | link:openspec/changes/[openspec/changes/]
 | The open work: one change a unit of work, each with its proposal, the requirements it adds or changes, its design and its tasks
 

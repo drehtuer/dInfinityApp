@@ -55,6 +55,7 @@ COMPONENT = "dinfinity"
 PAGES: dict[str, str] = {
     "README.adoc": "index.adoc",
     "docs/STATUS.adoc": "STATUS.adoc",
+    "docs/open-questions.adoc": "open-questions.adoc",
     "docs/architecture.adoc": "architecture.adoc",
     "docs/build-setup.adoc": "build-setup.adoc",
     "docs/assets/README.adoc": "assets.adoc",

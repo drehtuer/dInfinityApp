@@ -1,0 +1,225 @@
+= Open questions
+:idprefix:
+:idseparator: -
+ifdef::env-github[]
+:outfilesuffix: .adoc
+endif::[]
+
+Every question the owner has yet to answer, on one page. Each lives in the
+`design.md` of the change it belongs to, under "Open Questions", with every
+option and what it would cost; this page is the index, one line a question,
+the options in brief. Recorded 2026-12-05, when the specification moved into
+OpenSpec (`docs/build-setup.adoc`, "The specification").
+
+*Answering one:* write the answer into the change's `design.md` (as a
+decision, numbered in `docs/architecture.adoc` if it will be worth finding
+later), update the change's deltas and tasks to match, and delete the line
+here in the same commit. A new question goes in its change's `design.md` and
+gets a line here. `docs/STATUS.adoc`, "Decisions pending", names the few
+that block code.
+
+== Waiting on the owner now
+
+* *The phone's wireless debugging address* (IP:port, and a pairing code if
+the container's adb key is new to the phone). `fairness/record.txt` is stale
+after the comment edits of the AsciiDoc and OpenSpec conversions; one
+`tools/fairness.sh` run on the Pixel 10a refreshes it, and a release needs
+it (`docs/build-setup.adoc`, "Fairness before a release").
+
+== Blocking work — decide these first
+
+* *Does the impact sound go?* The design has no sound switch; the app has
+one. Add the row to the design / keep the sound and drop the switch / remove
+the sound (format's `sound` key ignored, or refused: *breaking*). Then: do
+dice-on-dice impacts stay `plastic` whatever the material? —
+link:../openspec/changes/decide-impact-sound/design.md[`decide-impact-sound`]
+* *What does the re-throw bar bound?* Share of rolls that need a second
+shake / passes a roll needs (p99) / time from shake to total, re-throws
+included — any combination. And is `100d4` held to the twenty-dice settle
+bars, to bars that scale with the count, or only reported? —
+link:../openspec/changes/rethrow-bar/design.md[`rethrow-bar`]
+* *The built-in set's `size_mm`.* Keep 16 (the true 0.9 g; correct the
+design's 4.2 g) / about 28 (shop-sized, a 4.9 g d6; capacity bites at ~79
+dice) / between, 20–24. And what moves with it: the sample sets, the
+format's default (*breaking* for sets that omit it), the Size percentage's
+"average die"? —
+link:../openspec/changes/builtin-set-size/design.md[`builtin-set-size`]
+* *System back from a screen opened from the menu.* Keep the back stack
+(today, and what the requirements say) / always back to Roll (the old
+architecture text) / bound the stack to Roll plus two screens. —
+link:../openspec/changes/reconcile-spec-with-code/design.md[`reconcile-spec-with-code`]
+* *Staggering the throw's spawn, 85 ms a die* (decided) — four questions
+left: a 100-die throw would take 8.4 s, past the sheet's 2.4 s cap (keep 85
+ms / compress to fit the cap / stagger only the first few); a let-go before
+the last die has spawned (wait for it / toss late dice as they spawn / let
+them fall); do re-throws, earned and picked dice stagger too; do the three
+spawn height bands stay? —
+link:../openspec/changes/stagger-board-spawn/design.md[`stagger-board-spawn`]
+* *What says "shake now"?* The ready plate made prominent / the shake prompt
+of decision 84 for every throw / a haptic / the waiting dice drawn as "in the
+hand" — or a combination; in which moments (after a settle, during a board
+drop, after typing); until the shake or fading? Drawn in the prototype first.
+— link:../openspec/changes/shake-ready-cue/design.md[`shake-ready-cue`]
+* *Coverage: a floor, or a comparison with `main`?* `.claude/CLAUDE.md` says
+CI compares against `main` and fails on a drop; the build holds a floor
+(85 % function, 80 % branch) instead. Keep 85 / 80 / raise to just under
+today's ~95 / ~89 / compare with `main` as CLAUDE.md says — and fix whichever
+document is wrong. —
+link:../openspec/changes/ci-housekeeping/design.md[`ci-housekeeping`],
+link:../openspec/changes/fix-test-pass-findings/design.md[`fix-test-pass-findings`]
+* *Should the correction ladder go?* Its bias path has no production caller.
+Delete it (recommended) / keep `mayTouch` as a gate every motion asserts /
+keep it, documented as test-only. —
+link:../openspec/changes/correction-ladder-cleanup/design.md[`correction-ladder-cleanup`]
+* *A table look's `light` preset* (warm, cool, dim) is read and written but
+never drawn. Implement the presets / drop the field — refused (*breaking*),
+warned, or silently ignored — / keep it as it is. —
+link:../openspec/changes/table-look-lighting/design.md[`table-look-lighting`]
+* *A numeral's size:* `FACE_SHARE` 0.78 is applied twice (≈ 0.61 of the
+room). Keep it / apply once, every number 28 % bigger (the Large stamp then
+overflows a face and must be re-capped) / once at a value between, ~0.68–0.72.
+— link:../openspec/changes/numeral-size/design.md[`numeral-size`]
+* *What does a tilted phone mean?* Gravity always straight down (today) /
+anchored to `TYPE_GRAVITY` / a clamped tilt — and if a tilt, only while the
+hand drives the dice, never on a die at rest. —
+link:../openspec/changes/tilted-phone-gravity/design.md[`tilted-phone-gravity`]
+
+== Physics and fairness
+
+* *A die pinched at two contacts spins for ever:* a per-contact spin
+resistance (drilling friction) / more angular damping on every die. Either
+moves every roll: goldens and fairness. —
+link:../openspec/changes/pinched-die-spin/design.md[`pinched-die-spin`]
+* *Long d4s stack:* which lever, once measured — spawn spread and orientation
+for long dice / lower dice-on-dice friction / more throw energy / different
+proportions (amends decision 109). —
+link:../openspec/changes/long-d4-stacking/design.md[`long-d4-stacking`]
+* *Die-into-die overlap:* what the 0.2 mm bar means if the overlap cannot be
+seen (keep it / raise it to what the eye cannot see / score dice at rest
+only); and if it can be seen, eight collision sub-steps or a swept-rotation
+fix? — link:../openspec/changes/die-overlap/design.md[`die-overlap`]
+* *Should a die an explosion adds collide with the dice already down?* Keep
+decision 54 / static bodies for the dice on the table / only for dice near
+the drop point. —
+link:../openspec/changes/exploded-die-collision/design.md[`exploded-die-collision`]
+* *Is any d18 work left after decision 110?* None (close the investigation)
+/ one more experiment with an exactly symmetric hull / watch the χ² only. —
+link:../openspec/changes/fairness-at-rounding-extremes/design.md[`fairness-at-rounding-extremes`]
+* *Should the linux-x86_64 bridge be built by Gradle?* For JVM tests, so CI
+checks the golden faces on every pull request / as an opt-in developer task
+/ no, keep it ad hoc. —
+link:../openspec/changes/cross-device-determinism/design.md[`cross-device-determinism`]
+
+== Rendering and tables
+
+* *Glass and resin* (the two ends decided by the owner): what is a die
+between them (Pearl, the sample sets, a set file's own figure); a
+translucent die seen through another — keep the documented limit or pay for
+it; how light is "lighter" — shadow strength `1 − transmission`, or with a
+floor. — link:../openspec/changes/glass-and-resin/design.md[`glass-and-resin`]
+* *Contact shading on the dice alone — wanted at all?* And which other
+screen-space effects deserve a trial? —
+link:../openspec/changes/dice-contact-shading/design.md[`dice-contact-shading`]
+* *How does a photo sit on the tray?* Stretch (today) / cover / fit width /
+fit height (the `1u` wording) / contain / crop at import; is a landscape
+photo turned; one rule or the player's choice per photo? —
+link:../openspec/changes/photo-table-fit/design.md[`photo-table-fit`]
+* *A glow that lights the felt (after v1):* the halo once the floor is lit —
+keep, tone down, drop; a cap on lights? —
+link:../openspec/changes/glow-lights-felt/design.md[`glow-lights-felt`]
+* *Author-supplied materials (after v1):* allow them at all; a compile-time
+limit; an instruction cap and how it is measured; any package, or only sets
+drawn on the phone? —
+link:../openspec/changes/author-supplied-materials/design.md[`author-supplied-materials`]
+
+== Dice sets and the designer
+
+* *The designer's Glow control:* a 0–100 % slider like Opacity, or a switch
+and a strength; does the glow colour follow the body colour until chosen;
+does the Solid view and the swatch show the glow? —
+link:../openspec/changes/designer-glow-control/design.md[`designer-glow-control`]
+* *Weight per material:* Pearl's density (1.2, like Resin?); how a person
+changes the weight; does an off-material weight show Custom; should a heavy
+die sound heavier (pitch follows size today)? —
+link:../openspec/changes/material-weight/design.md[`material-weight`]
+* *Designer details:* a stamp draggable after it is put down (`1v`); an
+oversized stamp on a narrow face — clip or shrink to fit; "Doodle this die"
+on the picker's long press too; an author's name in exports, typed once or
+per export (`8c`); where a set's load-time texture report is shown (`6b`). —
+link:../openspec/changes/decide-sets-and-designer-details/design.md[`decide-sets-and-designer-details`]
+* *Install sources:* a forge link to a file imports that file's folder (the
+change's reading — confirm); should git-imported collections be updatable
+(then the commit is recorded); self-hosted Gitea/Forgejo — Codeberg only, or
+recognised by URL? —
+link:../openspec/changes/fix-install-sources/design.md[`fix-install-sources`]
+* *Label length — confirm:* the change counts a label's four characters by
+grapheme cluster, so an emoji is one; counting code points is the
+alternative its design records. —
+link:../openspec/changes/harden-set-validation/design.md[`harden-set-validation`]
+* *More catalogue solids (after v1):* is `d30` a standard die id, with a d30
+in the built-in set; which solid after it? —
+link:../openspec/changes/more-catalogue-solids/design.md[`more-catalogue-solids`]
+* *Author-supplied meshes (after v1):* texture and labels on a mesh die
+(the author's UVs or the face atlas); the landing-face clustering tolerance;
+where the fairness preview lives after install; what statistics say for a
+mesh die; nothing changes for `dice-fairness`? —
+link:../openspec/changes/author-supplied-meshes/design.md[`author-supplied-meshes`]
+
+== Notation, saved rolls, statistics, settings
+
+* *Twelve small product questions*, each with options in the change: the
+picker's memory per saved-roll group (not built — build, or drop the claim);
+a way to the graph from the too-many-dice refusal; the anomaly log surviving
+a restart (decisions 13, 56); the active group choosing the statistics
+session; the roll-up of non-standard dice (`dF`, `skull-d6` pooled as d6
+today); "last result" and a per-group roll-up for saved rolls; showing the
+graph's `[label]` and its truncated mass; `d%` printed as `d100` or as
+typed; a label-only formula and the unreachable `MissingSides` message; the
+history cap as a constant or a setting; colour tags in exports; the unused
+`input_blob` column. —
+link:../openspec/changes/decide-roll-and-stats-details/design.md[`decide-roll-and-stats-details`]
+* *Saved-roll icons:* emoji / the design's icon pack / both; and an imported
+icon the rule refuses — refuse the collection or drop the icon with a
+warning? —
+link:../openspec/changes/saved-roll-icons/design.md[`saved-roll-icons`]
+* *Settings and the prototype:* "Example dice set on GitHub" and "Reset
+statistics for «session»…" — grow each row or drop it from the prototype;
+the accent's hex inline in tabular numerals? —
+link:../openspec/changes/settings-design-alignment/design.md[`settings-design-alignment`]
+* *Unreachable guards* (`GroupRoller`'s empty groups, `RollLoop`,
+`RollMachine`, `TablesPresenter` lines): delete, make unrepresentable, or
+keep documented? —
+link:../openspec/changes/fix-test-pass-findings/design.md[`fix-test-pass-findings`]
+
+== The design system and the prototype
+
+* *About forty questions between the app and the prototype*, from the
+design's own decision log of 2026-09-17 and `docs/design-handover.adoc`:
+uppercase kickers; statistics as three axes on one screen or split; history
+grouped by day, saved roll or session; make-default on set rows; the filled
+button's label at 3.65:1 (wants 4.5:1) and the divider at 2.41:1 (wants
+3:1); the neutral tag's dark ground; segmented controls or accent words for
+filters; the table picker as a list or `1u`'s grid; the roll screen's top
+after the second device session (the dice pull-down, the formula's corner,
+the buttons' wording, the formula tab, two pull-ups, the empty tray, a table
+with nothing over it); the ready plate, the result sheet's range line, the
+shake prompt, the `THROW AGAIN` plate, the pick state; the screens whose
+shape still differs (Opacity ticks, the glowing sample set, saved-roll
+statistics, Sessions, set details); and what the design system does not yet
+say (dialogs, destructive actions, the slider, a settings row's narrow
+state, the canvas paper, a 6 px gap). —
+link:../openspec/changes/design-system-alignment/design.md[`design-system-alignment`]
+
+== Toolchain and release
+
+* *The devcontainer and `/dev/kvm`:* keep asking for it / a second
+configuration with it / a second without it. —
+link:../openspec/changes/ci-housekeeping/design.md[`ci-housekeeping`]
+* *`core/probability`'s own convolution and FFT:* keep them, recorded as a
+decision / take a JVM FFT library / a second opinion first. —
+link:../openspec/changes/ci-housekeeping/design.md[`ci-housekeeping`]
+* *For v1:* refusals as English sentences or typed reasons a translation
+can phrase; is percent typography (`0 %`, `< 0.1 %`, `—`) text; the colour
+picker's 44 dp sliders — ship the exception, wait for Material, or draw our
+own; where the privacy statement lives and its wording. —
+link:../openspec/changes/v1-release/design.md[`v1-release`]
