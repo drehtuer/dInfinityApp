@@ -21,7 +21,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 version=""
 ref="main"
-while [ $# -gt 0 ]; do
+while [[ $# -gt 0 ]]; do
   case "$1" in
     --version) version="$2"; shift 2 ;;
     --ref) ref="$2"; shift 2 ;;
@@ -32,7 +32,7 @@ done
 kroki="${KROKI_SERVER_URL:-http://localhost:8000}"
 antora="node_modules/.bin/antora"
 
-if [ ! -x "$antora" ]; then
+if [[ ! -x "$antora" ]]; then
   echo "No Antora in node_modules — run 'npm ci' first." >&2
   exit 1
 fi
@@ -48,10 +48,10 @@ if ! curl -fsS -o /dev/null -X POST -H 'Content-Type: text/plain' \
   exit 1
 fi
 
-python3 tools/docs-site/assemble.py . build/antora "$ref"
+python3 tools/docs-site/assemble.py "$ref"
 
 title="dInfinity"
-[ -n "$version" ] && title="dInfinity ${version}"
+[[ -n "$version" ]] && title="dInfinity ${version}"
 
 # --log-failure-level=warn is what makes the build a check: Antora reports an
 # xref to a page that does not exist, a missing attribute or a diagram Kroki
@@ -82,9 +82,9 @@ for required in \
   build/site/design/dInfinityPhone.dc.html \
   build/site/design/support.js
 do
-  [ -f "$required" ] || { echo "$required is missing from the site." >&2; exit 1; }
+  [[ -f "$required" ]] || { echo "$required is missing from the site." >&2; exit 1; }
 done
-if [ -z "$(find build/site/design/_ds -name 'styles.css' -print -quit)" ]; then
+if [[ -z "$(find build/site/design/_ds -name 'styles.css' -print -quit)" ]]; then
   echo "The design system's styles are missing from the site." >&2
   exit 1
 fi
@@ -92,7 +92,7 @@ fi
 python3 tools/docs-site/check_anchors.py build/site/dinfinity
 
 diagrams="$(find build/site/dinfinity/_images -name 'diag-*.svg' | wc -l)"
-if [ "$diagrams" -eq 0 ]; then
+if [[ "$diagrams" -eq 0 ]]; then
   echo "No diagrams were drawn — check the Kroki extension in antora-playbook.yml." >&2
   exit 1
 fi

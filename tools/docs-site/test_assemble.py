@@ -157,15 +157,26 @@ class AssembleTest(unittest.TestCase):
             self.assertTrue((module / "images" / "assets" / "logo-light.svg").is_file())
             self.assertFalse((module / "images" / "assets" / "README.adoc").exists())
 
-    def test_main_builds_into_the_directory_it_is_given(self):
+    def test_main_builds_into_build_antora_under_the_root(self):
         with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for source in assemble.PAGES:
+                (root / source).parent.mkdir(parents=True, exist_ok=True)
+                (root / source).write_text("= Page\n")
+            (root / "docs" / "assets" / "logo.svg").write_text("<svg/>")
             with redirect_stdout(io.StringIO()) as said:
-                self.assertEqual(assemble.main(["assemble.py", str(ROOT), str(Path(tmp) / "c"), "v1.0.0"]), 0)
+                self.assertEqual(assemble.main(["assemble.py", "v1.0.0"], root), 0)
             self.assertIn("linking sources at v1.0.0", said.getvalue())
+            self.assertTrue((root / "build" / "antora" / "modules" / "ROOT" / "pages" / "index.adoc").is_file())
 
-    def test_main_wants_its_arguments(self):
+    def test_main_takes_at_most_a_ref(self):
         with redirect_stderr(io.StringIO()):
-            self.assertEqual(assemble.main(["assemble.py"]), 2)
+            self.assertEqual(assemble.main(["assemble.py", "main", "extra"]), 2)
+
+    def test_main_refuses_what_is_not_a_git_ref(self):
+        for ref in ("../../etc", "-rf", "a b", "main..x"):
+            with redirect_stderr(io.StringIO()):
+                self.assertEqual(assemble.main(["assemble.py", ref]), 2, ref)
 
     def test_main_refuses_a_document_with_no_page(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -173,7 +184,7 @@ class AssembleTest(unittest.TestCase):
             (root / "docs").mkdir()
             (root / "docs" / "new.adoc").write_text("= New\n")
             with redirect_stderr(io.StringIO()) as said:
-                self.assertEqual(assemble.main(["assemble.py", str(root), str(root / "out")]), 1)
+                self.assertEqual(assemble.main(["assemble.py"], root), 1)
             self.assertIn("docs/new.adoc", said.getvalue())
 
     def test_main_refuses_a_broken_link(self):
@@ -185,7 +196,7 @@ class AssembleTest(unittest.TestCase):
             (root / "docs" / "assets" / "logo.svg").write_text("<svg/>")
             (root / "docs" / "tables.adoc").write_text("= Tables\n\nxref:gone.adoc[Gone]\n")
             with redirect_stderr(io.StringIO()) as said:
-                self.assertEqual(assemble.main(["assemble.py", str(root), str(Path(tmp) / "out")]), 1)
+                self.assertEqual(assemble.main(["assemble.py"], root), 1)
             self.assertIn("gone.adoc", said.getvalue())
 
 

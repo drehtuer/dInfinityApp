@@ -17,8 +17,10 @@ suit the tool, this copies them into a generated component under
 - `[source,mermaid]`, the spelling GitHub draws, becomes `[mermaid]`, the one
   asciidoctor-kroki draws.
 
-Nothing in the repository changes; the component is gitignored build output.
-Usage: assemble.py <repository root> <output directory> [git ref]
+Nothing in the repository changes; the component is gitignored build output,
+always written to build/antora in this repository and nowhere else: the
+directory is emptied first, so it is not a path anyone gets to pass in.
+Usage: assemble.py [git ref]
 """
 
 from __future__ import annotations
@@ -30,6 +32,12 @@ import sys
 from pathlib import Path
 
 REPOSITORY_URL = "https://github.com/drehtuer/dInfinityApp"
+REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
+COMPONENT_DIR = Path("build") / "antora"
+XREF = "xref:"
+LINK = "link:"
+# A branch, a tag or a commit: what can follow /blob/ in a GitHub URL.
+GIT_REF = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]*$")
 COMPONENT = "dinfinity"
 
 # Repository path -> page. Every document the README's table lists that is
@@ -106,12 +114,12 @@ def rewrite_target(source: str, macro: str, target: str, ref: str, root: Path) -
         return macro, github_url(repo_path, ref, root) + "?raw=true"
     page = page_for(repo_path)
     if page is not None:
-        return "xref:", page + suffix
+        return XREF, page + suffix
     if repo_path.startswith("design/") and not (root / repo_path).is_dir():
         # Published beside the component: pages live one level down, at
         # /<component>/<page>.html, and the prototype at /design/.
-        return "link:", "../" + repo_path + suffix
-    return "link:", github_url(repo_path, ref, root) + suffix
+        return LINK, "../" + repo_path + suffix
+    return LINK, github_url(repo_path, ref, root) + suffix
 
 
 def rewrite_page(source: str, text: str, ref: str, root: Path) -> str:
@@ -126,8 +134,8 @@ def rewrite_page(source: str, text: str, ref: str, root: Path) -> str:
     # An image's own `link=` attribute, as the README's badges use, is a
     # target too; it can only be a link, never a page to xref.
     def replace_link_attribute(match: re.Match[str]) -> str:
-        macro, target = rewrite_target(source, "link:", match.group(2), ref, root)
-        if macro == "xref:":
+        macro, target = rewrite_target(source, LINK, match.group(2), ref, root)
+        if macro == XREF:
             target = target.replace(".adoc", ".html", 1)
         return f"{match.group(1)}{target}"
 
@@ -185,12 +193,14 @@ def assemble(root: Path, out: Path, ref: str) -> list[str]:
     return written
 
 
-def main(argv: list[str]) -> int:
-    if len(argv) not in (3, 4):
+def main(argv: list[str], root: Path = REPOSITORY_ROOT) -> int:
+    if len(argv) > 2:
         print(__doc__.strip().splitlines()[-1], file=sys.stderr)
         return 2
-    root, out = Path(argv[1]).resolve(), Path(argv[2])
-    ref = argv[3] if len(argv) == 4 else "main"
+    ref = argv[1] if len(argv) == 2 else "main"
+    if not GIT_REF.match(ref) or ".." in ref:
+        print(f"Not a git ref: {ref!r}", file=sys.stderr)
+        return 2
     unlisted = sorted(
         str(path.relative_to(root)) for path in root.joinpath("docs").rglob("*.adoc")
         if str(path.relative_to(root)) not in PAGES
@@ -198,14 +208,14 @@ def main(argv: list[str]) -> int:
     if unlisted:
         print("Documents with no page on the site (add them to PAGES):", *unlisted, sep="\n  ", file=sys.stderr)
         return 1
+    out = root / COMPONENT_DIR
     try:
         pages = assemble(root, out, ref)
     except BrokenLink as broken:
         print(broken, file=sys.stderr)
         return 1
-    print(f"Assembled {len(pages)} pages into {out}, linking sources at {ref}.")
+    print(f"Assembled {len(pages)} pages into {COMPONENT_DIR}, linking sources at {ref}.")
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv))
