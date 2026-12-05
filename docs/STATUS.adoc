@@ -21,6 +21,9 @@ onto a felt tray, come to rest, are felt and heard as they land, and their
 total appears beside them, with printed numbers the right way round and an
 author's artwork where a set has some.
 * *Latest release:* `v0.3.0`, signed and published with its SHA-256.
+* *The build runs in the shared build containers* (decision 113): CI in
+`ghcr.io/drehtuer/android`, the devcontainer on `android-emulator` plus the
+NDK, both as `builder`, never root; the emulator is now an API 37 test image.
 * *`v0.3.0` is `main` at #416*: the realistic-rendering work
 (merged as #410, 2026-10-21): lighting from a photographed room (decision
 89), refracting resin (90), rounded edges drawn at the solver's radius (91),
@@ -69,8 +72,8 @@ hops now and then.
 `design/`, cross-referenced both ways. In AsciiDoc since 2026-12-05: Antora
 and a self-hosted Kroki render it, diagrams and prototype included, to Pages
 from `main` and into a zip on every release (`docs/build-setup.adoc`).
-* *The skeleton and CI* — devcontainer, convention plugins, every linter and
-both test tiers on each pull request, SonarQube's gate, a function _and_
+* *The skeleton and CI* — devcontainer, convention plugins, every linter,
+the prek hygiene hooks (`prek.yml`) and both test tiers on each pull request, SonarQube's gate, a function _and_
 branch coverage floor, SHA-256-pinned dependencies, signed immutable
 releases from a `vX.Y.Z` tag.
 * *Steps 1–3, 5.1 and the fairness half of 5.2* — a formula parsed, graphed

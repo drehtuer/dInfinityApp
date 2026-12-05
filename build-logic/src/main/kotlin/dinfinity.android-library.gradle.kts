@@ -68,7 +68,7 @@ android {
     // passes on a tree CI will reject. A check that only fires on one of the
     // two machines is worse than no check.
     //
-    // Keeping up to date is Dependabot's, which opens a pull request per bump
+    // Keeping up to date is Renovate's, which opens a pull request per bump
     // with the verification metadata regenerated beside it — a version arrives
     // as something to review rather than as a broken build
     // (`docs/build-setup.adoc`).

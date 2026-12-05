@@ -155,8 +155,15 @@ structure.
 ## Environment
 
 - Development happens in the **devcontainer**; it has the JDK, Android SDK,
-  NDK, Gradle, linters and everything else needed. Do not install tools on
-  the host or assume host tools exist.
+  NDK, linters and everything else needed. Do not install tools on the host
+  or assume host tools exist. It is built on the shared images from
+  drehtuer/BuildContainers, and CI builds in the same image family, so a CI
+  failure reproduces in it. From the host (where Claude Code runs), build
+  through it: `devcontainer exec --workspace-folder . ./gradlew …`.
+- Builds run as the user `builder`, never as root, and `builder` has no sudo
+  except `sudo host-access`. A tool the build needs goes into
+  `.devcontainer/Dockerfile` (or, if other repositories need it too, into
+  BuildContainers), not into a running container.
 - The container has `adb`. A phone is attached over **WiFi debugging** and
   paired from inside the container, so `connectedAndroidTest` runs there like
   any other Gradle task; `docs/build-setup.adoc` has the procedure. USB

@@ -19,7 +19,7 @@ endif::[]
 
 image:https://github.com/drehtuer/dInfinityApp/actions/workflows/ci.yml/badge.svg?branch=main[CI,link=https://github.com/drehtuer/dInfinityApp/actions/workflows/ci.yml]
 image:https://github.com/drehtuer/dInfinityApp/actions/workflows/codeql.yml/badge.svg?branch=main[CodeQL,link=https://github.com/drehtuer/dInfinityApp/actions/workflows/codeql.yml]
-image:https://img.shields.io/badge/dependabot-enabled-025e8c?logo=dependabot&logoColor=white[Dependabot,link=.github/dependabot.yml]
+link:renovate.json5[image:https://img.shields.io/badge/renovate-enabled-brightgreen?logo=renovatebot[Renovate\]]
 image:https://sonarcloud.io/api/project_badges/measure?project=drehtuer_dInfinityApp&metric=alert_status[Quality gate,link=https://sonarcloud.io/summary/new_code?id=drehtuer_dInfinityApp]
 image:https://sonarcloud.io/api/project_badges/measure?project=drehtuer_dInfinityApp&metric=security_rating[Security rating,link=https://sonarcloud.io/summary/new_code?id=drehtuer_dInfinityApp]
 image:https://sonarcloud.io/api/project_badges/measure?project=drehtuer_dInfinityApp&metric=sqale_rating[Maintainability,link=https://sonarcloud.io/summary/new_code?id=drehtuer_dInfinityApp]
@@ -244,13 +244,17 @@ xref:docs/TODO.adoc[docs/TODO.adoc] for what is next.
 == Building
 
 Everything happens in the devcontainer — it carries the JDK, the Android SDK,
-Gradle and the linters, and nothing is expected on the host but Docker. Open
-the repository in a devcontainer-aware editor, or:
+the NDK and the linters, and nothing is expected on the host but Docker. It is
+built on the shared images from
+https://github.com/drehtuer/BuildContainers[drehtuer/BuildContainers], and CI
+builds in the same one. Open the repository in a devcontainer-aware editor, or,
+from the host, with the
+https://github.com/drehtuer/BuildContainers#building-from-the-host[devcontainer CLI]:
 
 [source,sh]
 ----
-docker build -t dinfinity-dev .devcontainer
-docker run --rm -it -v "$PWD":/workspace -w /workspace dinfinity-dev \
+devcontainer up   --workspace-folder .
+devcontainer exec --workspace-folder . \
   ./gradlew build test lint detekt ktlintCheck assembleDebugAndroidTest
 ----
 

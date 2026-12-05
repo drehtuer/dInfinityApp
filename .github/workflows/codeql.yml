@@ -52,7 +52,9 @@ jobs:
           # project has none. Until the CodeQL bundle catches up, the app's own
           # code is covered by detekt, Android Lint and SonarQube's Kotlin
           # rules instead. Restore by uncommenting; the manual build steps
-          # below are kept ready for it.
+          # below are kept ready for it. The job then also needs the build
+          # container (`container:` with the image ci.yml uses), because
+          # .github/actions/setup-android-build expects the SDK from it.
           #
           # - language: java-kotlin
           #   build-mode: manual

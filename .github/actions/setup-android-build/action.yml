@@ -1,7 +1,10 @@
 name: Set up the Android build
 description: >
-  JDK, the Android SDK packages this project pins, and Gradle with caching.
-  Shared by every workflow so CI and CodeQL cannot drift apart.
+  The Android SDK packages this project pins on top of the build container,
+  and Gradle with caching. Shared by every workflow so CI, the release and the
+  metadata job cannot drift apart. Runs inside the `android` image from
+  drehtuer/BuildContainers (the job's `container:`), which brings the JDK and
+  the SDK.
 
 inputs:
   setup-gradle:
@@ -14,12 +17,6 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Set up JDK 21
-      uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
-      with:
-        distribution: temurin
-        java-version: "21"
-
     - name: Install the pinned Android SDK packages
       shell: bash
       run: |
@@ -30,31 +27,30 @@ runs:
         build_tools="$(grep '^dinfinity.buildTools=' gradle.properties | cut -d= -f2)"
         ndk="$(grep '^dinfinity.ndk=' gradle.properties | cut -d= -f2)"
         cmake="$(grep '^dinfinity.cmake=' gradle.properties | cut -d= -f2)"
-        sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
-        if [ -z "$sdk" ]; then
-          echo "::error::No Android SDK on this runner (ANDROID_HOME unset)."
+        sdk="${ANDROID_HOME:-}"
+        if [ -z "$sdk" ] || ! command -v sdkmanager > /dev/null; then
+          echo "::error::No Android SDK here. This action runs in the job's container: ghcr.io/drehtuer/android (docs/build-setup.adoc)."
           exit 1
         fi
-        sdkmanager="$sdk/cmdline-tools/latest/bin/sdkmanager"
-        if [ ! -x "$sdkmanager" ]; then
-          echo "::error::sdkmanager not found at $sdkmanager"
-          exit 1
-        fi
-        yes | "$sdkmanager" --licenses > /dev/null 2>&1 || true
+        # The image has the platform and build-tools already, and the
+        # licences accepted, so for those this is a check. The NDK and CMake
+        # are here because `simulation/jolt` is C++: Jolt is compiled from
+        # source on every build, so a runner without them cannot assemble the
+        # module at all. They are the slow part of this step — the NDK is a
+        # download of gigabytes — and they are worth it, because a native
+        # build that only ever happens on a developer's machine is a native
+        # build that rots between runs on real hardware. The SDK belongs to
+        # the group `toolchain`, which the container's user is in, so they
+        # install without root.
+        #
         # Platform packages have been minor-versioned since Android 16, and AGP
         # asks for the base minor of the API it compiles against.
-        #
-        # The NDK and CMake are here because `simulation/jolt` is C++: Jolt is
-        # compiled from source on every build, so a runner without them cannot
-        # assemble the module at all. They are the slow part of this step —
-        # the NDK is a download of gigabytes — and they are worth it, because a
-        # native build that only ever happens on a developer's machine is a
-        # native build that rots between runs on real hardware.
-        "$sdkmanager" \
+        sdkmanager \
           "platforms;android-${api}.0" \
           "build-tools;${build_tools}" \
           "ndk;${ndk}" \
-          "cmake;${cmake}"
+          "cmake;${cmake}" > /dev/null
+        sdkmanager --list_installed 2>/dev/null | grep -E "ndk|cmake|build-tools|platforms;"
         echo "$sdk/build-tools/${build_tools}" >> "$GITHUB_PATH"
 
     - name: Set up Gradle

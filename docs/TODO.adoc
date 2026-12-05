@@ -23,9 +23,9 @@ Done apart from boxes that wait on other projects; none blocks anything.
     `v_2_4_20` shim in the `github/codeql` source tree does not mean a bundle
     ships it: the check is to put the entry back on a branch and read the
     *Analyse java-kotlin* job
-* [ ] _Optional:_ a `DEPENDABOT_METADATA_TOKEN` secret, so the metadata commit
-    starts the checks without the _Approve workflows to run_ banner
-    (`docs/build-setup.adoc`)
+* [ ] _Optional:_ a `DEPENDENCY_METADATA_TOKEN` secret (Actions _and_
+    Dependabot), so the metadata commit starts the checks without the
+    _Approve workflows to run_ banner (`docs/build-setup.adoc`)
 * [ ] *The emulator's readback aborts.* Every `render/filament` device test
 that reads a frame back (`AtlasTextureTest`, `PrintedNumbersDeviceTest`, …)
 kills the test process on the container's emulator: Filament's `blitLow`
@@ -768,8 +768,8 @@ None blocks code (design decision log of 2026-09-17).
 === Toolchain
 
 * [ ] Raise `dinfinity.robolectricSdk` from 36 to 37 when Robolectric supports
-    it; move the container's emulator above API 36 when an automated-test
-    image exists (decision 39)
+    it (decision 17). (The container's emulator is at API 37 now: the shared
+    build image carries an automated-test image there, decision 39.)
 * [ ] The devcontainer asks for `/dev/kvm` unconditionally — is that the right
     default (`docs/build-setup.adoc`)?
 * [ ] Check each new Jolt release's notes for changes to friction, contact

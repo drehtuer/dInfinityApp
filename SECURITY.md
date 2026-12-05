@@ -131,9 +131,13 @@ None of these replace review, but they catch the boring half:
   up — detekt, Android Lint and SonarQube cover Kotlin meanwhile
   (`.github/workflows/codeql.yml`). Findings land in the repository's code
   scanning alerts.
-- **Dependabot** — alerts, automated security updates, and grouped weekly
-  version bumps for Gradle, Actions and the devcontainer base image
-  ([.github/dependabot.yml](.github/dependabot.yml)).
+- **Dependabot** — alerts and automated security updates.
+- **Renovate** — grouped weekly version bumps for Gradle and Actions, and one
+  for the build container, which moves the devcontainer and every CI job to a
+  new digest together ([renovate.json5](renovate.json5)).
+- **Builds never run as root.** CI and the devcontainer build as the user
+  `builder` in the shared build containers, which can run nothing as root but
+  `host-access` (KVM and Docker socket group membership).
 - **Dependency review** on every pull request, which fails when a change pulls
   in a dependency with a known moderate-or-worse advisory.
 - **Secret scanning with push protection**, so a keystore password cannot be

@@ -25,6 +25,9 @@ about forty lines of zlib, and a dependency to do it would be a dependency to
 install before anybody could regenerate eight blank pictures.
 
     python3 tools/generate-atlases.py .
+
+The devcontainer has no Python; run it in the shared python image, as
+docs/assets/README.adoc shows for the other scripts here.
 """
 import argparse
 import math
