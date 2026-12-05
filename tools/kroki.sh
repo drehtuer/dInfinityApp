@@ -17,9 +17,11 @@
 # party. These images and pins are the ones CI runs as services
 # (.github/workflows/docs.yml, release.yml); bump them together.
 #
-# Needs Docker, so it runs where Docker does — on the host, next to the
-# devcontainer, which reaches it as host.docker.internal
-# (docs/build-setup.adoc, "The documentation site").
+# `up` and `down` need Docker and bash and nothing else, so they run where
+# Docker does — on the host, next to the devcontainer, which reaches the server
+# as host.docker.internal:8000 (docs/build-setup.adoc, "The documentation
+# site"). KROKI_PORT moves it off 8000; the devcontainer's KROKI_SERVER_URL
+# then has to move with it.
 set -euo pipefail
 
 readonly network=dinfinity-kroki
@@ -33,12 +35,17 @@ readonly port="${KROKI_PORT:-8000}"
 # anything, so readiness is an actual mermaid render. Content-Type matters:
 # without it curl posts form-encoded data, which Kroki reads as a broken
 # diagram rather than a broken request.
+#
+# `up` asks from inside the core container, which has curl, so the host needs
+# Docker and nothing else; `wait` asks from wherever it runs (CI, the
+# devcontainer), which have curl of their own.
 wait_for() {
   local url="$1"
+  shift
   for _ in $(seq 1 60); do
-    if curl -fsS -o /dev/null -X POST -H 'Content-Type: text/plain' \
+    if "$@" curl -fsS -o /dev/null -X POST -H 'Content-Type: text/plain' \
         --data-binary $'graph TD\nA-->B' "${url}/mermaid/svg" 2> /dev/null; then
-      echo "Kroki draws mermaid at ${url}."
+      echo "Kroki draws mermaid."
       return 0
     fi
     sleep 2
@@ -55,7 +62,7 @@ case "${1:-}" in
     docker run -d --rm --name "$core" --network "$network" \
       -e KROKI_MERMAID_HOST="$mermaid" -e KROKI_SAFE_MODE=secure \
       -p "${port}:8000" "$core_image" > /dev/null
-    wait_for "http://localhost:${port}" || {
+    wait_for "http://localhost:8000" docker exec "$core" || {
       echo "See 'docker logs $core' and 'docker logs $mermaid'." >&2
       exit 1
     }

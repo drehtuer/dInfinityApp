@@ -263,8 +263,13 @@ Release and debug APKs land in `app/build/outputs/named-apk/<variant>/` as
 container also carries `adb`, so a phone attached over WiFi debugging runs the
 on-device tests without leaving it.
 
+The documentation site — every document, its diagrams and the prototype — is
+built with `tools/build-docs.sh` in the devcontainer, after `tools/kroki.sh up`
+on the host starts the Kroki server that draws the diagrams.
+
 xref:docs/build-setup.adoc[docs/build-setup.adoc] has the details: signing keys,
-wireless debugging, static analysis, and what the container contains.
+wireless debugging, static analysis, building the documentation site, and what
+the container contains.
 
 == Contributing
 

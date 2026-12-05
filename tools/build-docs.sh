@@ -57,7 +57,10 @@ title="dInfinity"
 # xref to a page that does not exist, a missing attribute or a diagram Kroki
 # refused as a warning or an error and would otherwise exit 0 and publish the
 # hole.
-"$antora" --log-failure-level=warn --title "$title" \
+# --clean empties build/site first. Antora otherwise only adds to it, and a
+# diagram's file name depends on the Kroki that drew it, so a rebuild against
+# another server would publish every old diagram beside the new one.
+"$antora" --clean --log-failure-level=warn --title "$title" \
   --attribute "kroki-server-url=${kroki}" \
   antora-playbook.yml
 
