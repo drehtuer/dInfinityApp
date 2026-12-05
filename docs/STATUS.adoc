@@ -48,7 +48,7 @@ trapezohedron (decision 110).
 * *Every release is shown fair*: `tools/fairness.sh` throws every shape
 100,000 times on the phone into `fairness/record.txt`, tied to the physics
 by a fingerprint, and the release workflow refuses a tag without a passing
-record. Re-made on 2026-11-06 at `e271b3a7`, and a release would accept it.
+record. Re-made on 2026-12-05 at `eed33ffb`, and a release would accept it.
 Any edit to the physics' files makes it stale again.
 * *Dice that glow, and a Halloween set* (#432): a set file's `glow` and
 `glow_color` (decision 111), and a fifth sample set that comes installed —
@@ -89,11 +89,13 @@ touches a die that has come to rest" is proved by JVM tests, not sampled.
 
 == Last device runs — Pixel 10a
 
-* *2026-11-06, `main` at #438:* `tools/fairness.sh` passes at 100,000 throws
-a shape, in 21 minutes, with every count the same as on 2026-10-24.
-``render:filament``'s device suite: 68 passed, 0 failed, 2 skipped (the gallery
-and the rendered harness, which run only when asked), both glow tests among
-them. The other modules' suites were not run.
+* *2026-12-05, `docs/openspec` before #454:* `tools/fairness.sh` passes at
+100,000 throws a shape, in 25 minutes, with every count the same as on
+2026-11-06 — the physics' files changed only in comments (the AsciiDoc and
+OpenSpec moves).
+* *2026-11-06, `main` at #438:* ``render:filament``'s device suite: 68
+passed, 0 failed, 2 skipped (the gallery and the rendered harness, which run
+only when asked), both glow tests among them. The other modules' suites were not run.
 * *2026-10-21, `feature/realistic-rendering` after #406–#409:* every
 library module's device suite — `designer`, `dicesets:install`,
 `feature:roll`, `simulation:jolt`, `render:filament` — 128 passed, 0
