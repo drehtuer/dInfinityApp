@@ -13,7 +13,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * What goes into a board's drop (`docs/physics-and-rendering.adoc`, "The dice
+ * What goes into a board's drop (`openspec/specs/roll-screen/design.adoc`, "The dice
  * waiting to be thrown").
  *
  * Three things are pinned here. The dice already on the board are **carried

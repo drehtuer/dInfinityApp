@@ -23,7 +23,7 @@ import kotlinx.coroutines.launch
  * @param installedSets the ids of the sets that are installed, so a formula
  *   naming one that is not can be flagged without being refused. A saved roll
  *   whose dice are gone is a warning on the list, not a reason to turn the
- *   collection away (`docs/dice-notation.adoc`).
+ *   collection away (`openspec/specs/dice-notation/design.adoc`).
  */
 class ImportPresenter(
   private val importer: CollectionImporter,
@@ -66,7 +66,7 @@ class ImportPresenter(
 
   /**
    * A link was given, and this fetches what is at the end of it
-   * (`docs/dice-notation.adoc`, "Export and import").
+   * (`openspec/specs/saved-rolls/design.adoc`, "Export and import").
    *
    * **The first thing in the app that reaches the network**, and what comes
    * back is treated as exactly what it is: bytes a stranger chose. They go

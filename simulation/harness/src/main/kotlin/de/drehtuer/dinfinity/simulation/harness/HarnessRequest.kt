@@ -23,7 +23,7 @@ import de.drehtuer.dinfinity.simulation.api.ThrowSpec
  * and is tested on the JVM.
  *
  * The pattern of taking the numbers from instrumentation arguments is
- * `FairnessTest`'s (`docs/physics-and-rendering.adoc`, "Are the dice fair") — the
+ * `FairnessTest`'s (`openspec/specs/dice-fairness/design.adoc`, "Are the dice fair") — the
  * honest number of rolls and the affordable one are not the same, so the run
  * says which it wants.
  *
@@ -42,7 +42,7 @@ import de.drehtuer.dinfinity.simulation.api.ThrowSpec
  * @param table the id of the built-in table look to throw onto, or null for
  *   [PLAIN]. Only the rendered harness reads it — a look is what a frame
  *   costs to draw, and a table drawn from pictures has a material of its own
- *   (`docs/tables.adoc`, "Textures"). Which
+ *   (`openspec/specs/tables/design.adoc`, "Textures"). Which
  *   looks exist is the built-in package's to say, and this module does not
  *   know it, so the id travels as it was typed and is looked up on the
  *   device.
@@ -99,7 +99,7 @@ data class HarnessRequest(
       when (val verdict = TableCapacity.check(dice, geometry)) {
         is CapacityVerdict.Fits -> verdict.scale
         // Refused before a body is created, and said in the words the roll
-        // screen would use (`docs/tables.adoc`). A harness asked for a throw the
+        // screen would use (`openspec/specs/tables/design.adoc`). A harness asked for a throw the
         // app would not make is measuring nothing.
         is CapacityVerdict.Refused ->
           throw IllegalArgumentException("the harness asked for a throw the table refuses: ${verdict.reason}")

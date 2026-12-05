@@ -4,7 +4,7 @@ import de.drehtuer.dinfinity.core.model.TablePin
 import java.io.InputStream
 
 /**
- * A picture the system picker handed back (`docs/tables.adoc`, "Your own photo").
+ * A picture the system picker handed back (`openspec/specs/tables/design.adoc`, "Your own photo").
  *
  * Carried rather than read. [open] is a lambda `:app` builds out of a content
  * URI, and it is opened **twice** — once for the header, once for the pixels —
@@ -32,7 +32,7 @@ sealed interface PhotoOutcome {
    *
    * A list rather than a sentence, because the usual reason is a validation
    * report and a report is a list — the same lines a refused install shows
-   * (`docs/dice-sets.adoc`, "Validation"). An empty list is a refusal with
+   * (`openspec/specs/dice-set-validation/design.adoc`, "Validation"). An empty list is a refusal with
    * nothing more to say than its title.
    */
   data class Refused(

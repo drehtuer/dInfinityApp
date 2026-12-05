@@ -23,7 +23,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The guide under the drawing, and the switch for it (`docs/face-designer.adoc`,
+ * The guide under the drawing, and the switch for it (`openspec/specs/face-designer/design.adoc`,
  * "The guide").
  */
 @RunWith(RobolectricTestRunner::class)

@@ -7,7 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The record a shake leaves behind (`docs/physics-and-rendering.adoc`, "Shake
+ * The record a shake leaves behind (`openspec/specs/shake-input/design.adoc`, "Shake
  * input").
  *
  * [ShakeSession] covers what a whole shake does; this is the one thing the

@@ -15,7 +15,7 @@ import de.drehtuer.dinfinity.core.notation.NumberNode
 
 /**
  * The exact distribution of a formula's total, before a single die is thrown
- * (`docs/probability.adoc`).
+ * (`openspec/specs/outcome-graph/design.adoc`).
  *
  * It works from the same [RollPlan] a roll does, so a graph is never about a
  * slightly different formula than the dice are: the dice, their face values,
@@ -24,7 +24,7 @@ import de.drehtuer.dinfinity.core.notation.NumberNode
  *
  * The table has no say here. `500d6` graphs perfectly well and is refused only
  * when it reaches the tray; it is the *throw* that is refused, not the maths
- * (`docs/probability.adoc`, `docs/tables.adoc`).
+ * (`openspec/specs/outcome-graph/design.adoc`, `openspec/specs/tables/design.adoc`).
  */
 object OutcomeGraph {
   /**
@@ -33,7 +33,7 @@ object OutcomeGraph {
    * @param rounding division rounds the way the *setting* says, always: the
    *   graph is computed before the throw exists, so the result sheet's
    *   per-throw override has nothing yet to apply to
-   *   (`docs/dice-notation.adoc`, "Division rounding").
+   *   (`openspec/specs/dice-notation/design.adoc`, "Division rounding").
    */
   fun of(
     formula: Formula,
@@ -122,7 +122,7 @@ sealed interface DistributionResult {
    *
    * @param truncatedMass how much probability sits in exploding chains that
    *   ran into the depth limit — under 1e-15 for a d6, and shown in the
-   *   tooltip when it is not (`docs/probability.adoc`).
+   *   tooltip when it is not (`openspec/specs/outcome-graph/design.adoc`).
    */
   data class Computed(
     val pmf: Pmf,
@@ -132,7 +132,7 @@ sealed interface DistributionResult {
 
   /**
    * The formula is legal but past what the graph computes exactly
-   * (`docs/probability.adoc`, limits). It may still be rollable.
+   * (`openspec/specs/outcome-graph/design.adoc`, limits). It may still be rollable.
    */
   data class TooLarge(
     val reason: String,

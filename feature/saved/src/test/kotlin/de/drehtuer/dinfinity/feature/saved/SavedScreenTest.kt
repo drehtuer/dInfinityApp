@@ -114,7 +114,7 @@ class SavedScreenTest {
   fun `no row wears a star, because there is no pinning left to show`() {
     // The design took the favourite flag out in the pass of 2026-09-17: a
     // favourite and a roll dragged to the top were solving the same problem
-    // twice (`docs/dice-notation.adoc`, "Saved rolls").
+    // twice (`openspec/specs/saved-rolls/design.adoc`, "Saved rolls").
     given(roll("fireball", name = "Fireball"), roll("plain", name = "Magic missile"))
 
     show()
@@ -343,7 +343,7 @@ class SavedScreenTest {
   @Test
   fun `a roll whose dice are gone says so rather than failing when thrown`() {
     // The set may be installed again tomorrow, so the roll is neither deleted
-    // nor rewritten (`docs/dice-notation.adoc`).
+    // nor rewritten (`openspec/specs/dice-notation/design.adoc`).
     given(roll("brass", formula = "brass:1d20"))
 
     show()

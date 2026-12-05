@@ -49,15 +49,17 @@ val verifyModuleGraph = tasks.register("verifyModuleGraph") {
 }
 
 /**
- * `.claude/CLAUDE.md` requires every document in `docs/` to be linked from the
- * table in `README.adoc`. That rule is easier to enforce than to remember.
+ * `.claude/CLAUDE.md` requires every document in `docs/`, and every capability
+ * of the specification in `openspec/specs/`, to be linked from `README.adoc`.
+ * That rule is easier to enforce than to remember.
  */
 val verifyDocsIndex = tasks.register("verifyDocsIndex") {
   group = "verification"
-  description = "Checks that README.adoc links every document in docs/, plus SECURITY.md and LICENSE."
+  description = "Checks that README.adoc links every document in docs/, every capability, SECURITY.md and LICENSE."
 
   val readme = layout.projectDirectory.file("README.adoc").asFile
   val docsDir = layout.projectDirectory.dir("docs").asFile
+  val specsDir = layout.projectDirectory.dir("openspec/specs").asFile
 
   inputs.file(readme)
   inputs.dir(docsDir)
@@ -66,11 +68,16 @@ val verifyDocsIndex = tasks.register("verifyDocsIndex") {
   doLast {
     val text = readme.readText()
     // An AsciiDoc link names its target right before the `[` of its text:
-    // `xref:docs/tables.adoc[...]`, `link:SECURITY.md[...]`.
+    // `xref:openspec/specs/tables/design.adoc[...]`, `link:SECURITY.md[...]`.
     val unlinked = docsDir.listFiles()
       .orEmpty()
       .filter { it.isFile && it.extension == "adoc" }
       .map { "docs/${it.name}" }
+      .plus(
+        specsDir.listFiles().orEmpty()
+          .filter { it.resolve("spec.md").isFile }
+          .map { "openspec/specs/${it.name}/spec.md" },
+      )
       .plus(listOf("SECURITY.md", "LICENSE"))
       .filterNot { text.contains(":$it[") }
       .sorted()
@@ -80,7 +87,9 @@ val verifyDocsIndex = tasks.register("verifyDocsIndex") {
           "\nAdd them to the Documentation table (see .claude/CLAUDE.md)."
       )
     }
-    logger.lifecycle("Documentation index: README.adoc links every document in docs/, SECURITY.md and LICENSE.")
+    logger.lifecycle(
+      "Documentation index: README.adoc links every document in docs/, every capability, SECURITY.md and LICENSE.",
+    )
   }
 }
 
@@ -252,6 +261,47 @@ val asciidocLint = tasks.register("asciidocLint") {
       throw GradleException("AsciiDoc lint found problems; the lines above say which")
     }
     logger.lifecycle("AsciiDoc: ${documents.size} documents, clean.")
+  }
+}
+
+/**
+ * Validates the specification and every change to it with OpenSpec's own
+ * checker, strictly: a requirement without a scenario, a scenario without WHEN
+ * and THEN, a change that names a capability and has no delta for it. The
+ * same command as CI's (`.github/workflows/ci.yml`), from `package-lock.json`.
+ *
+ * Skipped, loudly, until `npm ci` has run, like `asciidocLint`. OpenSpec's
+ * anonymous usage reporting is switched off for the run: a build has no
+ * business telling anyone it happened.
+ */
+val openspecValidate = tasks.register("openspecValidate") {
+  group = "verification"
+  description = "Validates every OpenSpec capability and change, strictly, as CI does."
+
+  val rootDir = layout.projectDirectory.asFile
+  outputs.upToDateWhen { false }
+
+  doLast {
+    val openspec = rootDir.resolve("node_modules/.bin/openspec")
+    if (!openspec.canExecute()) {
+      logger.warn(
+        "openspecValidate: no OpenSpec in node_modules, so the specification is unchecked here. " +
+          "Run `npm ci`; CI checks it regardless.",
+      )
+      return@doLast
+    }
+    val builder =
+      ProcessBuilder(openspec.absolutePath, "validate", "--all", "--strict", "--no-interactive")
+        .directory(rootDir)
+        .redirectErrorStream(true)
+    builder.environment()["OPENSPEC_TELEMETRY"] = "0"
+    val process = builder.start()
+    val said = process.inputStream.bufferedReader().readText()
+    if (process.waitFor() != 0) {
+      logger.lifecycle(said)
+      throw GradleException("OpenSpec found problems; the lines above say which")
+    }
+    logger.lifecycle(said.trim().lines().lastOrNull { it.isNotBlank() } ?: "OpenSpec: valid.")
   }
 }
 
@@ -459,6 +509,7 @@ tasks.named("check") {
     verifyDocsLinks,
     markdownLint,
     asciidocLint,
+    openspecValidate,
     verifySourcesTracked,
     verifyCoverage,
   )

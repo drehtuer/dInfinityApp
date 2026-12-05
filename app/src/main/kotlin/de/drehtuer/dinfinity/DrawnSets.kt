@@ -15,7 +15,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * Turning the drawings into an installed dice set, which is what **Save to
- * set** and **Roll it** both need (`docs/face-designer.adoc`, "Save to set").
+ * set** and **Roll it** both need (`openspec/specs/face-designer/design.adoc`, "Save to set").
  *
  * It lives in `:app` for the reason `SavedDrafts` does: it is the platform
  * half of something `feature/designer` should not have to carry — a disk, a

@@ -25,7 +25,10 @@
   // name has to be added.
   "runArgs": ["--device=/dev/kvm", "--add-host=host.docker.internal:host-gateway"],
   "containerEnv": {
-    "KROKI_SERVER_URL": "http://host.docker.internal:8000"
+    "KROKI_SERVER_URL": "http://host.docker.internal:8000",
+    // OpenSpec reports anonymous usage unless told not to; nothing run in
+    // here needs to tell anyone it ran.
+    "OPENSPEC_TELEMETRY": "0"
   },
   "remoteUser": "builder",
   "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",

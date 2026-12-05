@@ -11,7 +11,7 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 /**
- * A board's drop, played back (`docs/physics-and-rendering.adoc`, "The dice
+ * A board's drop, played back (`openspec/specs/roll-screen/design.adoc`, "The dice
  * waiting to be thrown").
  *
  * What matters is that playback is arithmetic over the recording — the same
@@ -406,7 +406,7 @@ class BoardTrackTest {
   @Test
   fun `a drop that fails stands the board still and says why, rather than throwing`() {
     // The board is worked out on a thread of its own, where an exception
-    // would be the end of the app (`docs/physics-and-rendering.adoc`).
+    // would be the end of the app (`openspec/specs/roll-physics/design.adoc`).
     val request = boardOf(body(START))
     var told: Exception? = null
 

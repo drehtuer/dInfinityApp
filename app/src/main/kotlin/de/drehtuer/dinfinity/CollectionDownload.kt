@@ -12,7 +12,7 @@ import java.io.File
 
 /**
  * Fetching a saved-roll collection from a link or from a git repository
- * (`docs/dice-notation.adoc`, "Export and import"; `SECURITY.md`).
+ * (`openspec/specs/saved-rolls/design.adoc`, "Export and import"; `SECURITY.md`).
  *
  * **This is the app's only outward request.** Everything else it does happens
  * on the phone, so the rules a stranger's server is held to matter more here
@@ -31,7 +31,7 @@ import java.io.File
  * **A link to a git repository is the same journey with an unpacking in the
  * middle.** Which repository is [InstallSource]'s to say — the same resolution
  * a dice set's link goes through, so a forge is recognised in one place
- * (`docs/dice-sets.adoc`) — and the tarball it names is fetched by the same
+ * (`openspec/specs/dice-set-format/design.adoc`) — and the tarball it names is fetched by the same
  * downloader under the same cap and unpacked by the same hardened
  * [SafeExtractor], looking for [CollectionInRepository]. What comes out is
  * text, and from there it is a pasted link in every respect.

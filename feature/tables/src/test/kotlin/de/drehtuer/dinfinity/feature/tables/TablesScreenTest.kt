@@ -282,7 +282,7 @@ class TablesScreenTest {
   @Test
   fun `drawing it twice with nothing changed draws the same screen`() {
     // The other side of every skip branch the Compose compiler emits, which is
-    // what a single-pass test can never reach (`docs/TODO.adoc`, "Coverage").
+    // what a single-pass test can never reach (`openspec/changes/`, "Coverage").
     var draws by mutableStateOf(0)
     val presenter =
       TablesPresenter(

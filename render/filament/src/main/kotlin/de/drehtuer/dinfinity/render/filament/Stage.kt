@@ -41,7 +41,7 @@ interface Stage : AutoCloseable {
    *   die, because a shadow under a die is what says it is on the table
    *   rather than over it. **False for the tray**, whose rim and wall cast a
    *   band across their own felt that reads as a smear rather than as a rim
-   *   (`docs/physics-and-rendering.adoc`, "What is drawn over the table"). The
+   *   (`openspec/specs/roll-screen/design.adoc`, "What is drawn over the table"). The
    *   two are one decision per renderable rather than one for the scene,
    *   because the promise the app makes is about the dice and not about the
    *   furniture they land on.
@@ -64,13 +64,13 @@ interface Stage : AutoCloseable {
    * What a counted die gets: it has been read and lifted off the table, and
    * the floor it stood on is free for the dice still to be thrown — so a later
    * die may land exactly there, and leaving this one drawn would be two dice
-   * in one place (`docs/physics-and-rendering.adoc`).
+   * in one place (`openspec/specs/roll-physics/design.adoc`).
    *
    * The entity is not destroyed, because the mesh and its material are the
    * expensive half and the same die may be drawn again by the next roll.
    *
    * Also what a die on the board gets while it waits its turn to be dropped
-   * (`docs/physics-and-rendering.adoc`, "The dice waiting to be thrown"), until
+   * (`openspec/specs/roll-screen/design.adoc`, "The dice waiting to be thrown"), until
    * [put] brings it back.
    */
   fun take(entity: Int)
@@ -99,7 +99,7 @@ interface Stage : AutoCloseable {
    * Reading a frame back means waiting for the GPU, which nothing watching a
    * roll may ever do — it is how a still picture drawn off screen becomes
    * something a screen that is not the tray can show ([TrayThumbnails],
-   * `docs/tables.adoc`, "Thumbnails"), and how a device test can ask whether
+   * `openspec/specs/tables/design.adoc`, "Thumbnails"), and how a device test can ask whether
    * anything was drawn at all.
    *
    * Null rather than an exception for a stage that has none: a driver that
@@ -114,7 +114,7 @@ interface Stage : AutoCloseable {
    * cannot read it.
    *
    * Asked before a die is added, because a face its artwork draws on is not
-   * printed (`docs/dice-sets.adoc`, "Labels, and the artwork over them"). The
+   * printed (`openspec/specs/dice-set-format/design.adoc`, "Labels, and the artwork over them"). The
    * pixels are on the far side of this line ([Stage.add]'s parameters name the
    * atlas rather than carry it), so the answer is too. A stage that cannot
    * read pixels answers none, and every face is printed.

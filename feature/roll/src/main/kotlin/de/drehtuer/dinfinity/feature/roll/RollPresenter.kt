@@ -60,7 +60,7 @@ class RollPresenter(
   /**
    * What the debug overlay is reading, or null when the developer toggle is
    * off — which is every install until somebody turns it on
-   * (`docs/physics-and-rendering.adoc`, "Debug tooling").
+   * (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling").
    *
    * The same object the tray was built with. It is given to both because the
    * tray is what the roll thread reaches and this is what Compose reads, and
@@ -113,7 +113,7 @@ class RollPresenter(
 
   /**
    * The dice lying under a total, where they stopped — empty whenever there
-   * is no total (`docs/physics-and-rendering.adoc`, "Picking a die up and
+   * is no total (`openspec/specs/die-rethrow/design.adoc`, "Picking a die up and
    * throwing it again").
    */
   var onTheTable: List<DieAtRest> by mutableStateOf(machine.onTheTable)
@@ -129,7 +129,7 @@ class RollPresenter(
    *
    * On the screen before the throw and again on the result sheet, because
    * there is no Roll button any more to say what a shake would do
-   * (`Expectation`; `docs/physics-and-rendering.adoc`, "Starting a roll").
+   * (`Expectation`; `openspec/specs/shake-input/design.adoc`, "Starting a roll").
    */
   var expected: Expectation? by mutableStateOf(machine.expected)
     private set
@@ -175,7 +175,7 @@ class RollPresenter(
 
   /**
    * Whether this visit draws the debug overlay at all
-   * (`docs/physics-and-rendering.adoc`, "Debug tooling").
+   * (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling").
    *
    * Read when the screen opens and not watched, exactly like power saving, the
    * shake, the haptics and the sound: an overlay appearing over a roll in
@@ -229,7 +229,7 @@ class RollPresenter(
    * Tapping a saved roll that pins black felt changes it; typing over that
    * formula changes it back; every other keystroke does not, and rebuilding a
    * scene on every keystroke is not a thing to do by accident
-   * (`docs/tables.adoc`, "Selecting a table").
+   * (`openspec/specs/tables/design.adoc`, "Selecting a table").
    */
   private var showing: TableLook? = null
 
@@ -237,7 +237,7 @@ class RollPresenter(
     // Before anything is thrown there is still a table, and it is what the
     // screen opens on. Said here rather than at the first roll because a
     // player arriving at the screen has not rolled yet, and a black rectangle
-    // is not what a dice tray looks like (`docs/TODO.adoc`, Step 4.1).
+    // is not what a dice tray looks like (`openspec/changes/`, Step 4.1).
     driver.table(machine.geometry, machine.table)
     showing = machine.table
   }
@@ -286,7 +286,7 @@ class RollPresenter(
    *
    * Which roll it was is carried so the throw can be recorded as that roll's.
    * A throw that belongs to nothing is a throw the saved-roll statistics can
-   * never count (`docs/statistics.adoc`, per saved roll and per group).
+   * never count (`openspec/specs/statistics/design.adoc`, per saved roll and per group).
    */
   fun typeSaved(
     formula: String,
@@ -313,7 +313,7 @@ class RollPresenter(
    *   **a roll already in the air**, which is what a second shake at tumbling
    *   dice meets. The shake source needs the answer: a shake that threw
    *   nothing goes on numbering its moments on the running roll's clock rather
-   *   than starting a new one (`docs/physics-and-rendering.adoc`, "Shake input").
+   *   than starting a new one (`openspec/specs/shake-input/design.adoc`, "Shake input").
    */
   fun roll(shake: List<ShakeSample> = emptyList()): Boolean {
     // A roll that is waiting on a hand is continued rather than restarted.
@@ -354,7 +354,7 @@ class RollPresenter(
    *   button of their own, which made them the one re-throw in the app a
    *   shake could not reach — so a player who had been told to shake stood
    *   over a tray that ignored them
-   *   (`docs/physics-and-rendering.adoc`, "Starting a roll").
+   *   (`openspec/specs/shake-input/design.adoc`, "Starting a roll").
    * - **a finger picked dice of a landed roll up.** The shake throws those
    *   and only those, and the roll is rescored (decisions 68 and 76). Only a
    *   roll with a total can have a pick, so this is last: a roll still owed
@@ -420,7 +420,7 @@ class RollPresenter(
    * each add a die, into the same tray, among the dice that set it off. How
    * many they add is not knowable until the first ones land, so it is a loop
    * rather than a list — the machine says what the throw came to or what has to
-   * be thrown next, and this throws it (`docs/dice-notation.adoc`, "Evaluation",
+   * be thrown next, and this throws it (`openspec/specs/dice-notation/design.adoc`, "Evaluation",
    * step 5).
    *
    * It is the same call for the first throw and for every die after it. There
@@ -489,13 +489,13 @@ class RollPresenter(
               // And offered to the developer's log, which keeps the throw for
               // a replay and the anomaly if there was one. It is the one place
               // a seed reaches anywhere a person can read it, and it is behind
-              // the toggle for exactly that reason (`docs/statistics.adoc`).
+              // the toggle for exactly that reason (`openspec/specs/statistics/design.adoc`).
               developer.landed(landed.thrown.thrown, outcome, landed.thrown.result.rolledAtEpochMs)
             }
             // And there it stops until somebody shakes again. An exploding
             // six earns another throw; it does not take one. The die that was
             // earned sits ready and the dice that are down stay down
-            // (`docs/dice-notation.adoc`, "Evaluation").
+            // (`openspec/specs/dice-notation/design.adoc`, "Evaluation").
             is Landed.OneMore -> Unit
             // So does a throw with dice nobody could read in it. They lie
             // where they landed, the plate says how many, and the next shake
@@ -518,7 +518,7 @@ class RollPresenter(
    * The dice were spawned when the shake began, so the rest of it reaches them
    * while they are already in the air — which is what makes a shake look like
    * a hand rather than like a button pressed afterwards
-   * (`docs/physics-and-rendering.adoc`, "Shake input").
+   * (`openspec/specs/shake-input/design.adoc`, "Shake input").
    */
   fun shaking(sample: ShakeSample) {
     driver.shake(sample)

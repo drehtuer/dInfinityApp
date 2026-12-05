@@ -57,7 +57,7 @@ class FakeWorld(
    *
    * Settable, because the loop's only job with it is to carry it into the
    * outcome, and a test that cannot make the world report an overlap cannot
-   * check that it arrives (`docs/TODO.adoc`, Step 5.4).
+   * check that it arrives (`openspec/changes/`, Step 5.4).
    */
   override var deepestDiePenetrationMm: Double = 0.0
 

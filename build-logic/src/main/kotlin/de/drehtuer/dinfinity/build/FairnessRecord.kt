@@ -83,7 +83,7 @@ data class FairnessRecord(
     }
 
   companion object {
-    /** What a release asks for: the hundred thousand a shape `docs/TODO.adoc` Step 5.2 fixes. */
+    /** What a release asks for: the hundred thousand a shape `openspec/changes/` Step 5.2 fixes. */
     const val LEAST_ROLLS: Int = 100_000
 
     const val FINGERPRINT = "fingerprint"

@@ -6,7 +6,7 @@ import org.junit.Test
 
 /**
  * The arithmetic of a drag, without a finger
- * (`docs/dice-notation.adoc`, "Saved rolls").
+ * (`openspec/specs/saved-rolls/design.adoc`, "Saved rolls").
  *
  * A plain JVM test and no Robolectric, which is the whole reason the
  * arithmetic is not inside the gesture: what a reorder should come to is a

@@ -102,7 +102,7 @@ class HarnessTargetsTest {
   @Test
   fun `today's measured correction rate fails, and the harness says so rather than bending`() {
     // 45 % of dice corrected against a 0.5 % budget, which is where the Pixel
-    // 10a is today (`docs/TODO.adoc`, Step 5.5). The check is not the thing that
+    // 10a is today (`openspec/changes/`, Step 5.5). The check is not the thing that
     // is behind.
     val measured = perfect().copy(dice = 2_000, corrections = 900)
 

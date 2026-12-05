@@ -42,7 +42,7 @@ class ThrowSpecTest {
     // each die of a round where the last one went before placing the next, so a
     // round is now as many dice as the chains earned — three sixes in `8d6!`
     // earn three throws and a player throws them together
-    // (`docs/dice-notation.adoc`, "Evaluation").
+    // (`openspec/specs/dice-notation/design.adoc`, "Evaluation").
     assertEquals(2, spec(count = 2, scale = 1.0).copy(among = down()).dice.size)
     assertEquals(1, spec(count = 1, scale = 1.0).copy(among = down()).among.size)
   }
@@ -192,7 +192,7 @@ class ThrowSpecTest {
   fun `a moment names a step the roll will take, or it names nothing`() {
     // The bound is the twelve-second cap at 120 Hz: every step a roll can take,
     // and a step holds one sample. Past it there is no step to drive
-    // (`docs/physics-and-rendering.adoc`, "Shake input").
+    // (`openspec/specs/shake-input/design.adoc`, "Shake input").
     assertEquals(SettleRule.HARD_CAP_STEPS, ShakeSample.MAX_RECORDED)
     assertTrue(moment(0).drivesAStep)
     assertTrue(moment(ShakeSample.MAX_RECORDED - 1).drivesAStep)

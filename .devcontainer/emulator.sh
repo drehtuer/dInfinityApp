@@ -10,7 +10,7 @@
 #
 # Headless and software-rendered, because there is no display in a container.
 # That is fine for what the emulator is for here — physics, determinism and the
-# instrumented suites (docs/TODO.adoc, Step 5.1). It is not fine for judging how
+# instrumented suites (docs/build-setup.adoc, "The physics harness"). It is not fine for judging how
 # the dice *look*, which needs the phone.
 set -euo pipefail
 
@@ -64,7 +64,7 @@ if ! avdmanager list avd --compact 2>/dev/null | grep -qx "${name}"; then
   # which says nothing at all about the real cause. A Pixel 9 is the closest
   # profile the SDK ships to this project's reference device, and its screen is
   # the same shape, which matters here: the tray *is* the screen
-  # (docs/tables.adoc).
+  # (openspec/specs/tables/design.adoc).
   echo no | avdmanager create avd \
     --name "${name}" \
     --package "${image}" \

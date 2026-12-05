@@ -29,12 +29,12 @@ data written by a stranger, and the app treats it that way.**
 
 | Input | Treated as |
 | --- | --- |
-| A downloaded dice set or table (`docs/dice-sets.adoc`) | Hostile until validated |
-| An imported saved-roll collection (`docs/dice-notation.adoc`) | Hostile until validated |
+| A downloaded dice set or table (`openspec/specs/dice-set-format/design.adoc`) | Hostile until validated |
+| An imported saved-roll collection (`openspec/specs/saved-rolls/design.adoc`) | Hostile until validated |
 | A formula typed by the user | Untrusted length and shape; bounded by the notation limits |
 | A photo chosen as a table background | Untrusted image, decoded with explicit bounds |
 
-The defences, all documented in `docs/dice-sets.adoc`:
+The defences, specified in `openspec/specs/dice-set-validation/` (requirements in `spec.md`, reasoning in `design.adoc`) and, for downloads, `openspec/specs/dice-set-install/`:
 
 - **Nothing downloaded is ever executed.** Sets are TOML plus images. There is
   no script hook, no build step, no reflection-driven deserialization into
@@ -156,4 +156,4 @@ None of these replace review, but they catch the boring half:
 - A rooted device, or a modified build of the app.
 - Denial of service you inflict on yourself — a dice set may be badly designed
   and roll unfairly. That is a quality problem, not a security one, and
-  `docs/dice-sets.adoc` says how it is surfaced.
+  `openspec/specs/dice-set-format/design.adoc` says how it is surfaced.

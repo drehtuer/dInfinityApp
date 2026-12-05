@@ -27,7 +27,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * The tray lets its surface go when the screen does, and takes it back when the
- * screen comes back (`docs/TODO.adoc`, Step 4.1).
+ * screen comes back (`openspec/changes/`, Step 4.1).
  *
  * **On a device because there is no surface anywhere else.** `AndroidExternalSurface`
  * hands over a real `Surface` from a real window, and under Robolectric it

@@ -38,7 +38,7 @@ import kotlinx.coroutines.withContext
 import de.drehtuer.dinfinity.feature.stats.R as StatsR
 
 /**
- * How this application builds every screen (`docs/TODO.adoc`, 4.10).
+ * How this application builds every screen (`openspec/changes/`, 4.10).
  *
  * Apart from `MainActivity` because it is a different list: the activity is
  * about being an activity — a window, a theme, a link to the repository — and
@@ -112,7 +112,7 @@ internal class ScreenWiring(
    *
    * Which one is active lives in the settings rather than on this screen,
    * because the roll screen and the history both read it
-   * (`docs/statistics.adoc`).
+   * (`openspec/specs/statistics/design.adoc`).
    */
   private fun sessions() =
     SessionsPresenter(
@@ -128,7 +128,7 @@ internal class ScreenWiring(
    *
    * The sessions and the saved rolls are given rather than reached for,
    * because which of each exist is the application's to know
-   * (`docs/statistics.adoc`).
+   * (`openspec/specs/statistics/design.adoc`).
    */
   private fun past() =
     HistoryPresenter(
@@ -140,7 +140,7 @@ internal class ScreenWiring(
 
   /**
    * What each saved roll has come to, against what it should
-   * (`docs/statistics.adoc`; design options `8b` and `9e`).
+   * (`openspec/specs/statistics/design.adoc`; design options `8b` and `9e`).
    *
    * About the active group, because a saved roll belongs to one and the roll
    * somebody wants is one they have been using.
@@ -156,7 +156,7 @@ internal class ScreenWiring(
     )
 
   /**
-   * Drawing the faces of a die (`docs/face-designer.adoc`).
+   * Drawing the faces of a die (`openspec/specs/face-designer/design.adoc`).
    *
    * Opened on [wanted] when quick mode named a die — "Doodle this die", off a
    * long press in the breakdown — and otherwise on the default set's **d6**.
@@ -174,11 +174,11 @@ internal class ScreenWiring(
     val fromDefault = catalogue.set(catalogue.defaultSetId)?.dice.orEmpty()
     return DesignerPresenter(
       // Null only when nothing at all is installed, which no install is: the
-      // bundled set cannot be removed (`docs/dice-sets.adoc`).
+      // bundled set cannot be removed (`openspec/specs/dice-set-format/design.adoc`).
       die = OpeningDie.of(choosable = everything, fromDefaultSet = fromDefault, wanted = wanted) ?: everything.first(),
       choosable = everything,
       // So a drawing outlives the screen it was made on, and each die keeps
-      // its own (`docs/face-designer.adoc`, "Drawing tools").
+      // its own (`openspec/specs/face-designer/design.adoc`, "Drawing tools").
       drafts = app.drafts,
       notationOf = { die -> spellingOf(die, catalogue) },
       // What turns the drawings into a package, and what lets **Roll it**
@@ -197,7 +197,7 @@ internal class ScreenWiring(
   }
 
   /**
-   * Which table the dice are thrown onto (`docs/tables.adoc`).
+   * Which table the dice are thrown onto (`openspec/specs/tables/design.adoc`).
    *
    * Every look from every usable package, which is what the catalogue already
    * holds — a dice set never brings its own table along, so there is no
@@ -217,7 +217,7 @@ internal class ScreenWiring(
 
   /**
    * Pictures of the tables, or null where none can be drawn
-   * (`docs/tables.adoc`, "Thumbnails").
+   * (`openspec/specs/tables/design.adoc`, "Thumbnails").
    *
    * The renderer is the roll screen's — one engine on one thread serves every
    * screen that wants a picture (`docs/architecture.adoc`, decision 60) — and it
@@ -240,7 +240,7 @@ internal class ScreenWiring(
   }
 
   /**
-   * The debugging tools (`docs/physics-and-rendering.adoc`, "Debug tooling").
+   * The debugging tools (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling").
    *
    * The replay is handed in as a function rather than a simulator, so this
    * screen cannot open a physics world and cannot run one on the thread
@@ -255,7 +255,7 @@ internal class ScreenWiring(
       scope = scope,
     )
 
-  /** What is installed, and what may be done to it (`docs/dice-sets.adoc`). */
+  /** What is installed, and what may be done to it (`openspec/specs/dice-set-format/design.adoc`). */
   private fun diceSets() =
     SetsPresenter(
       library = app.setLibrary,
@@ -264,7 +264,7 @@ internal class ScreenWiring(
       // neither of which a screen that lists dice sets should have to carry.
       download = PackageDownload(app.cacheDir)::fetch,
       // Which of the two questions a set needs is decided by what its install
-      // recorded, not by reading its link again (`docs/dice-sets.adoc`).
+      // recorded, not by reading its link again (`openspec/specs/dice-set-format/design.adoc`).
       latestCommit = { source, commit ->
         latestOf(source, commit, commits = CommitLookup()::latest, stamps = ArchiveLookup()::latest)
       },
@@ -289,7 +289,7 @@ internal class ScreenWiring(
 }
 
 /**
- * The dice a drawing may be started from (`docs/face-designer.adoc`, "Flow":
+ * The dice a drawing may be started from (`openspec/specs/face-designer/design.adoc`, "Flow":
  * any catalogue shape or any installed die).
  *
  * Every die of every usable set, so somebody else's d18 can be drawn on as
@@ -339,7 +339,7 @@ internal fun basesIn(
  *   bare `1d20` means whichever set is the default, which is not the set the
  *   drawing was just saved into, so the artwork would be on a die nobody
  *   threw. A die found this way is always spelled with its set — that is the
- *   point of asking for it (`DrawnSets`; `docs/face-designer.adoc`, "Flow",
+ *   point of asking for it (`DrawnSets`; `openspec/specs/face-designer/design.adoc`, "Flow",
  *   Roll it).
  */
 internal fun spellingOf(

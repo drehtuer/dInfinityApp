@@ -1,5 +1,5 @@
 {
-  "_comment": "Rejected outright: a group name that already exists is never merged (docs/dice-notation.adoc).",
+  "_comment": "Rejected outright: a group name that already exists is never merged (openspec/specs/dice-notation/design.adoc).",
   "format": 1,
   "name": "Thorin again",
   "groups": [

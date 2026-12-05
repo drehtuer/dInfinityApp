@@ -18,6 +18,8 @@ on:
     branches: [main]
     paths: &paths
       - "**.adoc"
+      # A capability's requirements are Markdown, and published on the site.
+      - "openspec/specs/**"
       - "design/**"
       - "docs/assets/**"
       - "antora-playbook.yml"

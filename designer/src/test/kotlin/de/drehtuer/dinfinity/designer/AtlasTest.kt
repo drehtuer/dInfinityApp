@@ -9,7 +9,7 @@ import org.junit.Test
 
 /**
  * Where a drawing lands in the image it is exported as
- * (`docs/face-designer.adoc`, "Export details").
+ * (`openspec/specs/face-designer/design.adoc`, "Export details").
  *
  * All of it is arithmetic, which is the point: the painter that follows has
  * nothing left to decide, so everything that can be *wrong* about an atlas is
@@ -20,7 +20,7 @@ class AtlasTest {
   fun `a d20 is five cells by four at 256 pixels each`() {
     val plan = Atlas.plan(Drawings.drawn(Drawings.die(DieShape.Icosahedron), 0))
 
-    // `docs/face-designer.adoc`: "a d20 atlas is therefore 1280x1024 (5x4
+    // `openspec/specs/face-designer/design.adoc`: "a d20 atlas is therefore 1280x1024 (5x4
     // cells)". If this number moves, that sentence moves with it.
     assertEquals(1280, plan?.width)
     assertEquals(1024, plan?.height)
@@ -30,7 +30,7 @@ class AtlasTest {
   fun `every catalogue shape stays inside the texture limit`() {
     DieShape.entries.forEach { shape ->
       val plan = Atlas.plan(Drawings.drawn(Drawings.die(shape), 0))
-      // 2048 is the limit a texture is held to (`docs/dice-sets.adoc`,
+      // 2048 is the limit a texture is held to (`openspec/specs/dice-set-format/design.adoc`,
       // "Textures"). A cell size that put any shape past it would be a
       // designer whose own output the validator rejects.
       assertTrue("${shape.id} is ${plan?.width}x${plan?.height}", (plan?.width ?: 0) <= LIMIT)
@@ -91,7 +91,7 @@ class AtlasTest {
     // The cells that are there are the cells with ink. Everything else is the
     // bitmap as it was created, which is nothing at all — and a transparent
     // cell is what lets the die's printed label show through
-    // (`docs/dice-sets.adoc`, "Textures").
+    // (`openspec/specs/dice-set-format/design.adoc`, "Textures").
     assertEquals(listOf(0, 3), plan?.cells?.map(AtlasCell::index))
   }
 

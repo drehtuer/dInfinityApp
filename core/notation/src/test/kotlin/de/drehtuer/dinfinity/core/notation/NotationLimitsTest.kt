@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * One test per row of the limits table in `docs/dice-notation.adoc`, at the
+ * One test per row of the limits table in `openspec/specs/dice-notation/design.adoc`, at the
  * limit and one past it.
  *
  * These are the numbers the document publishes, so a change here is a change

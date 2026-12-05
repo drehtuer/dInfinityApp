@@ -38,7 +38,7 @@ import com.google.android.filament.Renderer as FilamentFrameRenderer
  * surface and the viewport from its size, so both die with it. The engine, the
  * compiled material and the blank texture do not: they are [FilamentEngine],
  * they cost real time to make, and rebuilding them for every rotation is what
- * used to leave the tray black for a moment (`docs/TODO.adoc`, Step 4.1). A
+ * used to leave the tray black for a moment (`openspec/changes/`, Step 4.1). A
  * stage given one shares it and leaves it alone; a stage given none makes one
  * of its own and gives it back in [close], which is what a test that wants a
  * stage and nothing else does.
@@ -147,7 +147,7 @@ class FilamentStage(
   /**
    * How a frame is turned into a picture: the tone mapper, the exposure, the
    * anti-aliasing and the shape of the key light's shadow
-   * (`docs/physics-and-rendering.adoc`, "Rendering (normal mode)";
+   * (`openspec/specs/tray-rendering/design.adoc`, "Rendering (normal mode)";
    * `docs/architecture.adoc`, decision 89). Every number is
    * [TrayLighting]'s, where the reasons for it are and a JVM can check the
    * ones that are arithmetic; this only hands them to Filament.
@@ -176,7 +176,7 @@ class FilamentStage(
     // casting. Filament's own notes on variance shadows ask for every receiver
     // to be a caster too, and this tray is the one thing that must not cast.
     // PCF reads a plain depth map that holds only what casts — the dice — and
-    // is the shadow the tray had before (`docs/physics-and-rendering.adoc`,
+    // is the shadow the tray had before (`openspec/specs/tray-rendering/design.adoc`,
     // "Rendering (normal mode)"; `StudioLightDeviceTest` measures the felt by
     // the walls).
     view.setShadowType(View.ShadowType.PCF)
@@ -255,7 +255,7 @@ class FilamentStage(
     // looking: with occlusion the felt carries the band, without it the felt
     // is clean **and the die keeps the cast shadow it always had**, which is
     // the thing that was doing the work all along
-    // (`docs/physics-and-rendering.adoc`, "Rendering").
+    // (`openspec/specs/tray-rendering/design.adoc`, "Rendering").
     view.ambientOcclusionOptions = View.AmbientOcclusionOptions().apply { enabled = false }
   }
 
@@ -304,7 +304,7 @@ class FilamentStage(
       .material(0, instance)
       // The dice cast; the tray does not. Everything receives, including the
       // tray — a die's shadow on the felt is the whole point of having one
-      // (`docs/physics-and-rendering.adoc`, "What is drawn over the table").
+      // (`openspec/specs/roll-screen/design.adoc`, "What is drawn over the table").
       .castShadows(casts)
       .receiveShadows(true)
       .build(engine, entity)

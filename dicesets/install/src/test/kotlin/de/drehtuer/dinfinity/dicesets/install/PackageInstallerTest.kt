@@ -11,7 +11,7 @@ import java.nio.file.Files
 
 /**
  * The install as a whole: fetch, extract, validate, and only then move
- * (`docs/dice-sets.adoc`, "Installing from a URL or file").
+ * (`openspec/specs/dice-set-install/design.adoc`, "Installing from a URL or file").
  *
  * The order is what is being tested. Nothing goes into `dicesets/` until the
  * validator has passed it, a failure anywhere leaves the app exactly as it

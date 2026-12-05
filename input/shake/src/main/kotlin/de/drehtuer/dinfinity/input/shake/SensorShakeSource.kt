@@ -17,21 +17,21 @@ import de.drehtuer.dinfinity.simulation.api.Vector3
  * hand-off — which is exactly what a device test is for and a unit test is
  * not.
  *
- * The sensors are the two `docs/physics-and-rendering.adoc` names: linear
+ * The sensors are the two `openspec/specs/roll-physics/design.adoc` names: linear
  * acceleration, which is the accelerometer with gravity already removed by the
  * platform, and the gyroscope, both at `SENSOR_DELAY_GAME`.
  *
  * Every vector goes through [PhoneAxes] on the way in. Android reports sensors
  * in the device's frame and the tray has its own, a quarter turn away before
  * the phone is turned at all, so a vector used as it arrives moves the dice in
- * a direction unrelated to the hand (`docs/physics-and-rendering.adoc`,
+ * a direction unrelated to the hand (`openspec/specs/roll-physics/design.adoc`,
  * "Coordinates").
  *
  * @param onStarted called when a shake is confirmed: the dice are spawned now.
  *   **Answers whether dice were actually thrown.** A shake that begins while a
  *   roll is still in the air throws none — those dice are already thrown — and
  *   says so, which keeps its moments numbered on the running roll's clock so
- *   that they reach it (`docs/physics-and-rendering.adoc`, "Shake input"). The
+ *   that they reach it (`openspec/specs/shake-input/design.adoc`, "Shake input"). The
  *   default is true: a source nobody wired to an app is a source whose every
  *   shake is its own throw.
  * @param onEnded called when it is over.

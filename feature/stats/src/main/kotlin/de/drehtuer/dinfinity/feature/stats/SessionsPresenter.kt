@@ -10,7 +10,7 @@ import kotlinx.coroutines.launch
 
 /**
  * The buckets statistics are filtered by
- * (`design/dInfinity.dc.html`, option 6c; `docs/statistics.adoc`, per session).
+ * (`design/dInfinity.dc.html`, option 6c; `openspec/specs/statistics/design.adoc`, per session).
  *
  * Nothing here starts or stops a session. A session is a label somebody puts
  * on a stretch of rolls, and the app files what is thrown under whichever is

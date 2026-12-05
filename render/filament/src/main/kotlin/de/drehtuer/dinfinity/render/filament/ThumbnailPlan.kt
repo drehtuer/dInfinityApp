@@ -50,7 +50,7 @@ data class ThumbnailDie(
 
 /**
  * What a picture of a table look is a picture of
- * (`docs/tables.adoc`, "Thumbnails"; `design/dInfinity.dc.html`, option `1u`).
+ * (`openspec/specs/tables/design.adoc`, "Thumbnails"; `design/dInfinity.dc.html`, option `1u`).
  *
  * Every decision a thumbnail needs is here, in plain Kotlin, for the reason
  * every decision about a roll is: how big it is, what tray it is a tray of,
@@ -62,7 +62,7 @@ data class ThumbnailDie(
  *
  * **The tray is built for the thumbnail rather than for the phone.** A table's
  * long side is always 240 mm and its short side follows the shape of the
- * screen it is drawn on (`docs/tables.adoc`, "Geometry"), and a thumbnail is a
+ * screen it is drawn on (`openspec/specs/tables/design.adoc`, "Geometry"), and a thumbnail is a
  * very small screen: it gets a table of its own proportions, which is the same
  * rule applied rather than an exception to it. Nothing about a *roll* is
  * decided here — this tray never holds a physics world.

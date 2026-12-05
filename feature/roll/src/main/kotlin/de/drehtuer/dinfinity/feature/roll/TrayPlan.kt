@@ -8,7 +8,7 @@ import de.drehtuer.dinfinity.simulation.api.Vector3
 
 /**
  * Where a point in the tray goes on a **plan** of it — the arithmetic behind
- * the debug overlay (`docs/physics-and-rendering.adoc`, "Debug tooling").
+ * the debug overlay (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling").
  *
  * A plan, looked at from straight above, and deliberately not the camera's
  * view. The tray is drawn in perspective from a tilted camera
@@ -22,7 +22,7 @@ import de.drehtuer.dinfinity.simulation.api.Vector3
  * Fractions rather than pixels, because the panel's size is the screen's
  * business and this is the tray's. `0,0` is the top-left corner of the plan.
  *
- * The axes are the tray's own (`docs/physics-and-rendering.adoc`,
+ * The axes are the tray's own (`openspec/specs/roll-physics/design.adoc`,
  * "Coordinates"): the long side is `+x` and points up the screen, `+y` points
  * to its **left**, and the floor is `z = 0`. With `+x` up and `+z` out of the
  * glass, right-handedness leaves `+y` nowhere else — [TrayCamera]'s `right` is
@@ -36,7 +36,7 @@ object TrayPlan {
    * Points outside the tray are kept outside rather than clamped: a die beyond
    * the wall is the bug somebody turned the overlay on to see, and an overlay
    * that quietly tidied it back inside would be hiding exactly that
-   * (`docs/TODO.adoc`, Step 5.4 — no tunnelling).
+   * (`openspec/changes/`, Step 5.4 — no tunnelling).
    */
   fun spot(
     position: Vector3,
@@ -86,7 +86,7 @@ object TrayPlan {
           // Standing on another die first: it is the one thing on the plan
           // somebody turned the overlay on to find, and a stacked die that has
           // also come to rest must not be drawn as an ordinary settled one
-          // (`docs/physics-and-rendering.adoc`, rung 2).
+          // (`openspec/specs/roll-physics/design.adoc`, rung 2).
           die.stacked -> PlanTint.Trouble
           die.atRest -> PlanTint.Still
           else -> PlanTint.Moving

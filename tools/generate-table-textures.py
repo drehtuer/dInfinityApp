@@ -19,7 +19,7 @@ pictures are written into the built-in package.
 
 What it prints at the end is each picture's size and each colour picture's
 linear mean. The tray scales a look's colour by one over that mean
-(`color_mode = "average"`, docs/tables.adoc, "Textures"), so a mean far from
+(`color_mode = "average"`, openspec/specs/tables/design.adoc, "Textures"), so a mean far from
 mid-grey is worth knowing about: under a sixteenth, the tray stops scaling.
 """
 

@@ -1,8 +1,9 @@
 # dInfinity — working agreements
 
-Android dice roller with physics-simulated rolls. Design docs live in
-`README.adoc` and `docs/`; read `docs/architecture.adoc` before touching module
-structure.
+Android dice roller with physics-simulated rolls. The specification is in
+OpenSpec: `openspec/specs/<capability>/spec.md` holds the requirements and
+`design.adoc` beside it the reasoning; `openspec/changes/` is everything not
+done yet. Read `docs/architecture.adoc` before touching module structure.
 
 ## Git workflow
 
@@ -20,51 +21,71 @@ structure.
   the PR, not as an occasional tidy-up: a list of stale branches makes it
   hard to see what is actually in flight.
 
-## Tracking files
+## Specification and planning — OpenSpec
 
-- `docs/TODO.adoc` is the implementation plan and the list of open tasks;
-  `docs/STATUS.adoc` holds the current state of the project (phase, what is
-  done, in progress, blocked, pending decisions).
-- Update them as part of the work, not afterwards: starting a task moves it
-  to "In progress" in `docs/STATUS.adoc`; finishing it removes it from
-  `docs/TODO.adoc` and
-  moves the status line to "Done" (or drops it once it is old news).
-- **Compact and clean both files regularly** — at least whenever a step
-  completes or a PR touches them. Remove finished items, merge duplicates,
-  drop stale "Done" entries that git history already records. `docs/TODO.adoc`
-  is as long as the remaining plan needs, and gets shorter as steps are
-  deleted; `docs/STATUS.adoc` stays at roughly one screen. Neither is a
-  changelog — git history is.
+- **The plan is `openspec/changes/`.** Every piece of open work is a change:
+  `proposal.md` (why, what, which capabilities), delta specs when behaviour
+  changes, `design.md` when there is something to decide, and `tasks.md`.
+  `openspec list` shows what is open; there is no separate TODO list.
+- **New work starts as a change** (the `openspec-propose` skill, or `openspec new change
+  <name>`), named for the unit of work that becomes one PR. A judgement only
+  the owner can make on the phone is a task in the change it belongs to, and
+  records the verdict; a question with no work attached yet goes in a
+  `decide-…` change or the matching change's `design.md` "Open Questions".
+- **Working on a change** (the `openspec-apply-change` skill) ticks its tasks as they land, in the
+  same commits as the work. A change that turns out wrong is updated
+  (`openspec-update-change`), not worked around.
+- **Finishing a change archives it** (`openspec archive <name>`) in the PR that
+  completes it: its deltas merge into `openspec/specs/`, and the change moves
+  to `openspec/changes/archive/`. Update the capability's `design.adoc` with the
+  reasoning in the same PR — the requirements say *what*, it says *why*.
+- `openspec validate --all --strict` must pass (`./gradlew openspecValidate`,
+  and CI). Requirements state behaviour a player, a set author or a release
+  relies on; each has scenarios with WHEN and THEN.
+
+## Tracking the state
+
+- `docs/STATUS.adoc` holds the current state of the project: phase, latest
+  release, the last device runs, what is blocked, known risks, decisions
+  pending. It points at changes rather than repeating them.
+- Update it as part of the work, not afterwards, whenever a change is
+  archived, a release is cut, a device run is made or something is blocked.
+- **Keep it compact** — roughly one screen. Drop "Done" entries git history
+  and the archive already record. It is not a changelog — git history is.
 - Refresh the `Last updated` date in `docs/STATUS.adoc` when you change it.
 
 ## Documentation
 
-- Documentation is part of the change. A PR that alters behaviour, module
-  layout, file formats, limits or defaults updates the matching document in
-  `docs/` (and `README.adoc` if the feature list or platform section is
-  affected) in the same PR.
+- Documentation is part of the change. A PR that alters behaviour, limits,
+  file formats or defaults updates the capability's `spec.md` (through the
+  change's delta) and `design.adoc`; one that alters module layout updates
+  `docs/architecture.adoc`; `README.adoc` too if the feature list or platform
+  section is affected — all in the same PR.
 - `docs/architecture.adoc` must always reflect the real module layout, data
-  flow and threading. If the code diverges from it, fix one or the other in
-  the same PR — do not leave them apart.
-- **Every document in `docs/` is linked from the table in `README.adoc`.**
-  Adding, renaming or removing a document updates that table in the same
-  PR; the README is the index and must never be incomplete.
+  flow and threading, and keeps the numbered key decisions log. If the code
+  diverges from it, fix one or the other in the same PR.
+- **Every document in `docs/` and every capability is linked from
+  `README.adoc`.** Adding, renaming or removing one updates the README in the
+  same PR; it is the index and must never be incomplete
+  (`./gradlew verifyDocsIndex`).
 - The prototype in `design/` is the visual half of the specification. It is
-  linked from `README.adoc`, each document in `docs/` links to the screens that
-  realise it, and `design/README.adoc` carries the same map in reverse — a
-  change to any of the three keeps the other two true. A design decision that
-  changes behaviour, limits or defaults is only done when `docs/` says the
-  same thing.
-- Documentation is **AsciiDoc** (`.adoc`). Three files stay Markdown because
-  something opens them by name: `SECURITY.md` (GitHub), `.claude/CLAUDE.md`
-  (Claude Code) and `examples/README.md` (a dice set, whose format admits
-  `.md` only). A new document copies the header lines of an existing one and
-  gets a page on the site: `PAGES` in `tools/docs-site/assemble.py`, which
-  refuses to build without it (`docs/build-setup.adoc`, "The documentation
-  site").
-- Diagrams are **mermaid**, written as `[source,mermaid]` listing blocks — the
-  form GitHub draws; the site build hands them to Kroki. No ASCII art, no
-  images for things mermaid can draw.
+  linked from `README.adoc`, each capability's `design.adoc` links to the
+  screens that realise it, and `design/README.adoc` carries the same map in
+  reverse — a change to any of the three keeps the other two true. A design
+  decision that changes behaviour, limits or defaults is only done when the
+  specification says the same thing.
+- Documentation is **AsciiDoc** (`.adoc`). Markdown only where a tool reads it
+  by name: `SECURITY.md` (GitHub), `.claude/CLAUDE.md` (Claude Code),
+  `examples/README.md` (a dice set, whose format admits `.md` only) and
+  OpenSpec's files under `openspec/` (`spec.md`, `proposal.md`, `design.md`,
+  `tasks.md`). A capability's reasoning is AsciiDoc all the same:
+  `design.adoc`. A new document copies the header lines of an existing one; a
+  new one in `docs/` also needs `PAGES` in `tools/docs-site/assemble.py`
+  (`docs/build-setup.adoc`, "The documentation site"); a capability is
+  published by its folder.
+- Diagrams are **mermaid**: `[source,mermaid]` listing blocks in AsciiDoc,
+  ` ```mermaid ` fences in Markdown — the forms GitHub draws; the site build
+  hands them to Kroki. No ASCII art, no images for things mermaid can draw.
 
 ## Testing
 
@@ -140,15 +161,15 @@ structure.
   decoding, probability convolution helpers). Own code is for the glue and
   the domain logic. Adding a dependency is fine; justify it in the PR.
 - Never trust downloaded content: everything from a dice set, table or
-  saved-roll collection goes through the validator described in
-  `docs/dice-sets.adoc`. Do not add code paths that bypass it.
+  saved-roll collection goes through the validator
+  (`openspec/specs/dice-set-validation/`). Do not add code paths that bypass it.
 - The physics result *is* the roll. Do not introduce any RNG shortcut that
   decides a die's value outside the simulation, in any mode.
 - **Nothing touches a die that has come to rest.** No impulse, no tray tilt,
   no snapping to a face. Dice are kept from stacking by prevention and by
   corrections applied while they are still moving; a die that ends up cocked
   is re-thrown visibly. A settled die that twitches is a bug
-  (`docs/physics-and-rendering.adoc`).
+  (`openspec/specs/roll-physics/design.adoc`).
 - Run the linters and static checks (ktlint/detekt, Android Lint) before
   opening a PR and keep them clean. New warnings are not acceptable in a PR.
 

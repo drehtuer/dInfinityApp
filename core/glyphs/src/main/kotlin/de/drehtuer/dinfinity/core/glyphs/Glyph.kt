@@ -11,7 +11,7 @@ package de.drehtuer.dinfinity.core.glyphs
  * `tools/generate-font.py`, and a die's numbers become a signed distance field
  * once per die rather than being re-evaluated per frame, so a cubic on the
  * phone would buy arithmetic nobody can see
- * (`docs/physics-and-rendering.adoc`).
+ * (`openspec/specs/roll-physics/design.adoc`).
  *
  * @param advance how far the pen moves after drawing this character, in ems.
  * @param contours the outlines, each a closed ring of `x, y` pairs. A counter

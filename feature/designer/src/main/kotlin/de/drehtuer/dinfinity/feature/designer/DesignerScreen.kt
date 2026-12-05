@@ -70,7 +70,7 @@ import de.drehtuer.dinfinity.ui.common.TOUCH_TARGET
 
 /**
  * Drawing the faces of a die (`design/dInfinity.dc.html`, options `1v`, `4c`
- * and `8d`; `docs/face-designer.adoc`).
+ * and `8d`; `openspec/specs/face-designer/design.adoc`).
  *
  * One face at a time on a square canvas, with the face's outline masked in and
  * its number under the drawing as something to trace or turn off. The strip at
@@ -141,7 +141,7 @@ fun DesignerScreen(
 
 /**
  * The three steps, as one control that says where the player is and takes
- * them anywhere (`docs/face-designer.adoc`, "Flow").
+ * them anywhere (`openspec/specs/face-designer/design.adoc`, "Flow").
  *
  * The design system's segmented control, as the two tabs are: a choice of a
  * fixed few, butted together, the one in front inverted. **Back** and
@@ -201,7 +201,7 @@ private fun Turning(
 
 /**
  * The two ways of looking at the die being drawn
- * (`docs/face-designer.adoc`, "The solid, not just the face").
+ * (`openspec/specs/face-designer/design.adoc`, "The solid, not just the face").
  *
  * A segmented control rather than a Material tab row: this system's answer to
  * a choice of a fixed few is a single box with its options butted together,
@@ -398,7 +398,7 @@ private fun Footer(
 }
 
 /**
- * Where the drawings go (`docs/face-designer.adoc`, "Save to set").
+ * Where the drawings go (`openspec/specs/face-designer/design.adoc`, "Save to set").
  *
  * It lists the sets that can be **written to**, which is a set this phone
  * built and never one somebody installed — "My dice" and every set named
@@ -471,7 +471,7 @@ private fun SaveSheet(
 }
 
 /**
- * Which sentence a save came to (`docs/face-designer.adoc`, "Save to set").
+ * Which sentence a save came to (`openspec/specs/face-designer/design.adoc`, "Save to set").
  *
  * Plain Kotlin rather than a composable that looks three strings up, which is
  * the line this module draws everywhere: what can be *wrong* is which of the
@@ -515,7 +515,7 @@ internal fun wordOf(done: SaveResult): String =
   }
 
 /**
- * **New set…**, and the name field it opens (`docs/face-designer.adoc`, "Save
+ * **New set…**, and the name field it opens (`openspec/specs/face-designer/design.adoc`, "Save
  * to set").
  *
  * Its own composable so the sheet stays short enough to read; the decisions
@@ -557,7 +557,7 @@ private fun NewSetChoice(
 }
 
 /**
- * Which die is being drawn on (`docs/face-designer.adoc`, "Flow").
+ * Which die is being drawn on (`openspec/specs/face-designer/design.adoc`, "Flow").
  *
  * Every die of every usable set, so somebody else's d18 can be drawn on as
  * readily as the bundled d6. Above the canvas rather than below it, because it
@@ -734,7 +734,7 @@ private fun Tools(
 }
 
 /**
- * What the stamp will put down, and how big (`docs/face-designer.adoc`, "The
+ * What the stamp will put down, and how big (`openspec/specs/face-designer/design.adoc`, "The
  * stamp"; `design/dInfinity.dc.html`, option `1v`).
  *
  * Only while the stamp is in hand, which is what the prototype does: it is two
@@ -805,7 +805,7 @@ private fun StampBar(
 }
 
 /**
- * Copying a face and putting it down on another (`docs/face-designer.adoc`,
+ * Copying a face and putting it down on another (`openspec/specs/face-designer/design.adoc`,
  * "Copy and paste").
  *
  * The turn and the mirror are the **screen's** state rather than the
@@ -987,7 +987,7 @@ internal fun Swatch(
 
 /**
  * Which face is in front of the player, and the taps that letter them all
- * (`docs/face-designer.adoc`, "Flow", "The stamp" and "Fill all with eyes").
+ * (`openspec/specs/face-designer/design.adoc`, "Flow", "The stamp" and "Fill all with eyes").
  *
  * **Each face is the face, not a word for it** (`docs/design-handover.adoc`:
  * "the face strip should be 52 × 52 dp thumbnails"). A strip of twenty `3`s

@@ -6,13 +6,13 @@ import android.media.AudioTrack
 import de.drehtuer.dinfinity.core.model.TableSound
 
 /**
- * Impact sounds, played as raw PCM (`docs/physics-and-rendering.adoc`, "Haptics
+ * Impact sounds, played as raw PCM (`openspec/specs/impact-feedback/design.adoc`, "Haptics
  * and sound").
  *
  * **Nothing is decoded, here or anywhere.** [ImpactWaveform] makes the samples
  * in plain Kotlin and they go straight into a static `AudioTrack` buffer, so
  * there is no file, no container and no decoder in the path — which is the same
- * reason `docs/tables.adoc` gives for a package naming a sound rather than
+ * reason `openspec/specs/tables/design.adoc` gives for a package naming a sound rather than
  * shipping one, applied to the app's own five as well as to a stranger's.
  * `SoundPool` was the obvious alternative and needs a file to load from; that
  * would mean writing a WAV into the cache at runtime and handing it back to a

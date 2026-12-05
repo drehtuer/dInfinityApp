@@ -58,7 +58,7 @@ object FaceShapes {
    * the two are the same shape. One hand-drawn kite for both trapezohedra was
    * neither die's, and the difference came out as a drawing grown past its
    * face until it covered it — 1.20 times on a d10, 1.37 on a d18 — and
-   * clipped at the tip (`docs/face-designer.adoc`, "Export details").
+   * clipped at the tip (`openspec/specs/face-designer/design.adoc`, "Export details").
    *
    * The tips are told apart by their edges: the short tip is the corner whose
    * two edges are the shortest pair, and the long point is the corner across

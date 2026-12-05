@@ -5,7 +5,7 @@ import org.junit.Test
 
 /**
  * Where the result sheet comes to rest, and what a finger does to that
- * (`docs/physics-and-rendering.adoc`, "What is drawn over the table").
+ * (`openspec/specs/roll-screen/design.adoc`, "What is drawn over the table").
  *
  * All of it is arithmetic and none of it needs a screen, which is the point of
  * [SheetSlide] existing at all: a pull-up whose rests lived inside the gesture

@@ -4,7 +4,7 @@ import de.drehtuer.dinfinity.core.model.DiceSet
 
 /**
  * What the validator found, as lines a person can read
- * (`docs/dice-sets.adoc`, "Validation"; design option 6b).
+ * (`openspec/specs/dice-set-validation/design.adoc`, "Validation"; design option 6b).
  *
  * Errors are collected rather than thrown one at a time. A set that fails is
  * rejected entirely, so there is no reason to stop at the first problem and
@@ -29,7 +29,7 @@ sealed interface ValidationResult {
 
   /**
    * The package does not install, and this is everything wrong with it. There
-   * is no partially installed state (`docs/dice-sets.adoc`, rule 2).
+   * is no partially installed state (`openspec/specs/dice-set-format/design.adoc`, rule 2).
    */
   data class Rejected(
     override val messages: List<ValidationMessage>,
@@ -72,7 +72,7 @@ enum class Severity {
  *
  * The code is for tests and screens to match on; the text is for the person
  * reading the report. Every entry here is a row of the lists in
- * `docs/dice-sets.adoc`, "Validation".
+ * `openspec/specs/dice-set-validation/design.adoc`, "Validation".
  */
 enum class ValidationCode {
   /** No `diceset.toml` where one was expected. */
@@ -96,7 +96,7 @@ enum class ValidationCode {
   /** Two dice, or two tables, with the same id. */
   DuplicateId,
 
-  /** A shape outside the catalogue, `mesh` included (`docs/dice-sets.adoc`). */
+  /** A shape outside the catalogue, `mesh` included (`openspec/specs/dice-set-format/design.adoc`). */
   UnknownShape,
 
   /** `faces` does not have one entry per face of the shape. */
@@ -130,7 +130,7 @@ enum class ValidationCode {
    * few bytes and cannot say this: a PNG with a sound `IHDR` and a truncated
    * or corrupt image behind it passes it and still has no picture in it. Only
    * a decoder knows, so this is raised where one runs — at load time, and
-   * never during the header-only validation (`docs/dice-sets.adoc`,
+   * never during the header-only validation (`openspec/specs/dice-set-validation/design.adoc`,
    * "Validation").
    */
   TextureWillNotDecode,
@@ -141,7 +141,7 @@ enum class ValidationCode {
    *
    * Legal, and sometimes exactly what an author meant — a set that draws four
    * of a d6's faces and lets the app print the other two is a set
-   * (`docs/dice-sets.adoc`, "Textures"). It is worth saying because the other
+   * (`openspec/specs/dice-set-format/design.adoc`, "Textures"). It is worth saying because the other
    * way to arrive here is an atlas saved at the wrong size or in the wrong
    * grid, which looks identical from outside and is not what anybody meant.
    */

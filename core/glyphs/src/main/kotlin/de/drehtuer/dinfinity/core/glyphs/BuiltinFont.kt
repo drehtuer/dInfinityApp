@@ -2,7 +2,7 @@ package de.drehtuer.dinfinity.core.glyphs
 
 /**
  * The font a die is printed with when it has no artwork
- * (`docs/physics-and-rendering.adoc`, "Rendering").
+ * (`openspec/specs/tray-rendering/design.adoc`, "Rendering").
  *
  * It is real Archivo, converted to outlines by `tools/generate-font.py` — the
  * same source and the same reason as the mark (`docs/assets/README.adoc`). Live

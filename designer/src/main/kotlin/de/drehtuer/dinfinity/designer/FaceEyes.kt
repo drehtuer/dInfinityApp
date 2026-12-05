@@ -8,7 +8,7 @@ import kotlin.math.sin
 
 /**
  * Pips instead of numbers, on a d6 and only on a d6
- * (`docs/face-designer.adoc`, "Fill all with eyes").
+ * (`openspec/specs/face-designer/design.adoc`, "Fill all with eyes").
  *
  * A pipped die is the one die everybody has held, and it is not something
  * anybody wants to draw thirty-six circles for. One tap lays the standard
@@ -160,7 +160,7 @@ object FaceEyes {
    * How many sides a pip is drawn with.
    *
    * A pip is 24 units of 320, which is 19 pixels across in the exported atlas
-   * (`docs/face-designer.adoc`, "Export details"). Twenty-four sides is under a
+   * (`openspec/specs/face-designer/design.adoc`, "Export details"). Twenty-four sides is under a
    * pixel of chord at that size and still under one at the size the canvas
    * draws, which is as round as a circle needs to be when nothing ever sees
    * its edge.

@@ -29,7 +29,7 @@ import org.robolectric.annotation.GraphicsMode
  * through. It is **opaque**, because it is drawn over a lit 3D table whose
  * colour the player picked, and a translucent one would be tinted by whatever
  * is under it. And it has **no rounded corner**, because nothing in this
- * system has one (`docs/physics-and-rendering.adoc`, "What is drawn over the
+ * system has one (`openspec/specs/roll-screen/design.adoc`, "What is drawn over the
  * table").
  */
 @RunWith(RobolectricTestRunner::class)

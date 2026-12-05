@@ -9,7 +9,7 @@ import kotlin.math.sqrt
 /**
  * What the lamps make of a surface of the tray seen straight down: how much
  * of its colour it shows ([diffuse]), and how much light it reflects *on top*
- * of its colour, whatever that colour is ([sheen]) — `docs/tables.adoc`, "What
+ * of its colour, whatever that colour is ([sheen]) — `openspec/specs/tables/design.adoc`, "What
  * the floors draw as".
  *
  * A dielectric reflects four per cent of the light that falls on it straight

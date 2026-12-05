@@ -71,7 +71,7 @@ class RollPresenterTest {
   fun `an exploding die is thrown into the tray the player is watching`() {
     // It used to be simulated into a tray nobody was looking at: a real throw,
     // in a world of its own, that the player never saw
-    // (`docs/dice-notation.adoc`, "Evaluation", step 5).
+    // (`openspec/specs/dice-notation/design.adoc`, "Evaluation", step 5).
     val rolls = RecordingRolls(faces = mapOf(0 to 5), then = listOf(mapOf(0 to 0)))
     val presenter = presenter(rolls)
 
@@ -265,7 +265,7 @@ class RollPresenterTest {
   @Test
   fun `the tray is told about the table before anything is thrown`() {
     // Otherwise the screen opens on a black rectangle and stays that way until
-    // the first roll (`docs/TODO.adoc`, Step 4.1).
+    // the first roll (`openspec/changes/`, Step 4.1).
     val tray = DirectTray()
 
     RollPresenter(
@@ -317,7 +317,7 @@ class RollPresenterTest {
   fun `tapping a saved roll that pins a table puts that table under the dice`() {
     // The tray is built when the screen opens, so a pinned table has to reach
     // it afterwards or the dice land on one table and are drawn on another
-    // (`docs/tables.adoc`, "Selecting a table").
+    // (`openspec/specs/tables/design.adoc`, "Selecting a table").
     val tray = DirectTray()
     val presenter = presenterOn(tray)
 
@@ -392,7 +392,7 @@ class RollPresenterTest {
     // so `roll` used to answer "nothing to throw" and a shake at a stalled
     // tray did nothing at all. The dice waited for a button instead, which
     // made them the one re-throw in the app a hand could not make
-    // (`docs/physics-and-rendering.adoc`, "Starting a roll").
+    // (`openspec/specs/shake-input/design.adoc`, "Starting a roll").
     val rolls = RecordingRolls(faces = mapOf(0 to 5, 1 to 5, 2 to 5, 3 to 5))
     val presenter =
       presenter(
@@ -582,7 +582,7 @@ class RollPresenterTest {
   @Test
   fun `a throw that lands is handed over to be written down`() {
     // Nothing recorded a roll before this: the statistics tables existed and
-    // were never written to (`docs/statistics.adoc`).
+    // were never written to (`openspec/specs/statistics/design.adoc`).
     val written = mutableListOf<FinishedThrow>()
     val presenter = presenter(RecordingRolls(faces = mapOf(0 to 5, 1 to 5)), { written += it })
 
@@ -645,7 +645,7 @@ class RollPresenterTest {
     // The throw went out with an empty shake — the dice are spawned when the
     // shake is confirmed — and the sensors reported into it while it ran. What
     // is handed over has to be the two joined back together, because only that
-    // rolls these dice again (`docs/physics-and-rendering.adoc`, "Shake input").
+    // rolls these dice again (`openspec/specs/shake-input/design.adoc`, "Shake input").
     val written = mutableListOf<FinishedThrow>()
     val rolls = RecordingRolls(faces = mapOf(0 to 5))
     val hand = hand(3)
@@ -808,7 +808,7 @@ class RollPresenterTest {
      * Called with the roll open and not yet stepped, which is where a shake
      * actually arrives: the dice are spawned when the shake is confirmed and
      * the sensors go on reporting into a throw that is already running
-     * (`docs/physics-and-rendering.adoc`, "Shake input").
+     * (`openspec/specs/shake-input/design.adoc`, "Shake input").
      */
     private val whileRolling: () -> Unit = {},
   ) : Tray {

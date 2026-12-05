@@ -11,7 +11,7 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * Handing the anomaly log to whatever shares text
- * (`docs/physics-and-rendering.adoc`, "Debug tooling").
+ * (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling").
  *
  * The one export in the app that carries a seed, and the reason it is its own
  * object rather than a third method on [NumbersSharing]: those files are built

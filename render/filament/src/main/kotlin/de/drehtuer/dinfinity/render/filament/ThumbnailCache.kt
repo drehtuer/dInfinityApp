@@ -2,7 +2,7 @@ package de.drehtuer.dinfinity.render.filament
 
 /**
  * The table pictures already drawn, and which one goes when there are too many
- * (`docs/tables.adoc`, "Thumbnails").
+ * (`openspec/specs/tables/design.adoc`, "Thumbnails").
  *
  * A thumbnail costs a swap chain, a scene and a wait on the GPU, and the
  * answer never changes: a look's colours, textures and lighting are fixed by

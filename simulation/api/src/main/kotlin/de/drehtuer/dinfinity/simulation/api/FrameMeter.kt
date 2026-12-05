@@ -5,7 +5,7 @@ import kotlin.math.ceil
 /**
  * How fast the tray is really being drawn: the last [window] frame intervals,
  * and the frame rate and p99 frame time they come to
- * (`docs/physics-and-rendering.adoc`, "Debug tooling"; `docs/architecture.adoc`,
+ * (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling"; `docs/architecture.adoc`,
  * decision 72).
  *
  * The arithmetic behind the frame-rate line on the debug overlay, kept here

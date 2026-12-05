@@ -10,7 +10,7 @@ import kotlin.math.sqrt
 
 /**
  * The five impact sounds the app makes rather than ships
- * (`docs/tables.adoc`, "Table looks").
+ * (`openspec/specs/tables/design.adoc`, "Table looks").
  *
  * They can be tested here precisely because they are generated: a decoded asset
  * would be a file to trust, and this is arithmetic with an answer.

@@ -8,7 +8,7 @@ import kotlin.random.Random
 /**
  * What goes into a board's drop: which dice carry over from the board on
  * screen, and where and when the new ones are let go
- * (`docs/physics-and-rendering.adoc`, "The dice waiting to be thrown").
+ * (`openspec/specs/roll-screen/design.adoc`, "The dice waiting to be thrown").
  *
  * Tapping a d6 in the picker drops a die onto the table from above, and it
  * comes down under real physics among the dice already there ([BoardSettler]).
@@ -80,7 +80,7 @@ object BoardDrops {
    * on its own (a die let go from [DROP_HEIGHT_MM] is most of the way down by
    * then, and out of the next one's way), short enough that forty of them are
    * a four-second patter rather than a wait. A judgement number for the owner
-   * (`docs/TODO.adoc`, Step 5.6).
+   * (`openspec/changes/`, Step 5.6).
    */
   const val DROP_INTERVAL_SECONDS: Double = 0.1
 

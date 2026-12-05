@@ -11,7 +11,7 @@ import kotlinx.serialization.json.JsonPrimitive
 
 /**
  * Turns saved rolls into a collection file
- * (`docs/dice-notation.adoc`, "Export and import").
+ * (`openspec/specs/saved-rolls/design.adoc`, "Export and import").
  *
  * Two jobs, kept apart because only one of them is about JSON. [collect] takes
  * what the database holds and decides what travels; [write] turns that into
@@ -114,7 +114,7 @@ object CollectionWriter {
    *
    * Exporting a parent takes its children with it, because a group that names
    * a character inside a campaign is not much use without the campaign — and
-   * `docs/dice-notation.adoc` says so in as many words: "export a group (with
+   * `openspec/specs/dice-notation/design.adoc` says so in as many words: "export a group (with
    * its subgroups)".
    */
   private fun taken(

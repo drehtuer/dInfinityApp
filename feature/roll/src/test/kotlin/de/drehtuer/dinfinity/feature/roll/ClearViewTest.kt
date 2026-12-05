@@ -25,7 +25,7 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * The table, cleared of the controls over it (`docs/architecture.adoc`,
- * decision 83; `docs/physics-and-rendering.adoc`, "Clearing the table").
+ * decision 83; `openspec/specs/roll-screen/design.adoc`, "Clearing the table").
  *
  * Two of the owner's asks from the Pixel 10a, on one screen with a roll going
  * on: a shake folds the top away so nothing stands over the dice it threw,

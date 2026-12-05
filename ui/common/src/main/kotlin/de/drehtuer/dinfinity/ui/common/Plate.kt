@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.dp
 
 /**
  * The ground a control stands on when it is drawn over the table
- * (`docs/physics-and-rendering.adoc`, "What is drawn over the table", and every
+ * (`openspec/specs/roll-screen/design.adoc`, "What is drawn over the table", and every
  * absolutely-positioned block over the tray in `design/dInfinityPhone.dc.html`).
  *
  * Opaque `--color-bg`, `--shadow-sm`, **no radius and no border**, `7 / 11 /
@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.dp
  * nobody can check — unless the accent is never drawn on a table at all. So
  * every accent-coloured run of text on the roll screen is on one of these, and
  * the pairing that has to be legible is accent-on-`--color-bg`, which is one
- * pairing rather than a matrix (`docs/physics-and-rendering.adoc`).
+ * pairing rather than a matrix (`openspec/specs/roll-physics/design.adoc`).
  *
  * The shadow is Compose's elevation rather than the CSS's three lengths;
  * [Modernist.Shadow] explains what is transcribed and why it is the blur.

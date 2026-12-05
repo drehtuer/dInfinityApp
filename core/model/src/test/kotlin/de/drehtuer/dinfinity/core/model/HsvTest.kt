@@ -6,7 +6,7 @@ import kotlin.test.assertNotEquals
 
 /**
  * The colour picker's arithmetic (`ui/common`'s `ColourPicker`;
- * `docs/face-designer.adoc`, "A colour beyond the twelve").
+ * `openspec/specs/face-designer/design.adoc`, "A colour beyond the twelve").
  *
  * Three sliders are three numbers, and what turns them into a colour is here
  * rather than in the sheet — which is what leaves the sheet with nothing in it

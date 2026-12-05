@@ -52,7 +52,7 @@ object RunningScore {
    * second has landed. But chains do not wait on each other — three sixes in
    * `8d6!` each earn a throw, and all three are owed the moment the dice stop.
    * Throwing them one at a time asked the player for three shakes where a
-   * table asks for one (`docs/dice-notation.adoc`, "Evaluation").
+   * table asks for one (`openspec/specs/dice-notation/design.adoc`, "Evaluation").
    *
    * It works by answering the unthrown dice with a face that is **not** the
    * highest, which is exactly what makes each chain stop at the die it is
@@ -112,7 +112,7 @@ private class Probe(
  * @param room whether the tray could take one more of a given die. A chain of
  *   explosions stops when the answer is no, which is the honest end for it: an
  *   added die is dropped into clear floor and there is none left
- *   (`docs/tables.adoc`, "Capacity rule").
+ *   (`openspec/specs/tables/design.adoc`, "Capacity rule").
  */
 class AddedDice(
   val faces: List<Int> = emptyList(),

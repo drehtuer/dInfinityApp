@@ -1,0 +1,257 @@
+= Installing dice sets
+:idprefix:
+:idseparator: -
+ifdef::env-github[]
+:outfilesuffix: .adoc
+endif::[]
+
+== Installing from a URL or file
+
+Users paste a URL. Accepted sources:
+
+|===
+| Source | Example | How it is fetched
+
+| GitHub
+| `+https://github.com/ada/brass-and-bone+` +
+`…/tree/v1.2.0` +
+`…/tree/main/sets/skulls`
+| Ref resolved to a commit SHA via the API, tarball for that SHA
+
+| GitLab (gitlab.com or self-hosted)
+| `+https://gitlab.com/ada/brass-and-bone/-/tree/main+`
+| Same, via the GitLab API
+
+| Codeberg / Gitea / Forgejo
+| `+https://codeberg.org/ada/brass-and-bone+`
+| Same, via the Gitea API
+
+| Any archive
+| `+https://example.org/dice/brass.zip+` +
+`+https://example.org/dice/brass.tar.gz+`
+| Direct download; the SHA-256 of the archive is recorded in place of a commit SHA
+
+| Local file
+| picked via the system file picker
+| A single `.zip`, `.tar.gz` or `.tgz` file. A folder cannot be picked: the picker opens one document, so a set on the phone's storage is zipped first.
+|===
+
+The forge integrations exist for convenience (browse to a repo, paste the
+URL, get updates). They are not what makes an install safe — the validator
+is, and it runs identically for every source; an unknown host is treated as a
+plain archive and goes through the same extraction and the same checks.
+
+Plain `http://` is refused before a request is made. Redirects are followed
+by hand rather than by the HTTP client, so that a redirect from `https` to
+`http` — the oldest downgrade there is — is refused instead of taken; at most
+5 hops. Downloads are capped at 64 MiB by the bytes that *arrive*, not by
+the `Content-Length` the server claims, and time out after 60 s.
+
+Install flow:
+
+. Recognise the source from the URL. Unknown hosts are treated as "any
+archive" and must end in `.zip`, `.tar.gz` or `.tgz`.
+. Fetch the archive and record its identity (commit SHA or archive
+SHA-256) so updates are diffable and the install is reproducible.
+. Stream-extract into a *temporary* folder with these checks:
+ ** Reject absolute paths and `..`, in either slash direction — an archive
+written on Windows carries `..\..\`, and a check that only knew about
+`/` would wave it through to a filesystem that knows both.
+ ** Reject a tar entry that declares itself a symbolic link, a hard link or a
+device: tar puts that in the entry header, where a streaming reader sees
+it. A zip cannot be checked the same way — its unix modes live in the
+central directory at the _end_ of the file, which a streaming reader never
+reads — and does not need to be: the extractor has no code path that
+creates a link, so a zip "symlink" extracts as an ordinary little file
+whose contents are a path. The loader then refuses to read anything whose
+canonical path leaves the folder anyway.
+ ** Reject total uncompressed size > 64 MiB or > 500 entries, counted *as the
+archive is read*. A thing that expands to a terabyte has to be refused at
+the megabyte where that becomes obvious.
+ ** Only extract files whose extensions are on the allowlist — for a dice set,
+`toml, png, webp, obj, md, txt`. Anything else is skipped rather than
+refused: a repository is entitled to contain a `.gitignore`. The
+allowlist, the size cap and the entry count are the _caller's_ to name, so
+that a saved-roll collection can come down this same path under bounds of
+its own (below).
+. Locate `diceset.toml` (at the root or at the given subfolder). Which file
+marks the package is the caller's to name as well; everything before this
+step is identical whatever is being unpacked.
+. Run the validator (below). On failure: delete the temp folder, show the
+report.
+. On success: move the folder atomically to `dicesets/<set.id>/`. If a set
+with that id exists it is replaced without asking — versions are not
+compared, so installing an older package over a newer one is allowed — and
+the result says so afterwards ("… was replaced with this one"). Replacing
+moves the old folder aside to `<set.id>.replacing` first and deletes it
+only once the new one is in place, so a failure halfway leaves the _old_
+set installed rather than neither. Every step of that is checked: if the
+old folder cannot be moved aside the install stops before writing
+anything, and if it cannot be put back after a failure the message says so
+rather than claiming the set is untouched. A `.replacing` folder left by an
+interrupted install is cleared by the next one.
+. Write `.meta.json` with the source URL, SHA, timestamp and validator
+output.
+
+The app never runs anything from the repository. No scripts, no build steps.
+
+Updates: *"Check for updates" re-resolves the ref* and compares the commit
+with the one recorded at install. A set whose forge has moved on is badged on
+the list — the filled accent tag, which is the one of the three badges that
+says something to _do_ rather than something that is — and updating it is a
+re-install from the source the install recorded
+— through the same validator, over the top of the folder that is there. An
+update that is refused costs nothing, because a package that fails validation
+leaves the one already installed alone.
+
+*A plain archive is checked too, by asking its server about the file.* It has
+no commits to tell apart, so the install records what the server said — its
+`ETag`, and the `Last-Modified` beside it — and the check is a `HEAD` request
+comparing the two. A `HEAD`, because the whole point is to avoid pulling sixty
+megabytes to find out that nothing changed.
+
+Neither header is parsed. An `ETag` is an opaque string by definition, and the
+date beside it is a header to compare rather than a time to reason about:
+deciding that one date is _later_ than another would read a meaning into a
+server's clock that nobody promised. The `ETag` is preferred where both ends
+have one, because it is the server's own statement about the bytes, where a
+date changes when a file is rebuilt without changing.
+
+*Like is compared with like, and nothing is said otherwise.* A set installed
+with an `ETag`, against a server that has since stopped sending one, is
+_unanswerable_ rather than outdated — badging it would send somebody to
+re-download a set that has not changed. The same is true of a set installed
+before any of this was recorded: its note has a source and nothing to compare,
+and re-installing it is the only honest way to give it one.
+
+Which of the two questions a set gets is decided by *what its install
+recorded*, not by reading the link again: a set with a commit against it came
+from a forge, and anything else is an archive. Re-parsing the URL would be a
+second place for "is this a forge" to be answered, and two answers to that is
+one too many.
+
+A set installed from a file has no source at all and is never asked.
+
+*A download says how far it has got and can be stopped* (design `9i`). The
+bar is drawn from bytes that have actually arrived; the `Content-Length` beside
+them is what the _server_ said and is only ever used to decide how full to draw
+it, so a server that sends none gets an indeterminate bar rather than a wrong
+one, and one that lies cannot push it past full. The cap is applied to what
+arrives, never to the claim.
+
+The bar is there only while something is coming down the wire. An install from
+a file on the phone has nothing to show, and neither has the validation after a
+download — a bar that reached full and sat there would say the app had hung at
+the moment it was working hardest.
+
+*Cancel stops the download and nothing else.* Once the archive is on disk the
+install is a validator over a folder and finishes in a moment, and a
+half-installed package is exactly what the install order above exists to make
+impossible — so there is nothing left to interrupt that would be safe to. A
+stopped download throws its half-written file away where it was being written,
+and the screen says nothing about it: the person who pressed Cancel knows what
+happened, and answering them with an error message is arguing with them.
+
+The button is not drawn at all when nothing could be asked, and what a check
+_found_ is said in a line rather than only on the rows: a check that found
+everything current and a check that could not reach anything look identical on
+a list where nothing is badged either way. A forge that cannot be reached is
+counted as unreachable rather than quietly read as up to date.
+
+The button is still not drawn when nothing could be asked, and a set with
+nothing to compare is skipped rather than asked a question whose only possible
+answer is "no idea".
+
+Resolving a ref means asking the forge which commit it is at now — GitHub and
+Gitea call that hash `sha`, GitLab calls it `id`, and Gitea answers with a list
+because its endpoint is "the log from here". The answer is recorded in
+`.meta.json` as `commit`, beside the archive's own SHA-256.
+
+Both are needed and neither replaces the other. The checksum is what makes an
+install _reproducible_: it is the bytes that actually arrived. It cannot answer
+"is there something newer", because a tarball built twice from the same commit
+need not be byte-identical — the commit answers that.
+
+A forge that cannot be asked, or that answers with something which is not a
+commit hash, *does not stop an install*. What comes back is checked for being
+forty or sixty-four hex digits and nothing else in the reply is read; if it is
+not one, the set still installs and only the update check is poorer for it. A
+forge is a stranger like any other host (`SECURITY.md`).
+
+*The same fetch and extraction path is used for saved-roll collections*
+(`openspec/specs/dice-notation/design.adoc`), which are a single JSON file rather than a folder.
+A repository of them is recognised here, by the same table of forges above, and
+fetched and unpacked by the same code under the same refusals. Two things are
+named differently and nothing else is:
+
+|===
+| Named by the caller | Dice set | Saved-roll collection
+
+| What marks it
+| `diceset.toml`, anywhere in the archive or at the named subfolder
+| one `+*.dinfinity.json+`, at the repository root
+
+| What may be written
+| `toml, png, webp, obj, md, txt`
+| `json`
+
+| What it may expand to
+| 64 MiB
+| 1 MiB, the size a collection may itself be
+
+| What is kept afterwards
+| the folder, under `dicesets/<id>/`
+| nothing; the rolls go into the database and the unpacked folder is deleted
+|===
+
+The marker file is the same idea in both: a package says what it is by a name
+everybody agrees on, at a place everybody can find. A collection's is at the
+root and there may be only one, because a link names a repository rather than a
+file — an import that quietly chose between two would be choosing for
+somebody.
+
+== Sets that come installed
+
+Five finished sets come with the app and are installed on its first launch:
+marble, steel, green resin, red glass and Halloween, the archives in
+link:../../../sample-sets/[sample-sets/] (decision 107). Each defines the ten standard
+dice, so they show resin, glass, metal and glow on every shape from the first
+roll: `steel:3d6`, `{red-glass:d20}`. Halloween also shows what a set's own
+die can be: `pumpkin` is a cube with artwork on three faces and the three
+opposite left blank, worth one and nought, so `6{halloween:pumpkin}` counts
+pumpkins rather than adding pips. Its blank cells are clear on purpose, so it
+is the set that shows `AtlasCellsEmpty` meant.
+
+They are installed, not bundled. The app carries their zips and installs each
+one through the same installer and validator as a file you pick (design `1s`
+shows them among the installed sets). After that they are yours like any other
+set: switched off, or removed. Only `Built-in` is bundled and can't be removed.
+
+[source,mermaid]
+----
+flowchart TD
+  launch["first launch of this install or update"] --> seen{"installed by the app before?"}
+  seen -- no --> have{"you already have it, same version or newer?"}
+  have -- no --> install["installed through the validator"]
+  have -- yes --> keep["left alone, noted as seen"]
+  seen -- yes --> there{"still installed?"}
+  there -- "no: you removed it" --> gone["stays removed"]
+  there -- yes --> newer{"the app's version newer?"}
+  newer -- yes --> install
+  newer -- no --> keep2["left alone"]
+----
+
+* *Once per version of the app.* The archives are checked on the first
+launch after an install or an update, and not again. A later launch reads one
+small file.
+* *A set you removed stays removed,* whatever version a later app carries.
+* *A newer version shipped with the app replaces an older installed copy*,
+and a newer copy you installed yourself is never downgraded.
+* *The roll screen takes them up as soon as they are installed.* It opens
+before the folder has been read, and then the set chooser on the dice
+picker, and what a typed `steel:3d6` resolves against, follow every change
+to the installed sets. Dice in the air keep the sets they were thrown
+with until they land.
+* What the app has installed is recorded in `preinstalled-sets.txt`
+(`docs/architecture.adoc`, "Storage layout"). An installed sample set's
+source is `app:<name>.zip`.

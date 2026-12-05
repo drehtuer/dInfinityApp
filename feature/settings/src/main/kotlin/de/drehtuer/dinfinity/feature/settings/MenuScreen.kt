@@ -105,7 +105,7 @@ fun MenuScreen(
  * preference at all: it outlives every screen, nothing on the tray should have
  * to carry it, and the menu is the one place a player already looks to find
  * out where they are. A roll is filed under it whether or not anybody
- * remembers that (`docs/statistics.adoc`).
+ * remembers that (`openspec/specs/statistics/design.adoc`).
  *
  * @param appName the app's own name.
  * @param session the active session's name, or null when there is only the one

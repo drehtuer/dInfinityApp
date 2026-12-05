@@ -29,7 +29,7 @@ object DicePicker {
    * exactly — a set's `d3` — is written plainly, `1d3`, because that is what
    * somebody would type; every other die is written braced, `1{skull-d6}`,
    * which is the one spelling that names a die by its own id
-   * (`docs/dice-notation.adoc`, "A set's own dice"; `docs/architecture.adoc`,
+   * (`openspec/specs/dice-notation/design.adoc`, "A set's own dice"; `docs/architecture.adoc`,
    * decision 75). A `d100` of the set's own is braced too: plain `d100` is
    * always the percentile pair.
    *

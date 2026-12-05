@@ -71,7 +71,7 @@ class StandardDiceTest {
 
   @Test
   fun `the bundled set carries the tables and another id does not`() {
-    // Tables come from the bundled package only (`docs/tables.adoc`); a set
+    // Tables come from the bundled package only (`openspec/specs/tables/design.adoc`); a set
     // standing in for a download that suddenly had tables would test a case
     // that cannot happen.
     assertEquals(StandardDice.tables, StandardDice.set().tables)

@@ -62,7 +62,7 @@ import de.drehtuer.dinfinity.ui.common.Plate
  *
  * Not all of the screen's pieces yet: the squiggle under a bad formula, the
  * power-saving path and the first-launch state are still to come
- * (`docs/TODO.adoc`, Step 4.1).
+ * (`openspec/changes/`, Step 4.1).
  */
 @Composable
 fun RollScreen(
@@ -94,7 +94,7 @@ fun RollScreen(
   onSaveAsRoll: (formula: String) -> Unit = {},
   /**
    * Quick mode: draw on the die a long press picked out of the breakdown
-   * (`docs/face-designer.adoc`, "Quick mode").
+   * (`openspec/specs/face-designer/design.adoc`, "Quick mode").
    *
    * The die's id and nothing else. Which die that names, and what the face
    * designer opens on when it names nothing any more, is `:app`'s to decide
@@ -271,7 +271,7 @@ private fun WhileTheScreenIsUp(
 
 /**
  * What the roll is doing underneath, for whoever turned the toggle on
- * (`docs/physics-and-rendering.adoc`, "Debug tooling").
+ * (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling").
  *
  * Over the tray and under the welcome. It draws what the roll is doing and
  * cannot change it, which is the same promise the renderer makes
@@ -299,7 +299,7 @@ private fun TheDebugOverlay(
  * A result is read and then pushed out of the way. While it was a plate in that
  * column there was no way to see the felt under it, which with the
  * straight-down table view is where a die may well have landed
- * (`docs/physics-and-rendering.adoc`, "What is drawn over the table").
+ * (`openspec/specs/roll-screen/design.adoc`, "What is drawn over the table").
  *
  * Nothing at all in every other state: a roll that has not landed has no total
  * to carry, and what those states say is the [Outcome] plate's.
@@ -447,7 +447,7 @@ private fun rememberWelcome(
  * Its d20 is **put on the table, not thrown**: `1d20` is typed into the field
  * and the welcome gets out of the way, and the throw is the shake the player
  * makes. A welcome that rolled for them would be teaching the one thing this
- * app does not do (`docs/physics-and-rendering.adoc`, "Starting a roll"). There
+ * app does not do (`openspec/specs/shake-input/design.adoc`, "Starting a roll"). There
  * is no demonstration path and no canned number (`docs/architecture.adoc`,
  * goal 1).
  */
@@ -492,7 +492,7 @@ private const val FIRST_ROLL = "1d20"
  * place a die can land and not be seen.
  *
  * **Nothing left in it throws.** A shake is the throw
- * (`docs/physics-and-rendering.adoc`, "Starting a roll").
+ * (`openspec/specs/shake-input/design.adoc`, "Starting a roll").
  *
  * @param lifted how much of the bottom edge the two pull-ups have between
  *   them, in pixels. The plate rides above both of them.
@@ -556,7 +556,7 @@ private fun TheSavedRolls(
       // the one control in the app that rolled without a hand — tap a saved
       // roll and the dice were already down. Every other way in fills the
       // field and waits for a shake, and now so does this
-      // (`docs/physics-and-rendering.adoc`, "Starting a roll").
+      // (`openspec/specs/shake-input/design.adoc`, "Starting a roll").
       if (from == null) presenter.type(formula) else presenter.typeSaved(formula, from)
     }
   }
@@ -581,7 +581,7 @@ private fun TheSavedRolls(
  *
  * The column fills the width but draws nothing of its own, so the felt
  * between the plates is still felt and still takes a pinch
- * (`docs/physics-and-rendering.adoc`, "What is drawn over the table").
+ * (`openspec/specs/roll-screen/design.adoc`, "What is drawn over the table").
  *
  * **After a throw the formula's tab is folded into the shut dice pull-down**
  * ([Controls.stowed], decision 83): the tab slides out through the edge it
@@ -775,7 +775,7 @@ private val EDGE = 14.dp
  * Every branch of it is on a [Plate]. That is not decoration: this is the one
  * place on the screen where the accent is printed — a refusal, a die that
  * showed its highest face — and accent never touches felt
- * (`docs/physics-and-rendering.adoc`, "What is drawn over the table").
+ * (`openspec/specs/roll-screen/design.adoc`, "What is drawn over the table").
  *
  * @param expected what the formula in the field is worth, for the state where
  *   nothing has been thrown yet ([ReadyPlate]).
@@ -798,7 +798,7 @@ private fun Outcome(
 
     // A roll that could not finish. It says so and offers the dice back rather
     // than reading them off whatever face they were nearest, which is the one
-    // thing this app may not do (`docs/physics-and-rendering.adoc`).
+    // thing this app may not do (`openspec/specs/roll-physics/design.adoc`).
     is RollState.Stalled ->
       StalledPlate(
         unsettled = state.unsettled,
@@ -812,7 +812,7 @@ private fun Outcome(
 
     // An exploding die earns a throw rather than taking one, so the screen
     // asks for it. Without this the roll simply appears to stop
-    // (`docs/dice-notation.adoc`, "Evaluation").
+    // (`openspec/specs/dice-notation/design.adoc`, "Evaluation").
     is RollState.ShakeAgain -> EarnedPlate(waiting = state.waiting, range = progress?.range)
 
     // Dice that landed cocked or on another die are not thrown again by the
@@ -822,7 +822,7 @@ private fun Outcome(
 
     // While the dice are in the air the dice are not what to look at: each one
     // is read and taken off the table as it lands, so this is what is left to
-    // follow (`docs/TODO.adoc`, Step 5.5).
+    // follow (`openspec/changes/`, Step 5.5).
     is RollState.Rolling if progress != null -> CountingPlate(requireNotNull(progress))
 
     is RollState.Rolling ->
@@ -833,7 +833,7 @@ private fun Outcome(
       )
 
     // A refusal is a sentence, not a silence: it says how many dice were asked
-    // for and how many would fit (`docs/tables.adoc`).
+    // for and how many would fit (`openspec/specs/tables/design.adoc`).
     is RollState.TooMany ->
       Message(
         text = state.reason,
@@ -1066,7 +1066,7 @@ object RollTestTags {
 
   fun dieAt(instanceIndex: Int): String = "roll:sheet:die:$instanceIndex"
 
-  /** "Doodle this die", offered by a long press on one (`docs/face-designer.adoc`, "Quick mode"). */
+  /** "Doodle this die", offered by a long press on one (`openspec/specs/face-designer/design.adoc`, "Quick mode"). */
   fun doodleOf(instanceIndex: Int): String = "roll:sheet:die:$instanceIndex:doodle"
 }
 

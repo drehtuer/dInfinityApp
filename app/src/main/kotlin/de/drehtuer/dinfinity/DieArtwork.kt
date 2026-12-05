@@ -47,7 +47,7 @@ class DieArtwork(
    * own names no file — two packages may both ship it.
    *
    * A table's pictures come through here too, keyed by the package the look
-   * was read from (`docs/tables.adoc`, "Textures"), and the bundled package's
+   * was read from (`openspec/specs/tables/design.adoc`, "Textures"), and the bundled package's
    * are answered by [InstalledArtwork] from its resources.
    *
    * Everything else that goes wrong — a package that is not installed, a path

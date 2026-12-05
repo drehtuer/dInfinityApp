@@ -20,7 +20,7 @@ import org.junit.runner.RunWith
 import kotlin.math.abs
 
 /**
- * What a hand can do to a roll that nobody sensible would (`docs/TODO.adoc`,
+ * What a hand can do to a roll that nobody sensible would (`openspec/changes/`,
  * Step 5.3).
  *
  * A shake is the one thing that reaches a roll from outside, so it is the one
@@ -191,7 +191,7 @@ class ExtremeInputTest {
     // Either every die was read, or the roll gave up and read none of them.
     // What it may not do is answer for some and invent the rest: a die read off
     // whatever face it was nearest is a number nobody rolled
-    // (`docs/physics-and-rendering.adoc`).
+    // (`openspec/specs/roll-physics/design.adoc`).
     assertTrue(
       "$what read $faces of $TWENTY dice, which is neither a roll nor a roll given up",
       faces.isEmpty() || faces.size == TWENTY,

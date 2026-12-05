@@ -14,7 +14,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * Asking a forge which commit a branch is at (`docs/dice-sets.adoc`, "Updates").
+ * Asking a forge which commit a branch is at (`openspec/specs/dice-set-install/design.adoc`, "Updates").
  *
  * Against a real HTTPS server, like every other test that talks to a stranger
  * in this module: the rules worth asserting — https only, an answer that is

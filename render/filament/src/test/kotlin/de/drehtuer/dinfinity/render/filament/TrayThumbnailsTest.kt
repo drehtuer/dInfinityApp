@@ -11,7 +11,7 @@ import org.junit.Test
 
 /**
  * Drawing a table's picture, with the thread and the GPU taken out
- * (`docs/tables.adoc`, "Thumbnails").
+ * (`openspec/specs/tables/design.adoc`, "Thumbnails").
  *
  * What is left once they are is everything that can be wrong without a device:
  * whether a look is drawn once or once per row, whether a scene is built the

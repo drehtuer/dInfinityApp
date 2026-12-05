@@ -5,7 +5,7 @@ import kotlin.math.max
 import kotlin.math.pow
 
 /**
- * How light brighter than white becomes a pixel (`docs/physics-and-rendering.adoc`,
+ * How light brighter than white becomes a pixel (`openspec/specs/tray-rendering/design.adoc`,
  * "Highlights past white are bent, not cut"; `docs/architecture.adoc`, decision 108).
  *
  * The tone mapper is linear ([FilamentEngine.colorGrading] says why), and a

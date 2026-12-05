@@ -1,0 +1,21 @@
+// Markdown linting under openspec/: the repository's rules
+// (../.markdownlint-cli2.jsonc), less three that OpenSpec's own format breaks
+// on purpose. Its parser and its archive step read and write a requirement's
+// text straight under its heading and a scenario's bullets straight under
+// theirs, and a change's proposal opens with `## Why`; holding those files to
+// blank lines round every heading and list, and to a title on the first line,
+// would fight the tool on every file it writes.
+{
+  "config": {
+    "default": true,
+    "MD013": false,
+    "MD024": { "siblings_only": true },
+    "MD060": { "style": "compact" },
+
+    // MD022 / MD032 (blank lines around headings and lists) and MD041 (first
+    // line a heading): see above.
+    "MD022": false,
+    "MD032": false,
+    "MD041": false
+  }
+}

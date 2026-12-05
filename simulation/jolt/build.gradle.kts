@@ -18,7 +18,7 @@ android {
       // every Android device that matters, `x86_64` is the emulator in the
       // devcontainer. Both, because "identical outcomes for identical seeds
       // across JVM, emulator and device" is a release blocker and cannot be
-      // checked on an ABI that is not built (`docs/TODO.adoc`, Step 5.2).
+      // checked on an ABI that is not built (`openspec/changes/`, Step 5.2).
       abiFilters += listOf("arm64-v8a", "x86_64")
     }
   }
@@ -62,6 +62,6 @@ dependencies {
   // The Step 5 harness: the shape of a run's JSON, the arithmetic over it and
   // the comparison against the targets. Test-only, and one direction only —
   // nothing in this module's own code knows the harness exists, and the
-  // harness knows nothing about Jolt (`docs/TODO.adoc`, Step 5.1).
+  // harness knows nothing about Jolt (`docs/build-setup.adoc`, "The physics harness").
   androidTestImplementation(project(":simulation:harness"))
 }

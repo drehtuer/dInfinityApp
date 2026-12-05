@@ -18,12 +18,12 @@ import de.drehtuer.dinfinity.core.model.TableSound
  *
  * The d10 is worth a look. Its faces score 1 to 10 but are *labelled* the way
  * a real one is printed, `1`…`9` and then `0`, so the units half of a d100
- * pair reads exactly what the player sees (`docs/dice-notation.adoc`,
+ * pair reads exactly what the player sees (`openspec/specs/dice-notation/design.adoc`,
  * "d100 and d%").
  *
  * **The values are not 1, 2, 3, … down the face order.** Every die here is
  * numbered the way the bundled package numbers it, with opposite faces adding
- * up (`docs/dice-sets.adoc`, "Numbering"), which is why each list is written out
+ * up (`openspec/specs/dice-set-format/design.adoc`, "Numbering"), which is why each list is written out
  * rather than counted. The lists are geometry and could be derived — they come
  * from `simulation/api`'s `FaceNumbering` — but this module is what
  * `:simulation:api` tests against, so it cannot depend on it. What keeps them
@@ -95,7 +95,7 @@ object StandardDice {
   /** Every standard die, in the order the dice picker shows them. */
   val all: List<Die> = listOf(d2, d4, d6, d8, d10, d10Tens, d12, d18, d20, fudge)
 
-  /** The table looks the bundled package ships (`docs/tables.adoc`). */
+  /** The table looks the bundled package ships (`openspec/specs/tables/design.adoc`). */
   val tables: List<TableLook> =
     listOf(
       TableLook(id = "felt-green", name = "Green felt", floorColorArgb = 0xFF1F5E3A.toInt()),
@@ -117,7 +117,7 @@ object StandardDice {
    *
    * Leaving dice out is how the fallback rules are tested: a set with no d12
    * still has to roll `1d20 + 1d12` by taking the d12 from the bundled set
-   * (`docs/dice-notation.adoc`, "Evaluation").
+   * (`openspec/specs/dice-notation/design.adoc`, "Evaluation").
    */
   fun set(
     id: String = DiceSet.BUILTIN_ID,

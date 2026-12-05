@@ -74,11 +74,11 @@ stops the example drifting away from the format it is teaching.
 
 ## Where the rules are written down
 
-- [../docs/dice-sets.adoc](../docs/dice-sets.adoc) — the format, the shape
+- [../openspec/specs/dice-set-format/design.adoc](../openspec/specs/dice-set-format/design.adoc) — the format, the shape
   catalogue, the limits, how installing and validating work
-- [../docs/tables.adoc](../docs/tables.adoc) — table looks, which a package may
+- [../openspec/specs/tables/design.adoc](../openspec/specs/tables/design.adoc) — table looks, which a package may
   ship instead of or alongside dice
-- [../docs/face-designer.adoc](../docs/face-designer.adoc) — drawing faces on the
+- [../openspec/specs/face-designer/design.adoc](../openspec/specs/face-designer/design.adoc) — drawing faces on the
   phone instead, and exporting the result as a package like this one
 
 ## Licence

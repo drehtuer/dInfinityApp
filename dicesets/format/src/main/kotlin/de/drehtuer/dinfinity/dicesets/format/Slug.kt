@@ -2,7 +2,7 @@ package de.drehtuer.dinfinity.dicesets.format
 
 /**
  * The id rule a set, a die and a table all share: lower-case letters, digits
- * and hyphens (`docs/dice-sets.adoc`).
+ * and hyphens (`openspec/specs/dice-set-format/design.adoc`).
  *
  * A set's id becomes a folder name on the device, which is the real reason the
  * rule is this narrow. There is nothing in it that a filesystem, a URL or the

@@ -3,7 +3,7 @@ package de.drehtuer.dinfinity.simulation.api
 import de.drehtuer.dinfinity.core.model.DieShape
 
 /**
- * How a die is numbered: opposite faces add up (`docs/dice-sets.adoc`,
+ * How a die is numbered: opposite faces add up (`openspec/specs/dice-set-format/design.adoc`,
  * "Numbering").
  *
  * A moulded die puts 2 across from 5 on a d6 and 1 across from 20 on a d20, so

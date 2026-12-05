@@ -10,7 +10,7 @@ package de.drehtuer.dinfinity.core.model
  * arithmetic — the formula string is the arithmetic, and it is re-parsed to
  * score the dice once they land, which is also what lets the result sheet
  * recompute a total under a different rounding without touching the dice
- * (`docs/dice-notation.adoc`, "Division rounding").
+ * (`openspec/specs/dice-notation/design.adoc`, "Division rounding").
  *
  * @param formula the formula as typed, or as assembled by the dice picker.
  *   Picked dice and typed dice produce the same plan, which is why the graph,
@@ -29,7 +29,7 @@ data class RollPlan(
   /**
    * How many dice the table has to make room for: the dice thrown plus the
    * dice a *first* explosion could add, since those land in the same tray
-   * (`docs/tables.adoc`, capacity rule).
+   * (`openspec/specs/tables/design.adoc`, capacity rule).
    */
   val capacityDiceCount: Int
     get() = groups.sumOf { group -> group.dice.size * if (group.explodes) 2 else 1 }
@@ -66,7 +66,7 @@ data class PlannedGroup(
  * @param requestedSetId the set the formula asked for. Different from [setId]
  *   when the default set lacks this die and the built-in set supplied it
  *   instead — which happens per die, so a set with no d12 still rolls
- *   `1d20 + 1d12` (`docs/dice-notation.adoc`, "Evaluation").
+ *   `1d20 + 1d12` (`openspec/specs/dice-notation/design.adoc`, "Evaluation").
  * @param role what this die contributes; see [DieRole].
  */
 data class DieInstance(

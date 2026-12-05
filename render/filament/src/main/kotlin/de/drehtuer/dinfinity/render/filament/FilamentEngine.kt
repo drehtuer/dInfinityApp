@@ -28,7 +28,7 @@ import java.nio.ByteOrder
  * and that costs real time — long enough that rebuilding it for every rotation
  * left the tray visibly black while it happened. The engine is not free either.
  * Neither depends on which surface is being drawn to, so neither is given up
- * with one (`docs/TODO.adoc`, Step 4.1).
+ * with one (`openspec/changes/`, Step 4.1).
  *
  * **One thread owns this**, the same one that owns the stages made from it and
  * the physics world they draw: Filament is not thread-safe and a graphics
@@ -42,7 +42,7 @@ import java.nio.ByteOrder
  *   the package it belongs to and the path inside it. Given to the engine
  *   rather than to a stage because artwork belongs to a *package*: it is
  *   decoded once and drawn on every throw of every visit, so it is kept where
- *   the compiled material is kept (`docs/dice-sets.adoc`, "Textures"). The
+ *   the compiled material is kept (`openspec/specs/dice-set-format/design.adoc`, "Textures"). The
  *   default draws nothing, which is what a device test with no packages on
  *   disk wants.
  * @param artworkStamp which version of a key's atlas is on disk, so that a
@@ -266,7 +266,7 @@ class FilamentEngine(
    * and wrapping one puts the far edge of the atlas a pixel away from the near
    * one — which draws a sliver of the `1` cell along the edge of the `20`. The
    * table's textures do repeat, which is why this is a second sampler rather
-   * than a change to the first (`docs/tables.adoc`, "Table looks").
+   * than a change to the first (`openspec/specs/tables/design.adoc`, "Table looks").
    */
   val glyphSampler: TextureSampler =
     TextureSampler(
@@ -333,7 +333,7 @@ class FilamentEngine(
    * work is done on the roll thread, the first time the tray is drawn,
    * rather than with the engine, so a screen that never draws the tray —
    * power saving, the table picker before it needs a picture — pays nothing
-   * (`docs/physics-and-rendering.adoc`, "Rendering (normal mode)").
+   * (`openspec/specs/tray-rendering/design.adoc`, "Rendering (normal mode)").
    */
   val room: IndirectLight by roomLight
 
@@ -528,7 +528,7 @@ class FilamentEngine(
      *
      * Every other target is shader code compiled to be thrown away, and on
      * the Pixel 10a `ALL` roughly tripled the time `libfilamat` took
-     * (`docs/physics-and-rendering.adoc`, "Rendering (normal mode)"). `ALL` stays for a backend
+     * (`openspec/specs/tray-rendering/design.adoc`, "Rendering (normal mode)"). `ALL` stays for a backend
      * this list does not know, which costs time but never draws nothing.
      */
     fun targetOf(backend: Engine.Backend): MaterialBuilder.TargetApi =

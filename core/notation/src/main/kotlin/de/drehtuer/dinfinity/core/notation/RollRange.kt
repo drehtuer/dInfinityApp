@@ -26,7 +26,7 @@ data class RollRange(
    * sixes is a number no readout should carry. So the ceiling is **what the
    * throw can reach without earning another die**, and this says it can go
    * higher. The screen draws it as a `+` after the number
-   * (`docs/dice-notation.adoc`).
+   * (`openspec/specs/dice-notation/design.adoc`).
    */
   val more: Boolean = false,
 )
@@ -80,7 +80,7 @@ data class RollRange(
  *   die a forced chain would add, but it answers about the tray as it is now
  *   and cannot know about the dice the chain before it would have dropped. A
  *   tray that fills up mid-chain ends the real roll sooner than this says
- *   (`docs/tables.adoc`, "Capacity rule"), which leaves the ceiling high rather
+ *   (`openspec/specs/tables/design.adoc`, "Capacity rule"), which leaves the ceiling high rather
  *   than low.
  * - **Added dice are replayed by position**, exactly as `RunningScore` does.
  *   That lines up because a roll only earns extra dice once the throw before
@@ -217,7 +217,7 @@ private class Spans(
  * The choice is per **scoring unit** rather than per die, because a percentile
  * pair is not the sum of two dice pushed the same way: `00` and `0` read as
  * 100, so the two lowest faces in the set produce the highest result there is
- * (`docs/dice-notation.adoc`, "d100 and d%"). Both halves are therefore chosen
+ * (`openspec/specs/dice-notation/design.adoc`, "d100 and d%"). Both halves are therefore chosen
  * together, over every combination of their faces — a couple of hundred at
  * most, since no solid in the catalogue has more than twenty sides.
  *

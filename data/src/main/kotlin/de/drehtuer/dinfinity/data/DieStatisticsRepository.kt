@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 /**
- * What every die has done, to read (`docs/statistics.adoc`, per die).
+ * What every die has done, to read (`openspec/specs/statistics/design.adoc`, per die).
  *
  * The reading half of [StatisticsRepository], apart from it for the same
  * reason [HistoryRepository] is: writing a roll is one transaction across
@@ -25,7 +25,7 @@ class DieStatisticsRepository(
 
   /**
    * Every die thrown in one session, and what it did there
-   * (`docs/statistics.adoc`, per session).
+   * (`openspec/specs/statistics/design.adoc`, per session).
    *
    * Added up from the face counts rather than read off `die_summary`, which
    * has no session and never will — a streak cannot be cut into buckets
@@ -62,7 +62,7 @@ class DieStatisticsRepository(
   ): Flow<List<FaceTally>> = tallies(database.dieStats().histogramInSession(setId, dieId, sessionId))
 
   /**
-   * Every face of every die, for an export (`docs/statistics.adoc`, "Export and
+   * Every face of every die, for an export (`openspec/specs/statistics/design.adoc`, "Export and
    * reset").
    *
    * One shot rather than a flow: a file is a copy taken at a moment, and a
@@ -73,7 +73,7 @@ class DieStatisticsRepository(
 
   /**
    * "All my d20s", rolled up across every set that has one
-   * (`docs/statistics.adoc`, per standard die type; design option `5c`).
+   * (`openspec/specs/statistics/design.adoc`, per standard die type; design option `5c`).
    *
    * Summed in SQL rather than in Kotlin, because it is a question about every
    * row rather than about the page a screen is showing.

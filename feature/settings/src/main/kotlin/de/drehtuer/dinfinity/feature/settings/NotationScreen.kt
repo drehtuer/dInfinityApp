@@ -27,8 +27,8 @@ import de.drehtuer.dinfinity.ui.common.Ink
 import de.drehtuer.dinfinity.ui.common.Rule
 
 /**
- * What you can type, looked up inside the app (`docs/dice-notation.adoc`;
- * `docs/TODO.adoc`, 4.10).
+ * What you can type, looked up inside the app (`openspec/specs/dice-notation/design.adoc`;
+ * `openspec/changes/`, 4.10).
  *
  * The formula field is the app's one piece of syntax, and until now the only
  * place it was written down was the README — which is exactly where somebody

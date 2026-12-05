@@ -159,7 +159,7 @@ fun SavedScreen(
  * list stay where they are and the rolls move under them, which is what
  * `weight(1f)` buys: a list that scrolled the whole screen would take the
  * group name away exactly when somebody is looking for it
- * (`docs/dice-notation.adoc`, "Saved rolls").
+ * (`openspec/specs/saved-rolls/design.adoc`, "Saved rolls").
  *
  * The drag itself is here and the arithmetic is not: where the pointer is and
  * which row is under it is a question about a layout, and what the list should
@@ -451,7 +451,7 @@ private fun EditGroup(
  *
  * One level, so a child is drawn as its parent's name above its own rather
  * than as an indent: an indent is a tree control waiting to happen, and
- * `docs/dice-notation.adoc` says there is no tree.
+ * `openspec/specs/dice-notation/design.adoc` says there is no tree.
  */
 @Composable
 private fun GroupSwitcher(
@@ -636,7 +636,7 @@ private fun SavedRow(
         overflow = TextOverflow.Ellipsis,
       )
       // A roll whose dice are not installed says so rather than failing when
-      // it is thrown (`docs/dice-notation.adoc`).
+      // it is thrown (`openspec/specs/dice-notation/design.adoc`).
       if (entry.broken) {
         Text(
           text = stringResource(R.string.saved_broken),

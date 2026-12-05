@@ -7,7 +7,7 @@ import android.content.Intent
  * Handing a piece of text to whatever the phone shares text with.
  *
  * One caller: the developer screen's anomaly log
- * (`docs/physics-and-rendering.adoc`, "Debug tooling"). It is kept apart from
+ * (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling"). It is kept apart from
  * [NumbersSharing] and [CollectionSharing] deliberately, and the difference is
  * not the mechanism — it is **what is in it**. Those two carry a record and a
  * collection, neither of which has a seed in it and neither of which could

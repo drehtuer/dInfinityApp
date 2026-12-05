@@ -16,7 +16,7 @@ import de.drehtuer.dinfinity.dicesets.format.ValidationMessage
  * same report one step later. `dicesets/format` checks a texture's *header*
  * from its bytes; the two things it cannot answer from bytes alone need a
  * decoder, and a decoder needs Android, so they are answered here
- * (`docs/dice-sets.adoc`, "Validation").
+ * (`openspec/specs/dice-set-validation/design.adoc`, "Validation").
  *
  * A die whose atlas comes back [Unusable] is not a die that fails to draw: it
  * falls back to its printed labels, which is what a die with no artwork at all
@@ -43,7 +43,7 @@ sealed interface AtlasDecode {
 
 /**
  * The one place a stranger's picture is turned into pixels
- * (`docs/dice-sets.adoc`, "Textures").
+ * (`openspec/specs/dice-set-format/design.adoc`, "Textures").
  *
  * Three rules, in this order, and the order is the whole of the safety:
  *

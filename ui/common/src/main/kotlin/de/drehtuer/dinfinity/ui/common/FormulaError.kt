@@ -44,7 +44,7 @@ import de.drehtuer.dinfinity.core.notation.NotationError
  *
  * Where a mistake has an obvious reading — `3 d 6` meant `3d6`, `d7` meant the
  * nearest die the set actually has — the parser says so, and the fix is one
- * tap (`docs/dice-notation.adoc`, "Error messages").
+ * tap (`openspec/specs/dice-notation/design.adoc`, "Error messages").
  *
  * **It is drawn in the accent, not in a red of its own.** The prototype prints
  * this badge as a wash of `--color-accent-100` with the wave in

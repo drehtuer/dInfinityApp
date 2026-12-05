@@ -3,7 +3,7 @@
 # Runs the Step 5 physics harness on a device and prints its pass/fail table.
 #
 # Build, install, roll N times headlessly, pull the numbers back and score them
-# against the targets in `docs/TODO.adoc` (Steps 5.3 to 5.7). It works the same
+# against the targets in `openspec/changes/` (Steps 5.3 to 5.7). It works the same
 # against the emulator that ships in this container and against the phone over
 # wireless debugging — which is the point of it: a regression should be caught
 # on the emulator, a minute away, before anybody reaches for a phone
@@ -11,7 +11,7 @@
 #
 # `--rendered` runs the other half of a frame: the same throws drawn through the
 # tray and Filament onto a real surface, from `render/filament`'s test APK, and
-# scored on the frame rows only (docs/TODO.adoc, Step 5.7).
+# scored on the frame rows only (openspec/changes/, Step 5.7).
 #
 # Nothing here decides anything. The comparison and the table are Kotlin, in
 # `:simulation:harness`, and are tested on the JVM; the device renders the

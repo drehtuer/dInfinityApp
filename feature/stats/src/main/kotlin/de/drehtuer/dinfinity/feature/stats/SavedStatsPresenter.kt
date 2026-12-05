@@ -30,7 +30,7 @@ data class SavedRollStats(
    * Why there is no expected distribution, when there is none.
    *
    * A saved roll's formula is stored as **text** and the set it names can be
-   * uninstalled afterwards (`docs/dice-notation.adoc`), so a roll that graphed
+   * uninstalled afterwards (`openspec/specs/dice-notation/design.adoc`), so a roll that graphed
    * last week may not today. The bars are still worth showing — they are what
    * the dice did — and the marks are what go missing.
    */
@@ -53,7 +53,7 @@ data class SavedStatsState(
 /**
  * What a saved roll has actually rolled, against the exact distribution it was
  * rolling against (`design/dInfinity.dc.html`, options `8b` and `9e`;
- * `docs/statistics.adoc`).
+ * `openspec/specs/statistics/design.adoc`).
  *
  * This is where the app's central claim can be checked. The result comes from
  * physics rather than a generator (`.claude/CLAUDE.md`), and the way to see
@@ -67,7 +67,7 @@ data class SavedStatsState(
  * @param groupId which group's rolls to offer.
  * @param rounding how division rounds, which changes the distribution — a
  *   formula with a `/` in it has a different shape rounded down than rounded
- *   to nearest (`docs/dice-notation.adoc`).
+ *   to nearest (`openspec/specs/dice-notation/design.adoc`).
  */
 class SavedStatsPresenter(
   private val saved: SavedRollRepository,
@@ -119,7 +119,7 @@ class SavedStatsPresenter(
    * Only the throws made **through this saved roll** are counted. The same
    * formula typed by hand is a different question — it is not this roll's
    * record, and the history knows the difference because a roll started from a
-   * saved roll carries its id (`docs/statistics.adoc`).
+   * saved roll carries its id (`openspec/specs/statistics/design.adoc`).
    */
   private fun statsOf(
     roll: SavedRoll,

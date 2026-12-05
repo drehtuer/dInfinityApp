@@ -1,0 +1,81 @@
+= Power-saving mode
+:idprefix:
+:idseparator: -
+ifdef::env-github[]
+:outfilesuffix: .adoc
+endif::[]
+
+== Power-saving mode
+
+* No Filament engine is created at all — *on any screen*, not only on this
+one. The table picker draws its thumbnails on a Filament engine, so in this
+mode it is given none and falls back to its swatch: the promise is about the
+app rather than about the tray, and a picture of a table is not worth
+breaking it for (`openspec/specs/tables/design.adoc`, "Thumbnails").
+* The `headless` renderer is used. The
+screen goes further and puts *no surface on the screen*, rather than a
+surface nothing draws to: a surface is a buffer the compositor keeps, and
+what this mode claims is that none of it exists. `PowerSavingTray` is the
+other implementation of `Tray`, and there is no Filament type in it.
+* *It says so, where the table would be.* A grey panel with "Power-saving
+mode" over "Same physics, no rendering. The result is identical to what the
+tray would show." — the prototype's panel and the prototype's words
+(`design/dInfinityPhone.dc.html`, option `1z`). It has to be said, because
+the alternative was an empty screen with a total arriving on it, which is
+indistinguishable from a renderer that has failed: the first device session
+spent twenty minutes believing that was what it was looking at.
++
+The sentence that matters is the second one. A player who thinks this mode is
+a cheaper _kind_ of roll is a player who will not use it, and the whole claim
+of the mode is that the number is the same one the pictures would have shown.
++
+It is not a plate. A plate is a ground for a control drawn *over* the
+table; this stands *instead of* it, which is why it fills the space the
+tray would and carries the tray's own grey rather than the page's colour.
+
+* The simulation runs on a worker thread as fast as possible, still at
+the same fixed timestep, still with the same seed and settle rules. Typical
+roll finishes in well under 100 ms of wall time.
+* *A throw that leaves dice unread waits here too.* There is no tray to look
+at, so the plate and the shake prompt are the whole of what the player is told,
+and the shake is the whole of what they do: it throws those dice, on the
+same worker, and the roll goes on. Nothing about the wait needs a frame.
+* *It is not paced, and it cannot be.* `RollPace` exists so a player can
+watch the dice land, and there is nothing here to watch. `PowerSavingTray`
+asks for a fixed helping of _simulated_ time rather than measuring a frame,
+so it never crosses the line where real time becomes simulated time and
+there is no factor in its path to set wrongly ("The simulation clock"). A
+paced roll and this one take the same steps and come to the same faces; only
+the wall clock over them differs, and here it is as short as the processor
+can make it.
+* The mode is read *once, when the roll screen opens*, and not watched. A
+renderer appearing or vanishing under a roll in progress is not a setting
+taking effect, it is a bug; turning it on takes effect the next time the
+screen is opened.
+* *The screen gives the tray back on the way out, in this mode as in the
+other.* It used to be the tray _view_ that did it, which meant it happened
+only where there was something to draw — so a power-saving roll the player
+walked out on ran to the end on its worker thread, reported, and was written
+into the history for a screen nobody was on. A throw the player walked away
+from never landed, and that goes for the mode with no pictures in it too. The
+worker thread goes with it: one per visit, given back at the end of the visit
+rather than kept for the life of the app.
+* It is the _same_ roll, not an equivalent one: the same loop over the same
+world, with nobody calling the clock. The difference between the two modes
+is one call — a frame callback asking for the time since the last frame, or
+a worker thread asking for the lot — and no frames are shown, because there
+is nobody to show them to (see "The simulation clock").
+* The UI shows the formula, a short progress indicator, then the result and
+breakdown as plain text/graphics.
+* Shake input still works: the shake session is recorded, then fed to the
+simulation as a batch.
+* Haptics and sound stay on, and are the one thing this mode has to do
+differently: there are no frames to pace them, so the impacts the dice
+actually made are handed over once the throw has landed and played across
+about a second rather than in real time. It is the same list and the same
+player as a watched tray uses, with a different clock over it ("Impacts,
+haptics and sound").
+* Power-saving is a setting the user turns on or off. It is never switched
+automatically — not on a low battery, not by the system's battery saver.
+A roll that silently stops being rendered because the battery dipped is a
+surprise, and the mode is one tap away in Settings.

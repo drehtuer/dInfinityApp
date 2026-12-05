@@ -36,7 +36,7 @@ data class TablePhoto(
 
 /**
  * What a photograph becomes once it is a `[[table]]` in the personal package
- * (`docs/tables.adoc`, "Your own photo").
+ * (`openspec/specs/tables/design.adoc`, "Your own photo").
  *
  * Plain arithmetic and plain strings, so every decision about a photo table —
  * its id, where its file goes, how it tiles, how many may be kept — is a thing
@@ -112,7 +112,7 @@ object PhotoTable {
    *
    * **Tiling is 1×1, and that is the whole of what a photo table decides about
    * its texture.** Tiling exists so a 512-pixel felt swatch can cover a tray
-   * without being a screen-sized image (`docs/tables.adoc`); a photograph is one
+   * without being a screen-sized image (`openspec/specs/tables/design.adoc`); a photograph is one
    * picture of one thing, and repeating it eight times across the floor would
    * be a wallpaper rather than the photo somebody chose.
    *

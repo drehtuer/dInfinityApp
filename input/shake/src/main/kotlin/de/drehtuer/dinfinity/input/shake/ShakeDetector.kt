@@ -2,7 +2,7 @@ package de.drehtuer.dinfinity.input.shake
 
 /**
  * Decides when the player is shaking the phone
- * (`docs/physics-and-rendering.adoc`, "Shake input").
+ * (`openspec/specs/shake-input/design.adoc`, "Shake input").
  *
  * A shake begins when the phone has been moving hard for long enough to mean
  * it, and ends after it has been still for long enough to mean that too. Two

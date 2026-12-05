@@ -31,7 +31,7 @@ import java.util.concurrent.CountDownLatch
  * What is *not* kept is anything belonging to a roll: the physics world, the
  * scene and the stage all go when the visit does. A throw the player walked
  * away from never landed, and there is nothing to score
- * (`docs/physics-and-rendering.adoc`).
+ * (`openspec/specs/roll-physics/design.adoc`).
  *
  * One of these belongs to the application, not to a screen. [close] is for
  * tests and for symmetry; a process that is ending does not need it.
@@ -39,7 +39,7 @@ import java.util.concurrent.CountDownLatch
  * @param artwork where a die's decoded atlas comes from ([AtlasKey]). It is
  *   handed on to the engine and to nothing else: the artwork of a package is
  *   kept for as long as the engine is, for the same reason the compiled
- *   material is (`docs/dice-sets.adoc`, "Textures").
+ *   material is (`openspec/specs/dice-set-format/design.adoc`, "Textures").
  * @param artworkStamp which version of an atlas is on disk ([AtlasCache]).
  * @param materials where the engine keeps its compiled material between
  *   launches ([MaterialCache]); the default keeps nothing.

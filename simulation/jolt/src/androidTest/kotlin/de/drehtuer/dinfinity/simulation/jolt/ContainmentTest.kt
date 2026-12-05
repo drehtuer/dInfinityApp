@@ -22,7 +22,7 @@ import kotlin.math.abs
 
 /**
  * The dice stay in the box — on **every step**, not only at the end
- * (`docs/TODO.adoc`, Step 5.4).
+ * (`openspec/changes/`, Step 5.4).
  *
  * `JoltBridgeTest` has had a containment check since the bridge opened, and it
  * was too kind twice over. It allowed a die's centre to be a whole side length
@@ -121,7 +121,7 @@ class ContainmentTest {
     // 12 mm quarter circle, the outline the tray mesh draws — and nothing else.
     // It used to be a whole cylinder standing on that circle's centre, a post
     // 24 mm across on floor that is drawn as open, and dice leaned on it in
-    // mid-air until the cap ran out (`docs/physics-and-rendering.adoc`, "Why a
+    // mid-air until the cap ran out (`openspec/specs/roll-physics/design.adoc`, "Why a
     // die could rock for ever"). A d6 let go square over the circle's centre
     // fits inside the curve with room to spare, so it has to come straight
     // down onto the floor and stay there; against the post it would have been

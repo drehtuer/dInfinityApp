@@ -163,7 +163,7 @@ class ShakeSessionTest {
     // second shake that restarted it numbered its moments from zero — naming
     // steps the running roll took a second ago, which `ShakeDriver` can never
     // reach. Shaking the phone at moving dice did nothing at all
-    // (`docs/physics-and-rendering.adoc`, "Shake input").
+    // (`openspec/specs/shake-input/design.adoc`, "Shake input").
     start()
     end()
     val before = session.recorded().last().stepIndex

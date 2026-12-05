@@ -140,7 +140,7 @@ class TrayLoopTest {
     // A second shake at dice still in the air is more of the same roll, not a
     // new throw — and the moment it starts the player is driving again, so the
     // slow motion stops on that frame rather than on the next roll
-    // (`docs/physics-and-rendering.adoc`, "Shake input").
+    // (`openspec/specs/shake-input/design.adoc`, "Shake input").
     val loop = TrayLoop()
     val roll = FakeRoll(steps = 10)
     loop.stage(FakeStage())
@@ -217,7 +217,7 @@ class TrayLoopTest {
   @Test
   fun `a table with nothing on it is drawn once, and then left alone`() {
     // What a player sees before they have thrown anything. It does not move,
-    // so it is worth exactly one frame (`docs/TODO.adoc`, Step 4.1).
+    // so it is worth exactly one frame (`openspec/changes/`, Step 4.1).
     val stage = FakeStage()
     val loop = TrayLoop()
     loop.stage(stage)
@@ -292,7 +292,7 @@ class TrayLoopTest {
     // Read off the roll before it is closed, which is the only moment it can
     // be: a roll is given up the instant it is read, and the record of a throw
     // belongs to the roll that collected it
-    // (`docs/physics-and-rendering.adoc`, "Shake input").
+    // (`openspec/specs/shake-input/design.adoc`, "Shake input").
     val loop = TrayLoop()
     val roll = FakeRoll(steps = 2)
     val hand = List(2) { ShakeSample(it, Vector3(5_000.0, 0.0, 0.0), Vector3(0.0, 0.0, -1.0)) }
@@ -680,7 +680,7 @@ class TrayLoopTest {
      *
      * Counted rather than returned blindly, because the promise the loop makes
      * is that a tray nobody is debugging never asks — building one means
-     * walking every die (`docs/physics-and-rendering.adoc`, "Debug tooling").
+     * walking every die (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling").
      */
     var snapshotsAsked = 0
       private set

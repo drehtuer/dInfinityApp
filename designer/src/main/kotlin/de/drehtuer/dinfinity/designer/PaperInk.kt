@@ -4,7 +4,7 @@ import de.drehtuer.dinfinity.core.model.Contrast
 
 /**
  * The ink that reads on a paper: black or white, whichever stands further
- * from it (`docs/face-designer.adoc`, "The guide").
+ * from it (`openspec/specs/face-designer/design.adoc`, "The guide").
  *
  * The designer draws on the die's own paper, and nothing on the screen can
  * assume what colour that is. The guide used to be drawn in the screen's own

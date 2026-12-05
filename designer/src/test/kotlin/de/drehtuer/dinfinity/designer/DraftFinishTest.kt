@@ -20,7 +20,7 @@ import org.junit.rules.TemporaryFolder
 /**
  * A die's material and roundness, from the menu to the tray: into the draft,
  * through the draft file, into the package and back out of the validator
- * (`docs/face-designer.adoc`, "Material, colour and edges").
+ * (`openspec/specs/face-designer/design.adoc`, "Material, colour and edges").
  */
 class DraftFinishTest {
   @get:Rule

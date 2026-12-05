@@ -70,7 +70,7 @@ class SavedRollTest {
 
   @Test
   fun `the roll's own pin wins over its group's`() {
-    // Most specific first (`docs/tables.adoc`, "Selecting a table"). Fireball is
+    // Most specific first (`openspec/specs/tables/design.adoc`, "Selecting a table"). Fireball is
     // thrown on black felt even in a campaign played on oak.
     val pin = tablePinFor(roll(pin = TablePin("builtin", "felt-black")), group(pin = TablePin("brass", "oak")))
 
@@ -104,7 +104,7 @@ class SavedRollTest {
   fun `a throw from a saved roll carries the roll, its group and its table`() {
     // All three together, because all three are decided at the same moment —
     // when somebody taps — and a throw that carried only some of them would
-    // have to go back and ask for the rest (`docs/tables.adoc`).
+    // have to go back and ask for the rest (`openspec/specs/tables/design.adoc`).
     val source = SavedRollSource(rollId = "fireball", groupId = "thorin", tablePin = TablePin("brass", "oak"))
 
     assertEquals("fireball", source.rollId)

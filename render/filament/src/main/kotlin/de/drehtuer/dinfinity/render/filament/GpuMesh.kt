@@ -35,7 +35,7 @@ interface Surface {
    * A die's rounded edges and corners are curved, and a curve drawn with one
    * normal per triangle is a row of facets catching the light one by one. With
    * a normal per corner the GPU blends across each triangle and the strip reads
-   * as the fillet it stands for (`docs/physics-and-rendering.adoc`, "Rounded
+   * as the fillet it stands for (`openspec/specs/tray-rendering/design.adoc`, "Rounded
    * edges").
    */
   val normals: List<Vector3> get() = emptyList()
@@ -83,7 +83,7 @@ data class GpuMesh(
      *
      * @param scale what to multiply every position by. A die's mesh is built
      *   one unit from the middle, so this is where it becomes a die of a size
-     *   (`docs/tables.adoc`); the tray is already in millimetres and takes 1.
+     *   (`openspec/specs/tables/design.adoc`); the tray is already in millimetres and takes 1.
      */
     fun of(
       surfaces: List<Surface>,

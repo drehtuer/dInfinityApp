@@ -8,7 +8,7 @@ import kotlin.math.roundToInt
 
 /**
  * Turns a recorded shake into the one thing the world is told each step: which
- * way, and how hard, down is (`docs/physics-and-rendering.adoc`, "Shake input").
+ * way, and how hard, down is (`openspec/specs/shake-input/design.adoc`, "Shake input").
  *
  * The tray never moves, and it cannot: the tray *is* the phone's screen, so in
  * the frame the player is looking at it is nailed down. What a shake does is
@@ -31,7 +31,7 @@ import kotlin.math.roundToInt
  * and get the same roll out of both.
  *
  * **And it says when the hand lets go** ([lettingGo]), for a throw that is
- * tossed (`docs/physics-and-rendering.adoc`, "The hand lets go"; decision 105):
+ * tossed (`openspec/specs/shake-input/design.adoc`, "The hand lets go"; decision 105):
  * a moment after the last hard stroke, the hand throws the dice and drives
  * them no more until it shakes hard again.
  *
@@ -67,7 +67,7 @@ class ShakeDriver(
    * sticks. A tray whose down points at a wall is a chute: the dice slide into
    * that wall, pack against it and stop tumbling, which is what a hundred d6
    * heaped into one corner looked like on the phone
-   * (`docs/physics-and-rendering.adoc`).
+   * (`openspec/specs/roll-physics/design.adoc`).
    */
   private val down: Vector3 = DEFAULT_GRAVITY
 
@@ -131,7 +131,7 @@ class ShakeDriver(
    * is what lets a finished roll be described as the spec that would replay it
    * — `spec.copy(shake = recorded())` — rather than as a spec that is missing
    * the half of itself that decided the answer
-   * (`docs/physics-and-rendering.adoc`, "Shake input").
+   * (`openspec/specs/shake-input/design.adoc`, "Shake input").
    *
    * In step order because a step is the only clock a sample has, and the map
    * it is held in has none. Deduplicated by step for free, because a step has
@@ -146,7 +146,7 @@ class ShakeDriver(
    * A roll may not be declared over while this holds, however still the dice
    * look for a moment. A player who is still shaking has not finished throwing,
    * and dice that stopped in their hand would be a roll that ended because the
-   * phone happened to be at the top of a swing (`docs/physics-and-rendering.adoc`,
+   * phone happened to be at the top of a swing (`openspec/specs/shake-input/design.adoc`,
    * "Shake input").
    *
    * It is a question about the *record*, so it answers the same during a live
@@ -159,7 +159,7 @@ class ShakeDriver(
   /**
    * True on the one step at which the hand lets go of the dice: [LET_GO_STEPS]
    * after the last hard moment of a shake, for a driver that [tosses]
-   * (`docs/physics-and-rendering.adoc`, "The hand lets go").
+   * (`openspec/specs/shake-input/design.adoc`, "The hand lets go").
    *
    * Asked once per step, after [advance]. It answers from the record and
    * nothing else, so a live roll and its replay let go on the same step: the
@@ -211,7 +211,7 @@ class ShakeDriver(
    * only meaning "the hand is doing this *now*" can have to a simulation. A
    * sample kept at a step the world passed a second ago drives nothing at all,
    * which is what shaking a phone at tumbling dice used to do
-   * (`docs/physics-and-rendering.adoc`, "Shake input"); one kept at a step the
+   * (`openspec/specs/shake-input/design.adoc`, "Shake input"); one kept at a step the
    * world will not reach for a second arrives a second late, which is what
    * pacing would otherwise have made of a second shake.
    *
@@ -374,7 +374,7 @@ class ShakeDriver(
      * How long after its last hard moment the hand lets go, in steps (a
      * fifteenth of a second).
      * A first guess, to be set against the owner's recordings
-     * (`docs/TODO.adoc`, Step 5.8).
+     * (`openspec/changes/`, Step 5.8).
      */
     const val LET_GO_STEPS: Int = 8
 

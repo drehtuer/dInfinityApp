@@ -37,7 +37,7 @@ import kotlin.math.roundToInt
 /**
  * "Preparing the dice": what stands over the tray while the roll thread
  * compiles a dice material (`design/dInfinity.dc.html`, option `1za`;
- * `docs/physics-and-rendering.adoc`, "Preparing the dice").
+ * `openspec/specs/roll-screen/design.adoc`, "Preparing the dice").
  *
  * The first launch after an install or an update compiles the material for
  * this phone's driver before anything can be drawn, and a translucent die or

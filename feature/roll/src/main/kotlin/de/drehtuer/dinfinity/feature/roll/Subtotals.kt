@@ -21,7 +21,7 @@ import de.drehtuer.dinfinity.core.model.RollResult
  * So the rule is the narrowest one that says exactly that: a subtotal is drawn
  * unless it is the whole of the result. It is arithmetic over a
  * [RollResult] and it is here rather than inside the sheet's draw lambda so a
- * JVM test can ask it (`docs/TODO.adoc`, Step 4.1).
+ * JVM test can ask it (`openspec/changes/`, Step 4.1).
  */
 internal object Subtotals {
   /**

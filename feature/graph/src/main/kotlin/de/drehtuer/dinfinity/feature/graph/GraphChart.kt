@@ -32,7 +32,7 @@ import de.drehtuer.dinfinity.ui.common.Modernist
  * Everything it draws was decided before it was called: the bar heights, the
  * fractions the lines sit at, whether there is a mark at all. This file turns
  * those into pixels and turns a tap back into a total, and does not do
- * arithmetic about probability anywhere (`docs/probability.adoc`).
+ * arithmetic about probability anywhere (`openspec/specs/outcome-graph/design.adoc`).
  */
 @Composable
 internal fun GraphChart(

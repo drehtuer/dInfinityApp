@@ -29,7 +29,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Putting the canvas on the screen (`docs/face-designer.adoc`).
+ * Putting the canvas on the screen (`openspec/specs/face-designer/design.adoc`).
  *
  * Split in two, which is the split the file itself has. The geometry — where a
  * finger landed, what path an outline makes — is arithmetic and is asserted

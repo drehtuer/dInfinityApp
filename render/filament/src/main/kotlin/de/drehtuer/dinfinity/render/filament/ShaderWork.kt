@@ -7,7 +7,7 @@ import kotlin.math.ceil
 
 /**
  * Whether the roll thread is compiling one of the dice materials right now,
- * and how far it has probably got (`docs/physics-and-rendering.adoc`, "Preparing
+ * and how far it has probably got (`openspec/specs/roll-screen/design.adoc`, "Preparing
  * the dice").
  *
  * The material is compiled on the phone, for its own driver

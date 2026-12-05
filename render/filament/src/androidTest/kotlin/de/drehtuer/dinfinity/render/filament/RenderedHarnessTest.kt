@@ -39,7 +39,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * The rendered harness: twenty d20s thrown through the shipping path onto a
- * real surface, every frame timed (`docs/TODO.adoc`, Step 5.7;
+ * real surface, every frame timed (`openspec/changes/`, Step 5.7;
  * `docs/build-setup.adoc`, "The physics harness").
  *
  * The headless harness in `simulation/jolt` can time only the simulation half
@@ -132,7 +132,7 @@ class RenderedHarnessTest {
    * names none (`tools/harness.sh --table`). A look drawn from pictures is
    * drawn with a material of its own and samples three of them over most of
    * the screen, so which table a run is on is part of what it measures
-   * (`docs/tables.adoc`, "Textures").
+   * (`openspec/specs/tables/design.adoc`, "Textures").
    */
   private fun lookOf(id: String?): TableLook =
     id?.let {

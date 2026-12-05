@@ -11,7 +11,7 @@ import kotlin.math.sqrt
  * digit at one size, and a die is looked at from wherever the player pinches
  * to; a distance field is the *shape*, and the shader recovers a crisp edge
  * from it at whatever size the die happens to be drawn
- * (`docs/physics-and-rendering.adoc`, "Rendering").
+ * (`openspec/specs/tray-rendering/design.adoc`, "Rendering").
  *
  * The field is a byte per pixel, and the edge is at [EDGE]: below it is
  * outside the ink, above it is inside. Distances are measured in cell widths

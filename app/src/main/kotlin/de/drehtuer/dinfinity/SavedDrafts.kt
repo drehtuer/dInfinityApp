@@ -9,7 +9,7 @@ import kotlinx.coroutines.launch
 
 /**
  * The designer's drafts, written off the thread that drew them
- * (`docs/face-designer.adoc`, "Drawing tools").
+ * (`openspec/specs/face-designer/design.adoc`, "Drawing tools").
  *
  * The presenter saves after every stroke, every undo and every clear, because
  * a draft that is only written when somebody remembers to is a draft that is

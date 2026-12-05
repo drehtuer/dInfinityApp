@@ -5,7 +5,7 @@ import java.io.File
 
 /**
  * Which folder inside an unpacked archive holds the thing that was wanted
- * (`docs/dice-sets.adoc`, "Installing from a URL or file").
+ * (`openspec/specs/dice-set-install/design.adoc`, "Installing from a URL or file").
  *
  * An archive from a forge is not the package: it wraps everything one folder
  * deep in `repo-<sha>/`, and a repository may keep what matters in a subfolder

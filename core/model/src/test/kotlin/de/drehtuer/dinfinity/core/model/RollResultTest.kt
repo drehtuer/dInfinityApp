@@ -134,7 +134,7 @@ class RollResultTest {
   @Test
   fun `a result with a modifier adds up once the modifier is counted`() {
     // What the sheet's promise comes to in code: the rows on screen — the
-    // subtotals and these numbers — are all there is (`docs/dice-notation.adoc`,
+    // subtotals and these numbers — are all there is (`openspec/specs/dice-notation/design.adoc`,
     // "Evaluation", step 7).
     val withFour = scored(subtotal = 11, total = 15, adjustments = listOf(4L))
 

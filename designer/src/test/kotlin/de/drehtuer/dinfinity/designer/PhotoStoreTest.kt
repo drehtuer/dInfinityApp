@@ -11,7 +11,7 @@ import java.io.File
 
 /**
  * The photographs somebody has made tables of, as files
- * (`docs/tables.adoc`, "Your own photo").
+ * (`openspec/specs/tables/design.adoc`, "Your own photo").
  *
  * The store is the *record* the personal package is built from, which is why
  * these tests are mostly about what is left behind: a photo half-written, a

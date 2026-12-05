@@ -44,7 +44,7 @@ import kotlin.math.roundToInt
 
 /**
  * What is installed (`design/dInfinity.dc.html`, option `5a`;
- * `docs/dice-sets.adoc`).
+ * `openspec/specs/dice-set-format/design.adoc`).
  *
  * A list, and a sheet on a long press. Everything that can be done to a set
  * from here is reversible or replaceable: switching one off keeps the folder
@@ -175,7 +175,7 @@ private fun Downloading(
 }
 
 /**
- * The other way in: a link to an archive (`docs/dice-sets.adoc`, "Installing
+ * The other way in: a link to an archive (`openspec/specs/dice-set-install/design.adoc`, "Installing
  * from a URL or file").
  *
  * The file comes first of the two, because it is the one that always works

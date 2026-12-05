@@ -19,7 +19,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The developer screen's state (`docs/physics-and-rendering.adoc`, "Debug
+ * The developer screen's state (`openspec/specs/debug-tooling/design.adoc`, "Debug
  * tooling").
  *
  * The replay is a lambda here, which is the point of it being one on the

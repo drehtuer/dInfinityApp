@@ -70,7 +70,7 @@ class StudioLightDeviceTest {
       Log.i(TAG, "studio room read back and prefiltered in ${reading.first} ms")
       assertTrue("the second launch folded the panorama again", reading.second.studioFromDisk)
       // It is paid on the roll thread's first draw of every cold start, which
-      // is 0.8 s in all (`docs/physics-and-rendering.adoc`).
+      // is 0.8 s in all (`openspec/specs/roll-physics/design.adoc`).
       assertTrue(
         "building the studio took ${reading.first} ms on the roll thread's first draw",
         reading.first < BUDGET_MS,

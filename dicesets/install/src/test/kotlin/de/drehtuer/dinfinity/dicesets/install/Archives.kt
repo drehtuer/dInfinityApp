@@ -11,7 +11,7 @@ import java.io.File
 /**
  * Archives written the way an attacker would write them.
  *
- * Every hostile case in `docs/dice-sets.adoc` and `SECURITY.md` is built here —
+ * Every hostile case in `openspec/specs/dice-set-format/design.adoc` and `SECURITY.md` is built here —
  * a path that climbs out, a symbolic link, a file called `../../etc/passwd`, a
  * thing that expands to far more than it weighs — because the only way to know
  * the extractor refuses them is to hand it one and watch.

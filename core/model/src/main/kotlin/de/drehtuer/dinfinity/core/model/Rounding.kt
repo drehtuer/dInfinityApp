@@ -3,7 +3,7 @@ package de.drehtuer.dinfinity.core.model
 import kotlin.math.floor
 
 /**
- * How division in a formula rounds (`docs/dice-notation.adoc`, "Division
+ * How division in a formula rounds (`openspec/specs/dice-notation/design.adoc`, "Division
  * rounding").
  *
  * [Down] is the default because that is what most game rules say. The result
@@ -43,7 +43,7 @@ enum class Rounding(
    * The division is done in `Double` only after both sides are exact integers,
    * and every result a formula can reach fits well inside the 53 bits a
    * `Double` holds exactly, because the parse limits bound the magnitude
-   * (`docs/dice-notation.adoc`, "Limits").
+   * (`openspec/specs/dice-notation/design.adoc`, "Limits").
    */
   fun divide(
     numerator: Long,

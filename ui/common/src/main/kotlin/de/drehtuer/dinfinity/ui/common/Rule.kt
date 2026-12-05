@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.Dp
  *
  * Its contrast is the divider token's own: 2.41:1 on the light ground, which
  * is under the 3:1 a control boundary wants and is written down as an open
- * question in `docs/TODO.adoc`. A rule between rows is decoration, so this is
+ * question in `openspec/changes/`. A rule between rows is decoration, so this is
  * the use the shortfall is tolerable in; a border that says where a control is
  * is not, and `SegmentedControl` says so where it draws one.
  */

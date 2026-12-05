@@ -19,7 +19,7 @@ import java.io.File
 
 /**
  * Handing the exported dice set to another app (design `8c`;
- * `docs/face-designer.adoc`, "Export details").
+ * `openspec/specs/face-designer/design.adoc`, "Export details").
  *
  * The same arrangement `CollectionSharingTest` checks, over a directory of its
  * own — which is the part worth a test of its own, because the whole point of

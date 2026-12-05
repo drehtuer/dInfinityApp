@@ -2,7 +2,7 @@ package de.drehtuer.dinfinity.core.model
 
 /**
  * How far the camera leans over the table
- * (`docs/physics-and-rendering.adoc`, "Rendering (normal mode)").
+ * (`openspec/specs/tray-rendering/design.adoc`, "Rendering (normal mode)").
  *
  * [StraightDown] is the default, and it is the default because of what a phone
  * showed: at 411 × 923 dp the leaning shot spends a large share of the frame on

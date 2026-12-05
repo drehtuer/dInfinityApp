@@ -4,7 +4,7 @@ import de.drehtuer.dinfinity.core.model.Die
 
 /**
  * Reads the number off a die that has come to rest
- * (`docs/physics-and-rendering.adoc`, "Settling and reading the result").
+ * (`openspec/specs/roll-physics/design.adoc`, "Settling and reading the result").
  *
  * For each readable position, take the dot product of its outward direction
  * with up. The largest wins — *if* it is at least `cos(15°)`. Otherwise the
@@ -61,7 +61,7 @@ sealed interface Reading {
    *
    * It is **not** nudged, tilted or snapped to the nearest face — that would
    * fabricate a result nobody rolled. It is thrown again, visibly
-   * (`docs/physics-and-rendering.adoc`, rung 4: "Never").
+   * (`openspec/specs/roll-physics/design.adoc`, rung 4: "Never").
    *
    * @param bestAlignment how close the nearest position came to being up. Which
    *   position that was is deliberately not said: it is not the result, and

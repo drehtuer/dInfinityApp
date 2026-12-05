@@ -23,7 +23,7 @@ import java.io.ByteArrayInputStream
 import java.io.File
 
 /**
- * "Use a photo", joined up (`docs/tables.adoc`, "Your own photo").
+ * "Use a photo", joined up (`openspec/specs/tables/design.adoc`, "Your own photo").
  *
  * The real [MineSets] and the real validator, with a scaler that hands back
  * bytes rather than decoding any — decoding is `BitmapPhotoTest`'s, on the

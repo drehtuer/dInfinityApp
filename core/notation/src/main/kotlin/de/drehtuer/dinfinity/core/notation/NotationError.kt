@@ -2,7 +2,7 @@ package de.drehtuer.dinfinity.core.notation
 
 /**
  * Something wrong with a formula, pointing at the characters that caused it
- * (`docs/dice-notation.adoc`, "Error messages").
+ * (`openspec/specs/dice-notation/design.adoc`, "Error messages").
  *
  * The range is what the field draws its squiggle over and what design option
  * 9c shows underneath. It is always a range of the formula *as typed*, so it

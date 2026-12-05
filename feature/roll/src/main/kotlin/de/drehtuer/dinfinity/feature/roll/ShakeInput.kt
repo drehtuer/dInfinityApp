@@ -76,7 +76,7 @@ fun interface ShakeInput {
  * The display's rotation is read per sample rather than captured once. The
  * tray is the screen however the screen is held, so which device axis runs up
  * the tray changes when the phone is turned — and it can be turned in the
- * middle of a shake (`docs/physics-and-rendering.adoc`, "Coordinates").
+ * middle of a shake (`openspec/specs/roll-physics/design.adoc`, "Coordinates").
  */
 internal object SensorShakeInput : ShakeInput {
   override fun listen(

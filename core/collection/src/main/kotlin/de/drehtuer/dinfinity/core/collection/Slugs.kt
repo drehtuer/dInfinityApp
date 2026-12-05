@@ -1,7 +1,7 @@
 package de.drehtuer.dinfinity.core.collection
 
 /**
- * The ids a collection uses (`docs/dice-notation.adoc`, "Export and import").
+ * The ids a collection uses (`openspec/specs/saved-rolls/design.adoc`, "Export and import").
  *
  * A slug rather than a UUID, because a collection is a file people edit: a
  * community repository of stat blocks is written by hand, and `"group":

@@ -15,7 +15,7 @@ import org.robolectric.RobolectricTestRunner
  * That the database's schema is written down, and that every version can be
  * reached from the one before it.
  *
- * "Migrations from day one" (`docs/TODO.adoc`) only means anything if something
+ * "Migrations from day one" (`openspec/changes/`) only means anything if something
  * fails when they are missing. This is that something: at version 1 it asserts
  * the schema is checked in and the migration list is complete, and the day
  * somebody bumps the version without writing a migration it is what stops
@@ -51,11 +51,11 @@ class SchemaTest {
   fun `the exported schema has every table the docs name`() {
     val exported = schema(DInfinityDatabase.VERSION)!!
     listOf(
-      // docs/statistics.adoc, "Storage"
+      // openspec/specs/statistics/design.adoc, "Storage"
       "roll_history",
       "die_stats",
       "die_summary",
-      // docs/dice-notation.adoc, "Saved rolls"
+      // openspec/specs/saved-rolls/design.adoc, "Saved rolls"
       "saved_roll_group",
       "saved_roll",
     ).forEach { table ->

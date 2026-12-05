@@ -13,7 +13,7 @@ import de.drehtuer.dinfinity.data.db.DieSummaryRow
 import de.drehtuer.dinfinity.data.db.RollHistoryRow
 
 /**
- * Writes a finished roll down (`docs/statistics.adoc`, "What is recorded").
+ * Writes a finished roll down (`openspec/specs/statistics/design.adoc`, "What is recorded").
  *
  * The history row, every face count and every summary go in **one
  * transaction**. A crash between them would leave a campaign whose
@@ -59,7 +59,7 @@ class StatisticsRepository(
   /**
    * The roll written down as [id] was finished again: a hand picked up the
    * dice of [thrownAgain] (by their index in the throw) and a shake threw
-   * them, and [roll] is what it comes to now (`docs/statistics.adoc`, "A die
+   * them, and [roll] is what it comes to now (`openspec/specs/statistics/design.adoc`, "A die
    * thrown again by hand").
    *
    * **One roll, every throw.** The history row is the same row with the new
@@ -128,7 +128,7 @@ class StatisticsRepository(
    * One thrown die, folded into the two aggregates it belongs to.
    *
    * The face count is per session and the summary is not, which is the whole
-   * of the difference between the two tables (`docs/statistics.adoc`, per
+   * of the difference between the two tables (`openspec/specs/statistics/design.adoc`, per
    * session): counts add, and a streak does not.
    */
   private suspend fun count(
@@ -156,7 +156,7 @@ class StatisticsRepository(
   }
 
   companion object {
-    /** How many rolls the history keeps before the oldest go (`docs/statistics.adoc`). */
+    /** How many rolls the history keeps before the oldest go (`openspec/specs/statistics/design.adoc`). */
     const val MAX_HISTORY_ROWS: Int = 50_000
   }
 }
@@ -195,7 +195,7 @@ class FinishedRoll(
  *
  * All three are what the statistics screens filter and roll up by — "Thorin's
  * attack rolls this campaign" is one screen, and it is this
- * (`docs/statistics.adoc`).
+ * (`openspec/specs/statistics/design.adoc`).
  */
 data class RollContext(
   val sessionId: String,
@@ -210,7 +210,7 @@ data class RollContext(
  * It is a thing of its own rather than two more fields so that the rule about
  * it has somewhere to live. These are **internal**. No screen shows them, the
  * export leaves them out, and reproducing a stored roll is a developer action
- * rather than a feature of the app (`docs/statistics.adoc`, "Storage";
+ * rather than a feature of the app (`openspec/specs/statistics/design.adoc`, "Storage";
  * `docs/architecture.adoc`, decision 13).
  */
 class RollReplay(

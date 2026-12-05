@@ -8,7 +8,7 @@ import de.drehtuer.dinfinity.core.notation.PickableDie
 /**
  * Which set the picker row is offering, and what its dice are called
  * (`design/dInfinity.dc.html`, options 1h and 4a;
- * `docs/dice-notation.adoc`, "Picking dice without typing").
+ * `openspec/specs/roll-screen/design.adoc`, "Picking dice without typing").
  *
  * Apart from [RollMachine] because it is a question of its own with a rule of
  * its own, and because the machine is already as large as detekt will let a
@@ -17,7 +17,7 @@ import de.drehtuer.dinfinity.core.notation.PickableDie
  * to the formula stays with the formula.
  *
  * **It is not the default set.** Which set a bare `d20` means is a preference
- * chosen where the sets are (`docs/dice-sets.adoc`, design `6a`). This is a
+ * chosen where the sets are (`openspec/specs/dice-set-format/design.adoc`, design `6a`). This is a
  * choice that lasts a screen visit, and the two are different questions half
  * the time: somebody whose default is their own set still reaches for a
  * borrowed d20.

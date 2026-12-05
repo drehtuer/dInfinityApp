@@ -22,7 +22,7 @@ import org.robolectric.RobolectricTestRunner
  * What the row itself has to get right is small — which die was pressed, and
  * whether it was pressed or held. What each of those *means* is
  * `DicePicker`'s, and is tested on the JVM without a phone in the picture
- * (`docs/dice-notation.adoc`, "Picking dice without typing").
+ * (`openspec/specs/roll-screen/design.adoc`, "Picking dice without typing").
  */
 @RunWith(RobolectricTestRunner::class)
 class PickerRowTest {
@@ -144,7 +144,7 @@ class PickerRowTest {
   }
 
   private companion object {
-    /** A d30, which the catalogue has no picture for (`docs/TODO.adoc`, After v1). */
+    /** A d30, which the catalogue has no picture for (`openspec/changes/`, After v1). */
     const val UNKNOWN_SIDES = 30
   }
 }

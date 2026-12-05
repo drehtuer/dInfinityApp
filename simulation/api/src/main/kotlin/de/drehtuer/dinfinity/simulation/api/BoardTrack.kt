@@ -7,7 +7,7 @@ import kotlin.math.sqrt
 /**
  * A board's drop, recorded: where every die was at every step from the moment
  * it was let go until the last of them stopped
- * (`docs/physics-and-rendering.adoc`, "The dice waiting to be thrown").
+ * (`openspec/specs/roll-screen/design.adoc`, "The dice waiting to be thrown").
  *
  * The drop is worked out once, in a world that is closed before the recording
  * is handed over ([BoardSettler]), and is then *played back*: the picture asks

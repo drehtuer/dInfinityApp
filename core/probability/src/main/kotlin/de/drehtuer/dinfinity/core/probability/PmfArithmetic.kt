@@ -3,7 +3,7 @@ package de.drehtuer.dinfinity.core.probability
 import de.drehtuer.dinfinity.core.model.Rounding
 
 /**
- * The arithmetic of `docs/probability.adoc`'s table: what `+`, `-`, `*` and `/`
+ * The arithmetic of `openspec/specs/outcome-graph/design.adoc`'s table: what `+`, `-`, `*` and `/`
  * do to a distribution.
  *
  * Adding is convolution and lives in [Convolution]. Everything here is either

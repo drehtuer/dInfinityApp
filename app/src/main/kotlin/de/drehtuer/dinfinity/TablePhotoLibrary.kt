@@ -15,7 +15,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * Making a table out of a photograph, joined up
- * (`docs/tables.adoc`, "Your own photo").
+ * (`openspec/specs/tables/design.adoc`, "Your own photo").
  *
  * The three halves the table picker cannot have, each of them the
  * Android-shaped end of something that is otherwise plain: the [scaler], which

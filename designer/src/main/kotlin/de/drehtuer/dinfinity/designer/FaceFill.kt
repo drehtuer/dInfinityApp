@@ -8,7 +8,7 @@ import kotlin.math.hypot
  *
  * Arithmetic in its own object for the reason `FaceShapes` is: a `Canvas` draw
  * lambda is the one place a test cannot reach, so everything that can be
- * *wrong* is kept out of it (`docs/TODO.adoc`, "Coverage").
+ * *wrong* is kept out of it (`openspec/changes/`, "Coverage").
  */
 object Polygon {
   /**
@@ -62,7 +62,7 @@ object Polygon {
 }
 
 /**
- * What the bucket leaves behind (`docs/face-designer.adoc`, "The fill bucket").
+ * What the bucket leaves behind (`openspec/specs/face-designer/design.adoc`, "The fill bucket").
  *
  * A drawing here is vectors rather than pixels, so there is nothing to flood:
  * a fill is a region *added* to the drawing, and the only question the bucket

@@ -83,7 +83,7 @@ class BuiltinDiceSetTest {
   @Test
   fun `every die is numbered in opposite pairs, which is what the geometry says`() {
     // The file is data and cannot compute anything; this is what stops it
-    // saying something the solids do not (`docs/dice-sets.adoc`, "Numbering").
+    // saying something the solids do not (`openspec/specs/dice-set-format/design.adoc`, "Numbering").
     set.dice.forEach { die ->
       assertEquals(die.id, FaceNumbering.paired(die.shape, die.values()), die.values())
     }
@@ -114,7 +114,7 @@ class BuiltinDiceSetTest {
     val units = requireNotNull(set.die("d10"))
     // Every label is the value's last digit, so the ten prints `0` — which is
     // what makes a d10 beside its tens die read as the percentile pair it is
-    // (`docs/dice-sets.adoc`, "Labels"). The value is still ten.
+    // (`openspec/specs/dice-set-format/design.adoc`, "Labels"). The value is still ten.
     assertEquals(units.values().map { "${it % 10}" }, units.faces.map { it.label })
     assertEquals("0", units.faces.first { it.value == 10 }.label)
   }

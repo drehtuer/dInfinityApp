@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.first
  * is not what an activity is for. Each of these is built per visit, because a
  * presenter watches the database for as long as its scope lives.
  *
- * `docs/TODO.adoc` still asks for a real container on `DInfinityApplication`.
+ * `openspec/changes/` still asks for a real container on `DInfinityApplication`.
  * This is not it — it is the smaller thing that was actually needed, and the
  * shape the container will take when it arrives.
  *
@@ -88,7 +88,7 @@ class SavedWiring(
    * second copy in the settings file would be a second answer to the same
    * question — one that can drift, needs a schema migration to add, and would
    * still be wrong for anybody who cleared their history
-   * (`docs/statistics.adoc`, "History").
+   * (`openspec/specs/statistics/design.adoc`, "History").
    *
    * One row: `recent(1)` is an indexed `ORDER BY ... LIMIT 1`, and it is read
    * once when an editor is built rather than watched.

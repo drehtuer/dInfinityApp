@@ -166,7 +166,7 @@ private fun WaysOut(
  *
  * A composable that returns text rather than one that draws it, so it costs no
  * skip branch — and because what is interesting about it is the wording, which
- * a caller can put wherever it likes (`docs/TODO.adoc`, Coverage).
+ * a caller can put wherever it likes (`openspec/changes/`, Coverage).
  *
  * Three plurals joined rather than one string with the numbers in it: a
  * language that pluralises differently from English still reads, and the

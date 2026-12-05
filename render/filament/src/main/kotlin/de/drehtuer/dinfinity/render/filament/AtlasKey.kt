@@ -5,7 +5,7 @@ import de.drehtuer.dinfinity.core.model.DieShape
 import de.drehtuer.dinfinity.core.model.ShapeAtlas
 
 /**
- * How a surface names the artwork it wants (`docs/dice-sets.adoc`, "Textures").
+ * How a surface names the artwork it wants (`openspec/specs/dice-set-format/design.adoc`, "Textures").
  *
  * A die's `texture` is relative to *its own package's folder* — two sets may
  * both ship `textures/d20.png` and they are two different pictures — so the
@@ -23,7 +23,7 @@ import de.drehtuer.dinfinity.core.model.ShapeAtlas
  * A table look's pictures are keyed the same way: their package is the one
  * the validator read the look out of (`TableLook.packageId`), so the bundled
  * felt is `builtin::tables/felt-albedo.webp` and a table can only ever name its
- * own package's files (`docs/tables.adoc`, "Textures").
+ * own package's files (`openspec/specs/tables/design.adoc`, "Textures").
  */
 object AtlasKey {
   /** What separates the package from the path inside it. */

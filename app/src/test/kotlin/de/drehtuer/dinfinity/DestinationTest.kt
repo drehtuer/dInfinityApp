@@ -24,11 +24,11 @@ class DestinationTest {
 
   @Test
   fun `every screen in the plan has a destination`() {
-    // Step 4 of docs/TODO.adoc lists ten screens and the menu lists all ten.
+    // Step 4 of openspec/changes/ lists ten screens and the menu lists all ten.
     // Saved-roll statistics is the eleventh row: it belongs to Step 4.7 rather
     // than being a step of its own, and the prototype's menu has it. Notation
     // is the twelfth and the last of the prototype's rows the app had no
-    // screen for (`docs/TODO.adoc`, Step 4.10).
+    // screen for (`openspec/changes/`, Step 4.10).
     assertEquals(12, Destination.inTheMenu.size)
     assertTrue(Destination.SavedRollStats in Destination.inTheMenu)
     assertTrue(Destination.Notation in Destination.inTheMenu)
@@ -39,7 +39,7 @@ class DestinationTest {
     // Off on every install, so it is not one of the twelve above — and the
     // route exists either way, because a route that came and went would be a
     // back stack that could not be restored
-    // (`docs/physics-and-rendering.adoc`, "Debug tooling").
+    // (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling").
     assertTrue(Destination.Developer.developerOnly)
     assertFalse(Destination.Developer in Destination.inTheMenu)
     assertTrue(Destination.Developer in Destination.inTheMenu(developerTools = true))

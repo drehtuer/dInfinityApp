@@ -33,7 +33,7 @@ import java.io.File
  * And the roll put in beforehand is the other half. A migration that dropped
  * every table would satisfy any structural check ever written while losing a
  * player's natural-20 count, which is the one thing the database exists to
- * keep (`docs/statistics.adoc`).
+ * keep (`openspec/specs/statistics/design.adoc`).
  */
 @RunWith(RobolectricTestRunner::class)
 class MigrationTest {
@@ -111,7 +111,7 @@ class MigrationTest {
     runTest {
       // The session column has carried a value since version 1, which is why
       // this is a rename rather than a migration: the migration gives the id
-      // those rows already point at a name (`docs/statistics.adoc`).
+      // those rows already point at a name (`openspec/specs/statistics/design.adoc`).
       writeVersion1 { db ->
         db.execSQL(
           """
@@ -194,7 +194,7 @@ class MigrationTest {
       // place, so somebody upgrading has to be given an order they recognise.
       // The one the list was in was favourites first and then by recent use,
       // and that is what is written down here — once, never computed again
-      // (`docs/dice-notation.adoc`, "Saved rolls").
+      // (`openspec/specs/saved-rolls/design.adoc`, "Saved rolls").
       writeVersion(5) { db ->
         db.execSQL(
           "INSERT INTO saved_roll_group (id, name, icon, sort_order) VALUES ('thorin', 'Thorin', '', 0)",

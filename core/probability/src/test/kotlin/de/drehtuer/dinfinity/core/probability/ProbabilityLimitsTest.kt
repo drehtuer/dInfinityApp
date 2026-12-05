@@ -21,7 +21,7 @@ import kotlin.test.assertTrue
  * A formula the graph refuses can still be perfectly rollable. The two limits
  * have nothing to do with each other: this one is about how many numbers the
  * chart would have to be exact about, the table's is about how many dice fit
- * (`docs/probability.adoc`, `docs/tables.adoc`).
+ * (`openspec/specs/outcome-graph/design.adoc`, `openspec/specs/tables/design.adoc`).
  */
 class ProbabilityLimitsTest {
   /** A d20 whose faces run into the thousands, which a set file is free to define. */

@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.map
 
 /**
  * The buckets statistics are filtered by
- * (`docs/statistics.adoc`, per session; design option 6c).
+ * (`openspec/specs/statistics/design.adoc`, per session; design option 6c).
  *
  * A session is not a thing that happens; it is a label somebody puts on a
  * stretch of rolls. Nothing starts or stops one — the app simply files what is

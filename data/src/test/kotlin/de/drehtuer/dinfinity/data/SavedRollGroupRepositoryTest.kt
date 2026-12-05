@@ -20,7 +20,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * The folders saved rolls live in (`docs/dice-notation.adoc`, "Saved rolls").
+ * The folders saved rolls live in (`openspec/specs/saved-rolls/design.adoc`, "Saved rolls").
  *
  * Two rules live here rather than in a screen, because a screen is not the
  * only thing that writes — an import writes too, and a rule only one of them
@@ -69,7 +69,7 @@ class SavedRollGroupRepositoryTest {
   fun `one group can be asked for by its id, and an unknown one answers nothing`() =
     runTest {
       // What the table fallback asks at roll time: a roll names its group, and
-      // the group may pin a table (`docs/tables.adoc`).
+      // the group may pin a table (`openspec/specs/tables/design.adoc`).
       repository.save(SavedRollGroup(id = "dnd", name = "D&D", tablePin = TablePin("brass", "oak")))
 
       assertEquals(TablePin("brass", "oak"), repository.byId("dnd")?.tablePin)
@@ -113,7 +113,7 @@ class SavedRollGroupRepositoryTest {
       // The other end of the same rule. Checking only the parent lets a
       // three-deep tree be built from the bottom: make the child, then move
       // its parent. A list that nests three deep is one the switcher cannot
-      // draw (`docs/dice-notation.adoc`).
+      // draw (`openspec/specs/dice-notation/design.adoc`).
       repository.save(SavedRollGroup(id = "dnd", name = "D&D"))
       repository.save(SavedRollGroup(id = "thorin", name = "Thorin", parentId = "dnd"))
       repository.save(SavedRollGroup(id = "pf", name = "Pathfinder"))

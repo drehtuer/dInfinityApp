@@ -6,7 +6,7 @@ import kotlin.math.sin
 
 /**
  * How a copied face is turned and flipped before it lands
- * (`docs/face-designer.adoc`, "Copy and paste").
+ * (`openspec/specs/face-designer/design.adoc`, "Copy and paste").
  *
  * Arithmetic over the stored dots and nothing else: a mark is a list of points
  * in fractions of the canvas, so turning a drawing is turning its points about

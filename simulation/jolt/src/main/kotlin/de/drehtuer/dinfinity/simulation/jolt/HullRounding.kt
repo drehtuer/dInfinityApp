@@ -5,7 +5,7 @@ import de.drehtuer.dinfinity.simulation.api.HullMargin
 
 /**
  * The two numbers a die's hull is rounded with, in the solver's units, as
- * [JoltWorld] hands them across the bridge (`docs/physics-and-rendering.adoc`,
+ * [JoltWorld] hands them across the bridge (`openspec/specs/roll-physics/design.adoc`,
  * "Dice bodies"; `docs/architecture.adoc`, decisions 91 and 94).
  *
  * Apart from [JoltWorld] because that class cannot run on the JVM, and this is

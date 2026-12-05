@@ -27,7 +27,7 @@ import org.junit.Test
 
 /**
  * The roll screen's state machine, which is the screen minus the pixels
- * (`docs/TODO.adoc`, Step 4.1).
+ * (`openspec/changes/`, Step 4.1).
  *
  * The rule these exist to hold is the app's first goal: **every number comes
  * off a die that was simulated.** There is no path here that scores a roll any
@@ -63,7 +63,7 @@ class RollMachineTest {
   @Test
   fun `a die no installed set has is an error, not a throw`() {
     // It reads perfectly well, so the parser has nothing to say about it; it
-    // is the plan that cannot find the die (`docs/dice-notation.adoc`).
+    // is the plan that cannot find the die (`openspec/specs/dice-notation/design.adoc`).
     val machine = machine()
 
     machine.type("1d7")
@@ -86,7 +86,7 @@ class RollMachineTest {
   @Test
   fun `a throw the table cannot hold is refused before a single body is created`() {
     // The one case where "no roll happened" is the right answer, and the
-    // simulator must never hear about it (`docs/tables.adoc`).
+    // simulator must never hear about it (`openspec/specs/tables/design.adoc`).
     val machine = machine()
 
     machine.type("500d6")
@@ -185,7 +185,7 @@ class RollMachineTest {
     // The die an explosion adds lands where the player can see it, beside the
     // die that set it off. The dice already down travel with the throw and no
     // body is created for any of them: a die that has come to rest is finished
-    // (`docs/physics-and-rendering.adoc`, "The dice an explosion or a reroll
+    // (`openspec/specs/roll-physics/design.adoc`, "The dice an explosion or a reroll
     // adds").
     val machine = machine(seed = 77L)
     machine.type("1d6!")
@@ -215,7 +215,7 @@ class RollMachineTest {
   fun `a formula that reads puts its dice on the board`() {
     // Tapping a saved roll clears the board and puts the dice down; it does not
     // throw them. What the player looks at before shaking is what they are
-    // about to throw (`docs/TODO.adoc`, Step 4.1).
+    // about to throw (`openspec/changes/`, Step 4.1).
     val machine = machine()
 
     machine.type("4d6")
@@ -273,7 +273,7 @@ class RollMachineTest {
   fun `every six in a throw earns a die, and they are all thrown together`() {
     // Three sixes are three dice, owed the instant the dice stop, and a player
     // throws them in one handful. Asking for a shake each would be asking three
-    // times for one act (`docs/dice-notation.adoc`, "Evaluation").
+    // times for one act (`openspec/specs/dice-notation/design.adoc`, "Evaluation").
     val machine = machine(seed = 77L)
     machine.type("4d6!")
     machine.throwDice()
@@ -322,7 +322,7 @@ class RollMachineTest {
   fun `an added die is the size of the dice it joins`() {
     // It is dropped among dice the capacity rule shrank, and a full-size die
     // landing among them would be a die from a different roll
-    // (`docs/tables.adoc`, "Capacity rule").
+    // (`openspec/specs/tables/design.adoc`, "Capacity rule").
     val machine = machine()
     machine.type("40d6!")
     val first = requireNotNull(machine.throwDice())
@@ -338,7 +338,7 @@ class RollMachineTest {
     // The honest end of a chain the depth limit does not reach: forty dice
     // spread over the tray leave no patch of floor wide enough to drop another
     // onto. The alternative is a die dropped on the pile, which is the one
-    // thing this app does not do (`docs/tables.adoc`, "Capacity rule").
+    // thing this app does not do (`openspec/specs/tables/design.adoc`, "Capacity rule").
     val machine = machine()
     machine.type("40d6!")
     machine.throwDice()
@@ -511,7 +511,7 @@ class RollMachineTest {
   @Test
   fun `a tap on the row is refused by the table like any other formula`() {
     // The row goes through `type`, so the capacity rule sees it. Nothing is
-    // special-cased for picked dice (`docs/tables.adoc`).
+    // special-cased for picked dice (`openspec/specs/tables/design.adoc`).
     val machine = machine()
     machine.type("500d6")
 
@@ -653,7 +653,7 @@ class RollMachineTest {
   fun `a throw from a saved roll is remembered as that roll's`() {
     // Without it every throw is recorded as belonging to nothing, and the
     // saved-roll statistics screen is one that can never have anything on it
-    // (`docs/statistics.adoc`, per saved roll and per group).
+    // (`openspec/specs/statistics/design.adoc`, per saved roll and per group).
     val machine = machine()
     machine.type("8d6", SavedRollSource(rollId = "fireball", groupId = "thorin"))
 
@@ -695,7 +695,7 @@ class RollMachineTest {
     // asserted here is that the machine asks with the *throw's* pin, so the
     // table a saved roll pinned is the table the dice are actually thrown onto
     // rather than only the one the tray happens to be drawing
-    // (`docs/tables.adoc`, "Selecting a table").
+    // (`openspec/specs/tables/design.adoc`, "Selecting a table").
     val machine = machine()
     machine.type("8d6", SavedRollSource("fireball", "thorin", TablePin("brass", "oak")))
 
@@ -744,7 +744,7 @@ class RollMachineTest {
     // The spec a shake-driven throw *starts* as has no shake in it: the dice
     // are spawned the moment the shake is confirmed and the samples arrive
     // afterwards. What the record has to be is the spec with those samples
-    // written back into it (`docs/physics-and-rendering.adoc`, "Shake input").
+    // written back into it (`openspec/specs/shake-input/design.adoc`, "Shake input").
     val machine = machine()
     machine.type("1d6")
     val spec = requireNotNull(machine.throwDice())

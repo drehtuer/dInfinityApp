@@ -16,7 +16,7 @@ import org.robolectric.Shadows.shadowOf
 import java.io.File
 
 /**
- * Copying an archive somebody chose (`docs/dice-sets.adoc`, "Installing from a
+ * Copying an archive somebody chose (`openspec/specs/dice-set-install/design.adoc`, "Installing from a
  * URL or file").
  *
  * A content URI is a handle to something another application controls, so the

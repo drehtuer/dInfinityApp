@@ -7,7 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Turning and mirroring a copied face (`docs/face-designer.adoc`, "Copy and
+ * Turning and mirroring a copied face (`openspec/specs/face-designer/design.adoc`, "Copy and
  * paste").
  *
  * Arithmetic over the stored dots, so there is nothing to draw to find out

@@ -10,13 +10,13 @@ import java.util.Base64
 
 /**
  * The decoder against the platform's own, on a device
- * (`docs/dice-sets.adoc`, "Textures").
+ * (`openspec/specs/dice-set-format/design.adoc`, "Textures").
  *
  * Everything the decoder *decides* is tested on a JVM and most of what the
  * platform does is tested under Robolectric. What is left for here is the one
  * thing neither can answer honestly: Robolectric hands back a fake bitmap for
  * bytes it cannot identify, so "a file that will not decode is refused" —
- * which is the whole of check (c) in `docs/TODO.adoc`, Step 3 — can only be
+ * which is the whole of check (c) in Step 3 of the old plan (`docs/TODO.md` in git history) — can only be
  * proven where a real decoder runs.
  */
 @RunWith(AndroidJUnit4::class)

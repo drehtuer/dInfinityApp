@@ -19,7 +19,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * The saved rolls themselves (`docs/dice-notation.adoc`, "Saved rolls").
+ * The saved rolls themselves (`openspec/specs/saved-rolls/design.adoc`, "Saved rolls").
  *
  * The folders they live in are [SavedRollGroupRepositoryTest]'s. Unfiled is
  * made here all the same, because a roll has a group in the schema as well as
@@ -79,7 +79,7 @@ class SavedRollRepositoryTest {
   @Test
   fun `a braced formula is stored as written`() =
     runTest {
-      // `docs/dice-notation.adoc`, "A set's own dice": the row writes them, so
+      // `openspec/specs/dice-notation/design.adoc`, "A set's own dice": the row writes them, so
       // a saved roll made from the row carries them.
       groups.ensureUnfiled("Unfiled")
       val bones =
@@ -143,7 +143,7 @@ class SavedRollRepositoryTest {
       now = 3_000L
       // Rolling the last one does not move it: recency is gone with pinning,
       // because a list that reorders itself between two fights is a list
-      // nobody can point at (`docs/dice-notation.adoc`).
+      // nobody can point at (`openspec/specs/dice-notation/design.adoc`).
       repository.used("third")
 
       assertEquals(

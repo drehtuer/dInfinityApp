@@ -10,7 +10,7 @@ import org.junit.Test
 
 /**
  * What goes into an exported file and what it is called
- * (`docs/dice-notation.adoc`, "Export and import").
+ * (`openspec/specs/saved-rolls/design.adoc`, "Export and import").
  *
  * The half of exporting that has judgements in it. Plain JVM tests: nothing
  * here touches Android, which is the point of keeping it apart from the

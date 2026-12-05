@@ -31,7 +31,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 /**
- * The tray on a real thread, drawing to a real surface (`docs/TODO.adoc`, Step
+ * The tray on a real thread, drawing to a real surface (`openspec/changes/`, Step
  * 3).
  *
  * Everything the tray *decides* is tested on a JVM, so what is left for a
@@ -104,7 +104,7 @@ class TrayDriverTest {
     // The screen before anything has been thrown. Nothing is moving, so no
     // roll is driving the frame clock — and a table that never reaches the
     // surface is the black rectangle this exists to stop
-    // (`docs/TODO.adoc`, Step 4.1).
+    // (`openspec/changes/`, Step 4.1).
     val reader = surfaceReader()
     val arrived = CountDownLatch(1)
     val listening = HandlerThread("empty-table-arriving").apply { start() }
@@ -186,7 +186,7 @@ class TrayDriverTest {
   fun lookingCloserRedrawsWithNoRollToDriveTheClock() {
     // A pinch between throws. Nothing is moving and no roll is asking for
     // frames, so without the still-picture path the new camera would not
-    // appear until something else happened to draw (`docs/TODO.adoc`, Step 4.1).
+    // appear until something else happened to draw (`openspec/changes/`, Step 4.1).
     val reader = surfaceReader()
     val listening = HandlerThread("looking-around").apply { start() }
     // Acquired as they arrive: the reader holds a fixed number of buffers, and

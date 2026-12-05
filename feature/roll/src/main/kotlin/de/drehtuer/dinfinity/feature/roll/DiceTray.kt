@@ -47,7 +47,7 @@ import kotlinx.coroutines.awaitCancellation
  * Nothing is drawn from here. This composable's whole job is to say "there is
  * somewhere to draw, this big" and, later, "there is not" — the roll thread
  * does the rest, and carries on rolling through both
- * (`docs/physics-and-rendering.adoc`).
+ * (`openspec/specs/roll-physics/design.adoc`).
  *
  * @param describing what is on the tray, for a screen reader. There is nothing
  *   in the view hierarchy under a `Surface`, so without this the app's home
@@ -141,7 +141,7 @@ fun DiceTray(
         // showed: locking the Pixel 10a stops the screen without always taking
         // the surface away, so nothing fired, the old stage stayed, and the
         // roll thread went on drawing frames at a display that was off
-        // (`docs/TODO.adoc`, Step 4.1). Nothing above this composable was
+        // (`openspec/changes/`, Step 4.1). Nothing above this composable was
         // watching — the whole app had one lifecycle observer and it was the
         // accelerometer's.
         //
@@ -153,7 +153,7 @@ fun DiceTray(
         // The roll is not stopped with it. A roll asks for frames whether or
         // not there is anywhere to draw, because the frame callback is what
         // steps it and a roll that stops being asked is a roll that never lands
-        // (`docs/physics-and-rendering.adoc`).
+        // (`openspec/specs/roll-physics/design.adoc`).
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
           val (wide, high) = size
           // Not after the surface has been withdrawn: `onDestroyed` may have
@@ -178,7 +178,7 @@ fun DiceTray(
 
 /**
  * Pinch to look closer, **two fingers** to look elsewhere
- * (`docs/physics-and-rendering.adoc`, "Rendering").
+ * (`openspec/specs/tray-rendering/design.adoc`, "Rendering").
  *
  * The camera frames the whole tray and never moves off it on its own, so this
  * is the only thing that moves it. Where the view may go is [TrayView]'s to
@@ -189,7 +189,7 @@ fun DiceTray(
  * Fractions rather than pixels because the tray is measured in millimetres and
  * the screen in neither: a drag of half the width should move the view half a
  * screen's worth of table, whatever the phone's pixel density. Dragging *up*
- * the screen looks further up the tray, which is `+x` (`docs/tables.adoc`), and
+ * the screen looks further up the tray, which is `+x` (`openspec/specs/tables/design.adoc`), and
  * the sign is flipped for each because dragging content moves it with the
  * finger while the camera goes the other way. The centroid is flipped the same
  * way and for the same reason — it is a place on the same two axes.

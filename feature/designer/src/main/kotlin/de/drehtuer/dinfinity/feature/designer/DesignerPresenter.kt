@@ -43,7 +43,7 @@ private const val ERASER = 0.06f
 /** The bucket and the stamp draw no line, so they have no width. */
 private const val NO_NIB = 0f
 
-/** What the pen is doing (`docs/face-designer.adoc`, "Drawing tools"). */
+/** What the pen is doing (`openspec/specs/face-designer/design.adoc`, "Drawing tools"). */
 enum class Nib(
   /** How wide it draws, as a fraction of the canvas. */
   val width: Float,
@@ -74,7 +74,7 @@ enum class Nib(
 
   /**
    * The stamp: a glyph of the built-in font, put down where the finger goes
-   * (`docs/face-designer.adoc`, "The stamp").
+   * (`openspec/specs/face-designer/design.adoc`, "The stamp").
    *
    * In the row with the pens for the reason the bucket is — it is the same
    * kind of decision, what the next touch does — and it answers a **tap** for
@@ -101,7 +101,7 @@ enum class Nib(
 }
 
 /**
- * A step of the taking-back (`docs/face-designer.adoc`, "Drawing tools").
+ * A step of the taking-back (`openspec/specs/face-designer/design.adoc`, "Drawing tools").
  *
  * Clear is one of them rather than a thing apart, because it *is* one: a face
  * taken back to blank in a single step, which one press of undo returns.
@@ -118,7 +118,7 @@ enum class Step {
 }
 
 /**
- * The three steps a die is designed in, in order (`docs/face-designer.adoc`,
+ * The three steps a die is designed in, in order (`openspec/specs/face-designer/design.adoc`,
  * "Flow"): which die, what it is made of, and what is on its faces.
  *
  * Steps rather than one screen, because one screen was the base-die chooser,
@@ -150,7 +150,7 @@ enum class DesignerStep {
      * The step the designer opens on when the route names [wanted]: the first
      * when it names no die — the menu — and the faces when it does, because
      * "Doodle this die" and the way back from a test throw already know the
-     * die and want it drawn on (`docs/face-designer.adoc`, "Flow").
+     * die and want it drawn on (`openspec/specs/face-designer/design.adoc`, "Flow").
      */
     fun openingFor(wanted: String): DesignerStep = if (wanted.isEmpty()) Shape else Faces
   }
@@ -158,7 +158,7 @@ enum class DesignerStep {
 
 /**
  * Which of the two halves of the designer is in front of the player
- * (`docs/face-designer.adoc`, "The solid, not just the face").
+ * (`openspec/specs/face-designer/design.adoc`, "The solid, not just the face").
  *
  * The flat editor is where a face is drawn and the solid is where the die is
  * turned over. They are two views of one drawing rather than two screens: the
@@ -174,7 +174,7 @@ enum class DesignerView {
 }
 
 /**
- * The Save-to-set sheet, while it is open (`docs/face-designer.adoc`, "Save to
+ * The Save-to-set sheet, while it is open (`openspec/specs/face-designer/design.adoc`, "Save to
  * set").
  *
  * @param into which set the drawings would go to. Null only when there is
@@ -216,7 +216,7 @@ data class DesignerState(
   val choosable: List<Die> = emptyList(),
   /**
    * What was copied off a face, and what a paste puts down
-   * (`docs/face-designer.adoc`, "Copy and paste").
+   * (`openspec/specs/face-designer/design.adoc`, "Copy and paste").
    *
    * It outlives the face it came from and the die: the marks are fractions of
    * the canvas, so a border copied off a d6 lands on a d20's triangle as
@@ -231,7 +231,7 @@ data class DesignerState(
    * Null until somebody types something, and then theirs: the commonest thing
    * to stamp is the number that belongs on the face, and the second commonest
    * is a small edit of it that should not be undone by moving to the next face
-   * (`docs/face-designer.adoc`, "The stamp").
+   * (`openspec/specs/face-designer/design.adoc`, "The stamp").
    */
   val stampText: String? = null,
   /** How big the next stamp is, against what this face's own number would be. */
@@ -251,7 +251,7 @@ data class DesignerState(
   val spinning: Boolean = true,
   /**
    * The Save-to-set sheet while it is open, and null the rest of the time
-   * (`docs/face-designer.adoc`, "Save to set").
+   * (`openspec/specs/face-designer/design.adoc`, "Save to set").
    *
    * One nullable field rather than four flags, because the four only ever mean
    * anything together: which set is chosen, whether the write is running and
@@ -329,13 +329,13 @@ data class DesignerState(
   /**
    * What the Material menu says the die is made of, or null for **Custom** —
    * a die copied from a set whose numbers are none of the names
-   * (`docs/face-designer.adoc`, "Material, colour and edges").
+   * (`openspec/specs/face-designer/design.adoc`, "Material, colour and edges").
    */
   val preset: MaterialPreset? get() = MaterialPreset.of(draft.shownFinish)
 
   /**
    * The die's body colour: the paper every face is drawn on, here as on the
-   * tray (`docs/face-designer.adoc`, "Material, colour and edges").
+   * tray (`openspec/specs/face-designer/design.adoc`, "Material, colour and edges").
    */
   val bodyArgb: Int get() = draft.shownFinish.colorArgb
 
@@ -407,7 +407,7 @@ data class DesignerState(
    * True when this face is close enough to the limit to say so.
    *
    * The warning comes before the refusal, because a drawing that simply stops
-   * taking strokes reads as a broken screen (`docs/face-designer.adoc`,
+   * taking strokes reads as a broken screen (`openspec/specs/face-designer/design.adoc`,
    * "Constraints").
    */
   val nearlyFull: Boolean get() = face.marks.size >= FaceDrawing.MAX_MARKS - ROOM_TO_WARN
@@ -425,7 +425,7 @@ data class DesignerState(
 
 /**
  * Drawing the faces of a die (`design/dInfinity.dc.html`, options `1v`, `4c`
- * and `8d`; `docs/face-designer.adoc`).
+ * and `8d`; `openspec/specs/face-designer/design.adoc`).
  *
  * The die is **copied**, so the face values are inherited and what is being
  * drawn is only what a face looks like. Nothing here can change what the die
@@ -447,7 +447,7 @@ data class DesignerState(
 class DesignerPresenter(
   die: Die,
   /**
-   * The dice a drawing can be started from (`docs/face-designer.adoc`, "Flow":
+   * The dice a drawing can be started from (`openspec/specs/face-designer/design.adoc`, "Flow":
    * any catalogue shape or any installed die).
    *
    * Every die of every usable set, so a d18 from somebody else's package can
@@ -466,7 +466,7 @@ class DesignerPresenter(
   private val drafts: Drafts = Drafts.NONE,
   /**
    * How the die being drawn is written in a formula, or `null` when notation
-   * cannot name it (`docs/dice-notation.adoc`).
+   * cannot name it (`openspec/specs/dice-notation/design.adoc`).
    *
    * A function rather than a string, because the die changes while the screen
    * is open. It comes from outside for the reason the dice themselves do: it
@@ -505,7 +505,7 @@ class DesignerPresenter(
    * The step the screen opens on: the first, unless whoever opened it already
    * knows which die and wants it drawn on — "Doodle this die" off the
    * breakdown and the way back from a test throw both open on the faces
-   * (`docs/face-designer.adoc`, "Flow").
+   * (`openspec/specs/face-designer/design.adoc`, "Flow").
    */
   step: DesignerStep = DesignerStep.Shape,
 ) {
@@ -533,7 +533,7 @@ class DesignerPresenter(
 
   /**
    * **Roll it**: make the drawing real, then hand [go] the formula that throws
-   * it (`docs/face-designer.adoc`, "Flow", Roll it).
+   * it (`openspec/specs/face-designer/design.adoc`, "Flow", Roll it).
    *
    * The save is not a courtesy, it is the whole of why the tray shows a
    * drawing at all. The drafts are the record and `dicesets/mine/` is a *view*
@@ -580,7 +580,7 @@ class DesignerPresenter(
 
   /**
    * "New set…" was chosen: Save now makes a set out of the name field
-   * (`docs/face-designer.adoc`, "Save to set").
+   * (`openspec/specs/face-designer/design.adoc`, "Save to set").
    */
   fun nameNewSet() {
     val saving = state.saving ?: return
@@ -600,7 +600,7 @@ class DesignerPresenter(
 
   /**
    * **Save to set**: write the drawings into the chosen set
-   * (`docs/face-designer.adoc`, "Save to set").
+   * (`openspec/specs/face-designer/design.adoc`, "Save to set").
    *
    * The sheet stays open on the answer rather than closing on the press: a
    * save that was refused has a reason worth reading, and a save that worked
@@ -652,7 +652,7 @@ class DesignerPresenter(
   }
 
   /**
-   * Draw on a different die (`docs/face-designer.adoc`, "Flow").
+   * Draw on a different die (`openspec/specs/face-designer/design.adoc`, "Flow").
    *
    * A different die is a different draft — the faces are a different shape,
    * there are a different number of them, and the values under the guide are
@@ -727,7 +727,7 @@ class DesignerPresenter(
 
   /**
    * Puts each face's own number on it, in one tap
-   * (`docs/face-designer.adoc`, "The stamp").
+   * (`openspec/specs/face-designer/design.adoc`, "The stamp").
    *
    * The starting point somebody who wants a numbered die rather than a drawn
    * one begins from: the number the tray would print, where the tray would
@@ -741,7 +741,7 @@ class DesignerPresenter(
 
   /**
    * Lays the standard pips on all six faces of a d6, in one tap
-   * (`docs/face-designer.adoc`, "Fill all with eyes").
+   * (`openspec/specs/face-designer/design.adoc`, "Fill all with eyes").
    *
    * The other half of "fill all with numbers", and its opposite: a face
    * carries pips or a numeral and never both, so this takes the numerals off
@@ -754,7 +754,7 @@ class DesignerPresenter(
   }
 
   /**
-   * A name was chosen in the Material menu (`docs/face-designer.adoc`,
+   * A name was chosen in the Material menu (`openspec/specs/face-designer/design.adoc`,
    * "Material, colour and edges").
    *
    * What the die is made of changes and how round it is does not, and the
@@ -864,7 +864,7 @@ class DesignerPresenter(
    *
    * Taken as an amount of time rather than as a step, so the die turns at the
    * same rate whatever the panel is running at — which is the same bargain the
-   * tray makes with its own frames (`docs/physics-and-rendering.adoc`). A tick
+   * tray makes with its own frames (`openspec/specs/roll-physics/design.adoc`). A tick
    * that arrives after somebody has taken hold of the die does nothing.
    */
   fun spun(seconds: Float) {

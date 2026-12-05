@@ -10,13 +10,13 @@ import kotlinx.coroutines.flow.map
 
 /**
  * The folders saved rolls live in
- * (`docs/dice-notation.adoc`, "Saved rolls").
+ * (`openspec/specs/saved-rolls/design.adoc`, "Saved rolls").
  *
  * Split out of [SavedRollRepository] rather than kept beside it, because the
  * two answer different questions and were growing at different rates: this one
  * is about the shape of the list, that one is about the rolls in it. The
  * repository had reached the class size detekt allows, and a raised threshold
- * would have been a way of not noticing that (`docs/TODO.adoc`, 4.3).
+ * would have been a way of not noticing that (`openspec/changes/`, 4.3).
  *
  * Two rules are kept here rather than in a screen, because a screen is not the
  * only thing that writes: an import writes too, and a rule only one of them
@@ -144,7 +144,7 @@ private fun SavedRollGroup.asRow(): SavedRollGroupRow =
  *
  * Shared by the two repositories because a group and a roll pin a table the
  * same way, and the fallback between them only works if they agree
- * (`docs/tables.adoc`).
+ * (`openspec/specs/tables/design.adoc`).
  */
 internal fun pin(
   setId: String?,

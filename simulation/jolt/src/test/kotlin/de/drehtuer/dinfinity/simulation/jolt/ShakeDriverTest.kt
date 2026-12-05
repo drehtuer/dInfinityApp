@@ -11,7 +11,7 @@ import kotlin.math.ceil
 import kotlin.math.sin
 
 /**
- * The shake, replayed (`docs/physics-and-rendering.adoc`, "Shake input").
+ * The shake, replayed (`openspec/specs/shake-input/design.adoc`, "Shake input").
  *
  * The whole point of indexing samples by simulation step rather than by the
  * moment they arrived is that the same record drives normal mode, where it is

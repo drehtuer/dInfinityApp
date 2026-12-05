@@ -22,7 +22,7 @@ import org.junit.Test
  * Two pairs are **known to fall short** and are held at their measured value
  * rather than asserted to pass. Both would need the palette itself to change,
  * which is a design decision and not a test's to make; they are written down
- * in `docs/TODO.adoc` under "Open questions" with these numbers.
+ * in `openspec/changes/` under "Open questions" with these numbers.
  */
 class ModernistContrastTest {
   @Test
@@ -141,7 +141,7 @@ class ModernistContrastTest {
   /**
    * A ratchet: a known shortfall may be repaired, never deepened.
    *
-   * [floor] is the measured ratio written down in `docs/TODO.adoc`, and the
+   * [floor] is the measured ratio written down in `openspec/changes/`, and the
    * comparison allows the last printed decimal: this is a guard against a
    * palette edit, not against the last bit of a double.
    */
@@ -159,11 +159,11 @@ class ModernistContrastTest {
     /** `--color-divider`: the text colour at 40 % (`Modernist.divider`). */
     const val DIVIDER_ALPHA = 0.4
 
-    /** Measured, and written down in `docs/TODO.adoc`. */
+    /** Measured, and written down in `openspec/changes/`. */
     const val DIVIDER_ON_LIGHT = 2.41
     const val DEFAULT_BUTTON_ON_LIGHT = 3.65
 
-    /** The floors above are the ratios as `docs/TODO.adoc` prints them. */
+    /** The floors above are the ratios as `openspec/changes/` prints them. */
     const val ROUNDING = 0.005
   }
 }

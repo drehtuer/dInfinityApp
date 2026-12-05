@@ -12,7 +12,7 @@ import org.junit.runner.RunWith
 
 /**
  * Power-saving mode and the drawn tray come to the same faces, on every golden
- * case (`docs/TODO.adoc`, Step 5.2).
+ * case (`openspec/changes/`, Step 5.2).
  *
  * This is the claim the whole of `docs/architecture.adoc`'s goal 1 rests on:
  * **turning the renderer off cannot change what the dice do.** It is easy to

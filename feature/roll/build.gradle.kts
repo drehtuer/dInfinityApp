@@ -28,7 +28,7 @@ dependencies {
   // the average is the half of that which needs the exact distribution. The
   // ends come from `core/notation`'s `RollBounds`, which this module already
   // uses mid-roll; this is the same dependency the saved-roll editor takes for
-  // the same sentence (`Expectation`, `docs/probability.adoc`).
+  // the same sentence (`Expectation`, `openspec/specs/outcome-graph/design.adoc`).
   implementation(project(":core:probability"))
 
   // Sensors are registered while the screen is resumed and let go when it is

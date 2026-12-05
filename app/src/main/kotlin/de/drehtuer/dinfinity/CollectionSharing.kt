@@ -7,7 +7,7 @@ import de.drehtuer.dinfinity.feature.saved.CollectionFile
 
 /**
  * Handing a collection to whatever the player wants to do with it
- * (`docs/dice-notation.adoc`, "Export and import": "via the share sheet").
+ * (`openspec/specs/saved-rolls/design.adoc`, "Export and import": "via the share sheet").
  *
  * The share sheet rather than a file picker, because "export" is not one
  * action: it is mailing a stat block to a player, saving it into Files,

@@ -18,7 +18,7 @@ import org.junit.runner.RunWith
 import kotlin.math.abs
 
 /**
- * The bundled tables' pictures on a real GPU (`docs/tables.adoc`, "Textures").
+ * The bundled tables' pictures on a real GPU (`openspec/specs/tables/design.adoc`, "Textures").
  *
  * Everything that decides what a table is drawn from — which keys, which
  * material, which coordinates — is tested on a JVM (`DiceMaterialTest`,
@@ -123,7 +123,7 @@ class TableTextureDeviceTest {
     // lifted by the least grey that reaches it: black felt's 26 comes out
     // about 32 and oak's blue of 30 about 42. So the oak and the black felt
     // are held to twice the green felt's tolerance, and the oak to staying
-    // warm (`docs/tables.adoc`, "What the floors draw as"). It drew
+    // warm (`openspec/specs/tables/design.adoc`, "What the floors draw as"). It drew
     // (112, 91, 82) in the gallery's tilted shot while its roughness map stood
     // in for its roughness: pinkish grey.
     //

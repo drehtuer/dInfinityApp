@@ -18,7 +18,7 @@ import android.os.HandlerThread
  * `AudioTrack.play` is not free. In power-saving mode it is what "played back
  * over about a second" is made of: the roll finished in eighty milliseconds and
  * the cues are posted forward across the second after it
- * (`docs/physics-and-rendering.adoc`, "Power-saving mode").
+ * (`openspec/specs/power-saving/design.adoc`, "Power-saving mode").
  */
 object AndroidFeedback {
   /** The thread cues wait on. Named so it is obvious in a trace. */

@@ -256,7 +256,7 @@ class DataStoreSettingsRepositoryTest {
     runTest {
       // Absent means off, which is the opposite of the haptics and the sound
       // above — and right for the same reason those are on: it is
-      // what a fresh install should be (`docs/physics-and-rendering.adoc`,
+      // what a fresh install should be (`openspec/specs/debug-tooling/design.adoc`,
       // "Debug tooling").
       val repository = DataStoreSettingsRepository(dataStore(this))
 

@@ -94,7 +94,7 @@ class SettleRuleTest {
   @Test
   fun `the rest timer is readable, which is what the debug overlay draws`() {
     // Reading it cannot change it, which is the whole of why an overlay is
-    // allowed to exist (`docs/physics-and-rendering.adoc`, "Debug tooling").
+    // allowed to exist (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling").
     val tracker = RestTracker(2)
 
     repeat(HALF_A_REST) { tracker.step(listOf(DieMotion.Stopped, DieMotion(500.0, 9.0))) }

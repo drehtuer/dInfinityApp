@@ -9,7 +9,7 @@ import kotlin.math.PI
 import kotlin.math.abs
 
 /**
- * The tray the dice land in, as a mesh (`docs/tables.adoc`, "Geometry").
+ * The tray the dice land in, as a mesh (`openspec/specs/tables/design.adoc`, "Geometry").
  *
  * The mesh never changes and no package can supply one: a table varies its
  * colours, textures, friction and sound, never its shape, so nobody can ship a
@@ -24,7 +24,7 @@ import kotlin.math.abs
  *
  * The walls are drawn to the **rim**, 60 mm, not to the 200 mm ceiling the
  * physics closes the box with. Those two heights are not a contradiction and
- * `docs/tables.adoc` says why: the collision box has a lid because dice must not
+ * `openspec/specs/tables/design.adoc` says why: the collision box has a lid because dice must not
  * leave; the drawn box has a rim because a dice tray looks like a dice tray.
  */
 data class TrayMesh(
@@ -276,7 +276,7 @@ data class TraySurface(
  * Anticlockwise from `+x` on purpose — it is the direction the shape
  * catalogue numbers a ring of faces in, and having one answer to "which way
  * round" in the project is worth more than either answer
- * (`docs/dice-sets.adoc`).
+ * (`openspec/specs/dice-set-format/design.adoc`).
  *
  * Each point carries the direction it faces away from the tray, which is what
  * the wall's normal and the rim's outer edge are both built from. Computing it

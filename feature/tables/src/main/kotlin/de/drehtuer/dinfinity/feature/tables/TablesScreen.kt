@@ -47,19 +47,19 @@ import de.drehtuer.dinfinity.ui.common.Sheet
 
 /**
  * Which table the dice are thrown onto
- * (`design/dInfinity.dc.html`, option `1u`; `docs/tables.adoc`).
+ * (`design/dInfinity.dc.html`, option `1u`; `openspec/specs/tables/design.adoc`).
  *
  * **Each row is a picture of its own tray.** The real box mesh, lit the way the
  * roll screen lights it, with a d20 standing in the corner of it — drawn by the
  * renderer that draws the tray, on the thread that owns it, and asked for as
- * the row comes on screen (`docs/tables.adoc`, "Thumbnails"). A look whose
+ * the row comes on screen (`openspec/specs/tables/design.adoc`, "Thumbnails"). A look whose
  * picture has not arrived, and every look at all on a device that cannot draw
  * one, shows the swatch instead: the two colours a look is made of, which is
  * the whole difference between the bundled five and is honest about being a
  * swatch rather than a picture of a table.
  *
  * At the foot of the list is **Use a photo**, which is the one row that makes a
- * table rather than choosing one (`docs/tables.adoc`, "Your own photo"). It is
+ * table rather than choosing one (`openspec/specs/tables/design.adoc`, "Your own photo"). It is
  * last because it is the unusual thing to want, and it is in the list rather
  * than in a corner because what it produces is one more row of the same list.
  *
@@ -283,7 +283,7 @@ private fun UsePhotoRow(
  * A refusal stays **in** the sheet, under the name field, rather than
  * replacing it: the file and the name are still there to try again with, and
  * the lines are the validator's own — the same report a refused install shows
- * (`docs/dice-sets.adoc`, "Validation").
+ * (`openspec/specs/dice-set-validation/design.adoc`, "Validation").
  */
 @Composable
 private fun PhotoSheet(
@@ -385,7 +385,7 @@ private fun Refusal(reasons: List<String>) {
 
 /**
  * The look, as a picture of the tray it makes — or as its colours until one
- * arrives (`docs/tables.adoc`, "Thumbnails").
+ * arrives (`openspec/specs/tables/design.adoc`, "Thumbnails").
  *
  * The picture is the real box mesh with a d20 standing in the corner of it,
  * drawn by the renderer that draws the tray. It is not always there: it is

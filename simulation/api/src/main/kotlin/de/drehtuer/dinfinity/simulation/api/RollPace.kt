@@ -2,7 +2,7 @@ package de.drehtuer.dinfinity.simulation.api
 
 /**
  * How much of a frame's real time a roll is worth, which is not always all of
- * it (`docs/physics-and-rendering.adoc`, "The simulation clock").
+ * it (`openspec/specs/roll-physics/design.adoc`, "The simulation clock").
  *
  * Twenty d20 thrown into a tray the size of a phone stop in about eight tenths
  * of a second, and that is the physics being right rather than the physics
@@ -128,7 +128,7 @@ object RollPace {
 
   /**
    * [pace], eased in from real speed over [EASE_STEPS] after a hand lets go
-   * of the dice (`docs/physics-and-rendering.adoc`, "The simulation clock").
+   * of the dice (`openspec/specs/roll-physics/design.adoc`, "The simulation clock").
    *
    * A roll a hand is driving is shown at real speed and one it is not at
    * [WATCHED]; switched in one frame, at the moment the hand lets go and the
@@ -171,7 +171,7 @@ object RollPace {
    * [TAIL_ENDS] or less, and in between a straight line. It never passes real
    * speed — the last dice still move the way dice move — and like the rest of
    * this object it decides only *when* steps are taken, never what they are,
-   * so the faces are the same at any pace (`docs/physics-and-rendering.adoc`,
+   * so the faces are the same at any pace (`openspec/specs/roll-physics/design.adoc`,
    * "The simulation clock").
    */
   fun paceFor(

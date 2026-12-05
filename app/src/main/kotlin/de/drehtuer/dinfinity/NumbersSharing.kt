@@ -6,7 +6,7 @@ import de.drehtuer.dinfinity.feature.stats.ExportFile
 
 /**
  * Handing a file of numbers to whatever the player wants to do with it
- * (`docs/statistics.adoc`, "Export and reset").
+ * (`openspec/specs/statistics/design.adoc`, "Export and reset").
  *
  * The same arrangement as [CollectionSharing], for the same reasons, and
  * deliberately not folded into it: the two share a provider and a shape, but

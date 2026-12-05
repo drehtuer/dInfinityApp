@@ -11,7 +11,7 @@ import kotlin.math.absoluteValue
  * blank and a plus, and what a player reads off four of them is `+2` or `−1`
  * rather than a count of anything. That is how Fate writes a result, and it
  * is what the faces themselves say — the bundled `df` is labelled
- * `− − 0 + 0 +` (`docs/dice-sets.adoc`, "Numbering").
+ * `− − 0 + 0 +` (`openspec/specs/dice-set-format/design.adoc`, "Numbering").
  *
  * It exists because the app was writing one of the two signs and not the
  * other. A total of one dF showing its minus printed `-1`; the same die
@@ -22,7 +22,7 @@ import kotlin.math.absoluteValue
  * **The other answer was to print the die's own label** — `−`, `+`, `0` — for
  * a roll of exactly one die. It was refused because it only works for one
  * die: `4dF` has no single face to quote, and a d10 would then read `0` for
- * the face that is worth ten (`docs/dice-notation.adoc`, "d100 and d%").
+ * the face that is worth ten (`openspec/specs/dice-notation/design.adoc`, "d100 and d%").
  * Signing the total says the same thing about one die and goes on saying it
  * about four.
  *

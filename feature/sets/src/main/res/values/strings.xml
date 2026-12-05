@@ -68,7 +68,7 @@
   <!-- %1$d is how many dice the set defines. -->
   <!--
     The Physical block (design/dInfinityPhone.dc.html, the Dice set details
-    screen; docs/dice-sets.adoc, "Weight, translucency and size, as a person sets
+    screen; openspec/specs/dice-set-format/design.adoc, "Weight, translucency and size, as a person sets
     them"). A set file writes density, translucency and size_mm; these are the
     same three said the way a dice shop says them.
   -->

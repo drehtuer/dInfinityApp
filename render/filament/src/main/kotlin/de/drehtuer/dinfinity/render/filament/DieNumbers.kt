@@ -13,14 +13,14 @@ import de.drehtuer.dinfinity.core.model.ShapeAtlas
 
 /**
  * What is printed on a die that has no artwork
- * (`docs/physics-and-rendering.adoc`, "Rendering").
+ * (`openspec/specs/tray-rendering/design.adoc`, "Rendering").
  *
  * The built-in set has no textures at all, so this is what the dice in
  * everybody's hand on the first launch are made of. It is laid out in the
  * shape's own atlas grid, cell by cell — the same grid an author's image fills
  * and the same grid the face designer draws into — so a printed die and a
  * drawn one are the same kind of surface with the same coordinates, and the
- * renderer samples them the same way (`docs/dice-sets.adoc`, "Shape catalogue").
+ * renderer samples them the same way (`openspec/specs/dice-set-format/design.adoc`, "Shape catalogue").
  *
  * It is decided here and drawn nowhere: what comes out is a field of bytes,
  * and the only thing that needs a GPU is uploading it. That is the same line
@@ -33,9 +33,9 @@ object DieNumbers {
    *
    * Named here because this is where the judgement is made — it is the one
    * knob left in how big a printed numeral is, and the phone is what settles
-   * it (`docs/TODO.adoc`, Step 5.6). The number itself lives with the solve it
+   * it (`openspec/changes/`, Step 5.6). The number itself lives with the solve it
    * belongs to, in `core/glyphs`, because the face designer prints at the same
-   * size (`docs/face-designer.adoc`, "The stamp").
+   * size (`openspec/specs/face-designer/design.adoc`, "The stamp").
    */
   const val FACE_SHARE: Double = LabelRoom.FACE_SHARE
 
@@ -76,7 +76,7 @@ object DieNumbers {
    * [drawn] are the faces the die's artwork draws on, and they are **not
    * printed**: a face somebody drew carries the drawing and nothing else, and
    * a number showing through the clear parts of a drawing is a number nobody
-   * drew (`docs/dice-sets.adoc`, "Labels, and the artwork over them";
+   * drew (`openspec/specs/dice-set-format/design.adoc`, "Labels, and the artwork over them";
    * `docs/architecture.adoc`, decision 96).
    */
   fun fieldOf(
@@ -223,7 +223,7 @@ class PrintedDice(
    * **A die with artwork is printed where the artwork leaves a face clear.**
    * [drawn] are the faces its atlas draws on, which the stage reads off the
    * decoded pixels ([Stage.drawnCells]); those faces carry the drawing alone
-   * and every other face carries its label (`docs/dice-sets.adoc`, "Labels,
+   * and every other face carries its label (`openspec/specs/dice-set-format/design.adoc`, "Labels,
    * and the artwork over them"). Within a printed face the material still
    * lays the artwork over the label by its alpha ([DiceMaterial.SOURCE]) —
    * which, on a face the atlas leaves clear, is the label.

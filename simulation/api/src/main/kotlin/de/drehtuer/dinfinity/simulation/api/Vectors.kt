@@ -86,7 +86,7 @@ data class Quaternion(
    * turned halfway, and it turns at an even rate rather than rushing the
    * middle. That is what makes 120 Hz physics look smooth on a panel running
    * at some other rate — the renderer is shown the last two simulation states
-   * and asks this where the die is *now* (`docs/physics-and-rendering.adoc`).
+   * and asks this where the die is *now* (`openspec/specs/roll-physics/design.adoc`).
    *
    * It takes the short way round. A rotation has two quaternions, `q` and
    * `-q`, and blending towards the wrong one sends a die the long way about

@@ -1,0 +1,469 @@
+= Fairness
+:idprefix:
+:idseparator: -
+ifdef::env-github[]
+:outfilesuffix: .adoc
+endif::[]
+
+== Are the dice fair
+
+The app's central claim is that the physics _is_ the roll: no generator decides
+a face. That claim is worth nothing unless the physics turns out honest dice,
+and the only way to know is to throw a great many and count.
+
+`FairnessTest` in `simulation/jolt` is that count. It throws every catalogue
+shape headlessly — no renderer, no frame clock, no screen — and checks the
+histogram two ways, because a loaded die can fail either:
+
+* *chi-squared at p = 0.001*, which catches a die that is skewed overall;
+* *a worst-face bound of 1 %*, which catches one face that is wrong while the
+others cover for it.
+
+Headless, but the same simulation a watched roll steps: the only difference is
+who asks for the steps ("Power-saving mode"), so a fairness result here is a
+fairness result for the app.
+
+*Every release is shown fair, and the release checks it.* CI has no device,
+so the hundred-thousand-roll run is made on the Pixel 10a before the tag
+(`tools/fairness.sh`) and committed as `fairness/record.txt`, which carries the
+fingerprint of the physics it measured. The release workflow refuses a tag
+whose physics has no passing record of its own (`docs/build-setup.adoc`,
+"Fairness before a release"). The ordinary device suite's 200 throws a shape
+only catch a die that never shows a face.
+
+*A throw that gives up is a figure, not a crash.* A throw that is still
+moving at the twelve-second backstop has no face to count
+(`SettleRule.HARD_CAP_SECONDS`). Before the corner fillets, that was about one
+coin in 50,000, leaning on the corner post ("Why a die could rock for ever").
+On today's tray, 100,000 coin throws replayed on the JVM have given up none.
+The run used to stop on a give-up and lose everything it had counted. Now each
+one is a *give-up*: it is left out of both judgements above, because a
+give-up is not a face and counting it as one would be the made-up number the
+backstop exists to refuse, and it is reported per shape with its seed so the
+throw can be replayed and watched. A run fails on give-ups only
+past *one in ten thousand throws, and never fewer than one*
+(`FaceTally.GIVE_UP_SHARE` in `simulation/harness`, tested on the JVM) — over
+three times the worst the Pixel 10a has shown, and loose enough that the quick
+run does not trip on the one it meets about once in sixty runs.
+
+The roll count is an instrumentation argument, because the honest number and
+the affordable number are not the same. The default is small enough to sit in
+the ordinary device suite and still catch a die that is grossly loaded; the
+claim above needs the hundred thousand and is run deliberately:
+
+[source,sh]
+----
+./gradlew :simulation:jolt:connectedDebugAndroidTest \
+  -Pandroid.testInstrumentationRunnerArguments.class=de.drehtuer.dinfinity.simulation.jolt.FairnessTest \
+  -Pandroid.testInstrumentationRunnerArguments.rolls=100000
+----
+
+*A rounder die is asked about the same way.* Rounding is symmetric — every
+edge of a solid is rounded by the same radius, so its faces stay alike and
+nothing in the construction favours one — but a rounder die rolls on further
+and cocks differently, and a claim about the built-in die is not a claim about
+it. `edgeRounding` throws every shape at that share of its size instead of the
+default, through the same check (`HarnessRequest.edgeRoundingOf`, refusing
+anything outside what a set file may say); the harness takes the same with
+`tools/harness.sh --rounding 0.06`:
+
+[source,sh]
+----
+./gradlew :simulation:jolt:connectedDebugAndroidTest \
+  -Pandroid.testInstrumentationRunnerArguments.class=de.drehtuer.dinfinity.simulation.jolt.FairnessTest \
+  -Pandroid.testInstrumentationRunnerArguments.rolls=100000 \
+  -Pandroid.testInstrumentationRunnerArguments.edgeRounding=0.06
+----
+
+Where the range stops, and why, is the next section.
+
+=== How round a die may be
+
+*1.5 % to 6 % of the die's size*, measured on the Pixel 10a on 2026-10-05
+(`DieMaterial.EdgeRoundingRange`; decision 100). The face designer's
+*Edges* slider runs over exactly that range in half per cents
+(`openspec/specs/face-designer/design.adoc`, "Material, colour and edges"; decision 98), and a
+set file asking for more is clamped to it with a warning
+(`openspec/specs/dice-set-format/design.adoc`). Rounding is symmetric, so between two values that
+pass nothing new can happen — the radius moves the bodies smoothly — and the
+ends are the measurement. The range was 1.5 % to 12 % until this run, chosen
+on geometry; the run said no to the top of it.
+
+*Fairness*, every catalogue shape, 20,000 throws each
+(`FairnessTest`, `-e rolls 20000 -e edgeRounding <share>`):
+
+|===
+| Rounding | Coin throws that never settled (bar: 2) | d18 worst face (bound: 1 %) | Every other shape
+
+| 1.5 %
+| 0
+| 0.50 %
+| fair
+
+| 6 %
+| 0
+| 0.62 %
+| fair
+
+| 8 %
+| *2* — on the bar
+| 0.68 %
+| fair; the d10's χ² 24.6 against 27.9
+
+| 12 %
+| *42* — fails
+| 0.98 %
+| fair
+|===
+
+The coin is what gives first: rounded enough, its rim is a wheel, and a
+throw that leaves it rolling runs out the twelve-second backstop. The d18's
+worst face drifts towards its bound as it rounds (0.39 % at the default).
+6 % — twice the default — is the last value with both well clear, and 8 % is
+not a margin.
+
+*Settling*, 200 throws of 20 dice each (`tools/harness.sh -n 200 -c 20
+-s <shape> --rounding <share>`):
+
+|===
+|  | long d4 | d6 | d20
+
+| re-thrown at 1.5 % / 3 % / 12 %
+| 3.88 / 3.68 / — %
+| 0.88 / 0.48 / 0.20 %
+| 1.10 / 1.28 / 1.20 %
+
+| median settle at 1.5 % / 3 % / 12 %
+| 1.30 / 1.01 / — s
+| 0.85 / 0.85 / 0.85 s
+| 0.96 / 0.96 / 0.94 s
+
+| turns after landing at 1.5 % / 3 % / 12 %
+| 2.65 / 2.70 / —
+| 2.44 / 2.52 / 2.86
+| 2.64 / 2.69 / 2.78
+|===
+
+The long d4 was measured after decision 109 (Pixel 10a, 2026-10-23), when
+12 % was already past what a set may ask for. The tetrahedron it replaced was
+re-thrown less (2.43 / 2.35 %) and settled sooner (0.76 s). Why, from the
+harness's breakdown of `20d4` at the default ("Why a die was thrown again",
+below; 2026-10-24): of 3.675 %, 1.500 % came to rest on another d4, 1.225 %
+cocked against one and 0.950 % cocked against a wall — and none on the floor
+alone, so a long d4 never rests on an end. A `20d6` loses 0.125, 0.125 and
+0.225 % the same three ways. A long die stacks on another more than it leans
+on one (`docs/TODO.adoc`, Step 5.3).
+
+No throw gave up, none was forced to settle and no die came to rest on
+another at any of the nine; the overlap and re-throw bars fail at every
+value exactly as they do at the default (Step 5.4 and 5.5). Rounder dice
+tumble a little longer and are re-thrown _less_, so the harness would have
+allowed 12 % — it throws no coins.
+
+To measure past 6 % again, widen `DieMaterial.EdgeRoundingRange` on a
+branch first: the harness's `--rounding` and ``FairnessTest``'s `edgeRounding`
+refuse anything a set file may not say, which is what makes their figures
+claims about dice a player can have.
+
+*The seeds are stirred, not counted.* A roll's seed becomes a
+`kotlin.random.Random`, and two seeds differing only in their low bits do not
+give two independent streams — throws seeded `0, 1, 2, …` start in orientations
+spread _more_ evenly than chance allows. Throws that are not independent break
+the assumption chi-squared rests on, in both directions, so the harness puts
+each roll number through SplitMix64 first. The roll number still decides the
+seed, so a run is as repeatable as it was. That the seeds themselves need
+stirring is a bug of its own, and has its own task (`docs/TODO.adoc`, Step 5.2).
+
+=== What it measured
+
+The release record (`fairness/record.txt`, 2026-11-06): 100,000 rolls of each
+shape on the Pixel 10a, 800,000 in about twenty-one minutes. Every count is the
+same as in the record of 2026-10-24. The seeds are fixed, so that shows the
+glowing dice and the dead-code removal did not move a single landing; it is not
+a second sample of the dice:
+
+|===
+| shape | χ² | limit | worst face off
+
+| coin
+| 1.00
+| 10.83
+| 0.158 %
+
+| long d4
+| 12.11
+| 16.27
+| 0.420 %
+
+| cube
+| 2.86
+| 20.52
+| 0.158 %
+
+| octahedron
+| 7.48
+| 24.32
+| 0.244 %
+
+| pentagonal trapezohedron (d10)
+| 18.42
+| 27.88
+| 0.275 %
+
+| dodecahedron
+| 12.69
+| 31.26
+| 0.221 %
+
+| *enneagonal trapezohedron (d18)*
+| *267.30*
+| *40.79*
+| 0.609 %
+
+| icosahedron
+| 9.53
+| 43.82
+| 0.093 %
+|===
+
+The seven that pass sum to χ² 64.09 against 55 degrees of freedom, less than
+one standard deviation out — as fair as chance predicts. That is also what
+makes the eighth worth believing. (The tetrahedron the long d4 replaced
+measured χ² 0.34 in the run before, decision 109.)
+
+The long d4 passes, but nearer its limit than any other shape, and its two
+pairs of faces, which are mirror images of each other, split 50,491 to 49,509:
+about three standard deviations. Two more runs of 100,000 on seeds of their
+own (2026-10-24, starting a million and two million rolls further on) put it
+down to chance:
+
+|===
+| run | χ² | ±z faces | ±y faces | split
+
+| the release record
+| 12.11
+| 50,491
+| 49,509
+| +3.1σ
+
+| seeds from 1,000,000
+| 2.54
+| 49,849
+| 50,151
+| −1.0σ
+
+| seeds from 2,000,000
+| 3.46
+| 50,122
+| 49,878
+| +0.8σ
+
+| all 300,000
+| 5.18
+| 150,462
+| 149,538
+| +1.7σ
+|===
+
+The second run splits the other way, and the three together are χ² 5.18 on
+three degrees of freedom, as fair as a die gets.
+
+=== The d18 is not fair, and the shape is not why
+
+267 against a limit of 41 is not an unlucky run. The bias is reproducible: the
+same faces are heavy across three independent seed schemes, the deviation
+patterns of separate runs correlate at +0.6 to +0.9 where independent samples of
+a fair die would sit near ±0.24. Some faces come up 6 % more often than their
+share; no single face passes 1 %, which is why the worst-face bound does not
+catch it and the chi-squared test does. Both are in the harness for this reason.
+
+*An enneagonal trapezohedron is isohedral* — its symmetry group carries any
+face onto any other — and the dice start in an orientation drawn evenly over all
+of them (`SpawnLayout`, Shoemake's method). Turning the starting orientation by
+one of the solid's own symmetries gives a physically identical throw with the
+face labels permuted, so a fair sample of orientations has to produce a fair
+sample of faces whatever happens in between. A bias means the die the engine
+collides is not the solid the arithmetic describes. What has been ruled out, each
+measured on the phone rather than argued:
+
+* *not the seeds* — three independent schemes favour the same faces;
+* *not Jolt's convex radius* — rebuilt with hull shrinking off entirely, the
+same faces stayed heavy;
+* *not a dropped corner* — every corner of the d18 protrudes 35–70× Jolt's
+hull tolerance, so none is being merged away;
+* *not a loaded die* — a dipole fit explains 12 % of the variance, so the
+centre of mass is not off-centre.
+
+What the pattern does say: the deviations pair up antipodally. A face and the
+face opposite it move together, and they are the two readings of the same
+landing, so it is certain _axes_ that finish vertical too often rather than
+certain faces that are sticky. Nine axes, spread from −4.4 % to +6.5 %.
+
+The d10 is the same family of solid and is fair (χ² 5.29 against 27.88), so
+whatever this is, it bites when the kites get narrow. Finding it is Step 5.2.
+
+*The body is not it, and neither is the engine.* Two things were suspected
+first and both have been measured rather than argued:
+
+* `DieBodyTest` asks the solver what it built. Every catalogue shape comes back
+with exactly the faces it should have — the d18 with eighteen — every face at
+the same inradius to six decimal places, the centre of mass on the origin,
+and an inertia tensor with the solid's own symmetry: isotropic for the
+Platonic solids, two matching moments and one apart for the trapezohedra and
+the coin. The die the engine collides _is_ the die the arithmetic describes.
+* The engine is even-handed about it. Turning the d18 by one of its own
+symmetries — the same solid, its faces relabelled — and throwing the same
+twenty thousand seeds gives a histogram that is the *exact permutation* of
+the untuned one, χ² 35.83 either way. Reversing the order the hull's corners
+are handed over moves nothing but the last digits.
+
+So the solid is right and the solver treats it evenly. The throw was suspected
+next — a starting turn and the force it is thrown with come out of one stream,
+one after the other, and the symmetry argument assumes they are independent —
+and that is now measured rather than assumed:
+
+* the streams are stirred (`Seeds`, above), and the harness re-run on top of
+that still gives the d18 *χ² 135.86*, against 197.34 before. The other
+seven still pass, summing to 57.63 against 55 degrees of freedom;
+* the starting turn is independent of the force: over 400,000 throws, which
+face is up at the moment of release against the sign of each other draw —
+the lateral throw, the drop speed, the spin, the height — gives χ² between
+12 and 27 against 17 degrees of freedom, which is what independence looks
+like;
+* and the turns themselves are evenly spread: two million of them land on the
+d18's eighteen faces with χ² 5.9 to 23.9 against 17, whether they come from
+a fresh xorwow stream per roll, one long xorwow stream, or SplitMix64.
+
+Three runs of a hundred thousand — two ABIs, three seed schemes — put the same
+faces on top: their deviation patterns correlate at 0.86 to 0.90, where
+independent samples of a fair die would sit near ±0.24. It is one fixed bias,
+not three unlucky samples.
+
+=== Where the d18's bias actually sits
+
+The sharpest clue, and the one to start from next. A d18's eighteen faces fall
+into *two orbits of nine* under the solid's own ninefold turn, and the bias is
+almost entirely _within_ those orbits rather than between them: χ² 94.2 and
+40.5 against 8 degrees of freedom each, and only 1.34 against 1 between the two
+rings.
+
+That is the combination symmetry forbids. A ninefold turn maps the solid onto
+itself, so it maps the throw onto the same throw with its faces relabelled; with
+starting turns drawn evenly, the nine faces of an orbit have to come up equally
+often. They do not, by a margin of one in 10¹⁶.
+
+Every premise of that argument holds to the precision it was measured at — and
+precision turns out to be the answer. The hull is exactly symmetric in double
+arithmetic and reaches the engine as *float32*, where it is symmetric to about
+one part in 10⁷; Jolt's `ConvexHullShape` stores its points as `Vec3`, which is
+single precision whatever `JPH_DOUBLE_PRECISION` does to body positions, so
+there is no double-precision hull to compare against.
+
+What can be done instead is to make the asymmetry _bigger_ and watch what
+happens. Twenty thousand throws of each, with every corner of the hull moved by
+a random fraction of the die's radius:
+
+|===
+| hull | d18 | d10
+
+| exact
+| χ² *52.2*
+| χ² 9.6
+
+| every corner nudged by up to 10⁻⁶
+| χ² 50.7
+| —
+
+| every corner nudged by up to 10⁻⁴
+| χ² *293.7*
+| χ² 19.8
+
+| the limit at p = 0.001
+| 40.8
+| 27.9
+|===
+
+Three things fall out of that.
+
+*Hull asymmetry is what biases a trapezohedron.* A ten-thousandth of a radius
+takes the d18 from 52 to 294, and two different nudges of the same size give
+biases that are unrelated to each other (their deviation patterns correlate at
+−0.21) — so the _pattern_ is an arbitrary consequence of the particular
+asymmetry, which is why the exact hull's pattern is stable: float32 rounding is
+deterministic, so it is the same asymmetry every time.
+
+*The d18 amplifies it about five times harder than the d10.* The same nudge
+costs the d18 5.6× its baseline and the d10 2.1×, and only the d18 crosses its
+threshold. That is the narrow-basin argument measured rather than asserted: the
+d18's adjacent faces are 28.4° apart where a d10's are 51.8°.
+
+*And a nudge at the float32 scale changes the pattern without changing the
+size.* At 10⁻⁶ — ten times the hull's own rounding — the magnitude is
+unmoved (50.7 against 52.2) while the pattern shifts (correlation falls from
+0.80 to 0.42). A bias that is regenerated, the same size but differently
+shaped, by a perturbation the size of the representation itself is a bias made
+of the representation.
+
+So the d18 is as fair as a single-precision rigid-body engine can make a solid
+with basins that narrow. In the terms that matter to a player it is very fair
+indeed — *no face is off its share by more than 0.609 %*, against the 1 % this
+project set itself and against the 1–2 % a moulded plastic d20 manages. What it
+cannot pass is a chi-squared test at one in a thousand over a hundred thousand
+throws, which detects a bias far below anything anybody could play with.
+
+=== The bar the d18 is held to
+
+That was a judgement rather than a measurement, and it has been taken: *the
+d18 is held to the worst-face bound and not to chi-squared.*
+
+It is not exempt from being fair. It is held to the bound it can meet and that
+a player would recognise — no face off its share by more than one percent,
+where a moulded plastic d20 manages one to two — rather than to a test that
+detects a bias far below anything anybody could play with, and that no
+single-precision rigid-body engine can pass for this solid.
+
+The exemption is *one shape, by name*, in `FairnessTest.HELD_TO_THE_FACE_BOUND`
+with the reason beside it. It is a set rather than a rule about basin widths, so
+a second shape landing in it is a deliberate edit rather than a threshold
+quietly swallowing something nobody measured. Its chi-squared is still computed
+and still printed on every run, so a regression shows up in the table even
+though it no longer fails the build; the figures to compare against are the two
+in the sections above.
+
+*The app says nothing about this to the player.* A warning would be a worse
+answer than the limitation: it would put a number a player cannot act on in
+front of somebody who came to roll dice, about a die that is fairer than the
+plastic one in their hand. It is written down here, where somebody choosing to
+trust the app can find it, and that is the right audience for it.
+
+*Nor is the shape changed to pass the test* (decision 110). The bias lives
+in how narrow a face's basin is, so the only cure is wider basins, and no
+eighteen-faced solid has them _and_ the symmetry that makes a die fair by
+construction:
+
+|===
+| solid | every face alike | adjacent faces apart
+
+| enneagonal trapezohedron (the d18)
+| yes
+| 28.4°
+
+| enneagonal bipyramid
+| yes
+| about 35° around the middle, with its height
+
+| rhombicuboctahedron's eighteen squares
+| no: six and twelve
+| 45°
+|===
+
+The two isohedral ones are the only convex solids with eighteen faces that
+are all alike, and both have nine faces round one axis: the bipyramid would
+gain a few degrees and fail the same way. The rhombicuboctahedron's squares
+are 45° apart, wider than a d10's margin needs, but six of them sit on the
+axes and twelve on the diagonals with different neighbours, so nothing
+makes them come up equally often. It would be fair only once tuned, by how
+far out one ring sits, against this engine, and its eight triangles would
+need raising into points so that it could not rest on them. That trades the
+one guarantee every other die has for a fit that has to be re-made whenever
+the physics moves.

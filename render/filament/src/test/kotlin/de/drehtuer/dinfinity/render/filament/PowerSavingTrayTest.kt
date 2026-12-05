@@ -29,7 +29,7 @@ import java.util.concurrent.Executor
  * The throw is opened the same way and stepped by the same loop in the same
  * order; the only difference is that nobody paces it. Nothing here creates a
  * graphics engine, and there is no second path to a number
- * (`docs/physics-and-rendering.adoc`, "Power-saving mode").
+ * (`openspec/specs/power-saving/design.adoc`, "Power-saving mode").
  */
 class PowerSavingTrayTest {
   /** Runs the roll where the test stands, so a throw and its result are one act. */
@@ -125,7 +125,7 @@ class PowerSavingTrayTest {
   fun `the shake that drove the roll comes back with what the dice came to`() {
     // Power-saving reports the same two things a watched tray does, because it
     // is the same roll. Read before the roll is closed, which is the only
-    // moment it can be (`docs/physics-and-rendering.adoc`, "Shake input").
+    // moment it can be (`openspec/specs/shake-input/design.adoc`, "Shake input").
     val tray = PowerSavingTray(here)
     lateinit var roll: FakeRoll
     roll = FakeRoll(steps = 4, onAdvance = { if (roll.advanced.size == 1) tray.shake(sample()) })
@@ -172,7 +172,7 @@ class PowerSavingTrayTest {
     // One tray per visit to the roll screen, and its thread outlives the visit
     // unless somebody ends it. Nothing here is waiting on that thread, so the
     // leak is quiet: a phone that has been to the roll screen forty times is
-    // carrying forty threads (`docs/TODO.adoc`, Step 5.3).
+    // carrying forty threads (`openspec/changes/`, Step 5.3).
     val tray = PowerSavingTray()
 
     tray.close()

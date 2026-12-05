@@ -33,7 +33,7 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * A finger on a die, and the shake that throws it
- * (`docs/physics-and-rendering.adoc`, "Picking a die up and throwing it again";
+ * (`openspec/specs/die-rethrow/design.adoc`, "Picking a die up and throwing it again";
  * `docs/architecture.adoc`, decisions 68 and 76).
  *
  * The finger is a real tap on the tray, at the point the camera draws the die

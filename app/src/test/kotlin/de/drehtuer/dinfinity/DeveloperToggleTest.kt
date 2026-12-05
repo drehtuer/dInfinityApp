@@ -43,7 +43,7 @@ import java.nio.file.Files
 
 /**
  * The developer toggle, from the switch to the screen
- * (`docs/physics-and-rendering.adoc`, "Debug tooling").
+ * (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling").
  *
  * Two claims, and the second is the one that matters:
  *

@@ -6,7 +6,7 @@ import kotlin.math.sqrt
 
 /**
  * One total a saved roll can come to, how often it has, and how often it should
- * have (`docs/statistics.adoc`; design options `8b` and `9e`).
+ * have (`openspec/specs/statistics/design.adoc`; design options `8b` and `9e`).
  *
  * @param expected what fraction of throws the exact distribution puts here —
  *   the red mark the ink bar is drawn against.
@@ -67,7 +67,7 @@ data class RollComparison(
    *
    * Two standard errors, which is the usual line and is a long way from proof.
    * The screen says "worth a look", not "loaded" — dice are not accused on the
-   * strength of forty throws (`docs/statistics.adoc`).
+   * strength of forty throws (`openspec/specs/statistics/design.adoc`).
    */
   val worthALook: Boolean get() = errors()?.let { abs(it) >= NOTEWORTHY_ERRORS } == true
 
@@ -87,7 +87,7 @@ data class RollComparison(
 
 /**
  * Comparing the totals somebody rolled with the distribution they were rolling
- * against (`docs/probability.adoc`; `docs/statistics.adoc`).
+ * against (`openspec/specs/outcome-graph/design.adoc`; `openspec/specs/statistics/design.adoc`).
  *
  * The app's whole claim is that the result comes from physics rather than from
  * a generator, and this is the screen where that claim can be checked: the
@@ -144,7 +144,7 @@ object RolledAgainstExpected {
    * The bars alone, for a roll whose distribution cannot be computed.
    *
    * A saved roll's formula is stored as text and the set it names can be
-   * uninstalled afterwards (`docs/dice-notation.adoc`), so a roll that graphed
+   * uninstalled afterwards (`openspec/specs/dice-notation/design.adoc`), so a roll that graphed
    * last week may not today. What the dice did is still the player's record,
    * and hiding it because the formula stopped resolving would lose the only
    * copy of it — so the ink bars are drawn with no red marks to draw them

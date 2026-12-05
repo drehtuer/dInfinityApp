@@ -28,7 +28,7 @@ import de.drehtuer.dinfinity.ui.common.Modernist
 
 /**
  * The active group's saved rolls, on the tray
- * (`design/dInfinity.dc.html`, option 9a; `docs/dice-notation.adoc`:
+ * (`design/dInfinity.dc.html`, option 9a; `openspec/specs/dice-notation/design.adoc`:
  * "the home screen shows the active group as tiles").
  *
  * **A tap here fills the field and stops**, exactly as a tap on the
@@ -37,7 +37,7 @@ import de.drehtuer.dinfinity.ui.common.Modernist
  * a thumb was dice already on the table, and the throw nobody watched was the
  * throw that counted. A saved roll is a named formula, not a roll waiting to
  * happen; the throw is the shake that follows, which is the only way to throw
- * anything (`docs/physics-and-rendering.adoc`, "Starting a roll").
+ * anything (`openspec/specs/shake-input/design.adoc`, "Starting a roll").
  *
  * Tiles rather than rows, and one line of them: the tray is the screen, and
  * every millimetre this takes is table a player is not looking at. Long-press
@@ -74,9 +74,9 @@ fun HomeStrip(
           // Which roll, which group it is in and the table it lands on. The
           // first two so the throw that follows can be recorded as that
           // roll's — a throw that belongs to nothing is one the saved-roll
-          // statistics can never count (`docs/statistics.adoc`) — and the third
+          // statistics can never count (`openspec/specs/statistics/design.adoc`) — and the third
           // because the pin that wins was decided where the roll and its
-          // group were both in hand (`docs/tables.adoc`).
+          // group were both in hand (`openspec/specs/tables/design.adoc`).
           onPick(entry.roll.formula, entry.source)
         },
         onEdit = { onEdit(entry.roll.id) },

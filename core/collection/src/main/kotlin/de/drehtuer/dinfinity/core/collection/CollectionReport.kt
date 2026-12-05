@@ -2,7 +2,7 @@ package de.drehtuer.dinfinity.core.collection
 
 /**
  * What reading a collection came to
- * (`docs/dice-notation.adoc`, "Export and import").
+ * (`openspec/specs/saved-rolls/design.adoc`, "Export and import").
  *
  * Errors are collected rather than thrown one at a time. A collection that
  * fails is refused **entirely** — no merge, nothing deleted, nothing half

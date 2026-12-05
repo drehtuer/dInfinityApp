@@ -32,7 +32,7 @@ import de.drehtuer.dinfinity.ui.common.Ink
  * ring in the plates' ground carries it, and the accent sits inside that with
  * a band of ground showing either side — so what has to be legible is accent
  * on `--color-bg`, the one pairing the plates already rely on, on a light
- * felt and a dark one alike (`docs/physics-and-rendering.adoc`, "What is drawn
+ * felt and a dark one alike (`openspec/specs/roll-screen/design.adoc`, "What is drawn
  * over the table").
  *
  * Nothing here takes a touch: the finger that un-picks a die goes through to

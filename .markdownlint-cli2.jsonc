@@ -1,9 +1,10 @@
 // Markdown linting. The documentation is AsciiDoc (`./gradlew asciidocLint`);
-// what is left in Markdown is the three files something other than a reader
-// opens by name — SECURITY.md (GitHub's security policy), .claude/CLAUDE.md
-// (Claude Code's instructions) and examples/README.md (part of a dice set,
-// whose format admits .md and not .adoc). The rules that are off are off for a
-// reason, not because they were noisy.
+// what is left in Markdown is what something other than a reader opens by
+// name — SECURITY.md (GitHub's security policy), .claude/CLAUDE.md (Claude
+// Code's instructions), examples/README.md (part of a dice set, whose format
+// admits .md and not .adoc) — and OpenSpec's requirements, proposals and task
+// lists under openspec/, which the openspec tool reads and writes as Markdown.
+// The rules that are off are off for a reason, not because they were noisy.
 {
   "config": {
     "default": true,
@@ -13,6 +14,12 @@
     // worse rather than the documents better. The wrapping is a convention,
     // not a check.
     "MD013": false,
+
+    // MD024 (no duplicate headings): only among siblings. OpenSpec gives every
+    // scenario a `#### Scenario:` heading, and two requirements may well each
+    // have a scenario called "Refused"; the same name twice under one
+    // requirement is still a fault.
+    "MD024": { "siblings_only": true },
 
     // MD060 (table column style): pinned rather than left at its default of
     // "any". "any" checks that each table is internally consistent, which

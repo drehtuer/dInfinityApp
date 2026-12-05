@@ -42,7 +42,7 @@ class AppSettingsTest {
   @Test
   fun `a fresh install feels and hears the dice land`() {
     // Both default to on, because they are what makes a throw read as dice
-    // rather than as a number appearing (`docs/physics-and-rendering.adoc`).
+    // rather than as a number appearing (`openspec/specs/roll-physics/design.adoc`).
     assertTrue(AppSettings().haptics)
     assertTrue(AppSettings().sound)
   }

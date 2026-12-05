@@ -21,7 +21,7 @@ import org.junit.Test
 
 /**
  * A die picked up by hand and thrown again by the next shake
- * (`docs/physics-and-rendering.adoc`, "Picking a die up and throwing it again";
+ * (`openspec/specs/die-rethrow/design.adoc`, "Picking a die up and throwing it again";
  * `docs/architecture.adoc`, decisions 68 and 76).
  *
  * The machine without a screen: a finger is a position in the list of dice on

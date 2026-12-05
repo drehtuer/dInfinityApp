@@ -5,7 +5,7 @@ import de.drehtuer.dinfinity.simulation.api.ImpactRule
 
 /**
  * Watches a roll go past and writes down where the dice hit something
- * (`docs/physics-and-rendering.adoc`, "Impacts").
+ * (`openspec/specs/impact-feedback/design.adoc`, "Impacts").
  *
  * It is the whole of the impact detection, it is plain Kotlin over the states
  * [PhysicsWorld] already reports, and it decides nothing about the roll — which

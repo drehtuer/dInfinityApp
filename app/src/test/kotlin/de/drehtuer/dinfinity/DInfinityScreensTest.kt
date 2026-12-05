@@ -223,7 +223,7 @@ class DInfinityScreensTest {
     // The whole point of the screen being a screen: you find out what a
     // modifier does by rolling it. The example has to arrive in the field, and
     // it has to arrive *unrolled* — the app does not throw dice nobody asked
-    // it to (`docs/dice-notation.adoc`).
+    // it to (`openspec/specs/dice-notation/design.adoc`).
     val navigation = app()
     go(navigation, Destination.Notation)
     val advantage = NotationReference.entries.first { it.syntax.startsWith("kh") }
@@ -275,7 +275,7 @@ class DInfinityScreensTest {
   @Test
   fun `the welcome counts what is really there, not what a fresh install has`() {
     // The line used to say "0 saved rolls" whatever was saved, because the
-    // sentence had the zero written into it (`docs/TODO.adoc`, 4.1).
+    // sentence had the zero written into it (`openspec/changes/`, 4.1).
     runBlocking {
       savedGroups.ensureUnfiled("Unfiled")
       saved.save(SavedRoll(id = "fireball", groupId = SavedRollGroup.UNFILED_ID, name = "Fireball", formula = "8d6"))
@@ -295,7 +295,7 @@ class DInfinityScreensTest {
     // Step 4 of the designer's flow, through the real graph: the button knows
     // which die is being drawn, the wiring knows how that die is spelled, and
     // the tray opens on it — unrolled, like every other way into the tray
-    // (`docs/face-designer.adoc`).
+    // (`openspec/specs/face-designer/design.adoc`).
     val navigation = app()
     go(navigation, Destination.FaceDesigner)
     // From the menu the designer opens on its first step; Roll it is on the last.
@@ -332,7 +332,7 @@ class DInfinityScreensTest {
     // The device session: "testing a roll from the face designer offers no
     // way back to the face designer". It is a round trip now, and the way
     // back opens the designer on the die being tested rather than on
-    // whichever one it last opened (`docs/face-designer.adoc`, "Flow", Roll it).
+    // whichever one it last opened (`openspec/specs/face-designer/design.adoc`, "Flow", Roll it).
     val navigation = app()
     go(navigation, Destination.FaceDesigner)
     compose.onNodeWithTag(DesignerTestTags.stepOf(DesignerStep.Faces)).performClick()
@@ -382,7 +382,7 @@ class DInfinityScreensTest {
   @Test
   fun `the designer opens on the die a route names, which is what quick mode carries`() {
     // "Doodle this die" is the same screen opened on a different die
-    // (`docs/face-designer.adoc`, "Quick mode"), so what the graph has to get
+    // (`openspec/specs/face-designer/design.adoc`, "Quick mode"), so what the graph has to get
     // right is the argument.
     val navigation = app()
 
@@ -411,13 +411,13 @@ class DInfinityScreensTest {
     compose.onNodeWithTag(RollTestTags.WELCOME_DISMISS).performClick()
 
     // The saved rolls are a pull-up now, parked so the whole table shows
-    // (`docs/physics-and-rendering.adoc`, "Two pull-ups, one bottom edge"), so
+    // (`openspec/specs/roll-screen/design.adoc`, "Two pull-ups, one bottom edge"), so
     // they are pulled out before anything can be tapped on them.
     compose.onNodeWithTag(RollTestTags.SAVED_HANDLE).performClick()
     compose.waitForIdle()
 
     // The tap fills the field; the shake is the throw
-    // (`docs/physics-and-rendering.adoc`, "Starting a roll").
+    // (`openspec/specs/shake-input/design.adoc`, "Starting a roll").
     compose.onNodeWithTag(HomeStripTestTags.tileOf("fireball")).assertIsDisplayed().performClick()
     shake()
     compose.waitUntil(PATIENCE) {
@@ -451,7 +451,7 @@ class DInfinityScreensTest {
     // it was broken the whole time: every roll went down with no saved roll
     // and no group against it, so the history's saved-roll filter found
     // nothing and the saved-roll statistics screen could never have had
-    // anything on it (`docs/statistics.adoc`, per saved roll and per group).
+    // anything on it (`openspec/specs/statistics/design.adoc`, per saved roll and per group).
     runBlocking {
       savedGroups.ensureUnfiled("Unfiled")
       saved.save(SavedRoll(id = "fireball", groupId = SavedRollGroup.UNFILED_ID, name = "Fireball", formula = "1d20"))

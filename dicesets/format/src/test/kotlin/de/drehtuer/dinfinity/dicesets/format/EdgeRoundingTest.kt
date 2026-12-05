@@ -7,7 +7,7 @@ import kotlin.test.assertTrue
 
 /**
  * `edge_rounding`, the one physics key a set file gained with the face
- * designer's roundness control (`docs/dice-sets.adoc`; `docs/architecture.adoc`,
+ * designer's roundness control (`openspec/specs/dice-set-format/design.adoc`; `docs/architecture.adoc`,
  * decision 94).
  *
  * It is the solver's convex radius, so it is held to the rules every physics

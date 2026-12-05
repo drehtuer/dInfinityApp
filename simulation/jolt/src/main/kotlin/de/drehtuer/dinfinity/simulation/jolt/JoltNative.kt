@@ -151,7 +151,7 @@ internal object JoltNative {
    *
    * Nothing in a roll calls this either. It exists because an overlap lives
    * only in the contact manifold that reported it, and the Step 5 harness asks
-   * how deep dice ever got into each other (`docs/TODO.adoc`, Step 5.4).
+   * how deep dice ever got into each other (`openspec/changes/`, Step 5.4).
    */
   external fun nativeDeepestPenetration(world: Long): Float
 
@@ -175,7 +175,7 @@ internal object JoltNative {
    *
    * Nothing in a roll calls this. A die is only fair if the solid the engine
    * collides is the solid the arithmetic describes, and this is the only way
-   * to ask which one it got (`docs/TODO.adoc`, Step 5.2).
+   * to ask which one it got (`openspec/changes/`, Step 5.2).
    */
   external fun nativeReadBody(
     world: Long,

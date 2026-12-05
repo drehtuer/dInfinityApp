@@ -43,7 +43,7 @@ are bright cream instead of flat white.
 points, read from the face on top. A set file naming the tetrahedron is
 refused — a breaking change, in the next release, *v0.5.0*. `100d4` no
 longer gives up, but 3.7 % of a ``20d4``'s dice are re-thrown, mostly for
-coming to rest on another d4 (`docs/TODO.adoc` 5.3). The d18 stays a
+coming to rest on another d4 (change `long-d4-stacking`). The d18 stays a
 trapezohedron (decision 110).
 * *Every release is shown fair*: `tools/fairness.sh` throws every shape
 100,000 times on the phone into `fairness/record.txt`, tied to the physics
@@ -53,13 +53,13 @@ Any edit to the physics' files makes it stale again.
 * *Dice that glow, and a Halloween set* (#432): a set file's `glow` and
 `glow_color` (decision 111), and a fifth sample set that comes installed —
 glowing frosted resin with a `pumpkin` die counted by value. Waits on the
-owner's eye on the phone (`docs/TODO.adoc` 4.4).
+owner's eye on the phone (change `review-sets-and-designer-on-phone`).
 * *Jolt stays at 5.3.0* (decision 112): 5.6.0 was measured and offered dice no
 advantage, re-throwing more of them even at its best settings.
 * *Next:* glass and resin as the two materials they are, with lighter
-shadows (`docs/TODO.adoc` 5.9), and the lag the owner still sees on some
-throws (5.6).
-* *The hand tosses the dice* (decision 105, `docs/TODO.adoc` 5.8): shaken
+shadows (change `glass-and-resin`), and the lag the owner still sees on some
+throws (change `shake-start-lag`).
+* *The hand tosses the dice* (decision 105, change `hand-toss-tuning`): shaken
 in sight as before, and tossed when the hand stops, after a comparison with
 slow-motion film of real dice. Adopted by the owner on 2026-10-20 — without
 it the dice settle almost as the shaking stops. The constants wait for the
@@ -72,6 +72,10 @@ hops now and then.
 `design/`, cross-referenced both ways. In AsciiDoc since 2026-12-05: Antora
 and a self-hosted Kroki render it, diagrams and prototype included, to Pages
 from `main` and into a zip on every release (`docs/build-setup.adoc`).
+* *The specification is OpenSpec* (2026-12-05): twenty capabilities in
+`openspec/specs/`, each with its requirements and the reasoning moved from
+`docs/`, and every open item of the old `docs/TODO.adoc` in one of 48 changes
+in `openspec/changes/` (`docs/build-setup.adoc`, "The specification").
 * *The skeleton and CI* — devcontainer, convention plugins, every linter,
 the prek hygiene hooks (`prek.yml`) and both test tiers on each pull request, SonarQube's gate, a function _and_
 branch coverage floor, SHA-256-pinned dependencies, signed immutable
@@ -110,12 +114,13 @@ step dropped) and 57.3 fps at the 100-dice limit — both frame targets met.
 * *Rounded corners fixed* (decision 81): over 50,000 rolls of 60d20 the
 give-ups fell from 9 to 2 and re-throws from 2.6 % to 2.2 %. What is left is
 a die pinched between two others spinning on the line through them, which
-friction cannot reach — a question for the owner (`docs/TODO.adoc`, 5.5).
+friction cannot reach — a question for the owner (change `pinched-die-spin`).
 
 == Blocked / waiting on
 
 *Nothing is blocked.* What needs a person with the phone is judgement, all
-of it in `docs/TODO.adoc` (4.1 and 5.6). The most useful three:
+of it in the `review-…` changes (`review-roll-screen-on-phone`,
+`review-feel-on-phone` and the rest; `openspec list`). The most useful three:
 
 . Whether the dice now travel at the right speed: the tumble was approved,
 the travel was still a little fast, so `RollPace.WATCHED` went from 0.5 to
@@ -151,16 +156,17 @@ table's floor would (~241 dice).
 * *The emulator can no longer read a frame back.* Every
 `render/filament` test that reads pixels aborts there with Filament's
 `blitLow` program failing to compile (seen 2026-10-10); the phone runs them.
-`docs/TODO.adoc`, Step 2.
+change `emulator-frame-readback`.
 * Determinism holds across both ABIs; unproven across devices of one ABI.
 * *Coverage:* branch ~89.3 % against a floor of 80, function ~95.5 % against
- .. Most of the rise from 75.8 % is JaCoCo filtering the Compose compiler's
+85{nbsp}%. Most of the rise from 75.8 % is JaCoCo filtering the Compose compiler's
 generated branches, and the test pass behind the rest found bugs that are not
-fixed yet (`docs/TODO.adoc`, "Found by the test pass of 2026-11-06").
+fixed yet (change `fix-test-pass-findings`).
 
 == Decisions pending
 
-All in `docs/TODO.adoc`; the ones that block code first.
+Each is a change in `openspec/changes/` (`openspec list`); the ones that block
+code first.
 
 * *Does the impact sound go?* The design has no switch for it.
 * *What the re-throw bar should bound* — duration and passes, probably.

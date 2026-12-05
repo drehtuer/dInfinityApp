@@ -7,7 +7,7 @@ import de.drehtuer.dinfinity.core.model.TableSound
 import org.tomlj.TomlTable
 
 /**
- * Reads one `[[table]]` entry into a [TableLook] (`docs/tables.adoc`).
+ * Reads one `[[table]]` entry into a [TableLook] (`openspec/specs/tables/design.adoc`).
  *
  * There is no mesh field and never will be: the tray *is* the screen, and a
  * fixed box is what keeps the physics predictable and the capacity limit
@@ -50,7 +50,7 @@ internal class TableLookReader(
       // The maps that make a surface read as a surface rather than a print of
       // one. Every one is a picture inside this package and goes through the
       // same checks a die's atlas does — path, size, header — before anything
-      // reads a pixel of it (`docs/dice-sets.adoc`, "Textures").
+      // reads a pixel of it (`openspec/specs/dice-set-format/design.adoc`, "Textures").
       floorNormalPath = files.texture(entry, "floor_normal", named, faces = 0),
       floorRoughnessPath = files.texture(entry, "floor_roughness", named, faces = 0),
       floorTileMm = material.bounded(entry, "floor_tile_mm", named, DiceSetLimits.TILE_MM),

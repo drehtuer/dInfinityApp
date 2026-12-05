@@ -7,7 +7,7 @@ import kotlin.test.assertNull
 
 /**
  * The arithmetic behind the frame-rate line on the debug overlay
- * (`docs/physics-and-rendering.adoc`, "Debug tooling"; decision 72).
+ * (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling"; decision 72).
  *
  * The device measures the time between two frame callbacks and nothing else;
  * what that comes to is decided here, where a JVM can check it.

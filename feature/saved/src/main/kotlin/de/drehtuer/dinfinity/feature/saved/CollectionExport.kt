@@ -8,7 +8,7 @@ import de.drehtuer.dinfinity.core.model.SavedRollGroup
 
 /**
  * A collection on its way out of the app
- * (`docs/dice-notation.adoc`, "Export and import").
+ * (`openspec/specs/saved-rolls/design.adoc`, "Export and import").
  *
  * @param name what to call the file, extension and all.
  * @param json what is in it.

@@ -20,7 +20,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * What every die has done, to read (`docs/statistics.adoc`, per die).
+ * What every die has done, to read (`openspec/specs/statistics/design.adoc`, per die).
  *
  * The reading half of the statistics had no test of its own: three screens
  * each tested *their use* of it and nobody tested the thing, which is the gap
@@ -185,7 +185,7 @@ class DieStatisticsRepositoryTest {
   @Test
   fun `a session's counts are its own, and every session together is every throw`() =
     runTest {
-      // The whole of what version 5 bought (`docs/statistics.adoc`, per
+      // The whole of what version 5 bought (`openspec/specs/statistics/design.adoc`, per
       // session): the same die, two campaigns, and each answer available
       // without recomputing the other from the history.
       face(dieId = "d20", sides = 20, faceValue = 20, count = 4)

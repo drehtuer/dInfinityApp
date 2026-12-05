@@ -4,7 +4,7 @@ import kotlin.math.abs
 
 /**
  * How the hand let the dice go: which way across the tray, and how fast
- * (`docs/physics-and-rendering.adoc`, "The hand lets go"; `docs/architecture.adoc`,
+ * (`openspec/specs/shake-input/design.adoc`, "The hand lets go"; `docs/architecture.adoc`,
  * decision 105).
  *
  * The dice are shaken in the tray, in sight, as they always were; when the
@@ -143,7 +143,7 @@ data class Release(
     /**
      * How much faster the dice leave than the hand was moving: a wrist flicks
      * a throw on top of the arm's stroke. A first guess, to be set from the
-     * owner's recorded throws (`docs/TODO.adoc`, Step 5.8).
+     * owner's recorded throws (`openspec/changes/`, Step 5.8).
      */
     const val GAIN: Double = 1.5
 

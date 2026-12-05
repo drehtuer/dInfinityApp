@@ -8,7 +8,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * Asking a forge which commit a set's ref is at now
- * (`docs/dice-sets.adoc`, "Updates"; design `9h`).
+ * (`openspec/specs/dice-set-install/design.adoc`, "Updates"; design `9h`).
  *
  * The third and last thing the app asks a server, beside [PackageDownload] and
  * [CollectionDownload], and the only one that reads a *reply* rather than a

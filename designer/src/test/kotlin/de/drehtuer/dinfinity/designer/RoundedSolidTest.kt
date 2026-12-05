@@ -10,7 +10,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The rounded die the turning die is drawn as (`docs/face-designer.adoc`,
+ * The rounded die the turning die is drawn as (`openspec/specs/face-designer/design.adoc`,
  * "Material, colour and edges").
  */
 class RoundedSolidTest {

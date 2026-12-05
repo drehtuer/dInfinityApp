@@ -7,7 +7,7 @@ import de.drehtuer.dinfinity.core.notation.RollPlanner
 
 /**
  * Whether a saved formula still means something
- * (`docs/dice-notation.adoc`, "Saved rolls").
+ * (`openspec/specs/saved-rolls/design.adoc`, "Saved rolls").
  *
  * A saved roll keeps its formula as text, and the set it names may have been
  * uninstalled since it was written. So it is re-checked every time it is
@@ -20,7 +20,7 @@ import de.drehtuer.dinfinity.core.notation.RollPlanner
  * would lose the thing they wrote.
  *
  * **It does not fall back when it is thrown, and should not.** The per-die
- * fallback in `docs/dice-notation.adoc` is the *default* set's: a default with
+ * fallback in `openspec/specs/dice-notation/design.adoc` is the *default* set's: a default with
  * no d12 still rolls `1d20 + 1d12`, taking the d12 from the bundled set. A
  * `setref:` gets none — somebody who wrote `brass:1d20` asked for brass, and
  * handing them the bundled d20 under that name would be changing their dice

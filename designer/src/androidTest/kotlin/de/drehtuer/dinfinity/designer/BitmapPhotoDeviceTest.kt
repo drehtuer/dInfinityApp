@@ -14,7 +14,7 @@ import java.io.ByteArrayOutputStream
 
 /**
  * A photograph really becoming a WebP, on a real decoder
- * (`docs/tables.adoc`, "Your own photo").
+ * (`openspec/specs/tables/design.adoc`, "Your own photo").
  *
  * This tier exists because the one below it cannot answer the question.
  * Robolectric's `Bitmap.compress` writes a *description string* rather than an

@@ -8,7 +8,7 @@ import de.drehtuer.dinfinity.core.model.TablePin
 import kotlin.math.roundToInt
 
 /**
- * Where a picture of a table comes from (`docs/tables.adoc`, "Thumbnails").
+ * Where a picture of a table comes from (`openspec/specs/tables/design.adoc`, "Thumbnails").
  *
  * An interface for the reason [TablePhotos] is one: what is behind it is a
  * Filament engine on a thread this module has never heard of, and a feature
@@ -41,7 +41,7 @@ fun interface TableThumbnails {
  * Here rather than inside the screen because the thing that *draws* one has to
  * know it too, and a renderer asked for a different shape than the row has
  * leaves a tray that does not touch the edges of its own picture. The tray's
- * long side runs up the screen (`docs/tables.adoc`, "Geometry"), so the box is
+ * long side runs up the screen (`openspec/specs/tables/design.adoc`, "Geometry"), so the box is
  * taller than it is wide — which is also what gives a 16 mm die enough of a
  * row to be recognisable as a d20.
  *

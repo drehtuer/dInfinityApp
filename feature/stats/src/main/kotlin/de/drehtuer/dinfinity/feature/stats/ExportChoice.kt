@@ -10,7 +10,7 @@ import de.drehtuer.dinfinity.ui.common.ModernistButtonKind
 import de.drehtuer.dinfinity.ui.common.Sheet
 
 /**
- * Which shape a file takes (`docs/statistics.adoc`, "Export and reset").
+ * Which shape a file takes (`openspec/specs/statistics/design.adoc`, "Export and reset").
  *
  * Two formats because they answer different questions, and offering one would
  * be choosing for the player which question they are asking. What each format

@@ -10,12 +10,12 @@ dependencies {
   api(project(":simulation:api"))
 
   // A die with no artwork prints its labels, and they are drawn from the
-  // built-in font (docs/physics-and-rendering.adoc, "Rendering").
+  // built-in font (openspec/specs/tray-rendering/design.adoc, "Rendering").
   api(project(":core:glyphs"))
 
   // For the Renderer contract, which lives with the renderer that does
   // nothing: a headless mode built out of this one, with the drawing switched
-  // off, would still hold a GPU context (docs/physics-and-rendering.adoc).
+  // off, would still hold a GPU context (openspec/specs/roll-physics/design.adoc).
   api(project(":render:headless"))
 
   // `Tray.shaders` is a StateFlow: written on the roll thread while a material

@@ -7,7 +7,7 @@ import kotlin.test.assertTrue
 
 /**
  * That two rolls which are nearly the same seed are not nearly the same roll
- * (`docs/physics-and-rendering.adoc`, "Timestep and determinism").
+ * (`openspec/specs/roll-physics/design.adoc`, "Timestep and determinism").
  *
  * This is a **fairness** test rather than a tidiness one, and it is written as
  * one. A die is fair because its solid is isohedral and its starting turn is

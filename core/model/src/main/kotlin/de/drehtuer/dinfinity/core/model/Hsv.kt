@@ -23,7 +23,7 @@ import kotlin.math.roundToInt
  * **A colour here is always opaque.** Alpha is forced rather than offered: a
  * half-transparent stroke on a die face is a stroke whose colour depends on
  * what is behind it, and what is behind it is the die's own material, which
- * the set decides and the designer never sees (`docs/face-designer.adoc`,
+ * the set decides and the designer never sees (`openspec/specs/face-designer/design.adoc`,
  * "Export details"). A picker that could quietly produce ink nobody can see is
  * a picker that will.
  *

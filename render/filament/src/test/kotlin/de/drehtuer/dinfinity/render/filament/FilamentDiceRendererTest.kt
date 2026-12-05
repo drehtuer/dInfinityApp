@@ -126,7 +126,7 @@ class FilamentDiceRendererTest {
   @Test
   fun `a die with artwork names it by package and path, and is printed as well`() {
     // An atlas may leave a face's cell clear, and that face carries its label
-    // (`docs/dice-sets.adoc`, "Textures"), so both are handed to the material
+    // (`openspec/specs/dice-set-format/design.adoc`, "Textures"), so both are handed to the material
     // and the artwork's alpha decides between them per pixel.
     val painted = StandardDice.d6.copy(texturePath = "textures/d6.png")
     val throwSpec =
@@ -259,7 +259,7 @@ class FilamentDiceRendererTest {
     // The device session's complaint: the rim's band across the top of the
     // wall cast a stripe down its own felt. What a shadow is for here is
     // saying a die is on the table rather than over it, and the furniture
-    // says nothing (`docs/physics-and-rendering.adoc`, "What is drawn over the
+    // says nothing (`openspec/specs/roll-screen/design.adoc`, "What is drawn over the
     // table").
     renderer.begin(spec(), geometry, look)
 
@@ -309,7 +309,7 @@ class FilamentDiceRendererTest {
   fun `a renderer told to look straight down looks straight down`() {
     // The player's **Table view**, carried as far as the one line that aims
     // the camera. Everything else about the scene is the same: this is a
-    // camera, not a projection (`docs/physics-and-rendering.adoc`).
+    // camera, not a projection (`openspec/specs/roll-physics/design.adoc`).
     val flatStage = FakeStage()
     val flat = FilamentDiceRenderer(flatStage, TableView.StraightDown)
 
@@ -365,7 +365,7 @@ class FilamentDiceRendererTest {
     // A camera that closes in on the dice when they land takes the table away
     // with it, and a player cannot then tell four dice from two, or see that
     // one has finished against the far wall. Looking closer is a thing the
-    // player does, by pinching (`docs/TODO.adoc`, Step 4.1).
+    // player does, by pinching (`openspec/changes/`, Step 4.1).
     renderer.begin(spec(), geometry, look)
     val framing = stage.shots.single()
 
@@ -379,7 +379,7 @@ class FilamentDiceRendererTest {
   fun `a die the frame stops mentioning is taken out of the scene`() {
     // A counted die is off the table and its floor is free, so the next throw
     // may land exactly where it was standing. Leaving it drawn there would put
-    // two dice in one place (`docs/TODO.adoc`, Step 5.5).
+    // two dice in one place (`openspec/changes/`, Step 5.5).
     renderer.begin(spec(), geometry, look)
     renderer.show(RenderFrame.still(List(3) { at(it, Vector3.Zero) }))
     val onTheTable = stage.placed.keys.toSet()
@@ -498,7 +498,7 @@ class FilamentDiceRendererTest {
     // They are not in the throw's world — their faces are read and they are
     // finished — but they are still on the table, and a tray that showed only
     // the new die would be a tray that had swept the roll away
-    // (`docs/physics-and-rendering.adoc`, "The dice an explosion or a reroll
+    // (`openspec/specs/roll-physics/design.adoc`, "The dice an explosion or a reroll
     // adds").
     val down = listOf(at(Vector3(-40.0, 0.0, 8.0)), at(Vector3(40.0, 0.0, 8.0)))
 

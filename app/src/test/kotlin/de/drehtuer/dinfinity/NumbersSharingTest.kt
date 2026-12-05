@@ -18,7 +18,7 @@ import java.io.File
 
 /**
  * Handing a file of numbers to another app
- * (`docs/statistics.adoc`, "Export and reset").
+ * (`openspec/specs/statistics/design.adoc`, "Export and reset").
  *
  * In `app` rather than in `feature/stats` for the reason [CollectionSharingTest]
  * is: the FileProvider this leans on is declared in the application's manifest

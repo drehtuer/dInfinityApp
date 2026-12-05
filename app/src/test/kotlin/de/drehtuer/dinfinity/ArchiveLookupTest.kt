@@ -9,7 +9,7 @@ import org.junit.Test
 
 /**
  * Which question a set's update check asks, and what the answer becomes
- * (`docs/dice-sets.adoc`, "Updates").
+ * (`openspec/specs/dice-set-install/design.adoc`, "Updates").
  *
  * The rules about what may be asked and what may be read out of a reply are
  * `ArchiveStamps`' and `RefResolver`'s; what is worth asserting here is the

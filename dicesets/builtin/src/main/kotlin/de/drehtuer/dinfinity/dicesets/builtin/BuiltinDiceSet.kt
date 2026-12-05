@@ -11,7 +11,7 @@ import de.drehtuer.dinfinity.dicesets.format.ValidationResult
  * The point of this module is what it *does not* do. There is no Kotlin here
  * that builds a d20 out of a loop; there is a `diceset.toml` in the resources,
  * and it is parsed and validated by exactly the code a download goes through
- * (`docs/dice-sets.adoc`). The app therefore eats its own dog food on every
+ * (`openspec/specs/dice-set-format/design.adoc`). The app therefore eats its own dog food on every
  * launch: if the validator breaks, the built-in dice break, loudly, rather
  * than the built-in dice carrying on while every downloaded set quietly stops
  * installing.

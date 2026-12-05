@@ -6,7 +6,7 @@ package de.drehtuer.dinfinity.dicesets.format
  * This is the rule that makes a package a sandbox: a reference is relative, it
  * stays inside the package, and it ends in something on the allowlist. Nothing
  * downstream re-derives that — everything that opens a file takes one of these
- * (`docs/dice-sets.adoc`, "Runtime isolation").
+ * (`openspec/specs/dice-set-validation/design.adoc`, "Runtime isolation").
  *
  * Backslashes count as separators too. An archive written on Windows can carry
  * `..\..\etc\passwd`, and a check that only knew about `/` would wave it

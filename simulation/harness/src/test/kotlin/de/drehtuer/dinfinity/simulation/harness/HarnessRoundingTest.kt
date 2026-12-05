@@ -47,7 +47,7 @@ class HarnessRoundingTest {
   @Test
   fun `a rounding outside what a set file may say is refused, with the range`() {
     // 0.12 among them: it was once the top of the range, and the Pixel 10a's
-    // coins stopped settling there (`docs/physics-and-rendering.adoc`, "How
+    // coins stopped settling there (`openspec/specs/dice-fairness/design.adoc`, "How
     // round a die may be").
     listOf("0", "0.5", "0.12", "-0.03", "round", "NaN").forEach { value ->
       val failure = assertFailsWith<IllegalArgumentException>(value) { HarnessRequest.edgeRoundingOf(value) }

@@ -66,24 +66,24 @@ What it changed, all of it in `dInfinityPhone.dc.html`:
 full-bleed and every control is an opaque floating plate. Accent never
 touches felt.
 * *A table view setting* — straight down, or angled with two walls
-(xref:../docs/physics-and-rendering.adoc[../docs/physics-and-rendering.adoc],
+(xref:../openspec/specs/tray-rendering/design.adoc[../openspec/specs/tray-rendering/design.adoc],
 "Rendering (normal mode)").
 * *Per-set physical properties*: weight, translucency and size, all three
 real rather than metadata.
 * *Dice land one at a time* and shove the dice already down. The app is to
 take the stagger and not the shove — a settled die moved by code is the
 invisible hand — and neither is built yet
-(xref:../docs/physics-and-rendering.adoc[../docs/physics-and-rendering.adoc],
+(xref:../openspec/specs/roll-screen/design.adoc[../openspec/specs/roll-screen/design.adoc],
 "What is drawn over the table").
 * *The face designer gained a Solid tab* — the real polyhedron, with
 opposite-face numbering, the long d4's bare ends and d6 pips. Built:
-xref:../docs/face-designer.adoc[../docs/face-designer.adoc], "The solid, not just
+xref:../openspec/specs/face-designer/design.adoc[../openspec/specs/face-designer/design.adoc], "The solid, not just
 the face".
 * *The d10's and the d18's kites are each their own die's face* — the
 designer masks (`MASKS`, `POLY`, option `8d`) and the solid's proportions
 are the app's trapezohedra, measured off `simulation/api`, where they used
 to be two hand-drawn kites over a solid of the prototype's own. Built:
-xref:../docs/face-designer.adoc[../docs/face-designer.adoc], "Export details".
+xref:../openspec/specs/face-designer/design.adoc[../openspec/specs/face-designer/design.adoc], "Export details".
 * *The face designer's tools are the phone frame's own sprite* — the app
 draws `+#ic-pencil+`, `+#ic-eraser+`, `+#ic-bucket+`, `+#ic-type+`, `+#ic-image+`,
 `+#ic-undo+`, `+#ic-redo+` and `+#ic-copy+` from
@@ -92,17 +92,17 @@ equal, so *editing a `<symbol>` in the prototype fails the build until the
 app is edited with it*. The paste and the mirror have no symbol yet:
 xref:../docs/design-handover.adoc[../docs/design-handover.adoc], "Five the pass did
 not reach". Built:
-xref:../docs/face-designer.adoc[../docs/face-designer.adoc], "The tools are
+xref:../openspec/specs/face-designer/design.adoc[../openspec/specs/face-designer/design.adoc], "The tools are
 pictures".
 * *The face designer has a Save to set* where it used to autosave silently,
 and *Roll it throws the drawing* rather than a plain die of that shape.
-Built: xref:../docs/face-designer.adoc[../docs/face-designer.adoc], "Save to set"
+Built: xref:../openspec/specs/face-designer/design.adoc[../openspec/specs/face-designer/design.adoc], "Save to set"
 and "Flow", step 4.
 * *A test throw has a way back* — the `fromDesigner` banner over the roll
 screen, which returns to the designer on the die being tested. The app
 draws it as a plate rather than in the prototype's accent tint, because
 accent never touches felt. Built:
-xref:../docs/face-designer.adoc[../docs/face-designer.adoc], "The way back".
+xref:../openspec/specs/face-designer/design.adoc[../openspec/specs/face-designer/design.adoc], "The way back".
 * *The dice of a later pass are marked* — the tray's `mark`, a 4 dp
 `--color-accent-700` stroke and a `pass 2` label. *Not ported*: built and
 taken out again at the owner's request (decision 85 in
@@ -113,7 +113,7 @@ favourites are gone.
 
 Every one of those is folded into `docs/` — that is where a decision lives once
 it is taken. What the design left open is in
-xref:../docs/TODO.adoc[../docs/TODO.adoc].
+link:../openspec/changes/[../openspec/changes/].
 
 *The roll screen has moved on since this was imported.* A device session
 asked for the dice to be a pull-down at the top of the table and the formula
@@ -137,7 +137,7 @@ shake the formula's tab folds into the shut `Dice` pull-down, and two taps on
 the felt slide every pull-down, pull-up and tab off it until the next two. The
 prototype has neither the pull-down nor the tab to fold, so this too is in the
 hand-over's table rather than drawn
-(xref:../docs/physics-and-rendering.adoc[../docs/physics-and-rendering.adoc],
+(xref:../openspec/specs/roll-screen/design.adoc[../openspec/specs/roll-screen/design.adoc],
 "Clearing the table").
 
 *A shake is now the only way to roll* (decision 66 in
@@ -187,34 +187,34 @@ round. Option ids (`1a`, `9c`, …) are the labels on the canvas.
 | Screens | Specified in
 
 | Roll screen: tray, layouts, result sheet — 1a, 1b–1d, 1e–1g, 1z
-| xref:../docs/physics-and-rendering.adoc[../docs/physics-and-rendering.adoc], xref:../docs/tables.adoc[../docs/tables.adoc]
+| xref:../openspec/specs/roll-screen/design.adoc[../openspec/specs/roll-screen/design.adoc], xref:../openspec/specs/tables/design.adoc[../openspec/specs/tables/design.adoc]
 
 | Roll screen while a dice material compiles: "Preparing the dice" — 1za, `rollState` `preparing`
-| xref:../docs/physics-and-rendering.adoc[../docs/physics-and-rendering.adoc] ("Preparing the dice"), xref:../docs/architecture.adoc[../docs/architecture.adoc] (decision 95, "Threading")
+| xref:../openspec/specs/roll-screen/design.adoc[../openspec/specs/roll-screen/design.adoc] ("Preparing the dice"), xref:../docs/architecture.adoc[../docs/architecture.adoc] (decision 95, "Threading")
 
 | Roll screen waiting on a shake: the shake prompt, the `THROW AGAIN` plate and the pick ring — `rollState` `earned`, `stuck`, `unread`, `picked`
-| xref:../docs/physics-and-rendering.adoc[../docs/physics-and-rendering.adoc] ("Picking a die up and throwing it again", "What is drawn over the table"), xref:../docs/architecture.adoc[../docs/architecture.adoc] (decisions 70, 76, 84)
+| xref:../openspec/specs/die-rethrow/design.adoc[../openspec/specs/die-rethrow/design.adoc] ("Picking a die up and throwing it again"), xref:../openspec/specs/roll-screen/design.adoc[../openspec/specs/roll-screen/design.adoc] ("What is drawn over the table"), xref:../docs/architecture.adoc[../docs/architecture.adoc] (decisions 70, 76, 84)
 
 | Notation field, dice pickers, errors — 2a, 1h–1j, 9c, 6d
-| xref:../docs/dice-notation.adoc[../docs/dice-notation.adoc]
+| xref:../openspec/specs/dice-notation/design.adoc[../openspec/specs/dice-notation/design.adoc]
 
 | Outcome graph — 1k–1m, 7a
-| xref:../docs/probability.adoc[../docs/probability.adoc]
+| xref:../openspec/specs/outcome-graph/design.adoc[../openspec/specs/outcome-graph/design.adoc]
 
 | Saved rolls, editor, import — 1n–1p, 1r, 7b, 9b, 9f–9g, 6e
-| xref:../docs/dice-notation.adoc[../docs/dice-notation.adoc]
+| xref:../openspec/specs/dice-notation/design.adoc[../openspec/specs/dice-notation/design.adoc]
 
 | Dice sets, set details, install and update — 1s–1t, 5a, 6a–6b, 8c, 9h–9i
-| xref:../docs/dice-sets.adoc[../docs/dice-sets.adoc]
+| xref:../openspec/specs/dice-set-format/design.adoc[../openspec/specs/dice-set-format/design.adoc]
 
 | Table picker — 1u, 8a, 9j
-| xref:../docs/tables.adoc[../docs/tables.adoc]
+| xref:../openspec/specs/tables/design.adoc[../openspec/specs/tables/design.adoc]
 
 | Face designer — 1v, 4c, 8d; quick mode off the breakdown, 1f; the way back from a test throw, `fromDesigner`; its export on the "My dice" details, 8c; its three steps — shape, material and colour, faces — with the step bar, Back and Next, and the Material menu, body colour and Edges slider on the second step, in the phone prototype
-| xref:../docs/face-designer.adoc[../docs/face-designer.adoc] ("Material, colour and edges" also in xref:../docs/dice-sets.adoc[../docs/dice-sets.adoc] and xref:../docs/physics-and-rendering.adoc[../docs/physics-and-rendering.adoc], "Rounded edges")
+| xref:../openspec/specs/face-designer/design.adoc[../openspec/specs/face-designer/design.adoc] ("Material, colour and edges" also in xref:../openspec/specs/dice-set-format/design.adoc[../openspec/specs/dice-set-format/design.adoc] and xref:../openspec/specs/tray-rendering/design.adoc[../openspec/specs/tray-rendering/design.adoc], "Rounded edges")
 
 | Statistics, history, sessions — 1w, 1x, 5b–5c, 6c, 8b, 9e
-| xref:../docs/statistics.adoc[../docs/statistics.adoc]
+| xref:../openspec/specs/statistics/design.adoc[../openspec/specs/statistics/design.adoc]
 
 | Menu, Settings — 1q, 1y, 2d
 | xref:../README.adoc[../README.adoc], xref:../docs/architecture.adoc[../docs/architecture.adoc]
@@ -238,12 +238,12 @@ designer's `Clear eyes` is `Clear face` (`clearFace`, dead on a blank face),
 which takes everything off the face in front of the player in one undoable
 step, with the undo snapshots now carrying the pips so that undo brings them
 back
-(xref:../docs/face-designer.adoc[../docs/face-designer.adoc], "Clear face"); and every
+(xref:../openspec/specs/face-designer/design.adoc[../openspec/specs/face-designer/design.adoc], "Clear face"); and every
 formula input — the roll screen's two, the graph's and the editor's — carries
 a `+#ic-x+` button, "Clear the formula", while it has text, which empties it
 through the same setter its `onChange` uses (`formulaFilled` / `clearFormula`,
 `gFormulaFilled` / `clearGFormula`, `edFormulaFilled` / `clearEdFormula`)
-(xref:../docs/dice-notation.adoc[../docs/dice-notation.adoc], "Emptying the field");
+(xref:../openspec/specs/dice-notation/design.adoc[../openspec/specs/dice-notation/design.adoc], "Emptying the field");
 and the face designer is *three steps* — 1 Shape (the base dice and the
 turning die), 2 Material (the turning die, the *Material* menu with its
 swatch, a *Colour* row of the pen's twelve and a picker past them, and an
@@ -253,7 +253,7 @@ step bar under the title, *Back* and *Next* in the footer on the first
 two and *Roll it* / *Save to set* on the last (`dzSteps`, `dzStep`,
 `dzStepBack` / `dzStepNext`, `dzBodies` / `dzBody`, `dzEdgePct` /
 `dzEdgeSaid`); every face, in the editor, the strip and on the solid, is drawn
-on the body colour (xref:../docs/face-designer.adoc[../docs/face-designer.adoc],
+on the body colour (xref:../openspec/specs/face-designer/design.adoc[../openspec/specs/face-designer/design.adoc],
 "Flow" and "Material, colour and edges"; decisions 94, 97, 98 and 99 in
 xref:../docs/architecture.adoc#key-decisions-log[../docs/architecture.adoc]). The
 prototype's turning die is CSS 3D and stays sharp; the app's is drawn
@@ -261,7 +261,7 @@ rounded by the slider.
 The roll screen's `rollState` has a `preparing` value, the "Preparing the
 dice" plate centred over the tray — title, why, an estimated bar and the time
 left — drawn while a dice material compiles, shown on the canvas as option
-`1za` (xref:../docs/physics-and-rendering.adoc[../docs/physics-and-rendering.adoc],
+`1za` (xref:../openspec/specs/roll-screen/design.adoc[../openspec/specs/roll-screen/design.adoc],
 "Preparing the dice"; decision 95).
 Before the next
 import, either make the same changes in the design project or re-apply them
@@ -272,5 +272,5 @@ hand-over and waits for the design project. Decisions made in the design that ch
 must be reflected in `docs/` in the same PR (see `../.claude/CLAUDE.md`).
 An import brings the project's own `github.md` sync notes along; fold its
 decisions into `docs/`, list anything left over in
-xref:../docs/TODO.adoc[../docs/TODO.adoc], and drop the file — `docs/` is where
+link:../openspec/changes/[../openspec/changes/], and drop the file — `docs/` is where
 decisions live once they are taken.

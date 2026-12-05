@@ -28,7 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
  * in `text-transform: uppercase`. Compose has no text transform, so applying
  * it would mean uppercasing the string itself — which changes what a screen
  * reader says, and is a decision recorded as an open question in
- * `docs/TODO.adoc` rather than taken here. The tracking, which is what makes
+ * `openspec/changes/` rather than taken here. The tracking, which is what makes
  * uppercase readable, is applied either way.
  *
  * @param color which ink it is set in. The accent by default, because that is
@@ -37,7 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
  *   an accent line and is set in the ink at 65 %, and the two plates that do
  *   want the accent want its **700 step** ([Ink.accentDeep]) — a kicker is
  *   10 dp, which is small text, and the accent itself only clears the bar for
- *   large (`docs/physics-and-rendering.adoc`, "What is drawn over the table").
+ *   large (`openspec/specs/roll-screen/design.adoc`, "What is drawn over the table").
  */
 @Composable
 fun SectionKicker(

@@ -8,11 +8,11 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 /**
- * The app's database (`docs/statistics.adoc`, "Storage").
+ * The app's database (`openspec/specs/statistics/design.adoc`, "Storage").
  *
  * Version 1 is the three statistics tables. Version 2 adds saved rolls and
  * their groups. Version 3 adds sessions. Version 4 adds the installed-set
- * registry, which arrived with the screen that needed it (`docs/TODO.adoc`,
+ * registry, which arrived with the screen that needed it (`openspec/changes/`,
  * Step 4.4) — which is the point of writing migrations from day one rather
  * than from the first release. A database that has only ever been created,
  * never migrated, is a database whose first migration is written under
@@ -26,7 +26,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  * build rather than the phone.
  *
  * Nothing here is uploaded anywhere. The statistics in this document are the
- * player's, on the player's phone (`docs/statistics.adoc`).
+ * player's, on the player's phone (`openspec/specs/statistics/design.adoc`).
  */
 @Database(
   entities = [
@@ -90,7 +90,7 @@ abstract class DInfinityDatabase : RoomDatabase() {
 
 /**
  * Version 1 → 2: saved rolls and the groups they live in
- * (`docs/dice-notation.adoc`, "Saved rolls").
+ * (`openspec/specs/saved-rolls/design.adoc`, "Saved rolls").
  *
  * Two new tables and nothing touched. Statistics, history and their aggregates
  * are exactly as they were, which is the whole point of arriving as a
@@ -149,7 +149,7 @@ internal val MIGRATION_1_2: Migration =
   }
 
 /**
- * Version 2 → 3: sessions (`docs/statistics.adoc`, per session).
+ * Version 2 → 3: sessions (`openspec/specs/statistics/design.adoc`, per session).
  *
  * One new table and nothing touched. `roll_history.session_id` has been there
  * since version 1 and every row already carries a value, so the rolls somebody
@@ -184,7 +184,7 @@ internal val MIGRATION_2_3: Migration =
   }
 
 /**
- * Version 3 → 4: the installed-set registry (`docs/dice-sets.adoc`, design `5a`).
+ * Version 3 → 4: the installed-set registry (`openspec/specs/dice-set-format/design.adoc`, design `5a`).
  *
  * One new table and nothing touched. **Nothing is inserted into it**, which is
  * the difference between this migration and the one before it: a session had
@@ -209,7 +209,7 @@ internal val MIGRATION_3_4: Migration =
   }
 
 /**
- * Version 4 → 5: face counts grow a session (`docs/statistics.adoc`, per
+ * Version 4 → 5: face counts grow a session (`openspec/specs/statistics/design.adoc`, per
  * session).
  *
  * The first migration that changes a table rather than adding one, so it is
@@ -264,7 +264,7 @@ internal val MIGRATION_4_5: Migration =
 
 /**
  * Version 5 → 6: pinning goes, and the order becomes the player's
- * (`docs/dice-notation.adoc`, "Saved rolls").
+ * (`openspec/specs/saved-rolls/design.adoc`, "Saved rolls").
  *
  * The favourite flag is dropped and `sort_order` takes its place, so the same
  * twelve-step dance as version 5: a new table beside the old one, the rows

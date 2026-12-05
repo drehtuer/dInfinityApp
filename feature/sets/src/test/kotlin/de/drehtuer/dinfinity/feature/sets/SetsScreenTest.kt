@@ -649,7 +649,7 @@ class SetsScreenTest {
   @Test
   fun `a set from a plain archive is checked too, and badged when the file has changed`() {
     // It could not be checked at all before: no commits to tell apart, so the
-    // button skipped it (`docs/dice-sets.adoc`, "Updates").
+    // button skipped it (`openspec/specs/dice-set-install/design.adoc`, "Updates").
     fromArchive("brass", etag = "\"v1\"")
     val presenter = show(latestCommit = { _, _ -> LatestCommit.Stamped(etag = "\"v2\"", lastModified = null) })
     compose.waitUntil(PATIENCE) { presenter.state.checkable }

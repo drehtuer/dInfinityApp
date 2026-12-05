@@ -46,7 +46,7 @@ import de.drehtuer.dinfinity.ui.common.RuleWeight
  * The screen refuses to draw a conclusion. A drift is shown with the number of
  * throws behind it, and is called "worth a look" only once it is past two
  * standard errors — dice are not accused on the strength of forty throws
- * (`docs/statistics.adoc`).
+ * (`openspec/specs/statistics/design.adoc`).
  */
 @Composable
 fun SavedStatsScreen(
@@ -299,7 +299,7 @@ private fun Chart(bars: List<TotalBar>) {
   ) {
     // Where every rectangle goes is arithmetic and lives in `ChartShapes`,
     // which a test can read. What is left here is `drawRect`, which is the one
-    // thing a test cannot (`docs/statistics.adoc`).
+    // thing a test cannot (`openspec/specs/statistics/design.adoc`).
     ChartShapes.of(bars, size.width, size.height).forEach { shape ->
       drawRect(
         color = if (shape.isMark) mark else ink,

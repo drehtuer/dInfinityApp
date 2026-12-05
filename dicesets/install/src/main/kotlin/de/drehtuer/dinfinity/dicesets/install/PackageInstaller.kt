@@ -9,13 +9,13 @@ import java.io.File
 
 /**
  * Installs a package, or leaves nothing behind
- * (`docs/dice-sets.adoc`, "Installing from a URL or file").
+ * (`openspec/specs/dice-set-install/design.adoc`, "Installing from a URL or file").
  *
  * The order is the whole design. Fetch into a temporary folder, extract into
  * another, validate *there*, and only then move the folder into place. At no
  * point is anything half-installed: a failure anywhere deletes the temporary
  * work and the app is exactly as it was. There is no partially installed
- * state, which is rule 2 of `docs/dice-sets.adoc` and is why it is expressed as
+ * state, which is rule 2 of `openspec/specs/dice-set-format/design.adoc` and is why it is expressed as
  * a sequence rather than as a promise.
  *
  * @param root the app's `dicesets/` folder (`docs/architecture.adoc`).
@@ -82,7 +82,7 @@ class PackageInstaller(
             // archive's own SHA-256 is what makes it reproducible; the commit
             // is what the update check in 4.4 needs to tell one HEAD from
             // another, and not having it costs that and nothing else
-            // (`docs/dice-sets.adoc`, "Updates").
+            // (`openspec/specs/dice-set-install/design.adoc`, "Updates").
             identity =
               PackageMeta(
                 source = from,

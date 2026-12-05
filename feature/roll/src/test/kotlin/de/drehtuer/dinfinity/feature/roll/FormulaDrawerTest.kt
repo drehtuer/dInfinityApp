@@ -37,7 +37,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The formula behind a tab at the side (`design/dInfinity.dc.html`, option
- * 2a; `docs/physics-and-rendering.adoc`, "What is drawn over the table").
+ * 2a; `openspec/specs/roll-screen/design.adoc`, "What is drawn over the table").
  *
  * The thing worth asserting is what the second device session asked for and
  * what it must not cost: the formula is **not on the table** until it is

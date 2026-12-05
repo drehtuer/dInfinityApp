@@ -49,7 +49,7 @@ import kotlin.math.roundToInt
 /**
  * A panel that comes up from the bottom edge and can be pushed back down
  * (`design/dInfinity.dc.html`, options 1c and 1e–1g;
- * `docs/physics-and-rendering.adoc`, "What is drawn over the table").
+ * `openspec/specs/roll-screen/design.adoc`, "What is drawn over the table").
  *
  * **There are two of these on the roll screen** — the result ([PullUpResult])
  * and the saved rolls ([PullUpSavedRolls]) — so the gesture, the measuring and
