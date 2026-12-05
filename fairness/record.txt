@@ -1,10 +1,10 @@
 # Written by tools/fairness.sh on the reference device. Not edited by hand: the release checks it.
-fingerprint: 281ce671ebcc6cdd8e50e2543d6e7e2c6f86cec710af2c097bb619eccb37c151
+fingerprint: f025e1cc50428b421b3a061e1213c60c99676c6627d04793dc3822b582a3546d
 rolls: 100000
 verdict: pass
-commit: e271b3a7257155024c8b8c7f8912704cadd9174a
+commit: eed33ffb3e64065a5cb65eaa841e6d60dc578c5d
 device: Pixel 10a, API 37
-date: 2026-11-06
+date: 2026-12-05
 edge rounding: default
 shape: coin: n=100000 chi2=1,00 limit=10,83 worstFaceOff=0,158% counts=[50158, 49842] gaveUp=0/10 seeds=[]
 shape: elongated-square-bipyramid: n=100000 chi2=12,11 limit=16,27 worstFaceOff=0,420% counts=[25071, 25420, 24736, 24773] gaveUp=0/10 seeds=[]
