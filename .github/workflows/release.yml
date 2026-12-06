@@ -38,8 +38,10 @@ jobs:
           - 8000:8000
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: ./.github/actions/setup-docs
+      - uses: ./.github/actions/setup-docs # zizmor: ignore[self-repository] actionlint 1.7.12 rejects $/
 
       - name: Wait for Kroki to draw mermaid
         run: tools/kroki.sh wait
@@ -84,6 +86,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # Releases are immutable: never move, delete or re-tag a published
       # version, ship a new one instead (.claude/CLAUDE.md). The tag itself is
@@ -114,7 +118,7 @@ jobs:
           fi
           echo "version=${version}" >> "$GITHUB_ENV"
 
-      - uses: ./.github/actions/setup-android-build
+      - uses: ./.github/actions/setup-android-build # zizmor: ignore[self-repository] actionlint 1.7.12 rejects $/
 
       # The dice have to have been shown fair, and CI has no device to throw
       # them on. So the throwing is done on the reference device before the
