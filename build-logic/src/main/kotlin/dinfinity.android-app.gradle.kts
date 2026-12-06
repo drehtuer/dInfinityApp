@@ -156,6 +156,16 @@ android {
   lint {
     warningsAsErrors = true
     abortOnError = true
+    // The app is linted together with every module it depends on, so a finding
+    // that only shows once their manifests and resources are merged (a resource
+    // no module uses any more, say) is caught too. Each library module still
+    // runs its own `lint` as well (`dinfinity.android-library`).
+    checkDependencies = true
+    // What that found when it was switched on: three strings no screen uses
+    // any more. Recorded rather than deleted here, so the deletion is its own
+    // reviewed change; anything new still fails (`docs/build-setup.adoc`,
+    // "Static analysis and coverage").
+    baseline = file("lint-baseline.xml")
     // Named rather than left to `warningsAsErrors`, so that turning that off
     // one day does not quietly turn this off with it. `HardcodedText` only
     // reads layout XML, though, and every screen here is Compose — the check
