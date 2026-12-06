@@ -1088,6 +1088,16 @@ the connection once instead of on every container start.
 ./gradlew ktlintFormat              # fix what can be fixed automatically
 ----
 
+Android Lint treats warnings as errors in every Android module. `:app` also
+sets `checkDependencies`, so its run analyses the modules it depends on
+together with it and catches what only shows once their manifests and
+resources are merged — a resource no module uses any more, say. Each library
+module still runs its own `lint` as well. When it was switched on it found
+three strings no screen uses any more (`graph_no_formula`, `saved_title`,
+`sets_broken`); they are recorded in `app/lint-baseline.xml`, so the build
+passes and anything new still fails. Delete them and shrink the baseline with
+`./gradlew :app:updateLintBaseline`; never regenerate it over a new finding.
+
 *Build the release variant before opening a pull request*, not just the debug
 one:
 
