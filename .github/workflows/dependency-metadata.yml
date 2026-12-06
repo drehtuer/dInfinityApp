@@ -28,15 +28,18 @@ concurrency:
 jobs:
   regenerate:
     name: Regenerate verification metadata
-    # Both the actor and the pull request's author, and the same bot for both,
-    # so that pushing to a branch named `renovate/...` or `dependabot/...` is
-    # not enough to reach this workflow. Renovate does the version updates;
-    # Dependabot still opens the security updates (a repository setting).
+    # The pull request's author decides, so that pushing to a branch named
+    # `renovate/...` or `dependabot/...` is not enough to reach this workflow.
+    # `github.actor` alone would not do: it is whoever caused this run, which
+    # can be made to read as a bot (zizmor's bot-conditions). The actor only
+    # has to be that same bot, so a push by anyone else to its branch — this
+    # workflow's own commit included — does not set it off again. Renovate does
+    # the version updates; Dependabot still opens the security updates (a
+    # repository setting).
     if: >-
-      ${{ (github.actor == 'renovate[bot]' &&
-           github.event.pull_request.user.login == 'renovate[bot]') ||
-          (github.actor == 'dependabot[bot]' &&
-           github.event.pull_request.user.login == 'dependabot[bot]') }}
+      ${{ (github.event.pull_request.user.login == 'renovate[bot]' ||
+           github.event.pull_request.user.login == 'dependabot[bot]') &&
+          github.actor == github.event.pull_request.user.login }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     # The build container: JDK and SDK, as the user builder. The devcontainer
@@ -61,7 +64,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
 
-      - uses: ./.github/actions/setup-android-build
+      - uses: ./.github/actions/setup-android-build # zizmor: ignore[self-repository] actionlint 1.7.12 rejects $/
 
       # Every configuration the build uses has to be resolved, or the file is
       # written without the dependencies of whatever was not built — which is
