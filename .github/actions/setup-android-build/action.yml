@@ -51,7 +51,6 @@ runs:
           "ndk;${ndk}" \
           "cmake;${cmake}" > /dev/null
         sdkmanager --list_installed 2>/dev/null | grep -E "ndk|cmake|build-tools|platforms;"
-        echo "$sdk/build-tools/${build_tools}" >> "$GITHUB_PATH"
 
     - name: Set up Gradle
       if: inputs.setup-gradle == 'true'

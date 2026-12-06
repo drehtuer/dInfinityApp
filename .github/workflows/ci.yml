@@ -52,8 +52,9 @@ jobs:
           # an author, and to work out what "new code" means. A shallow clone
           # makes it treat every line as new.
           fetch-depth: 0
+          persist-credentials: false
 
-      - uses: ./.github/actions/setup-android-build
+      - uses: ./.github/actions/setup-android-build # zizmor: ignore[self-repository] actionlint 1.7.12 rejects $/
 
       # version.txt is the one source of truth for the version (see
       # dinfinity.android-app.gradle.kts); Sonar labels the analysis with it.
@@ -133,7 +134,9 @@ jobs:
       GRADLE_USER_HOME: /home/builder/.gradle
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/setup-android-build
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-android-build # zizmor: ignore[self-repository] actionlint 1.7.12 rejects $/
       - run: ./gradlew assembleDebugAndroidTest --stacktrace
 
   # The documentation is most of the specification, so it gets the same
@@ -149,6 +152,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # The Markdown that is not AsciiDoc on purpose: SECURITY.md,
       # .claude/CLAUDE.md, examples/README.md and OpenSpec's files under
@@ -156,7 +161,7 @@ jobs:
       - name: Markdown lint
         uses: DavidAnson/markdownlint-cli2-action@696eb3f2509270d7b882d2aa68347bc676e7af34 # v25.0.0
 
-      - uses: ./.github/actions/setup-docs
+      - uses: ./.github/actions/setup-docs # zizmor: ignore[self-repository] actionlint 1.7.12 rejects $/
 
       # --failure-level=WARN is what makes this a check rather than a render: a
       # heading out of sequence or an unterminated block is only a warning, and
@@ -187,6 +192,8 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           # A dependency that ships a known-vulnerable transitive is exactly
@@ -218,9 +225,11 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # Resolving every configuration configures the Android plugins, so the
       # SDK has to be here too. The action brings its own Gradle.
-      - uses: ./.github/actions/setup-android-build
+      - uses: ./.github/actions/setup-android-build # zizmor: ignore[self-repository] actionlint 1.7.12 rejects $/
         with:
           setup-gradle: "false"
       - uses: gradle/actions/dependency-submission@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1

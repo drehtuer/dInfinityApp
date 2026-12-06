@@ -1215,7 +1215,7 @@ Dependabot pull request is always aimed at `main`.
 
 | `prek.yml`
 | every PR, push to `main`
-| The https://prek.j178.dev[prek] hooks in `.pre-commit-config.yaml`: whitespace, merge markers, private keys, executable bits, YAML/JSON/TOML/XML syntax. `prek install` makes them the local git hook, `prek run --all-files` reproduces the job. The Claude Design export in `design/` is excluded, since it is regenerated rather than edited
+| The https://prek.j178.dev[prek] hooks in `.pre-commit-config.yaml`: whitespace, merge markers, private keys, executable bits, YAML/JSON/TOML/XML syntax, and the workflows themselves: https://github.com/rhysd/actionlint[actionlint] for their syntax, expressions and the shell in `run:` blocks, https://docs.zizmor.sh[zizmor] for their security (unpinned actions, template injection, credentials left in `.git`, cache poisoning). A finding zizmor is told to ignore carries a `# zizmor: ignore[…]` comment saying why. `prek install` makes them the local git hook, `prek run --all-files` reproduces the job. The Claude Design export in `design/` is excluded, since it is regenerated rather than edited
 
 | `release.yml`
 | tag `vX.Y.Z`
