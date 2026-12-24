@@ -73,6 +73,12 @@ toolchain a CI run used is the one the devcontainer has.
 | Not in the image: `npm ci` puts them in `node_modules` when the container is created, from the same lock file CI installs from. They lint the documents (`./gradlew asciidocLint`), validate the specification (`./gradlew openspecValidate`, <<the-specification,The specification>>) and build the site (<<the-documentation-site,The documentation site>>)
 |===
 
+`package.json` overrides one transitive package: `tar`, which OpenSpec brings
+in through `skills`, is held at 8.x because every 7.x release has known
+vulnerabilities and OpenSpec 2.4.2 still pins a `skills` that asks for 7. Drop
+the override once OpenSpec depends on `skills` 1.11.0 or later, which asks for
+`tar` 8 itself.
+
 The SonarQube scanner is not in the image: CI runs it through
 `SonarSource/sonarqube-scan-action`, which brings its own.
 
