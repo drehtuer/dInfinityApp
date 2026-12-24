@@ -22,19 +22,19 @@ import org.robolectric.RobolectricTestRunner
  */
 @RunWith(RobolectricTestRunner::class)
 class RuleTest {
-  @get:Rule
-  val compose = createComposeRule()
+    @get:Rule
+    val compose = createComposeRule()
 
-  @Test
-  fun `a block rule is 2 dp and a hairline is 1`() {
-    compose.setContent {
-      Column {
-        Rule(modifier = Modifier.testTag("block"))
-        Rule(modifier = Modifier.testTag("hairline"), weight = RuleWeight.Hairline)
-      }
+    @Test
+    fun `a block rule is 2 dp and a hairline is 1`() {
+        compose.setContent {
+            Column {
+                Rule(modifier = Modifier.testTag("block"))
+                Rule(modifier = Modifier.testTag("hairline"), weight = RuleWeight.Hairline)
+            }
+        }
+
+        compose.onNodeWithTag("block").assertHeightIsEqualTo(2.dp)
+        compose.onNodeWithTag("hairline").assertHeightIsEqualTo(1.dp)
     }
-
-    compose.onNodeWithTag("block").assertHeightIsEqualTo(2.dp)
-    compose.onNodeWithTag("hairline").assertHeightIsEqualTo(1.dp)
-  }
 }

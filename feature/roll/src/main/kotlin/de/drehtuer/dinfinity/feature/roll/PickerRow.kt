@@ -46,31 +46,31 @@ import de.drehtuer.dinfinity.ui.common.TOUCH_TARGET
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun PickerRow(
-  dice: List<PickableDie>,
-  counts: Map<PickableDie, Int>,
-  onAdd: (PickableDie) -> Unit,
-  onRemove: (PickableDie) -> Unit,
-  modifier: Modifier = Modifier,
+    dice: List<PickableDie>,
+    counts: Map<PickableDie, Int>,
+    onAdd: (PickableDie) -> Unit,
+    onRemove: (PickableDie) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-  if (dice.isEmpty()) return
-  Row(
-    modifier =
-      modifier
-        .fillMaxWidth()
-        .horizontalScroll(rememberScrollState())
-        .testTag(RollTestTags.PICKER),
-    horizontalArrangement = Arrangement.spacedBy(4.dp),
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    dice.forEach { die ->
-      PickerDie(
-        die = die,
-        count = counts[die] ?: 0,
-        onAdd = { onAdd(die) },
-        onRemove = { onRemove(die) },
-      )
+    if (dice.isEmpty()) return
+    Row(
+        modifier =
+        modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .testTag(RollTestTags.PICKER),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        dice.forEach { die ->
+            PickerDie(
+                die = die,
+                count = counts[die] ?: 0,
+                onAdd = { onAdd(die) },
+                onRemove = { onRemove(die) },
+            )
+        }
     }
-  }
 }
 
 /**
@@ -93,92 +93,87 @@ internal fun PickerRow(
  */
 @Composable
 internal fun SetChooser(
-  sets: List<DiceSet>,
-  chosen: String,
-  onChoose: (String) -> Unit,
-  modifier: Modifier = Modifier,
+    sets: List<DiceSet>,
+    chosen: String,
+    onChoose: (String) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-  if (sets.size < 2) return
-  Row(
-    modifier =
-      modifier
-        .fillMaxWidth()
-        .horizontalScroll(rememberScrollState())
-        .testTag(RollTestTags.SETS),
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    SegmentedControl(
-      options = sets,
-      selected = sets.firstOrNull { set -> set.id == chosen } ?: sets.first(),
-      label = { set -> set.name },
-      onSelect = { set -> onChoose(set.id) },
-      tagOf = { set -> RollTestTags.setOf(set.id) },
-    )
-  }
+    if (sets.size < 2) return
+    Row(
+        modifier =
+        modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .testTag(RollTestTags.SETS),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SegmentedControl(
+            options = sets,
+            selected = sets.firstOrNull { set -> set.id == chosen } ?: sets.first(),
+            label = { set -> set.name },
+            onSelect = { set -> onChoose(set.id) },
+            tagOf = { set -> RollTestTags.setOf(set.id) },
+        )
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun PickerDie(
-  die: PickableDie,
-  count: Int,
-  onAdd: () -> Unit,
-  onRemove: () -> Unit,
-) {
-  val add = stringResource(R.string.roll_picker_add, die.notation)
-  val remove = stringResource(R.string.roll_picker_remove, die.notation)
-  Box(
-    modifier =
-      Modifier
-        .sizeIn(minWidth = TOUCH_TARGET, minHeight = TOUCH_TARGET)
-        .combinedClickable(
-          // Spelled out for TalkBack, which otherwise announces a long press
-          // as "double tap and hold" with no word about what it does.
-          onClickLabel = add,
-          onLongClickLabel = remove,
-          onClick = onAdd,
-          onLongClick = onRemove,
-        ).testTag(RollTestTags.pickerDie(die.notation)),
-  ) {
-    Column(
-      horizontalAlignment = Alignment.CenterHorizontally,
-      verticalArrangement = Arrangement.spacedBy(4.dp),
-      modifier = Modifier.align(Alignment.Center).padding(horizontal = 4.dp),
-    ) {
-      DieSilhouette(
-        // The solid's outline, not the spelling's: a `skull-d6` is a cube.
-        sides = die.outline,
-        // `--color-surface`, named rather than reached for through
-        // `surfaceVariant`: the palette has one surface and no variant of it.
-        fill = MaterialTheme.colorScheme.surface,
-        ink = MaterialTheme.colorScheme.onBackground,
-        modifier = Modifier.size(SILHOUETTE),
-      )
-      Text(
-        text = die.notation,
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onBackground,
-      )
-    }
-
-    // Only when there are any. A row of zeroes is a row of noise, and the
-    // badge is what tells a player at a glance which dice are in the throw.
-    if (count > 0) {
-      Text(
-        text = count.toString(),
-        style = MaterialTheme.typography.labelSmall,
-        // 800, like every number the design prints on the accent.
-        fontWeight = FontWeight.ExtraBold,
-        color = MaterialTheme.colorScheme.onPrimary,
+private fun PickerDie(die: PickableDie, count: Int, onAdd: () -> Unit, onRemove: () -> Unit) {
+    val add = stringResource(R.string.roll_picker_add, die.notation)
+    val remove = stringResource(R.string.roll_picker_remove, die.notation)
+    Box(
         modifier =
-          Modifier
-            .align(Alignment.TopEnd)
-            .background(MaterialTheme.colorScheme.primary)
-            .padding(horizontal = 4.dp)
-            .testTag(RollTestTags.pickerCount(die.notation)),
-      )
+        Modifier
+            .sizeIn(minWidth = TOUCH_TARGET, minHeight = TOUCH_TARGET)
+            .combinedClickable(
+                // Spelled out for TalkBack, which otherwise announces a long press
+                // as "double tap and hold" with no word about what it does.
+                onClickLabel = add,
+                onLongClickLabel = remove,
+                onClick = onAdd,
+                onLongClick = onRemove,
+            ).testTag(RollTestTags.pickerDie(die.notation)),
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.align(Alignment.Center).padding(horizontal = 4.dp),
+        ) {
+            DieSilhouette(
+                // The solid's outline, not the spelling's: a `skull-d6` is a cube.
+                sides = die.outline,
+                // `--color-surface`, named rather than reached for through
+                // `surfaceVariant`: the palette has one surface and no variant of it.
+                fill = MaterialTheme.colorScheme.surface,
+                ink = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.size(SILHOUETTE),
+            )
+            Text(
+                text = die.notation,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onBackground,
+            )
+        }
+
+        // Only when there are any. A row of zeroes is a row of noise, and the
+        // badge is what tells a player at a glance which dice are in the throw.
+        if (count > 0) {
+            Text(
+                text = count.toString(),
+                style = MaterialTheme.typography.labelSmall,
+                // 800, like every number the design prints on the accent.
+                fontWeight = FontWeight.ExtraBold,
+                color = MaterialTheme.colorScheme.onPrimary,
+                modifier =
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .background(MaterialTheme.colorScheme.primary)
+                    .padding(horizontal = 4.dp)
+                    .testTag(RollTestTags.pickerCount(die.notation)),
+            )
+        }
     }
-  }
 }
 
 /** The picture inside the smallest thing worth pressing. */

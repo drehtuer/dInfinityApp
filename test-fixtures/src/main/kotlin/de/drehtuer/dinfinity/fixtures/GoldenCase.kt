@@ -18,37 +18,35 @@ package de.drehtuer.dinfinity.fixtures
  *   a suite.
  */
 data class GoldenCase(
-  val seed: Long,
-  val formula: String,
-  val input: GoldenInput = GoldenInput.Shake,
-  val expected: GoldenOutcome? = null,
+    val seed: Long,
+    val formula: String,
+    val input: GoldenInput = GoldenInput.Shake,
+    val expected: GoldenOutcome? = null,
 )
 
 /** How a golden throw is started (`openspec/specs/roll-physics/design.adoc`). */
-enum class GoldenInput(
-  val id: String,
-) {
-  /**
-   * A throw with no phone motion at all.
-   *
-   * **Kept for the harness, not for the app.** Every roll a player starts is
-   * started by a shake, so a case recorded this way would pin a path nobody
-   * reaches — which is why none of the golden cases uses it any more. It stays
-   * because the headless harness throws thousands of rolls with no hand in
-   * them, and the simulation has to keep accepting a throw with an empty shake
-   * (`openspec/changes/`, Step 5.5).
-   */
-  Tap("tap"),
+enum class GoldenInput(val id: String) {
+    /**
+     * A throw with no phone motion at all.
+     *
+     * **Kept for the harness, not for the app.** Every roll a player starts is
+     * started by a shake, so a case recorded this way would pin a path nobody
+     * reaches — which is why none of the golden cases uses it any more. It stays
+     * because the headless harness throws thousands of rolls with no hand in
+     * them, and the simulation has to keep accepting a throw with an empty shake
+     * (`openspec/changes/`, Step 5.5).
+     */
+    Tap("tap"),
 
-  /** The recorded swing in [GoldenShake]. */
-  Shake("shake"),
-  ;
+    /** The recorded swing in [GoldenShake]. */
+    Shake("shake"),
+    ;
 
-  companion object {
-    /** The input written as [id], or an error naming what was written. */
-    fun of(id: String): GoldenInput =
-      entries.firstOrNull { it.id == id } ?: error("'$id' is not a golden input; expected tap or shake")
-  }
+    companion object {
+        /** The input written as [id], or an error naming what was written. */
+        fun of(id: String): GoldenInput =
+            entries.firstOrNull { it.id == id } ?: error("'$id' is not a golden input; expected tap or shake")
+    }
 }
 
 /**
@@ -65,10 +63,10 @@ enum class GoldenInput(
  * @param rethrows dice picked up and thrown again (rung 3).
  */
 data class GoldenOutcome(
-  val scale: Double,
-  val spawn: String,
-  val faces: List<Int>,
-  val steps: Int,
-  val corrections: Int,
-  val rethrows: Int,
+    val scale: Double,
+    val spawn: String,
+    val faces: List<Int>,
+    val steps: Int,
+    val corrections: Int,
+    val rethrows: Int,
 )

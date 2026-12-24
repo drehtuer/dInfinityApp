@@ -22,54 +22,49 @@ package de.drehtuer.dinfinity.core.model
  *   whoever built this die.
  */
 data class Die(
-  val id: String,
-  val shape: DieShape,
-  val faces: List<Face>,
-  val read: FaceRead = shape.naturalRead,
-  val texturePath: String? = null,
-  val material: DieMaterial = DieMaterial(),
+    val id: String,
+    val shape: DieShape,
+    val faces: List<Face>,
+    val read: FaceRead = shape.naturalRead,
+    val texturePath: String? = null,
+    val material: DieMaterial = DieMaterial(),
 ) {
-  init {
-    require(faces.size == shape.faceCount) {
-      "Die '$id' is a ${shape.id} and needs ${shape.faceCount} faces, not ${faces.size}"
+    init {
+        require(faces.size == shape.faceCount) {
+            "Die '$id' is a ${shape.id} and needs ${shape.faceCount} faces, not ${faces.size}"
+        }
     }
-  }
 
-  /** The largest value this die can show — what `!` explodes on. */
-  val maxValue: Int get() = faces.maxOf(Face::value)
+    /** The largest value this die can show — what `!` explodes on. */
+    val maxValue: Int get() = faces.maxOf(Face::value)
 
-  /** The smallest value this die can show. */
-  val minValue: Int get() = faces.minOf(Face::value)
+    /** The smallest value this die can show. */
+    val minValue: Int get() = faces.minOf(Face::value)
 
-  /** What the die scores with [index] up. */
-  fun valueAt(index: Int): Int = faces[index].value
-
-  /**
-   * The die's outcomes as a flat list of values, one entry per face, which is
-   * exactly the uniform distribution the physics produces for a fair solid.
-   * `:core:probability` turns this into a PMF without knowing anything else
-   * about the die.
-   */
-  fun values(): List<Int> = faces.map(Face::value)
-
-  companion object {
-    /** Set files come from the internet; die ids are slugs (`openspec/specs/dice-set-format/design.adoc`). */
-    val IdPattern: Regex = Regex("[a-z0-9][a-z0-9-]{0,39}")
+    /** What the die scores with [index] up. */
+    fun valueAt(index: Int): Int = faces[index].value
 
     /**
-     * A plain die of [shape] whose faces run `1..faceCount` — what the
-     * standard dice are and what most tests want.
+     * The die's outcomes as a flat list of values, one entry per face, which is
+     * exactly the uniform distribution the physics produces for a fair solid.
+     * `:core:probability` turns this into a PMF without knowing anything else
+     * about the die.
      */
-    fun standard(
-      id: String,
-      shape: DieShape,
-      material: DieMaterial = DieMaterial(),
-    ): Die =
-      Die(
-        id = id,
-        shape = shape,
-        faces = List(shape.faceCount) { Face.labelled(index = it, value = it + 1) },
-        material = material,
-      )
-  }
+    fun values(): List<Int> = faces.map(Face::value)
+
+    companion object {
+        /** Set files come from the internet; die ids are slugs (`openspec/specs/dice-set-format/design.adoc`). */
+        val IdPattern: Regex = Regex("[a-z0-9][a-z0-9-]{0,39}")
+
+        /**
+         * A plain die of [shape] whose faces run `1..faceCount` — what the
+         * standard dice are and what most tests want.
+         */
+        fun standard(id: String, shape: DieShape, material: DieMaterial = DieMaterial()): Die = Die(
+            id = id,
+            shape = shape,
+            faces = List(shape.faceCount) { Face.labelled(index = it, value = it + 1) },
+            material = material,
+        )
+    }
 }

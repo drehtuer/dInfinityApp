@@ -65,66 +65,66 @@ import kotlin.math.abs
  */
 @Composable
 internal fun ResultSheet(
-  result: RollResult,
-  modifier: Modifier = Modifier,
-  divides: Boolean = false,
-  onRound: (Rounding) -> Unit = {},
-  /**
-   * Quick mode: the die under a long press, to be drawn on
-   * (`openspec/specs/face-designer/design.adoc`, "Quick mode").
-   *
-   * The id of the die rather than the die, because this module has no idea
-   * what a dice set holds — which of them is installed and what it looks like
-   * is the designer's question and `:app`'s to answer.
-   */
-  onDoodle: (String) -> Unit = {},
-  /**
-   * The two things to do with the roll that has just landed, at the foot of
-   * the breakdown (`design/dInfinity.dc.html`, options 7a and 3b).
-   *
-   * They are **here rather than in the grip**, and that is the difference
-   * between the two halves of this sheet: the grip is what stays on the
-   * bottom edge when the result is pushed away, so anything in it is a plate
-   * over the felt for as long as a total lasts. Two buttons that cannot be
-   * put down are two of the four the device session asked to be rid of.
-   *
-   * Both default to doing nothing, so a preview or a test of the breakdown
-   * alone draws them without wiring anything.
-   */
-  onSeeTheOdds: () -> Unit = {},
-  onSaveAsRoll: () -> Unit = {},
+    result: RollResult,
+    modifier: Modifier = Modifier,
+    divides: Boolean = false,
+    onRound: (Rounding) -> Unit = {},
+    /**
+     * Quick mode: the die under a long press, to be drawn on
+     * (`openspec/specs/face-designer/design.adoc`, "Quick mode").
+     *
+     * The id of the die rather than the die, because this module has no idea
+     * what a dice set holds — which of them is installed and what it looks like
+     * is the designer's question and `:app`'s to answer.
+     */
+    onDoodle: (String) -> Unit = {},
+    /**
+     * The two things to do with the roll that has just landed, at the foot of
+     * the breakdown (`design/dInfinity.dc.html`, options 7a and 3b).
+     *
+     * They are **here rather than in the grip**, and that is the difference
+     * between the two halves of this sheet: the grip is what stays on the
+     * bottom edge when the result is pushed away, so anything in it is a plate
+     * over the felt for as long as a total lasts. Two buttons that cannot be
+     * put down are two of the four the device session asked to be rid of.
+     *
+     * Both default to doing nothing, so a preview or a test of the breakdown
+     * alone draws them without wiring anything.
+     */
+    onSeeTheOdds: () -> Unit = {},
+    onSaveAsRoll: () -> Unit = {},
 ) {
-  Column(
-    modifier = modifier.fillMaxWidth().testTag(RollTestTags.SHEET),
-    verticalArrangement = Arrangement.spacedBy(4.dp),
-  ) {
-    Text(
-      text = result.label?.let { "$it · ${result.formula}" } ?: result.formula,
-      style = MaterialTheme.typography.labelLarge,
-      color = Ink.muted,
-      modifier = Modifier.testTag(RollTestTags.SHEET_FORMULA),
-    )
+    Column(
+        modifier = modifier.fillMaxWidth().testTag(RollTestTags.SHEET),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(
+            text = result.label?.let { "$it · ${result.formula}" } ?: result.formula,
+            style = MaterialTheme.typography.labelLarge,
+            color = Ink.muted,
+            modifier = Modifier.testTag(RollTestTags.SHEET_FORMULA),
+        )
 
-    // One row per group rather than one per die: `3d6 + 1d20` is two things a
-    // player asked for, and the dice under each are how it came out.
-    //
-    // Their subtotals are drawn unless the only one of them is the total
-    // itself, which would be the roll's number printed twice ([Subtotals]).
-    val subtotals = Subtotals.shownOn(result)
-    result.groups.forEach { group -> GroupRow(group, subtotals, onDoodle) }
+        // One row per group rather than one per die: `3d6 + 1d20` is two things a
+        // player asked for, and the dice under each are how it came out.
+        //
+        // Their subtotals are drawn unless the only one of them is the total
+        // itself, which would be the roll's number printed twice ([Subtotals]).
+        val subtotals = Subtotals.shownOn(result)
+        result.groups.forEach { group -> GroupRow(group, subtotals, onDoodle) }
 
-    // And a row per number the formula adds, so the rows on screen add up to
-    // the total. Absent for a formula whose total cannot be read off them —
-    // `(2d6 + 3) * 2` multiplies its three along with the dice, and listing it
-    // as "+ 3" would be adding up to the wrong number (`RollResult.itemised`).
-    result.adjustments.forEach { amount -> AdjustmentRow(amount) }
+        // And a row per number the formula adds, so the rows on screen add up to
+        // the total. Absent for a formula whose total cannot be read off them —
+        // `(2d6 + 3) * 2` multiplies its three along with the dice, and listing it
+        // as "+ 3" would be adding up to the wrong number (`RollResult.itemised`).
+        result.adjustments.forEach { amount -> AdjustmentRow(amount) }
 
-    // Offered only for a throw it could change. `Down`, `Nearest` and `Up` all
-    // give the same answer to `3d6 + 4`.
-    if (divides) RoundingControl(chosen = result.rounding, onRound = onRound)
+        // Offered only for a throw it could change. `Down`, `Nearest` and `Up` all
+        // give the same answer to `3d6 + 4`.
+        if (divides) RoundingControl(chosen = result.rounding, onRound = onRound)
 
-    Doing(onSeeTheOdds = onSeeTheOdds, onSaveAsRoll = onSaveAsRoll)
-  }
+        Doing(onSeeTheOdds = onSeeTheOdds, onSaveAsRoll = onSaveAsRoll)
+    }
 }
 
 /**
@@ -144,27 +144,24 @@ internal fun ResultSheet(
  * (`openspec/specs/roll-screen/design.adoc`, "What is drawn over the table").
  */
 @Composable
-private fun Doing(
-  onSeeTheOdds: () -> Unit,
-  onSaveAsRoll: () -> Unit,
-) {
-  Row(
-    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-    horizontalArrangement = Arrangement.spacedBy(Modernist.x2),
-  ) {
-    ModernistButton(
-      text = stringResource(R.string.roll_see_the_odds),
-      onClick = onSeeTheOdds,
-      kind = ModernistButtonKind.Ghost,
-      modifier = Modifier.testTag(RollTestTags.ODDS),
-    )
-    ModernistButton(
-      text = stringResource(R.string.roll_save_as_roll),
-      onClick = onSaveAsRoll,
-      kind = ModernistButtonKind.Secondary,
-      modifier = Modifier.testTag(RollTestTags.SAVE_AS_ROLL),
-    )
-  }
+private fun Doing(onSeeTheOdds: () -> Unit, onSaveAsRoll: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(Modernist.x2),
+    ) {
+        ModernistButton(
+            text = stringResource(R.string.roll_see_the_odds),
+            onClick = onSeeTheOdds,
+            kind = ModernistButtonKind.Ghost,
+            modifier = Modifier.testTag(RollTestTags.ODDS),
+        )
+        ModernistButton(
+            text = stringResource(R.string.roll_save_as_roll),
+            onClick = onSaveAsRoll,
+            kind = ModernistButtonKind.Secondary,
+            modifier = Modifier.testTag(RollTestTags.SAVE_AS_ROLL),
+        )
+    }
 }
 
 /**
@@ -179,24 +176,24 @@ private fun Doing(
  */
 @Composable
 private fun AdjustmentRow(amount: Long) {
-  Row(
-    modifier = Modifier.fillMaxWidth().testTag(RollTestTags.adjustmentOf(amount)),
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    Text(
-      text = stringResource(if (amount < 0) R.string.roll_sheet_minus else R.string.roll_sheet_plus),
-      style = MaterialTheme.typography.labelLarge,
-      color = Ink.muted,
-      modifier = Modifier.weight(1f),
-    )
-    Text(
-      text = abs(amount).toString(),
-      // The same 20 sp heading a group's subtotal is set in: they are the
-      // numbers that add up to the total and they line up in one column.
-      style = MaterialTheme.typography.titleLarge.tabular(),
-      color = MaterialTheme.colorScheme.onBackground,
-    )
-  }
+    Row(
+        modifier = Modifier.fillMaxWidth().testTag(RollTestTags.adjustmentOf(amount)),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(if (amount < 0) R.string.roll_sheet_minus else R.string.roll_sheet_plus),
+            style = MaterialTheme.typography.labelLarge,
+            color = Ink.muted,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = abs(amount).toString(),
+            // The same 20 sp heading a group's subtotal is set in: they are the
+            // numbers that add up to the total and they line up in one column.
+            style = MaterialTheme.typography.titleLarge.tabular(),
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+    }
 }
 
 /**
@@ -221,86 +218,78 @@ private fun AdjustmentRow(amount: Long) {
  * `Shapes` say.
  */
 @Composable
-private fun RoundingControl(
-  chosen: Rounding,
-  onRound: (Rounding) -> Unit,
-) {
-  Row(
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-    verticalAlignment = Alignment.CenterVertically,
-    modifier = Modifier.testTag(RollTestTags.ROUNDING),
-  ) {
-    Text(
-      text = stringResource(R.string.roll_rounding_label),
-      style = MaterialTheme.typography.labelSmall,
-      color = Ink.muted,
-    )
-    SegmentedControl(
-      options = Rounding.entries,
-      selected = chosen,
-      label = { rounding -> stringResource(rounding.label()) },
-      onSelect = onRound,
-      tagOf = { rounding -> RollTestTags.roundingOf(rounding) },
-    )
-  }
+private fun RoundingControl(chosen: Rounding, onRound: (Rounding) -> Unit) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.testTag(RollTestTags.ROUNDING),
+    ) {
+        Text(
+            text = stringResource(R.string.roll_rounding_label),
+            style = MaterialTheme.typography.labelSmall,
+            color = Ink.muted,
+        )
+        SegmentedControl(
+            options = Rounding.entries,
+            selected = chosen,
+            label = { rounding -> stringResource(rounding.label()) },
+            onSelect = onRound,
+            tagOf = { rounding -> RollTestTags.roundingOf(rounding) },
+        )
+    }
 }
 
-private fun Rounding.label(): Int =
-  when (this) {
+private fun Rounding.label(): Int = when (this) {
     Rounding.Down -> R.string.roll_rounding_down
     Rounding.Nearest -> R.string.roll_rounding_nearest
     Rounding.Up -> R.string.roll_rounding_up
-  }
+}
 
 @Composable
-private fun GroupRow(
-  group: RolledGroup,
-  subtotal: Boolean,
-  onDoodle: (String) -> Unit,
-) {
-  Column(modifier = Modifier.fillMaxWidth()) {
-    Row(
-      modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.SpaceBetween,
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      Text(
-        text = group.notation,
-        style = MaterialTheme.typography.labelLarge.tabular(),
-        color = MaterialTheme.colorScheme.onBackground,
-      )
-      if (subtotal) {
-        Text(
-          text = FudgeTotal.writeRoll(group.subtotal, group.dice),
-          style = MaterialTheme.typography.titleLarge.tabular(),
-          color = MaterialTheme.colorScheme.onBackground,
-          modifier = Modifier.testTag(RollTestTags.subtotalOf(group.id)),
-        )
-      }
-    }
+private fun GroupRow(group: RolledGroup, subtotal: Boolean, onDoodle: (String) -> Unit) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = group.notation,
+                style = MaterialTheme.typography.labelLarge.tabular(),
+                color = MaterialTheme.colorScheme.onBackground,
+            )
+            if (subtotal) {
+                Text(
+                    text = FudgeTotal.writeRoll(group.subtotal, group.dice),
+                    style = MaterialTheme.typography.titleLarge.tabular(),
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.testTag(RollTestTags.subtotalOf(group.id)),
+                )
+            }
+        }
 
-    // A roll that could not have the set it asked for says so here rather than
-    // quietly giving the player different dice (`openspec/specs/dice-set-format/design.adoc`).
-    if (group.fellBack) {
-      Text(
-        text = stringResource(R.string.roll_group_fell_back, group.setId),
-        style = MaterialTheme.typography.labelSmall,
-        color = Ink.muted,
-        modifier = Modifier.testTag(RollTestTags.fallbackOf(group.id)),
-      )
-    }
+        // A roll that could not have the set it asked for says so here rather than
+        // quietly giving the player different dice (`openspec/specs/dice-set-format/design.adoc`).
+        if (group.fellBack) {
+            Text(
+                text = stringResource(R.string.roll_group_fell_back, group.setId),
+                style = MaterialTheme.typography.labelSmall,
+                color = Ink.muted,
+                modifier = Modifier.testTag(RollTestTags.fallbackOf(group.id)),
+            )
+        }
 
-    FlowRow(
-      horizontalArrangement = Arrangement.spacedBy(4.dp),
-      verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-      group.dice.forEach { die -> DieChip(die, onDoodle) }
-    }
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            group.dice.forEach { die -> DieChip(die, onDoodle) }
+        }
 
-    // And why there are not more of them. Everything else a die has to say is
-    // already on the row above; these two are about a die that never arrived.
-    ChainLimit.of(group).forEach { limit -> ChainLimitLine(group.id, limit) }
-  }
+        // And why there are not more of them. Everything else a die has to say is
+        // already on the row above; these two are about a die that never arrived.
+        ChainLimit.of(group).forEach { limit -> ChainLimitLine(group.id, limit) }
+    }
 }
 
 /**
@@ -316,25 +305,22 @@ private fun GroupRow(
  * eight dice happened to be the one that hit the limit.
  */
 @Composable
-private fun ChainLimitLine(
-  groupId: Int,
-  limit: ChainLimit,
-) {
-  Text(
-    text =
-      when (limit) {
-        ChainLimit.ExplosionDepth ->
-          pluralStringResource(
-            R.plurals.roll_group_explosion_limit,
-            NotationLimits.MAX_EXPLOSION_DEPTH,
-            NotationLimits.MAX_EXPLOSION_DEPTH,
-          )
-        ChainLimit.TrayFull -> stringResource(R.string.roll_group_tray_full)
-      },
-    style = MaterialTheme.typography.labelSmall,
-    color = Ink.muted,
-    modifier = Modifier.testTag(RollTestTags.chainLimitOf(groupId, limit.name)),
-  )
+private fun ChainLimitLine(groupId: Int, limit: ChainLimit) {
+    Text(
+        text =
+        when (limit) {
+            ChainLimit.ExplosionDepth ->
+                pluralStringResource(
+                    R.plurals.roll_group_explosion_limit,
+                    NotationLimits.MAX_EXPLOSION_DEPTH,
+                    NotationLimits.MAX_EXPLOSION_DEPTH,
+                )
+            ChainLimit.TrayFull -> stringResource(R.string.roll_group_tray_full)
+        },
+        style = MaterialTheme.typography.labelSmall,
+        color = Ink.muted,
+        modifier = Modifier.testTag(RollTestTags.chainLimitOf(groupId, limit.name)),
+    )
 }
 
 /**
@@ -362,67 +348,63 @@ private fun ChainLimitLine(
  * "18, highest face", "1, dropped" (`docs/architecture.adoc`, "Accessibility").
  */
 @Composable
-private fun DieChip(
-  die: RolledDie,
-  onDoodle: (String) -> Unit,
-) {
-  var offered by remember(die.instanceIndex) { mutableStateOf(false) }
-  val doodle = stringResource(R.string.roll_die_doodle)
-  val reading = DieReading.of(die)
-  val spoken = reading.said?.let { stringResource(it, die.label) }
-  Box {
-    Text(
-      text = die.label,
-      style = MaterialTheme.typography.labelLarge.tabular(),
-      color = reading.colour(),
-      textAlign = TextAlign.Center,
-      textDecoration = if (reading == DieReading.Dropped) TextDecoration.LineThrough else null,
-      modifier =
-        Modifier
-          .testTag(RollTestTags.dieAt(die.instanceIndex))
-          // A cell rather than a loose number: the design draws every die that
-          // landed in a bordered square of its own, so a breakdown reads as
-          // the dice on the table and not as a sentence of digits.
-          .border(CHIP_RULE, MaterialTheme.colorScheme.outline)
-          .defaultMinSize(minWidth = CHIP, minHeight = CHIP)
-          .wrapContentSize(Alignment.Center)
-          .padding(horizontal = CHIP_PADDING)
-          // A gesture rather than `combinedClickable`, which would make every
-          // number in the breakdown a button whose tap does nothing — and
-          // announce it as one. The long press is spelled out for TalkBack
-          // beside it, which is the half of it a gesture detector cannot say.
-          .pointerInput(die.instanceIndex) { detectTapGestures(onLongPress = { offered = true }) }
-          .semantics {
-            // Only said where there is something the drawing does not say. A
-            // die that reads "7, ordinary" on every row is noise, and noise is
-            // what makes somebody turn the reader off.
-            spoken?.let { said -> contentDescription = said }
-            onLongClick(label = doodle) {
-              offered = true
-              true
-            }
-          },
-    )
-    DropdownMenu(expanded = offered, onDismissRequest = { offered = false }) {
-      DropdownMenuItem(
-        text = { Text(doodle) },
-        onClick = {
-          offered = false
-          onDoodle(die.dieId)
-        },
-        modifier = Modifier.testTag(RollTestTags.doodleOf(die.instanceIndex)),
-      )
+private fun DieChip(die: RolledDie, onDoodle: (String) -> Unit) {
+    var offered by remember(die.instanceIndex) { mutableStateOf(false) }
+    val doodle = stringResource(R.string.roll_die_doodle)
+    val reading = DieReading.of(die)
+    val spoken = reading.said?.let { stringResource(it, die.label) }
+    Box {
+        Text(
+            text = die.label,
+            style = MaterialTheme.typography.labelLarge.tabular(),
+            color = reading.colour(),
+            textAlign = TextAlign.Center,
+            textDecoration = if (reading == DieReading.Dropped) TextDecoration.LineThrough else null,
+            modifier =
+            Modifier
+                .testTag(RollTestTags.dieAt(die.instanceIndex))
+                // A cell rather than a loose number: the design draws every die that
+                // landed in a bordered square of its own, so a breakdown reads as
+                // the dice on the table and not as a sentence of digits.
+                .border(CHIP_RULE, MaterialTheme.colorScheme.outline)
+                .defaultMinSize(minWidth = CHIP, minHeight = CHIP)
+                .wrapContentSize(Alignment.Center)
+                .padding(horizontal = CHIP_PADDING)
+                // A gesture rather than `combinedClickable`, which would make every
+                // number in the breakdown a button whose tap does nothing — and
+                // announce it as one. The long press is spelled out for TalkBack
+                // beside it, which is the half of it a gesture detector cannot say.
+                .pointerInput(die.instanceIndex) { detectTapGestures(onLongPress = { offered = true }) }
+                .semantics {
+                    // Only said where there is something the drawing does not say. A
+                    // die that reads "7, ordinary" on every row is noise, and noise is
+                    // what makes somebody turn the reader off.
+                    spoken?.let { said -> contentDescription = said }
+                    onLongClick(label = doodle) {
+                        offered = true
+                        true
+                    }
+                },
+        )
+        DropdownMenu(expanded = offered, onDismissRequest = { offered = false }) {
+            DropdownMenuItem(
+                text = { Text(doodle) },
+                onClick = {
+                    offered = false
+                    onDoodle(die.dieId)
+                },
+                modifier = Modifier.testTag(RollTestTags.doodleOf(die.instanceIndex)),
+            )
+        }
     }
-  }
 }
 
 @Composable
-private fun DieReading.colour(): Color =
-  when (this) {
+private fun DieReading.colour(): Color = when (this) {
     DieReading.Dropped -> MaterialTheme.colorScheme.onBackground.copy(alpha = DROPPED)
     DieReading.NaturalMax -> MaterialTheme.colorScheme.primary
     DieReading.Kept -> MaterialTheme.colorScheme.onBackground
-  }
+}
 
 /**
  * `font-variant-numeric: tabular-nums`.

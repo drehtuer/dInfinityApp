@@ -69,50 +69,50 @@ import de.drehtuer.dinfinity.ui.common.Rule
  */
 @Composable
 internal fun PullUpResult(
-  result: RollResult,
-  modifier: Modifier = Modifier,
-  rest: SheetRest = SheetRest.Up,
-  onRest: (SheetRest) -> Unit = {},
-  divides: Boolean = false,
-  expected: Expectation? = null,
-  onRound: (Rounding) -> Unit = {},
-  onDoodle: (String) -> Unit = {},
-  /**
-   * The two ways on from a result, drawn at the foot of the breakdown by
-   * [ResultSheet] — so they go down with it rather than standing on the felt
-   * for as long as a total does.
-   */
-  onSeeTheOdds: () -> Unit = {},
-  onSaveAsRoll: () -> Unit = {},
-  onParked: (Float) -> Unit = {},
+    result: RollResult,
+    modifier: Modifier = Modifier,
+    rest: SheetRest = SheetRest.Up,
+    onRest: (SheetRest) -> Unit = {},
+    divides: Boolean = false,
+    expected: Expectation? = null,
+    onRound: (Rounding) -> Unit = {},
+    onDoodle: (String) -> Unit = {},
+    /**
+     * The two ways on from a result, drawn at the foot of the breakdown by
+     * [ResultSheet] — so they go down with it rather than standing on the felt
+     * for as long as a total does.
+     */
+    onSeeTheOdds: () -> Unit = {},
+    onSaveAsRoll: () -> Unit = {},
+    onParked: (Float) -> Unit = {},
 ) {
-  PullUpSheet(
-    rest = rest,
-    onRest = onRest,
-    arrives = true,
-    onParked = onParked,
-    tag = RollTestTags.PULL_UP,
-    modifier = modifier,
-    grip = { toggle ->
-      Grip(
-        written = FudgeTotal.writeRoll(result.total, result.groups.flatMap { it.dice }),
+    PullUpSheet(
         rest = rest,
-        expected = expected,
-        onToggle = toggle,
-      )
-    },
-    body = {
-      ResultSheet(
-        result = result,
-        divides = divides,
-        onRound = onRound,
-        onDoodle = onDoodle,
-        onSeeTheOdds = onSeeTheOdds,
-        onSaveAsRoll = onSaveAsRoll,
-        modifier = Modifier.padding(start = PLATE_EDGE, end = PLATE_EDGE, bottom = PLATE_EDGE),
-      )
-    },
-  )
+        onRest = onRest,
+        arrives = true,
+        onParked = onParked,
+        tag = RollTestTags.PULL_UP,
+        modifier = modifier,
+        grip = { toggle ->
+            Grip(
+                written = FudgeTotal.writeRoll(result.total, result.groups.flatMap { it.dice }),
+                rest = rest,
+                expected = expected,
+                onToggle = toggle,
+            )
+        },
+        body = {
+            ResultSheet(
+                result = result,
+                divides = divides,
+                onRound = onRound,
+                onDoodle = onDoodle,
+                onSeeTheOdds = onSeeTheOdds,
+                onSaveAsRoll = onSaveAsRoll,
+                modifier = Modifier.padding(start = PLATE_EDGE, end = PLATE_EDGE, bottom = PLATE_EDGE),
+            )
+        },
+    )
 }
 
 /**
@@ -127,43 +127,38 @@ internal fun PullUpResult(
  * side by side, and under the breakdown it was neither.
  */
 @Composable
-private fun Grip(
-  written: String,
-  rest: SheetRest,
-  expected: Expectation?,
-  onToggle: () -> Unit,
-) {
-  val where = stringResource(if (rest == SheetRest.Up) R.string.roll_result_is_up else R.string.roll_result_is_down)
-  val act =
-    stringResource(
-      if (rest == SheetRest.Up) R.string.roll_result_push_down else R.string.roll_result_pull_up,
-    )
-  Column(modifier = Modifier.fillMaxWidth()) {
-    // The prototype's `border-top: 2px solid var(--color-divider)`: the sheet's
-    // own top edge, which is also what says where to put a thumb.
-    Rule()
-    SheetHandle(
-      name = stringResource(R.string.roll_result_handle),
-      act = act,
-      where = where,
-      tag = RollTestTags.RESULT_HANDLE,
-      onToggle = onToggle,
-    )
-    Row(
-      verticalAlignment = Alignment.Bottom,
-      horizontalArrangement = Arrangement.spacedBy(PLATE_EDGE),
-      modifier = Modifier.fillMaxWidth().padding(start = PLATE_EDGE, end = PLATE_EDGE, bottom = BELOW_THE_TOTAL),
-    ) {
-      Text(
-        text = written,
-        style = MaterialTheme.typography.displayLarge.tabular(),
-        color = MaterialTheme.colorScheme.onBackground,
-        modifier = Modifier.testTag(RollTestTags.TOTAL),
-      )
-      Box(modifier = Modifier.weight(1f))
-      if (expected != null) Expected(expected)
+private fun Grip(written: String, rest: SheetRest, expected: Expectation?, onToggle: () -> Unit) {
+    val where = stringResource(if (rest == SheetRest.Up) R.string.roll_result_is_up else R.string.roll_result_is_down)
+    val act =
+        stringResource(
+            if (rest == SheetRest.Up) R.string.roll_result_push_down else R.string.roll_result_pull_up,
+        )
+    Column(modifier = Modifier.fillMaxWidth()) {
+        // The prototype's `border-top: 2px solid var(--color-divider)`: the sheet's
+        // own top edge, which is also what says where to put a thumb.
+        Rule()
+        SheetHandle(
+            name = stringResource(R.string.roll_result_handle),
+            act = act,
+            where = where,
+            tag = RollTestTags.RESULT_HANDLE,
+            onToggle = onToggle,
+        )
+        Row(
+            verticalAlignment = Alignment.Bottom,
+            horizontalArrangement = Arrangement.spacedBy(PLATE_EDGE),
+            modifier = Modifier.fillMaxWidth().padding(start = PLATE_EDGE, end = PLATE_EDGE, bottom = BELOW_THE_TOTAL),
+        ) {
+            Text(
+                text = written,
+                style = MaterialTheme.typography.displayLarge.tabular(),
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.testTag(RollTestTags.TOTAL),
+            )
+            Box(modifier = Modifier.weight(1f))
+            if (expected != null) Expected(expected)
+        }
     }
-  }
 }
 
 /** `--space-1`, which is the gap under a line of display type. */

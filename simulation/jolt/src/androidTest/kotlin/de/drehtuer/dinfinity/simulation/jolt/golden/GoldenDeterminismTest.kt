@@ -35,97 +35,90 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class GoldenDeterminismTest {
-  private val cases = Fixtures.goldenCases()
+    private val cases = Fixtures.goldenCases()
 
-  @Test
-  fun everyGoldenCaseRollsExactlyAsItWasRecorded() {
-    val results = cases.map { case -> case to roll(case) }
-    results.forEach { (case, outcome) -> Log.i(TAG, Fixtures.goldenLine(case, outcome)) }
+    @Test
+    fun everyGoldenCaseRollsExactlyAsItWasRecorded() {
+        val results = cases.map { case -> case to roll(case) }
+        results.forEach { (case, outcome) -> Log.i(TAG, Fixtures.goldenLine(case, outcome)) }
 
-    val unrecorded = results.filter { (case, _) -> case.expected == null }
-    assertTrue(
-      "no outcome is recorded for ${unrecorded.joinToString { "seed ${it.first.seed}" }}. " +
-        "This run produced:\n" +
-        unrecorded.joinToString("\n") { (case, outcome) -> Fixtures.goldenLine(case, outcome) },
-      unrecorded.isEmpty(),
-    )
+        val unrecorded = results.filter { (case, _) -> case.expected == null }
+        assertTrue(
+            "no outcome is recorded for ${unrecorded.joinToString { "seed ${it.first.seed}" }}. " +
+                "This run produced:\n" +
+                unrecorded.joinToString("\n") { (case, outcome) -> Fixtures.goldenLine(case, outcome) },
+            unrecorded.isEmpty(),
+        )
 
-    results.forEach { (case, outcome) -> assertMatches(case, case.expected ?: return@forEach, outcome) }
-  }
-
-  @Test
-  fun aGoldenCaseGivesTheSameRollTwiceOnThisDevice() {
-    // Determinism across devices is what the fixture is for; this is the
-    // cheaper half of the same claim, and it fails first and more clearly when
-    // something in a roll has started depending on the clock, on an address or
-    // on a hash that is not seeded.
-    cases.forEach { case ->
-      assertEquals(
-        "seed ${case.seed} '${case.formula}' did not replay to itself on this device",
-        roll(case).faces,
-        roll(case).faces,
-      )
+        results.forEach { (case, outcome) -> assertMatches(case, case.expected ?: return@forEach, outcome) }
     }
-  }
 
-  private fun assertMatches(
-    case: GoldenCase,
-    expected: GoldenOutcome,
-    actual: GoldenOutcome,
-  ) {
-    val where = "seed ${case.seed} '${case.formula}' (${case.input.id})"
-    assertEquals("$where came to rest on different faces", expected.faces, actual.faces)
-    assertEquals("$where took a different number of steps", expected.steps, actual.steps)
-    assertEquals("$where needed a different number of corrections", expected.corrections, actual.corrections)
-    assertEquals("$where needed a different number of re-throws", expected.rethrows, actual.rethrows)
-    assertEquals("$where was thrown at a different scale", expected.scale, actual.scale, SCALE_TOLERANCE)
-    assertEquals(
-      "$where hands the engine a different throw than the JVM does — " +
-        "the device and the JVM no longer agree about what this case even is",
-      expected.spawn,
-      actual.spawn,
-    )
-  }
+    @Test
+    fun aGoldenCaseGivesTheSameRollTwiceOnThisDevice() {
+        // Determinism across devices is what the fixture is for; this is the
+        // cheaper half of the same claim, and it fails first and more clearly when
+        // something in a roll has started depending on the clock, on an address or
+        // on a hash that is not seeded.
+        cases.forEach { case ->
+            assertEquals(
+                "seed ${case.seed} '${case.formula}' did not replay to itself on this device",
+                roll(case).faces,
+                roll(case).faces,
+            )
+        }
+    }
 
-  private fun roll(case: GoldenCase): GoldenOutcome {
-    val spec = GoldenThrow.specOf(case)
-    val outcome = JoltDiceSimulator().run(spec)
-    assertClean(case, outcome)
-    return GoldenOutcome(
-      scale = spec.dieScale,
-      spawn = GoldenThrow.spawnDigest(spec),
-      faces = spec.dice.indices.map { outcome.faces.getValue(it) },
-      steps = outcome.steps,
-      corrections = outcome.corrections,
-      rethrows = outcome.rethrows,
-    )
-  }
+    private fun assertMatches(case: GoldenCase, expected: GoldenOutcome, actual: GoldenOutcome) {
+        val where = "seed ${case.seed} '${case.formula}' (${case.input.id})"
+        assertEquals("$where came to rest on different faces", expected.faces, actual.faces)
+        assertEquals("$where took a different number of steps", expected.steps, actual.steps)
+        assertEquals("$where needed a different number of corrections", expected.corrections, actual.corrections)
+        assertEquals("$where needed a different number of re-throws", expected.rethrows, actual.rethrows)
+        assertEquals("$where was thrown at a different scale", expected.scale, actual.scale, SCALE_TOLERANCE)
+        assertEquals(
+            "$where hands the engine a different throw than the JVM does — " +
+                "the device and the JVM no longer agree about what this case even is",
+            expected.spawn,
+            actual.spawn,
+        )
+    }
 
-  /**
-   * A golden case that had to be finished for the dice, or that touched a die
-   * after it stopped, is not a case to record — it is the bug Step 5.5 exists
-   * to keep at zero, and recording it would turn it into an expectation.
-   */
-  private fun assertClean(
-    case: GoldenCase,
-    outcome: SimulationOutcome,
-  ) {
-    assertEquals(
-      "seed ${case.seed} '${case.formula}' touched ${outcome.postRestCorrections} dice after they came to rest",
-      0,
-      outcome.postRestCorrections,
-    )
-    assertEquals(
-      "seed ${case.seed} '${case.formula}' had to be finished for ${outcome.forcedSettles} dice",
-      0,
-      outcome.forcedSettles,
-    )
-  }
+    private fun roll(case: GoldenCase): GoldenOutcome {
+        val spec = GoldenThrow.specOf(case)
+        val outcome = JoltDiceSimulator().run(spec)
+        assertClean(case, outcome)
+        return GoldenOutcome(
+            scale = spec.dieScale,
+            spawn = GoldenThrow.spawnDigest(spec),
+            faces = spec.dice.indices.map { outcome.faces.getValue(it) },
+            steps = outcome.steps,
+            corrections = outcome.corrections,
+            rethrows = outcome.rethrows,
+        )
+    }
 
-  private companion object {
-    const val TAG = "dinfinity.golden"
+    /**
+     * A golden case that had to be finished for the dice, or that touched a die
+     * after it stopped, is not a case to record — it is the bug Step 5.5 exists
+     * to keep at zero, and recording it would turn it into an expectation.
+     */
+    private fun assertClean(case: GoldenCase, outcome: SimulationOutcome) {
+        assertEquals(
+            "seed ${case.seed} '${case.formula}' touched ${outcome.postRestCorrections} dice after they came to rest",
+            0,
+            outcome.postRestCorrections,
+        )
+        assertEquals(
+            "seed ${case.seed} '${case.formula}' had to be finished for ${outcome.forcedSettles} dice",
+            0,
+            outcome.forcedSettles,
+        )
+    }
 
-    /** The fixture carries the scale to three places, so compare it to three. */
-    const val SCALE_TOLERANCE = 5e-4
-  }
+    private companion object {
+        const val TAG = "dinfinity.golden"
+
+        /** The fixture carries the scale to three places, so compare it to three. */
+        const val SCALE_TOLERANCE = 5e-4
+    }
 }

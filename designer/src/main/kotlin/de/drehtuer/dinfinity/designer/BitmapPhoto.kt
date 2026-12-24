@@ -31,74 +31,62 @@ import java.io.ByteArrayOutputStream
  * better outcome than a crash.
  */
 class BitmapPhoto : PhotoScaler {
-  override fun scaled(source: PhotoSource): ByteArray? {
-    val size = bounds(source) ?: return null
-    // The ladder, largest first. The first rung that encodes small enough is
-    // the answer; in practice that is always the first one.
-    return PhotoScaling.steps(size).firstNotNullOfOrNull { step -> written(source, size, step) }
-  }
+    override fun scaled(source: PhotoSource): ByteArray? {
+        val size = bounds(source) ?: return null
+        // The ladder, largest first. The first rung that encodes small enough is
+        // the answer; in practice that is always the first one.
+        return PhotoScaling.steps(size).firstNotNullOfOrNull { step -> written(source, size, step) }
+    }
 
-  /**
-   * What the picture's header says it is, without decoding a pixel of it.
-   *
-   * An unreadable file leaves `outWidth` and `outHeight` at -1, which
-   * [PhotoSize.real] is false for — so "this is not a picture" and "this
-   * picture is absurd" come back the same way, and neither reaches a decode.
-   */
-  private fun bounds(source: PhotoSource): PhotoSize? =
-    runCatching {
-      val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-      source.open()?.use { stream -> BitmapFactory.decodeStream(stream, null, options) }
-      PhotoSize(width = options.outWidth, height = options.outHeight)
+    /**
+     * What the picture's header says it is, without decoding a pixel of it.
+     *
+     * An unreadable file leaves `outWidth` and `outHeight` at -1, which
+     * [PhotoSize.real] is false for — so "this is not a picture" and "this
+     * picture is absurd" come back the same way, and neither reaches a decode.
+     */
+    private fun bounds(source: PhotoSource): PhotoSize? = runCatching {
+        val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        source.open()?.use { stream -> BitmapFactory.decodeStream(stream, null, options) }
+        PhotoSize(width = options.outWidth, height = options.outHeight)
     }.getOrNull()?.takeIf(PhotoSize::real)
 
-  /** [source] decoded down to [to] and encoded, or null when it did not fit. */
-  private fun written(
-    source: PhotoSource,
-    from: PhotoSize,
-    to: PhotoSize,
-  ): ByteArray? = encoded(source, from, to)?.takeIf { PhotoScaling.fits(it.size) }
+    /** [source] decoded down to [to] and encoded, or null when it did not fit. */
+    private fun written(source: PhotoSource, from: PhotoSize, to: PhotoSize): ByteArray? =
+        encoded(source, from, to)?.takeIf { PhotoScaling.fits(it.size) }
 
-  private fun encoded(
-    source: PhotoSource,
-    from: PhotoSize,
-    to: PhotoSize,
-  ): ByteArray? =
-    runCatching {
-      val options = BitmapFactory.Options().apply { inSampleSize = PhotoScaling.sampleSize(from, to) }
-      val decoded =
-        source.open()?.use { stream -> BitmapFactory.decodeStream(stream, null, options) }
-          ?: return@runCatching null
-      try {
-        exactly(decoded, to)
-      } finally {
-        decoded.recycle()
-      }
+    private fun encoded(source: PhotoSource, from: PhotoSize, to: PhotoSize): ByteArray? = runCatching {
+        val options = BitmapFactory.Options().apply { inSampleSize = PhotoScaling.sampleSize(from, to) }
+        val decoded =
+            source.open()?.use { stream -> BitmapFactory.decodeStream(stream, null, options) }
+                ?: return@runCatching null
+        try {
+            exactly(decoded, to)
+        } finally {
+            decoded.recycle()
+        }
     }.getOrNull()
 
-  /**
-   * [decoded] brought to exactly [to] and encoded.
-   *
-   * A scale that lands on the size the bitmap already is hands the *same*
-   * bitmap back, so the result is recycled only when it is a different one —
-   * recycling the one the caller is about to give back would be a double free
-   * of the only picture there is.
-   */
-  private fun exactly(
-    decoded: Bitmap,
-    to: PhotoSize,
-  ): ByteArray? {
-    val scaled = decoded.scale(to.width, to.height)
-    return try {
-      compress(scaled)
-    } finally {
-      if (scaled !== decoded) scaled.recycle()
+    /**
+     * [decoded] brought to exactly [to] and encoded.
+     *
+     * A scale that lands on the size the bitmap already is hands the *same*
+     * bitmap back, so the result is recycled only when it is a different one —
+     * recycling the one the caller is about to give back would be a double free
+     * of the only picture there is.
+     */
+    private fun exactly(decoded: Bitmap, to: PhotoSize): ByteArray? {
+        val scaled = decoded.scale(to.width, to.height)
+        return try {
+            compress(scaled)
+        } finally {
+            if (scaled !== decoded) scaled.recycle()
+        }
     }
-  }
 
-  private fun compress(bitmap: Bitmap): ByteArray? {
-    val bytes = ByteArrayOutputStream()
-    val written = bitmap.compress(Bitmap.CompressFormat.WEBP_LOSSY, PhotoScaling.QUALITY, bytes)
-    return if (written) bytes.toByteArray() else null
-  }
+    private fun compress(bitmap: Bitmap): ByteArray? {
+        val bytes = ByteArrayOutputStream()
+        val written = bitmap.compress(Bitmap.CompressFormat.WEBP_LOSSY, PhotoScaling.QUALITY, bytes)
+        return if (written) bytes.toByteArray() else null
+    }
 }

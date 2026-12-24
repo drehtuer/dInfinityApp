@@ -29,17 +29,15 @@ import de.drehtuer.dinfinity.designer.PackageFile
  * application's id.
  */
 object PackageSharing {
-  /** Where the copies go. Cleared each time, so yesterday's export is not offered today. */
-  private const val DIRECTORY = "packages"
+    /** Where the copies go. Cleared each time, so yesterday's export is not offered today. */
+    private const val DIRECTORY = "packages"
 
-  /**
-   * Writes [file] into the cache and opens the share sheet on it.
-   *
-   * @return the intent that was started, for a test to look at. Nothing in the
-   *   app reads it.
-   */
-  fun share(
-    context: Context,
-    file: PackageFile,
-  ): Intent = ShareSheet.offer(context, DIRECTORY, file.name, MinePackage.MEDIA_TYPE) { it.writeBytes(file.bytes) }
+    /**
+     * Writes [file] into the cache and opens the share sheet on it.
+     *
+     * @return the intent that was started, for a test to look at. Nothing in the
+     *   app reads it.
+     */
+    fun share(context: Context, file: PackageFile): Intent =
+        ShareSheet.offer(context, DIRECTORY, file.name, MinePackage.MEDIA_TYPE) { it.writeBytes(file.bytes) }
 }

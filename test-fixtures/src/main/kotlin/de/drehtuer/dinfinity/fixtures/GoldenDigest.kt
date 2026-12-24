@@ -20,42 +20,42 @@ package de.drehtuer.dinfinity.fixtures
  * ten lines rather than a dependency.
  */
 class GoldenDigest {
-  private var hash: ULong = OFFSET_BASIS
+    private var hash: ULong = OFFSET_BASIS
 
-  /** Mixes in a label, a die id or any other text. */
-  fun add(text: String): GoldenDigest {
-    text.encodeToByteArray().forEach { byte -> mix(byte.toUByte().toULong()) }
-    mix(SEPARATOR.toULong())
-    return this
-  }
-
-  /** Mixes in a number exactly as the machine holds it. */
-  fun add(value: Double): GoldenDigest = add(value.toRawBits())
-
-  /** Mixes in a whole number. */
-  fun add(value: Int): GoldenDigest = add(value.toLong())
-
-  /** Mixes in a whole number. */
-  fun add(value: Long): GoldenDigest {
-    repeat(Long.SIZE_BYTES) { byte ->
-      mix(((value ushr (byte * Byte.SIZE_BITS)) and BYTE_MASK).toULong())
+    /** Mixes in a label, a die id or any other text. */
+    fun add(text: String): GoldenDigest {
+        text.encodeToByteArray().forEach { byte -> mix(byte.toUByte().toULong()) }
+        mix(SEPARATOR.toULong())
+        return this
     }
-    return this
-  }
 
-  /** The digest so far, as the sixteen hex digits the fixture carries. */
-  val hex: String get() = hash.toString(HEX).padStart(HEX_DIGITS, '0')
+    /** Mixes in a number exactly as the machine holds it. */
+    fun add(value: Double): GoldenDigest = add(value.toRawBits())
 
-  private fun mix(byte: ULong) {
-    hash = (hash xor byte) * PRIME
-  }
+    /** Mixes in a whole number. */
+    fun add(value: Int): GoldenDigest = add(value.toLong())
 
-  private companion object {
-    const val OFFSET_BASIS: ULong = 0xCBF2_9CE4_8422_2325uL
-    const val PRIME: ULong = 0x0000_0100_0000_01B3uL
-    const val BYTE_MASK = 0xFFL
-    const val SEPARATOR = 0x1F
-    const val HEX = 16
-    const val HEX_DIGITS = 16
-  }
+    /** Mixes in a whole number. */
+    fun add(value: Long): GoldenDigest {
+        repeat(Long.SIZE_BYTES) { byte ->
+            mix(((value ushr (byte * Byte.SIZE_BITS)) and BYTE_MASK).toULong())
+        }
+        return this
+    }
+
+    /** The digest so far, as the sixteen hex digits the fixture carries. */
+    val hex: String get() = hash.toString(HEX).padStart(HEX_DIGITS, '0')
+
+    private fun mix(byte: ULong) {
+        hash = (hash xor byte) * PRIME
+    }
+
+    private companion object {
+        const val OFFSET_BASIS: ULong = 0xCBF2_9CE4_8422_2325uL
+        const val PRIME: ULong = 0x0000_0100_0000_01B3uL
+        const val BYTE_MASK = 0xFFL
+        const val SEPARATOR = 0x1F
+        const val HEX = 16
+        const val HEX_DIGITS = 16
+    }
 }

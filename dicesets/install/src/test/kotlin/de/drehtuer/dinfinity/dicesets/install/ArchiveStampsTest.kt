@@ -19,124 +19,124 @@ import org.junit.Test
  * not be testing it.
  */
 class ArchiveStampsTest {
-  private val certificate =
-    HeldCertificate
-      .Builder()
-      .addSubjectAlternativeName("localhost")
-      .build()
-  private val serverCertificates =
-    HandshakeCertificates
-      .Builder()
-      .heldCertificate(certificate)
-      .build()
-  private val clientCertificates =
-    HandshakeCertificates
-      .Builder()
-      .addTrustedCertificate(certificate.certificate)
-      .build()
+    private val certificate =
+        HeldCertificate
+            .Builder()
+            .addSubjectAlternativeName("localhost")
+            .build()
+    private val serverCertificates =
+        HandshakeCertificates
+            .Builder()
+            .heldCertificate(certificate)
+            .build()
+    private val clientCertificates =
+        HandshakeCertificates
+            .Builder()
+            .addTrustedCertificate(certificate.certificate)
+            .build()
 
-  private val server =
-    MockWebServer().also {
-      it.useHttps(serverCertificates.sslSocketFactory())
-      it.start()
+    private val server =
+        MockWebServer().also {
+            it.useHttps(serverCertificates.sslSocketFactory())
+            it.start()
+        }
+
+    private val stamps =
+        ArchiveStamps(
+            OkHttpClient
+                .Builder()
+                .sslSocketFactory(clientCertificates.sslSocketFactory(), clientCertificates.trustManager)
+                .build(),
+        )
+
+    @After
+    fun close() {
+        server.close()
     }
 
-  private val stamps =
-    ArchiveStamps(
-      OkHttpClient
-        .Builder()
-        .sslSocketFactory(clientCertificates.sslSocketFactory(), clientCertificates.trustManager)
-        .build(),
-    )
+    @Test
+    fun `it reports what the server says about the file, verbatim`() {
+        // Nothing is parsed out of either: an `ETag` is opaque by definition —
+        // quotes and all — and the date beside it is a header to compare rather
+        // than a time to reason about.
+        server.enqueue(
+            MockResponse
+                .Builder()
+                .setHeader("ETag", QUOTED)
+                .setHeader("Last-Modified", "Mon, 01 Jan 2024 00:00:00 GMT")
+                .build(),
+        )
 
-  @After
-  fun close() {
-    server.close()
-  }
+        val result = stamps.of(url()) as ArchiveStamps.Result.Stamped
 
-  @Test
-  fun `it reports what the server says about the file, verbatim`() {
-    // Nothing is parsed out of either: an `ETag` is opaque by definition —
-    // quotes and all — and the date beside it is a header to compare rather
-    // than a time to reason about.
-    server.enqueue(
-      MockResponse
-        .Builder()
-        .setHeader("ETag", QUOTED)
-        .setHeader("Last-Modified", "Mon, 01 Jan 2024 00:00:00 GMT")
-        .build(),
-    )
+        assertEquals(QUOTED, result.etag)
+        assertEquals("Mon, 01 Jan 2024 00:00:00 GMT", result.lastModified)
+    }
 
-    val result = stamps.of(url()) as ArchiveStamps.Result.Stamped
+    @Test
+    fun `a lookup with nowhere to point still builds`() {
+        // The default: a real client, made when nothing hands one in. Building it
+        // asks nothing of anybody.
+        assertNotNull(ArchiveStamps())
+    }
 
-    assertEquals(QUOTED, result.etag)
-    assertEquals("Mon, 01 Jan 2024 00:00:00 GMT", result.lastModified)
-  }
+    @Test
+    fun `it asks without downloading the archive`() {
+        // The whole point: nothing is pulled to find out that nothing changed.
+        server.enqueue(MockResponse.Builder().setHeader("ETag", "\"v1\"").build())
 
-  @Test
-  fun `a lookup with nowhere to point still builds`() {
-    // The default: a real client, made when nothing hands one in. Building it
-    // asks nothing of anybody.
-    assertNotNull(ArchiveStamps())
-  }
+        stamps.of(url())
 
-  @Test
-  fun `it asks without downloading the archive`() {
-    // The whole point: nothing is pulled to find out that nothing changed.
-    server.enqueue(MockResponse.Builder().setHeader("ETag", "\"v1\"").build())
+        assertEquals("HEAD", server.takeRequest().method)
+    }
 
-    stamps.of(url())
+    @Test
+    fun `either header on its own is enough`() {
+        server.enqueue(MockResponse.Builder().setHeader("ETag", "\"v1\"").build())
 
-    assertEquals("HEAD", server.takeRequest().method)
-  }
+        assertEquals(ArchiveStamps.Result.Stamped("\"v1\"", null), stamps.of(url()))
+    }
 
-  @Test
-  fun `either header on its own is enough`() {
-    server.enqueue(MockResponse.Builder().setHeader("ETag", "\"v1\"").build())
+    @Test
+    fun `a server that says neither has told us nothing`() {
+        server.enqueue(MockResponse.Builder().build())
 
-    assertEquals(ArchiveStamps.Result.Stamped("\"v1\"", null), stamps.of(url()))
-  }
+        assertEquals(ArchiveStamps.Result.Silent, stamps.of(url()))
+    }
 
-  @Test
-  fun `a server that says neither has told us nothing`() {
-    server.enqueue(MockResponse.Builder().build())
+    @Test
+    fun `a server that answers with an error has told us nothing either`() {
+        server.enqueue(
+            MockResponse
+                .Builder()
+                .code(NOT_FOUND)
+                .setHeader("ETag", "\"v1\"")
+                .build(),
+        )
 
-    assertEquals(ArchiveStamps.Result.Silent, stamps.of(url()))
-  }
+        assertEquals(ArchiveStamps.Result.Silent, stamps.of(url()))
+    }
 
-  @Test
-  fun `a server that answers with an error has told us nothing either`() {
-    server.enqueue(
-      MockResponse
-        .Builder()
-        .code(NOT_FOUND)
-        .setHeader("ETag", "\"v1\"")
-        .build(),
-    )
+    @Test
+    fun `plain http is never asked`() {
+        // Nothing is enqueued, so a request that was made would hang rather than
+        // fail: the refusal has to happen before the socket.
+        assertEquals(ArchiveStamps.Result.Silent, stamps.of("http://example.test/brass.zip"))
+    }
 
-    assertEquals(ArchiveStamps.Result.Silent, stamps.of(url()))
-  }
+    @Test
+    fun `a server that cannot be reached has told us nothing`() {
+        server.close()
 
-  @Test
-  fun `plain http is never asked`() {
-    // Nothing is enqueued, so a request that was made would hang rather than
-    // fail: the refusal has to happen before the socket.
-    assertEquals(ArchiveStamps.Result.Silent, stamps.of("http://example.test/brass.zip"))
-  }
+        assertEquals(ArchiveStamps.Result.Silent, stamps.of(url()))
+    }
 
-  @Test
-  fun `a server that cannot be reached has told us nothing`() {
-    server.close()
+    private fun url(): String = server.url("/brass.zip").toString()
 
-    assertEquals(ArchiveStamps.Result.Silent, stamps.of(url()))
-  }
+    private companion object {
+        const val NOT_FOUND = 404
 
-  private fun url(): String = server.url("/brass.zip").toString()
-
-  private companion object {
-    const val NOT_FOUND = 404
-
-    /** A real `ETag`, quotes and all — which is what makes it worth not parsing. */
-    const val QUOTED = "\"v1\""
-  }
+        /** A real `ETag`, quotes and all — which is what makes it worth not parsing. */
+        const val QUOTED = "\"v1\""
+    }
 }

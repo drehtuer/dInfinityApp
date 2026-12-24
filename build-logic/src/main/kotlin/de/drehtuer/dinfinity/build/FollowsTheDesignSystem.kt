@@ -39,142 +39,131 @@ package de.drehtuer.dinfinity.build
  * both right, and telling them apart needs a person.
  */
 object FollowsTheDesignSystem {
-  /** One place a screen reached past the theme. */
-  data class Offence(
-    val line: Int,
-    val text: String,
-    val why: String,
-  )
+    /** One place a screen reached past the theme. */
+    data class Offence(val line: Int, val text: String, val why: String)
 
-  /** `RoundedCornerShape(12.dp)` and friends — anything but a zero. */
-  private val ROUNDED = Regex("""RoundedCornerShape\s*\(\s*([0-9]+(?:\.[0-9]+)?)\s*\.dp""")
+    /** `RoundedCornerShape(12.dp)` and friends — anything but a zero. */
+    private val ROUNDED = Regex("""RoundedCornerShape\s*\(\s*([0-9]+(?:\.[0-9]+)?)\s*\.dp""")
 
-  /** `Color(0xFF9B9797)`: a palette entry written out rather than read. */
-  private val HEX_COLOUR = Regex("""\bColor\s*\(\s*0x[0-9A-Fa-f]{6,8}""")
+    /** `Color(0xFF9B9797)`: a palette entry written out rather than read. */
+    private val HEX_COLOUR = Regex("""\bColor\s*\(\s*0x[0-9A-Fa-f]{6,8}""")
 
-  /**
-   * Material components this design system has its own version of, and what to
-   * reach for instead.
-   *
-   * Matched on the **import**, not on the call, so a file either brings one in
-   * or it does not — and so a local composable that happens to share a name is
-   * not caught by accident.
-   */
-  private val INSTEAD =
-    mapOf(
-      "Button" to "ModernistButton(kind = Primary)",
-      "OutlinedButton" to "ModernistButton(kind = Secondary)",
-      "TextButton" to "ModernistButton(kind = Ghost)",
-      "FilterChip" to "OptionBox, or SegmentedControl for a fixed few",
-      "AssistChip" to "ModernistButton — an action is a button, not an option",
-      "AlertDialog" to "Sheet",
-      "HorizontalDivider" to "Rule(), or Rule(weight = RuleWeight.Hairline)",
-    )
+    /**
+     * Material components this design system has its own version of, and what to
+     * reach for instead.
+     *
+     * Matched on the **import**, not on the call, so a file either brings one in
+     * or it does not — and so a local composable that happens to share a name is
+     * not caught by accident.
+     */
+    private val INSTEAD =
+        mapOf(
+            "Button" to "ModernistButton(kind = Primary)",
+            "OutlinedButton" to "ModernistButton(kind = Secondary)",
+            "TextButton" to "ModernistButton(kind = Ghost)",
+            "FilterChip" to "OptionBox, or SegmentedControl for a fixed few",
+            "AssistChip" to "ModernistButton — an action is a button, not an option",
+            "AlertDialog" to "Sheet",
+            "HorizontalDivider" to "Rule(), or Rule(weight = RuleWeight.Hairline)",
+        )
 
-  private val MATERIAL_IMPORT = Regex("""^\s*import\s+androidx\.compose\.material3\.([A-Za-z]+)\s*$""")
+    private val MATERIAL_IMPORT = Regex("""^\s*import\s+androidx\.compose\.material3\.([A-Za-z]+)\s*$""")
 
-  /** A line that says why it is an exception is taken at its word. */
-  private const val EXCUSE = "design-system-exception"
+    /** A line that says why it is an exception is taken at its word. */
+    private const val EXCUSE = "design-system-exception"
 
-  /** `// …` or `/* … */`: what an excuse is allowed to be written in. */
-  private val COMMENT = Regex("""^\s*(//|\*|/\*)""")
+    /** `// …` or `/* … */`: what an excuse is allowed to be written in. */
+    private val COMMENT = Regex("""^\s*(//|\*|/\*)""")
 
-  /**
-   * Every offence in [source], in line order.
-   *
-   * A line carrying the word `design-system-exception` is skipped, so a screen
-   * with a real reason states it next to the value instead of in a list
-   * somewhere else — the same bargain the coverage exclusions make.
-   *
-   * **The reason may be in the comment block immediately above the line**, and
-   * usually is. A real reason for reaching past the design system takes a
-   * sentence or two — why this control is not a button, what it is instead,
-   * what would go wrong if somebody "fixed" it — and none of that fits after a
-   * `//` on an import. An excuse that has to be short is an excuse that ends
-   * up saying nothing.
-   */
-  fun offences(source: String): List<Offence> {
-    val lines = source.lines()
-    return lines.flatMapIndexed { index, line ->
-      if (isExcused(lines, index)) {
-        emptyList()
-      } else {
-        buildList {
-          ROUNDED.findAll(line).forEach { found ->
-            if (found.groupValues[1].toDouble() != 0.0) {
-              add(
-                Offence(
-                  line = index + 1,
-                  text = found.value.trim(),
-                  why = "nothing in this system has a rounded corner; use MaterialTheme.shapes",
-                ),
-              )
+    /**
+     * Every offence in [source], in line order.
+     *
+     * A line carrying the word `design-system-exception` is skipped, so a screen
+     * with a real reason states it next to the value instead of in a list
+     * somewhere else — the same bargain the coverage exclusions make.
+     *
+     * **The reason may be in the comment block immediately above the line**, and
+     * usually is. A real reason for reaching past the design system takes a
+     * sentence or two — why this control is not a button, what it is instead,
+     * what would go wrong if somebody "fixed" it — and none of that fits after a
+     * `//` on an import. An excuse that has to be short is an excuse that ends
+     * up saying nothing.
+     */
+    fun offences(source: String): List<Offence> {
+        val lines = source.lines()
+        return lines.flatMapIndexed { index, line ->
+            if (isExcused(lines, index)) {
+                emptyList()
+            } else {
+                buildList {
+                    ROUNDED.findAll(line).forEach { found ->
+                        if (found.groupValues[1].toDouble() != 0.0) {
+                            add(
+                                Offence(
+                                    line = index + 1,
+                                    text = found.value.trim(),
+                                    why = "nothing in this system has a rounded corner; use MaterialTheme.shapes",
+                                ),
+                            )
+                        }
+                    }
+                    HEX_COLOUR.find(line)?.let { found ->
+                        add(
+                            Offence(
+                                line = index + 1,
+                                text = found.value.trim(),
+                                why = "the palette is the theme's; read it from MaterialTheme or LocalModernistColors",
+                            ),
+                        )
+                    }
+                    MATERIAL_IMPORT.find(line)?.let { found ->
+                        val component = found.groupValues[1]
+                        INSTEAD[component]?.takeUnless { excuses(lines, component) }?.let { replacement ->
+                            add(
+                                Offence(
+                                    line = index + 1,
+                                    text = found.value.trim(),
+                                    why = "this system draws its own; use ui/common's $replacement",
+                                ),
+                            )
+                        }
+                    }
+                }
             }
-          }
-          HEX_COLOUR.find(line)?.let { found ->
-            add(
-              Offence(
-                line = index + 1,
-                text = found.value.trim(),
-                why = "the palette is the theme's; read it from MaterialTheme or LocalModernistColors",
-              ),
-            )
-          }
-          MATERIAL_IMPORT.find(line)?.let { found ->
-            val component = found.groupValues[1]
-            INSTEAD[component]?.takeUnless { excuses(lines, component) }?.let { replacement ->
-              add(
-                Offence(
-                  line = index + 1,
-                  text = found.value.trim(),
-                  why = "this system draws its own; use ui/common's $replacement",
-                ),
-              )
-            }
-          }
         }
-      }
-    }
-  }
-
-  /**
-   * Whether the file excuses [component] by name, anywhere in it.
-   *
-   * **An import cannot carry its own reason**: ktlint refuses a comment inside
-   * the import list, and one line after a `//` could not hold a reason worth
-   * reading anyway. So the excuse lives where the control that needs it is
-   * — in the KDoc of the composable that legitimately reaches for Material's
-   * version — and it **names the component**, so an exception written for one
-   * control cannot quietly cover a second one somebody adds later.
-   *
-   * `// design-system-exception: TextButton — `Tool` is a two-state control …`
-   */
-  private fun excuses(
-    lines: List<String>,
-    component: String,
-  ): Boolean =
-    lines.any { line ->
-      line.contains(EXCUSE) && line.substringAfter(EXCUSE).contains(component)
     }
 
-  /**
-   * Whether the line at [index] has said why it is an exception — on itself,
-   * or anywhere in the run of comment lines directly above it.
-   *
-   * The walk stops at the first line that is not a comment, so an excuse
-   * cannot reach past blank space or past another declaration into a line it
-   * was never written for.
-   */
-  private fun isExcused(
-    lines: List<String>,
-    index: Int,
-  ): Boolean {
-    if (lines[index].contains(EXCUSE)) return true
-    var above = index - 1
-    while (above >= 0 && COMMENT.containsMatchIn(lines[above])) {
-      if (lines[above].contains(EXCUSE)) return true
-      above--
+    /**
+     * Whether the file excuses [component] by name, anywhere in it.
+     *
+     * **An import cannot carry its own reason**: ktlint refuses a comment inside
+     * the import list, and one line after a `//` could not hold a reason worth
+     * reading anyway. So the excuse lives where the control that needs it is
+     * — in the KDoc of the composable that legitimately reaches for Material's
+     * version — and it **names the component**, so an exception written for one
+     * control cannot quietly cover a second one somebody adds later.
+     *
+     * `// design-system-exception: TextButton — `Tool` is a two-state control …`
+     */
+    private fun excuses(lines: List<String>, component: String): Boolean = lines.any { line ->
+        line.contains(EXCUSE) && line.substringAfter(EXCUSE).contains(component)
     }
-    return false
-  }
+
+    /**
+     * Whether the line at [index] has said why it is an exception — on itself,
+     * or anywhere in the run of comment lines directly above it.
+     *
+     * The walk stops at the first line that is not a comment, so an excuse
+     * cannot reach past blank space or past another declaration into a line it
+     * was never written for.
+     */
+    private fun isExcused(lines: List<String>, index: Int): Boolean {
+        if (lines[index].contains(EXCUSE)) return true
+        var above = index - 1
+        while (above >= 0 && COMMENT.containsMatchIn(lines[above])) {
+            if (lines[above].contains(EXCUSE)) return true
+            above--
+        }
+        return false
+    }
 }

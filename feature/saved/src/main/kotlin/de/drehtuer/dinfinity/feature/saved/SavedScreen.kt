@@ -75,80 +75,80 @@ import kotlinx.coroutines.flow.first
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SavedScreen(
-  presenter: SavedPresenter,
-  groups: GroupPresenter,
-  modifier: Modifier = Modifier,
-  onRoll: (SavedEntry) -> Unit = {},
-  onEdit: (SavedEntry) -> Unit = {},
-  onNew: () -> Unit = {},
-  onExport: (CollectionFile) -> Unit = {},
-  onImport: () -> Unit = {},
-  menu: @Composable () -> Unit = {},
+    presenter: SavedPresenter,
+    groups: GroupPresenter,
+    modifier: Modifier = Modifier,
+    onRoll: (SavedEntry) -> Unit = {},
+    onEdit: (SavedEntry) -> Unit = {},
+    onNew: () -> Unit = {},
+    onExport: (CollectionFile) -> Unit = {},
+    onImport: () -> Unit = {},
+    menu: @Composable () -> Unit = {},
 ) {
-  val state = presenter.state
-  // Local to the screen rather than in the presenter: whether a sheet is open
-  // is not something the database or another screen has an opinion about.
-  var exporting by remember { mutableStateOf(false) }
-  val everything = stringResource(R.string.export_everything)
-  Column(
-    modifier =
-      modifier
-        .fillMaxSize()
-        .background(MaterialTheme.colorScheme.background)
-        .testTag(SavedTestTags.SCREEN),
-  ) {
-    TopBar(
-      groupName = state.activeGroup?.group?.name ?: stringResource(R.string.saved_loading),
-      switching = state.switching,
-      onSwitch = { presenter.showGroups(!state.switching) },
-      onExport = { exporting = true },
-      onNew = onNew,
-      menu = menu,
-    )
+    val state = presenter.state
+    // Local to the screen rather than in the presenter: whether a sheet is open
+    // is not something the database or another screen has an opinion about.
+    var exporting by remember { mutableStateOf(false) }
+    val everything = stringResource(R.string.export_everything)
+    Column(
+        modifier =
+        modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .testTag(SavedTestTags.SCREEN),
+    ) {
+        TopBar(
+            groupName = state.activeGroup?.group?.name ?: stringResource(R.string.saved_loading),
+            switching = state.switching,
+            onSwitch = { presenter.showGroups(!state.switching) },
+            onExport = { exporting = true },
+            onNew = onNew,
+            menu = menu,
+        )
 
-    if (exporting) {
-      Exporting(
-        state = state,
-        everything = everything,
-        onDismiss = { exporting = false },
-        onExport = onExport,
-        onImport = {
-          exporting = false
-          onImport()
-        },
-      )
+        if (exporting) {
+            Exporting(
+                state = state,
+                everything = everything,
+                onDismiss = { exporting = false },
+                onExport = onExport,
+                onImport = {
+                    exporting = false
+                    onImport()
+                },
+            )
+        }
+
+        if (state.switching) {
+            GroupSwitcher(
+                groups = state.groups,
+                activeId = state.activeGroupId,
+                onOpen = presenter::open,
+                onEdit = groups::edit,
+                onNew = { groups.create() },
+            )
+        }
+
+        // The sheet is drawn over whatever is below it, so making a group while
+        // looking at a list does not lose the list.
+        groups.draft?.let { draft -> GroupSheet(draft = draft, presenter = groups) }
+
+        if (state.empty) {
+            Empty(onNew = onNew)
+            return@Column
+        }
+
+        Rolls(
+            rolls = state.rolls,
+            onRoll = { entry ->
+                presenter.used(entry.roll.id)
+                onRoll(entry)
+            },
+            onEdit = onEdit,
+            onMove = presenter::move,
+            onSettle = presenter::settle,
+        )
     }
-
-    if (state.switching) {
-      GroupSwitcher(
-        groups = state.groups,
-        activeId = state.activeGroupId,
-        onOpen = presenter::open,
-        onEdit = groups::edit,
-        onNew = { groups.create() },
-      )
-    }
-
-    // The sheet is drawn over whatever is below it, so making a group while
-    // looking at a list does not lose the list.
-    groups.draft?.let { draft -> GroupSheet(draft = draft, presenter = groups) }
-
-    if (state.empty) {
-      Empty(onNew = onNew)
-      return@Column
-    }
-
-    Rolls(
-      rolls = state.rolls,
-      onRoll = { entry ->
-        presenter.used(entry.roll.id)
-        onRoll(entry)
-      },
-      onEdit = onEdit,
-      onMove = presenter::move,
-      onSettle = presenter::settle,
-    )
-  }
 }
 
 /**
@@ -167,80 +167,80 @@ fun SavedScreen(
  */
 @Composable
 private fun ColumnScope.Rolls(
-  rolls: List<SavedEntry>,
-  onRoll: (SavedEntry) -> Unit,
-  onEdit: (SavedEntry) -> Unit,
-  onMove: (String, Int) -> Unit,
-  onSettle: () -> Unit,
+    rolls: List<SavedEntry>,
+    onRoll: (SavedEntry) -> Unit,
+    onEdit: (SavedEntry) -> Unit,
+    onMove: (String, Int) -> Unit,
+    onSettle: () -> Unit,
 ) {
-  Text(
-    text = stringResource(R.string.saved_order),
-    style = MaterialTheme.typography.labelSmall,
-    color = Ink.muted,
-    modifier = Modifier.padding(horizontal = Modernist.x4, vertical = Modernist.x2),
-  )
-  // The list hangs from a rule and is ruled inside by hairlines: 2 dp says
-  // "a new thing starts here", 1 dp says "another row of the same thing"
-  // (`design/dInfinityPhone.dc.html`, the saved-rolls list).
-  Rule()
-  val list = rememberLazyListState()
-  // Where the finger is, in the list's own coordinates. Followed from the
-  // dragged row's middle rather than from the touch point, so the row does not
-  // jump to sit under the finger the moment the drag starts.
-  var pointer by remember { mutableFloatStateOf(0f) }
-  // Where it was when the drag began, which is what keeps a row picked up near
-  // an edge from setting the list moving by being picked up.
-  var origin by remember { mutableFloatStateOf(0f) }
-  var dragging by remember { mutableStateOf<String?>(null) }
-  val hold = rememberScrollHold(list)
+    Text(
+        text = stringResource(R.string.saved_order),
+        style = MaterialTheme.typography.labelSmall,
+        color = Ink.muted,
+        modifier = Modifier.padding(horizontal = Modernist.x4, vertical = Modernist.x2),
+    )
+    // The list hangs from a rule and is ruled inside by hairlines: 2 dp says
+    // "a new thing starts here", 1 dp says "another row of the same thing"
+    // (`design/dInfinityPhone.dc.html`, the saved-rolls list).
+    Rule()
+    val list = rememberLazyListState()
+    // Where the finger is, in the list's own coordinates. Followed from the
+    // dragged row's middle rather than from the touch point, so the row does not
+    // jump to sit under the finger the moment the drag starts.
+    var pointer by remember { mutableFloatStateOf(0f) }
+    // Where it was when the drag began, which is what keeps a row picked up near
+    // an edge from setting the list moving by being picked up.
+    var origin by remember { mutableFloatStateOf(0f) }
+    var dragging by remember { mutableStateOf<String?>(null) }
+    val hold = rememberScrollHold(list)
 
-  // The row under the finger is where the dragged one goes.
-  fun follow(id: String) {
-    val under = list.indexUnder(pointer) ?: return
-    if (under == list.indexOf(id)) return
-    hold()
-    onMove(id, under)
-  }
-  EdgeScroll(list = list, dragging = dragging, pointer = { pointer }, origin = { origin }, follow = ::follow)
-  LazyColumn(
-    state = list,
-    modifier = Modifier.weight(1f).fillMaxWidth().testTag(SavedTestTags.LIST),
-  ) {
-    itemsIndexed(rolls, key = { _, entry -> entry.roll.id }) { index, entry ->
-      if (index > 0) Rule(weight = RuleWeight.Hairline)
-      val id = entry.roll.id
-      SavedRow(
-        entry = entry,
-        dragging = dragging == id,
-        onRoll = { onRoll(entry) },
-        onEdit = { onEdit(entry) },
-        grip =
-          Grip(
-            label = stringResource(R.string.saved_move_it, entry.roll.name),
-            up = stringResource(R.string.saved_move_up),
-            down = stringResource(R.string.saved_move_down),
-            onStep = { by ->
-              onMove(id, index + by)
-              onSettle()
-            },
-            onDrag = { by ->
-              pointer += by
-              follow(id)
-            },
-            onDragging = { started ->
-              if (started) {
-                pointer = list.middleOf(id)
-                origin = pointer
-                dragging = id
-              } else {
-                dragging = null
-                onSettle()
-              }
-            },
-          ),
-      )
+    // The row under the finger is where the dragged one goes.
+    fun follow(id: String) {
+        val under = list.indexUnder(pointer) ?: return
+        if (under == list.indexOf(id)) return
+        hold()
+        onMove(id, under)
     }
-  }
+    EdgeScroll(list = list, dragging = dragging, pointer = { pointer }, origin = { origin }, follow = ::follow)
+    LazyColumn(
+        state = list,
+        modifier = Modifier.weight(1f).fillMaxWidth().testTag(SavedTestTags.LIST),
+    ) {
+        itemsIndexed(rolls, key = { _, entry -> entry.roll.id }) { index, entry ->
+            if (index > 0) Rule(weight = RuleWeight.Hairline)
+            val id = entry.roll.id
+            SavedRow(
+                entry = entry,
+                dragging = dragging == id,
+                onRoll = { onRoll(entry) },
+                onEdit = { onEdit(entry) },
+                grip =
+                Grip(
+                    label = stringResource(R.string.saved_move_it, entry.roll.name),
+                    up = stringResource(R.string.saved_move_up),
+                    down = stringResource(R.string.saved_move_down),
+                    onStep = { by ->
+                        onMove(id, index + by)
+                        onSettle()
+                    },
+                    onDrag = { by ->
+                        pointer += by
+                        follow(id)
+                    },
+                    onDragging = { started ->
+                        if (started) {
+                            pointer = list.middleOf(id)
+                            origin = pointer
+                            dragging = id
+                        } else {
+                            dragging = null
+                            onSettle()
+                        }
+                    },
+                ),
+            )
+        }
+    }
 }
 
 /**
@@ -255,12 +255,12 @@ private fun ColumnScope.Rolls(
  */
 @Composable
 private fun rememberScrollHold(list: LazyListState): () -> Unit {
-  val held = remember { mutableStateOf<Pair<Int, Int>?>(null) }
-  SideEffect {
-    held.value?.let { (index, offset) -> list.requestScrollToItem(index, offset) }
-    held.value = null
-  }
-  return { held.value = list.firstVisibleItemIndex to list.firstVisibleItemScrollOffset }
+    val held = remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    SideEffect {
+        held.value?.let { (index, offset) -> list.requestScrollToItem(index, offset) }
+        held.value = null
+    }
+    return { held.value = list.firstVisibleItemIndex to list.firstVisibleItemScrollOffset }
 }
 
 /**
@@ -273,46 +273,44 @@ private fun rememberScrollHold(list: LazyListState): () -> Unit {
  */
 @Composable
 private fun EdgeScroll(
-  list: LazyListState,
-  dragging: String?,
-  pointer: () -> Float,
-  origin: () -> Float,
-  follow: (String) -> Unit,
+    list: LazyListState,
+    dragging: String?,
+    pointer: () -> Float,
+    origin: () -> Float,
+    follow: (String) -> Unit,
 ) {
-  val density = LocalDensity.current.density
-  val keepUnder by rememberUpdatedState(follow)
-  LaunchedEffect(dragging) {
-    val id = dragging ?: return@LaunchedEffect
+    val density = LocalDensity.current.density
+    val keepUnder by rememberUpdatedState(follow)
+    LaunchedEffect(dragging) {
+        val id = dragging ?: return@LaunchedEffect
 
-    fun speed() =
-      SavedEdgeScroll.speed(
-        pointer = pointer(),
-        origin = origin(),
-        viewport =
-          list.layoutInfo.viewportSize.height
-            .toFloat(),
-        zone = SavedEdgeScroll.ZONE_DP * density,
-        topSpeed = SavedEdgeScroll.TOP_SPEED_DP_PER_SECOND * density,
-      )
-    while (true) {
-      snapshotFlow { speed() }.first { it != 0f }
-      var last = withFrameNanos { it }
-      while (speed() != 0f) {
-        val now = withFrameNanos { it }
-        val by = SavedEdgeScroll.step(speed(), now - last)
-        last = now
-        if (list.scrollBy(by) != 0f) keepUnder(id)
-      }
+        fun speed() = SavedEdgeScroll.speed(
+            pointer = pointer(),
+            origin = origin(),
+            viewport =
+            list.layoutInfo.viewportSize.height
+                .toFloat(),
+            zone = SavedEdgeScroll.ZONE_DP * density,
+            topSpeed = SavedEdgeScroll.TOP_SPEED_DP_PER_SECOND * density,
+        )
+        while (true) {
+            snapshotFlow { speed() }.first { it != 0f }
+            var last = withFrameNanos { it }
+            while (speed() != 0f) {
+                val now = withFrameNanos { it }
+                val by = SavedEdgeScroll.step(speed(), now - last)
+                last = now
+                if (list.scrollBy(by) != 0f) keepUnder(id)
+            }
+        }
     }
-  }
 }
 
 /** Where the row [id] is in the list, or null when it is not drawn. */
 private fun LazyListState.indexOf(id: String): Int? = layoutInfo.visibleItemsInfo.firstOrNull { it.key == id }?.index
 
 /** The middle of the row [id] is drawn in, in the list's own coordinates. */
-private fun LazyListState.middleOf(id: String): Float =
-  layoutInfo.visibleItemsInfo
+private fun LazyListState.middleOf(id: String): Float = layoutInfo.visibleItemsInfo
     .firstOrNull { it.key == id }
     ?.let { it.offset + it.size / 2f } ?: 0f
 
@@ -323,8 +321,7 @@ private fun LazyListState.middleOf(id: String): Float =
  * what lets a list longer than a thumb be reordered at all, because the finger
  * ends up somewhere the row it picked up is not.
  */
-private fun LazyListState.indexUnder(at: Float): Int? =
-  layoutInfo.visibleItemsInfo
+private fun LazyListState.indexUnder(at: Float): Int? = layoutInfo.visibleItemsInfo
     .firstOrNull { at >= it.offset && at < it.offset + it.size }
     ?.index
 
@@ -337,90 +334,90 @@ private fun LazyListState.indexUnder(at: Float): Int? =
  */
 @Composable
 private fun Exporting(
-  state: SavedState,
-  everything: String,
-  onDismiss: () -> Unit,
-  onExport: (CollectionFile) -> Unit,
-  onImport: () -> Unit,
+    state: SavedState,
+    everything: String,
+    onDismiss: () -> Unit,
+    onExport: (CollectionFile) -> Unit,
+    onImport: () -> Unit,
 ) {
-  ExportSheet(
-    state = state,
-    onDismiss = onDismiss,
-    onImport = onImport,
-    onExport = { groupId ->
-      onDismiss()
-      val called =
-        state.groups
-          .firstOrNull { it.group.id == groupId }
-          ?.group
-          ?.name ?: everything
-      onExport(
-        CollectionExport.of(
-          groups = state.groups.map { it.group },
-          rolls = state.allRolls.map { it.roll },
-          only = groupId,
-          called = called,
-        ),
-      )
-    },
-  )
+    ExportSheet(
+        state = state,
+        onDismiss = onDismiss,
+        onImport = onImport,
+        onExport = { groupId ->
+            onDismiss()
+            val called =
+                state.groups
+                    .firstOrNull { it.group.id == groupId }
+                    ?.group
+                    ?.name ?: everything
+            onExport(
+                CollectionExport.of(
+                    groups = state.groups.map { it.group },
+                    rolls = state.allRolls.map { it.roll },
+                    only = groupId,
+                    called = called,
+                ),
+            )
+        },
+    )
 }
 
 @Composable
 private fun TopBar(
-  groupName: String,
-  switching: Boolean,
-  onSwitch: () -> Unit,
-  onExport: () -> Unit,
-  onNew: () -> Unit,
-  menu: @Composable () -> Unit,
+    groupName: String,
+    switching: Boolean,
+    onSwitch: () -> Unit,
+    onExport: () -> Unit,
+    onNew: () -> Unit,
+    menu: @Composable () -> Unit,
 ) {
-  Row(
-    modifier = Modifier.fillMaxWidth().padding(horizontal = Modernist.x2, vertical = Modernist.x1),
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(Modernist.x1),
-  ) {
-    // A heading with a tap on it rather than a button with a heading in it.
-    // `titleLarge` is already the heading face at 800, which is the size and
-    // weight the prototype puts the group name at, and no button in this
-    // system prints at that size — the prototype says so itself, drawing this
-    // one as a `.btn-ghost` with `color:inherit;font-size:20px` to undo both.
-    // So the type stays and the tap is put on it; `Role.Button` is what tells
-    // a screen reader it is pressable.
-    Text(
-      text = if (switching) "$groupName ▴" else "$groupName ▾",
-      style = MaterialTheme.typography.titleLarge,
-      color = MaterialTheme.colorScheme.onBackground,
-      modifier =
-        Modifier
-          .clickable(role = Role.Button, onClick = onSwitch)
-          // `TextButton` was quietly supplying Android's 48 dp target; a bare
-          // `Text` is only as tall as its line, so it is given back by hand.
-          .heightIn(min = TOUCH_TARGET)
-          .wrapContentHeight(Alignment.CenterVertically)
-          .testTag(SavedTestTags.SWITCHER),
-    )
-    Text(text = "", modifier = Modifier.weight(1f))
-    // A mark rather than a word, because the bar has a group name in it that
-    // may be long. The name is what TalkBack reads, and `ModernistIconButton`
-    // is where a button whose label is a picture lives.
-    ModernistIconButton(
-      contentDescription = stringResource(R.string.export_open),
-      onClick = onExport,
-      modifier = Modifier.testTag(ExportTestTags.OPEN),
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Modernist.x2, vertical = Modernist.x1),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Modernist.x1),
     ) {
-      Text("⤴")
+        // A heading with a tap on it rather than a button with a heading in it.
+        // `titleLarge` is already the heading face at 800, which is the size and
+        // weight the prototype puts the group name at, and no button in this
+        // system prints at that size — the prototype says so itself, drawing this
+        // one as a `.btn-ghost` with `color:inherit;font-size:20px` to undo both.
+        // So the type stays and the tap is put on it; `Role.Button` is what tells
+        // a screen reader it is pressable.
+        Text(
+            text = if (switching) "$groupName ▴" else "$groupName ▾",
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier =
+            Modifier
+                .clickable(role = Role.Button, onClick = onSwitch)
+                // `TextButton` was quietly supplying Android's 48 dp target; a bare
+                // `Text` is only as tall as its line, so it is given back by hand.
+                .heightIn(min = TOUCH_TARGET)
+                .wrapContentHeight(Alignment.CenterVertically)
+                .testTag(SavedTestTags.SWITCHER),
+        )
+        Text(text = "", modifier = Modifier.weight(1f))
+        // A mark rather than a word, because the bar has a group name in it that
+        // may be long. The name is what TalkBack reads, and `ModernistIconButton`
+        // is where a button whose label is a picture lives.
+        ModernistIconButton(
+            contentDescription = stringResource(R.string.export_open),
+            onClick = onExport,
+            modifier = Modifier.testTag(ExportTestTags.OPEN),
+        ) {
+            Text("⤴")
+        }
+        ModernistButton(
+            text = stringResource(R.string.saved_new),
+            onClick = onNew,
+            kind = ModernistButtonKind.Primary,
+            modifier = Modifier.testTag(SavedTestTags.NEW),
+        )
+        menu()
     }
-    ModernistButton(
-      text = stringResource(R.string.saved_new),
-      onClick = onNew,
-      kind = ModernistButtonKind.Primary,
-      modifier = Modifier.testTag(SavedTestTags.NEW),
-    )
-    menu()
-  }
-  // Every screen in the prototype hangs from a 2 dp rule under its title bar.
-  Rule()
+    // Every screen in the prototype hangs from a 2 dp rule under its title bar.
+    Rule()
 }
 
 /**
@@ -433,17 +430,14 @@ private fun TopBar(
  * (`docs/architecture.adoc`, "Accessibility").
  */
 @Composable
-private fun EditGroup(
-  group: SavedRollGroup,
-  onEdit: () -> Unit,
-) {
-  ModernistIconButton(
-    contentDescription = stringResource(R.string.group_edit_it, group.name),
-    onClick = onEdit,
-    modifier = Modifier.testTag(GroupTestTags.editOf(group.id)),
-  ) {
-    Text("…")
-  }
+private fun EditGroup(group: SavedRollGroup, onEdit: () -> Unit) {
+    ModernistIconButton(
+        contentDescription = stringResource(R.string.group_edit_it, group.name),
+        onClick = onEdit,
+        modifier = Modifier.testTag(GroupTestTags.editOf(group.id)),
+    ) {
+        Text("…")
+    }
 }
 
 /**
@@ -455,64 +449,64 @@ private fun EditGroup(
  */
 @Composable
 private fun GroupSwitcher(
-  groups: List<GroupEntry>,
-  activeId: String,
-  onOpen: (String) -> Unit,
-  onEdit: (String) -> Unit,
-  onNew: () -> Unit,
+    groups: List<GroupEntry>,
+    activeId: String,
+    onOpen: (String) -> Unit,
+    onEdit: (String) -> Unit,
+    onNew: () -> Unit,
 ) {
-  Column(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)) {
-    groups.forEachIndexed { index, entry ->
-      if (index > 0) Rule(weight = RuleWeight.Hairline)
-      val parent = groups.firstOrNull { it.group.id == entry.group.parentId }?.group?.name
-      Row(
-        modifier =
-          Modifier
-            .fillMaxWidth()
-            .combinedClickable(
-              onLongClickLabel = stringResource(R.string.group_edit_it, entry.group.name),
-              onClick = { onOpen(entry.group.id) },
-              onLongClick = { onEdit(entry.group.id) },
-            ).semantics(mergeDescendants = true) {}
-            .testTag(SavedTestTags.groupOf(entry.group.id))
-            .padding(horizontal = Modernist.x4, vertical = Modernist.x3),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Column(modifier = Modifier.weight(1f)) {
-          if (parent != null) {
-            Text(
-              text = parent,
-              style = MaterialTheme.typography.labelSmall,
-              color = Ink.muted,
-            )
-          }
-          Text(
-            text = entry.group.name,
-            style = MaterialTheme.typography.bodyLarge,
-            // The prototype marks the group that is open with a check in the
-            // accent; here the weight does that job, because the row already
-            // ends in a count and a way to edit it.
-            fontWeight = if (entry.group.id == activeId) FontWeight.SemiBold else FontWeight.Normal,
-            color = MaterialTheme.colorScheme.onBackground,
-          )
+    Column(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)) {
+        groups.forEachIndexed { index, entry ->
+            if (index > 0) Rule(weight = RuleWeight.Hairline)
+            val parent = groups.firstOrNull { it.group.id == entry.group.parentId }?.group?.name
+            Row(
+                modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .combinedClickable(
+                        onLongClickLabel = stringResource(R.string.group_edit_it, entry.group.name),
+                        onClick = { onOpen(entry.group.id) },
+                        onLongClick = { onEdit(entry.group.id) },
+                    ).semantics(mergeDescendants = true) {}
+                    .testTag(SavedTestTags.groupOf(entry.group.id))
+                    .padding(horizontal = Modernist.x4, vertical = Modernist.x3),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    if (parent != null) {
+                        Text(
+                            text = parent,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Ink.muted,
+                        )
+                    }
+                    Text(
+                        text = entry.group.name,
+                        style = MaterialTheme.typography.bodyLarge,
+                        // The prototype marks the group that is open with a check in the
+                        // accent; here the weight does that job, because the row already
+                        // ends in a count and a way to edit it.
+                        fontWeight = if (entry.group.id == activeId) FontWeight.SemiBold else FontWeight.Normal,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                }
+                Text(
+                    text = pluralStringResource(R.plurals.saved_group_rolls, entry.rolls, entry.rolls),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Ink.muted,
+                )
+                EditGroup(group = entry.group, onEdit = { onEdit(entry.group.id) })
+            }
         }
-        Text(
-          text = pluralStringResource(R.plurals.saved_group_rolls, entry.rolls, entry.rolls),
-          style = MaterialTheme.typography.labelSmall,
-          color = Ink.muted,
+        Rule()
+        ModernistButton(
+            text = stringResource(R.string.group_new),
+            onClick = onNew,
+            kind = ModernistButtonKind.Ghost,
+            modifier = Modifier.fillMaxWidth().testTag(GroupTestTags.NEW),
         )
-        EditGroup(group = entry.group, onEdit = { onEdit(entry.group.id) })
-      }
+        Rule()
     }
-    Rule()
-    ModernistButton(
-      text = stringResource(R.string.group_new),
-      onClick = onNew,
-      kind = ModernistButtonKind.Ghost,
-      modifier = Modifier.fillMaxWidth().testTag(GroupTestTags.NEW),
-    )
-    Rule()
-  }
 }
 
 /**
@@ -531,12 +525,12 @@ private fun GroupSwitcher(
  * one thing to a screen reader, with everything it can do on it.
  */
 private class Grip(
-  val label: String,
-  val up: String,
-  val down: String,
-  val onStep: (Int) -> Unit,
-  val onDrag: (Float) -> Unit,
-  val onDragging: (Boolean) -> Unit,
+    val label: String,
+    val up: String,
+    val down: String,
+    val onStep: (Int) -> Unit,
+    val onDrag: (Float) -> Unit,
+    val onDragging: (Boolean) -> Unit,
 )
 
 /**
@@ -548,147 +542,137 @@ private class Grip(
  * the list reordered — which is to say, one row into every drag.
  */
 @Composable
-private fun GripHandle(
-  key: Any,
-  grip: Grip,
-  modifier: Modifier = Modifier,
-) {
-  Box(
-    contentAlignment = Alignment.Center,
-    modifier =
-      modifier
-        .size(TOUCH_TARGET)
-        .semantics {
-          contentDescription = grip.label
-          customActions =
-            listOf(
-              CustomAccessibilityAction(grip.up) {
-                grip.onStep(-1)
-                true
-              },
-              CustomAccessibilityAction(grip.down) {
-                grip.onStep(1)
-                true
-              },
-            )
-        }.pointerInput(key) {
-          detectDragGestures(
-            onDragStart = { grip.onDragging(true) },
-            onDragEnd = { grip.onDragging(false) },
-            onDragCancel = { grip.onDragging(false) },
-            onDrag = { change, moved ->
-              change.consume()
-              grip.onDrag(moved.y)
+private fun GripHandle(key: Any, grip: Grip, modifier: Modifier = Modifier) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier =
+        modifier
+            .size(TOUCH_TARGET)
+            .semantics {
+                contentDescription = grip.label
+                customActions =
+                    listOf(
+                        CustomAccessibilityAction(grip.up) {
+                            grip.onStep(-1)
+                            true
+                        },
+                        CustomAccessibilityAction(grip.down) {
+                            grip.onStep(1)
+                            true
+                        },
+                    )
+            }.pointerInput(key) {
+                detectDragGestures(
+                    onDragStart = { grip.onDragging(true) },
+                    onDragEnd = { grip.onDragging(false) },
+                    onDragCancel = { grip.onDragging(false) },
+                    onDrag = { change, moved ->
+                        change.consume()
+                        grip.onDrag(moved.y)
+                    },
+                )
             },
-          )
-        },
-  ) {
-    Text(text = "≡", style = MaterialTheme.typography.bodyLarge, color = Ink.muted)
-  }
+    ) {
+        Text(text = "≡", style = MaterialTheme.typography.bodyLarge, color = Ink.muted)
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun SavedRow(
-  entry: SavedEntry,
-  dragging: Boolean,
-  grip: Grip,
-  onRoll: () -> Unit,
-  onEdit: () -> Unit,
-) {
-  val roll = entry.roll
-  Row(
-    modifier =
-      Modifier
-        .fillMaxWidth()
-        .combinedClickable(
-          onClickLabel = stringResource(R.string.saved_take_it, roll.name),
-          onLongClickLabel = stringResource(R.string.saved_edit_it, roll.name),
-          onClick = onRoll,
-          onLongClick = onEdit,
-        ).semantics(mergeDescendants = true) {}
-        .testTag(SavedTestTags.rollOf(roll.id))
-        // The row being dragged is drawn back, the way the prototype fades it
-        // to .55 while it is under the finger.
-        .alpha(if (dragging) DRAGGED else 1f)
-        .padding(end = Modernist.x4, top = Modernist.x3, bottom = Modernist.x3),
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(Modernist.x3),
-  ) {
-    // The grip is at the left of every row, which is where the prototype puts
-    // it and where a thumb on a phone already is.
-    GripHandle(key = roll.id, grip = grip, modifier = Modifier.testTag(SavedTestTags.gripOf(roll.id)))
-    // The icon prints in the roll's own colour tag, through the contrast clamp
-    // that keeps it visible on whichever ground the theme is drawing
-    // (design option 9d; `RollColour`).
-    Text(
-      text = roll.icon.ifBlank { DEFAULT_ICON },
-      style = MaterialTheme.typography.titleLarge,
-      color = markColour(roll.colorArgb),
-    )
-    Column(modifier = Modifier.weight(1f)) {
-      Text(
-        text = roll.name,
-        style = MaterialTheme.typography.bodyLarge,
-        fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.onBackground,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-      )
-      // A roll whose dice are not installed says so rather than failing when
-      // it is thrown (`openspec/specs/dice-notation/design.adoc`).
-      if (entry.broken) {
+private fun SavedRow(entry: SavedEntry, dragging: Boolean, grip: Grip, onRoll: () -> Unit, onEdit: () -> Unit) {
+    val roll = entry.roll
+    Row(
+        modifier =
+        Modifier
+            .fillMaxWidth()
+            .combinedClickable(
+                onClickLabel = stringResource(R.string.saved_take_it, roll.name),
+                onLongClickLabel = stringResource(R.string.saved_edit_it, roll.name),
+                onClick = onRoll,
+                onLongClick = onEdit,
+            ).semantics(mergeDescendants = true) {}
+            .testTag(SavedTestTags.rollOf(roll.id))
+            // The row being dragged is drawn back, the way the prototype fades it
+            // to .55 while it is under the finger.
+            .alpha(if (dragging) DRAGGED else 1f)
+            .padding(end = Modernist.x4, top = Modernist.x3, bottom = Modernist.x3),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Modernist.x3),
+    ) {
+        // The grip is at the left of every row, which is where the prototype puts
+        // it and where a thumb on a phone already is.
+        GripHandle(key = roll.id, grip = grip, modifier = Modifier.testTag(SavedTestTags.gripOf(roll.id)))
+        // The icon prints in the roll's own colour tag, through the contrast clamp
+        // that keeps it visible on whichever ground the theme is drawing
+        // (design option 9d; `RollColour`).
         Text(
-          text = stringResource(R.string.saved_broken),
-          style = MaterialTheme.typography.labelSmall,
-          color = Ink.accent,
-          modifier = Modifier.testTag(SavedTestTags.brokenOf(roll.id)),
+            text = roll.icon.ifBlank { DEFAULT_ICON },
+            style = MaterialTheme.typography.titleLarge,
+            color = markColour(roll.colorArgb),
         )
-      }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = roll.name,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            // A roll whose dice are not installed says so rather than failing when
+            // it is thrown (`openspec/specs/dice-notation/design.adoc`).
+            if (entry.broken) {
+                Text(
+                    text = stringResource(R.string.saved_broken),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Ink.accent,
+                    modifier = Modifier.testTag(SavedTestTags.brokenOf(roll.id)),
+                )
+            }
+        }
+        Text(
+            text = roll.formula,
+            // The prototype's `font-size:13px` with no weight of its own: the name
+            // is what is read first, and the formula is what is checked after it.
+            style = MaterialTheme.typography.bodyMedium,
+            color = Ink.muted,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
-    Text(
-      text = roll.formula,
-      // The prototype's `font-size:13px` with no weight of its own: the name
-      // is what is read first, and the formula is what is checked after it.
-      style = MaterialTheme.typography.bodyMedium,
-      color = Ink.muted,
-      maxLines = 1,
-      overflow = TextOverflow.Ellipsis,
-    )
-  }
 }
 
 /** Nothing saved yet (`design/dInfinity.dc.html`, option 9b). */
 @Composable
 private fun Empty(onNew: () -> Unit) {
-  Column(
-    modifier =
-      Modifier
-        .fillMaxWidth()
-        .padding(horizontal = Modernist.x4, vertical = Modernist.x6)
-        .testTag(SavedTestTags.EMPTY),
-    verticalArrangement = Arrangement.spacedBy(Modernist.x2),
-  ) {
-    Text(
-      // The display line of the screen, at the scale's `h3`. `headlineSmall`
-      // is not one of the styles the theme fills in, so it was Material's own
-      // 24 sp at 700 — neither the size nor the weight the system has.
-      text = stringResource(R.string.saved_empty_title),
-      style = MaterialTheme.typography.headlineMedium,
-      color = MaterialTheme.colorScheme.onBackground,
-    )
-    Text(
-      text = stringResource(R.string.saved_empty_body),
-      style = MaterialTheme.typography.bodyLarge,
-      color = Ink.muted,
-    )
-    ModernistButton(
-      text = stringResource(R.string.saved_empty_new),
-      onClick = onNew,
-      kind = ModernistButtonKind.Primary,
-      modifier = Modifier.padding(top = Modernist.x2),
-    )
-  }
+    Column(
+        modifier =
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Modernist.x4, vertical = Modernist.x6)
+            .testTag(SavedTestTags.EMPTY),
+        verticalArrangement = Arrangement.spacedBy(Modernist.x2),
+    ) {
+        Text(
+            // The display line of the screen, at the scale's `h3`. `headlineSmall`
+            // is not one of the styles the theme fills in, so it was Material's own
+            // 24 sp at 700 — neither the size nor the weight the system has.
+            text = stringResource(R.string.saved_empty_title),
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+        Text(
+            text = stringResource(R.string.saved_empty_body),
+            style = MaterialTheme.typography.bodyLarge,
+            color = Ink.muted,
+        )
+        ModernistButton(
+            text = stringResource(R.string.saved_empty_new),
+            onClick = onNew,
+            kind = ModernistButtonKind.Primary,
+            modifier = Modifier.padding(top = Modernist.x2),
+        )
+    }
 }
 
 /** What a roll with no icon of its own wears. */
@@ -699,17 +683,17 @@ private const val DRAGGED = 0.55f
 
 /** What the tests reach this screen by. */
 object SavedTestTags {
-  const val SCREEN: String = "saved:screen"
-  const val LIST: String = "saved:list"
-  const val SWITCHER: String = "saved:switcher"
-  const val NEW: String = "saved:new"
-  const val EMPTY: String = "saved:empty"
+    const val SCREEN: String = "saved:screen"
+    const val LIST: String = "saved:list"
+    const val SWITCHER: String = "saved:switcher"
+    const val NEW: String = "saved:new"
+    const val EMPTY: String = "saved:empty"
 
-  fun rollOf(id: String): String = "saved:roll:$id"
+    fun rollOf(id: String): String = "saved:roll:$id"
 
-  fun brokenOf(id: String): String = "saved:roll:$id:broken"
+    fun brokenOf(id: String): String = "saved:roll:$id:broken"
 
-  fun gripOf(label: String): String = "saved:grip:$label"
+    fun gripOf(label: String): String = "saved:grip:$label"
 
-  fun groupOf(id: String): String = "saved:group:$id"
+    fun groupOf(id: String): String = "saved:group:$id"
 }

@@ -15,9 +15,9 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.delay
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.delay
 
 /**
  * A line of words that appears over a screen, says one thing and takes itself
@@ -45,43 +45,43 @@ import kotlin.time.Duration.Companion.milliseconds
  */
 @Composable
 fun ModernistToast(
-  text: String,
-  onDismissed: () -> Unit,
-  modifier: Modifier = Modifier,
-  dismissAfter: Duration = DISMISS_AFTER,
+    text: String,
+    onDismissed: () -> Unit,
+    modifier: Modifier = Modifier,
+    dismissAfter: Duration = DISMISS_AFTER,
 ) {
-  // Keyed on the words: the same toast raised again with something new to say
-  // starts its time over, and one raised again with the same words does not
-  // get a second life out of a recomposition.
-  LaunchedEffect(text, dismissAfter) {
-    delay(dismissAfter)
-    onDismissed()
-  }
-  Box(
-    modifier =
-      modifier
-        .shadow(Modernist.Shadow.md, Modernist.square)
-        .background(MaterialTheme.colorScheme.onBackground)
-        .padding(horizontal = SIDE, vertical = Modernist.x2)
-        // One node, not a box with a label inside it: a screen reader should
-        // read a notice as the one thing it is.
-        .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
-        .testTag(ToastTestTags.TOAST),
-  ) {
-    Text(
-      text = text,
-      // 13 px at 600 in the body face — `bodyMedium` is the scale's 13, and
-      // the weight is the prototype's own.
-      style = MaterialTheme.typography.bodyMedium,
-      fontWeight = FontWeight.SemiBold,
-      color = MaterialTheme.colorScheme.background,
-    )
-  }
+    // Keyed on the words: the same toast raised again with something new to say
+    // starts its time over, and one raised again with the same words does not
+    // get a second life out of a recomposition.
+    LaunchedEffect(text, dismissAfter) {
+        delay(dismissAfter)
+        onDismissed()
+    }
+    Box(
+        modifier =
+        modifier
+            .shadow(Modernist.Shadow.md, Modernist.square)
+            .background(MaterialTheme.colorScheme.onBackground)
+            .padding(horizontal = SIDE, vertical = Modernist.x2)
+            // One node, not a box with a label inside it: a screen reader should
+            // read a notice as the one thing it is.
+            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
+            .testTag(ToastTestTags.TOAST),
+    ) {
+        Text(
+            text = text,
+            // 13 px at 600 in the body face — `bodyMedium` is the scale's 13, and
+            // the weight is the prototype's own.
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.background,
+        )
+    }
 }
 
 /** How a test finds the words without spelling them out again. */
 object ToastTestTags {
-  const val TOAST: String = "toast"
+    const val TOAST: String = "toast"
 }
 
 /**

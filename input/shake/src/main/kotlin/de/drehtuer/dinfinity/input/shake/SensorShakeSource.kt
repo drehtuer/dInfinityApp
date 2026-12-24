@@ -43,72 +43,65 @@ import de.drehtuer.dinfinity.simulation.api.Vector3
  *   the thing and may turn it mid-shake.
  */
 class SensorShakeSource(
-  private val sensors: SensorManager,
-  private val session: ShakeSession = ShakeSession(),
-  private val onStarted: () -> Boolean = { true },
-  private val onEnded: (ShakeSession) -> Unit = {},
-  private val onSample: (ShakeSample) -> Unit = {},
-  private val rotationDegrees: () -> Int = { 0 },
+    private val sensors: SensorManager,
+    private val session: ShakeSession = ShakeSession(),
+    private val onStarted: () -> Boolean = { true },
+    private val onEnded: (ShakeSession) -> Unit = {},
+    private val onSample: (ShakeSample) -> Unit = {},
+    private val rotationDegrees: () -> Int = { 0 },
 ) : SensorEventListener {
-  /** Starts listening. Returns false when the phone has no sensors to listen to. */
-  fun start(): Boolean {
-    val linear = sensors.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION) ?: return false
-    val gyroscope = sensors.getDefaultSensor(Sensor.TYPE_GYROSCOPE)
-    session.reset()
-    sensors.registerListener(this, linear, SensorManager.SENSOR_DELAY_GAME)
-    gyroscope?.let { sensors.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME) }
-    return true
-  }
-
-  /** Stops listening. Safe to call twice. */
-  fun stop() {
-    sensors.unregisterListener(this)
-  }
-
-  override fun onSensorChanged(event: SensorEvent) {
-    when (event.sensor?.type) {
-      Sensor.TYPE_LINEAR_ACCELERATION -> acceleration(event)
-      Sensor.TYPE_GYROSCOPE -> session.rotation(event.timestamp, trayVectorOf(event, scale = 1.0))
-      else -> Unit
+    /** Starts listening. Returns false when the phone has no sensors to listen to. */
+    fun start(): Boolean {
+        val linear = sensors.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION) ?: return false
+        val gyroscope = sensors.getDefaultSensor(Sensor.TYPE_GYROSCOPE)
+        session.reset()
+        sensors.registerListener(this, linear, SensorManager.SENSOR_DELAY_GAME)
+        gyroscope?.let { sensors.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME) }
+        return true
     }
-  }
 
-  /** Nothing here cares how accurate the sensor thinks it is; a shake is not a measurement. */
-  override fun onAccuracyChanged(
-    sensor: Sensor?,
-    accuracy: Int,
-  ) = Unit
+    /** Stops listening. Safe to call twice. */
+    fun stop() {
+        sensors.unregisterListener(this)
+    }
 
-  private fun acceleration(event: SensorEvent) {
-    val atMillis = event.timestamp / NANOS_PER_MILLI
-    // [onStarted] is called from inside, before this sample is recorded, and
-    // its answer decides whether the clock starts over. The spawn happening
-    // first is what lets the sample that confirmed the shake drive the roll it
-    // started, rather than being the one moment that is thrown away; and a
-    // shake that threw nothing — because a roll is already in the air — goes on
-    // numbering on that roll's clock so the hand reaches it.
-    val change = session.acceleration(atMillis, trayVectorOf(event, MM_PER_METRE), onStarted)
-    if (change == ShakeDetector.Event.Ended) onEnded(session)
-    session.latest?.let(onSample)
-  }
+    override fun onSensorChanged(event: SensorEvent) {
+        when (event.sensor?.type) {
+            Sensor.TYPE_LINEAR_ACCELERATION -> acceleration(event)
+            Sensor.TYPE_GYROSCOPE -> session.rotation(event.timestamp, trayVectorOf(event, scale = 1.0))
+            else -> Unit
+        }
+    }
 
-  /** The event's vector, in the units the tray uses and the axes it uses. */
-  private fun trayVectorOf(
-    event: SensorEvent,
-    scale: Double,
-  ): Vector3 =
-    PhoneAxes.toTray(
-      Vector3(
-        event.values[0].toDouble() * scale,
-        event.values[1].toDouble() * scale,
-        event.values[2].toDouble() * scale,
-      ),
-      rotationDegrees(),
+    /** Nothing here cares how accurate the sensor thinks it is; a shake is not a measurement. */
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+
+    private fun acceleration(event: SensorEvent) {
+        val atMillis = event.timestamp / NANOS_PER_MILLI
+        // [onStarted] is called from inside, before this sample is recorded, and
+        // its answer decides whether the clock starts over. The spawn happening
+        // first is what lets the sample that confirmed the shake drive the roll it
+        // started, rather than being the one moment that is thrown away; and a
+        // shake that threw nothing — because a roll is already in the air — goes on
+        // numbering on that roll's clock so the hand reaches it.
+        val change = session.acceleration(atMillis, trayVectorOf(event, MM_PER_METRE), onStarted)
+        if (change == ShakeDetector.Event.Ended) onEnded(session)
+        session.latest?.let(onSample)
+    }
+
+    /** The event's vector, in the units the tray uses and the axes it uses. */
+    private fun trayVectorOf(event: SensorEvent, scale: Double): Vector3 = PhoneAxes.toTray(
+        Vector3(
+            event.values[0].toDouble() * scale,
+            event.values[1].toDouble() * scale,
+            event.values[2].toDouble() * scale,
+        ),
+        rotationDegrees(),
     )
 
-  private companion object {
-    /** Android reports metres; the simulation is in millimetres throughout. */
-    const val MM_PER_METRE = 1_000.0
-    const val NANOS_PER_MILLI = 1_000_000L
-  }
+    private companion object {
+        /** Android reports metres; the simulation is in millimetres throughout. */
+        const val MM_PER_METRE = 1_000.0
+        const val NANOS_PER_MILLI = 1_000_000L
+    }
 }

@@ -33,74 +33,64 @@ import kotlin.math.sin
  *   **first** and then the turn, which is the order that makes "mirror, then
  *   turn twice" mean what it says.
  */
-data class FaceTransform(
-  val turns: Int = 0,
-  val mirrored: Boolean = false,
-) {
-  /** True when this changes nothing, whatever cell it is applied to. */
-  val identity: Boolean get() = turns == 0 && !mirrored
+data class FaceTransform(val turns: Int = 0, val mirrored: Boolean = false) {
+    /** True when this changes nothing, whatever cell it is applied to. */
+    val identity: Boolean get() = turns == 0 && !mirrored
 
-  /**
-   * [marks] as they land on a cell shaped like [outline].
-   *
-   * Dots are left where the arithmetic puts them even when that is off the
-   * canvas: a drawing copied from a square onto a triangle has corners the
-   * triangle does not, and they are **clipped by the mask** like any other
-   * ink. Squashing them back inside would change the shape that was copied,
-   * which is the one thing a copy must not do.
-   */
-  fun applyTo(
-    marks: List<Mark>,
-    outline: FaceOutline,
-  ): List<Mark> {
-    val steps = stepsOf(outline)
-    val turn = turns.mod(steps)
-    if (turn == 0 && !mirrored) return marks
-    val angle = TURN * turn / steps
-    return marks.map { mark -> mark.at(mark.dots.map { dot -> moved(dot, angle) }) }
-  }
-
-  /** One dot, mirrored if it is to be and then turned by [angle] about the middle. */
-  private fun moved(
-    dot: Dot,
-    angle: Double,
-  ): Dot {
-    val x = (if (mirrored) 1f - dot.x else dot.x) - MIDDLE
-    val y = dot.y - MIDDLE
-    return Dot(
-      x = (MIDDLE + x * cos(angle) - y * sin(angle)).toFloat(),
-      y = (MIDDLE + x * sin(angle) + y * cos(angle)).toFloat(),
-    )
-  }
-
-  companion object {
     /**
-     * How many turns of its own a cell shaped like [outline] has.
+     * [marks] as they land on a cell shaped like [outline].
      *
-     * One means the only thing on offer is the mirror. A disc has every turn
-     * there is; it is given quarters, because a control has to count in
-     * something and a quarter is what a finger expects of a picture.
+     * Dots are left where the arithmetic puts them even when that is off the
+     * canvas: a drawing copied from a square onto a triangle has corners the
+     * triangle does not, and they are **clipped by the mask** like any other
+     * ink. Squashing them back inside would change the shape that was copied,
+     * which is the one thing a copy must not do.
      */
-    fun stepsOf(outline: FaceOutline): Int =
-      when (outline) {
-        FaceOutline.Triangle -> THIRDS
-        FaceOutline.LongRectangle -> HALVES
-        FaceOutline.Square -> QUARTERS
-        FaceOutline.Pentagon -> FIFTHS
-        FaceOutline.Circle -> QUARTERS
-        FaceOutline.PentagonalKite, FaceOutline.EnneagonalKite -> NO_TURN
-      }
+    fun applyTo(marks: List<Mark>, outline: FaceOutline): List<Mark> {
+        val steps = stepsOf(outline)
+        val turn = turns.mod(steps)
+        if (turn == 0 && !mirrored) return marks
+        val angle = TURN * turn / steps
+        return marks.map { mark -> mark.at(mark.dots.map { dot -> moved(dot, angle) }) }
+    }
 
-    /** A rectangle's: it is the same rectangle turned upside down, and no other way. */
-    private const val HALVES = 2
-    private const val THIRDS = 3
-    private const val QUARTERS = 4
-    private const val FIFTHS = 5
+    /** One dot, mirrored if it is to be and then turned by [angle] about the middle. */
+    private fun moved(dot: Dot, angle: Double): Dot {
+        val x = (if (mirrored) 1f - dot.x else dot.x) - MIDDLE
+        val y = dot.y - MIDDLE
+        return Dot(
+            x = (MIDDLE + x * cos(angle) - y * sin(angle)).toFloat(),
+            y = (MIDDLE + x * sin(angle) + y * cos(angle)).toFloat(),
+        )
+    }
 
-    /** A kite's, which is to say none: its only symmetry is the mirror. */
-    private const val NO_TURN = 1
+    companion object {
+        /**
+         * How many turns of its own a cell shaped like [outline] has.
+         *
+         * One means the only thing on offer is the mirror. A disc has every turn
+         * there is; it is given quarters, because a control has to count in
+         * something and a quarter is what a finger expects of a picture.
+         */
+        fun stepsOf(outline: FaceOutline): Int = when (outline) {
+            FaceOutline.Triangle -> THIRDS
+            FaceOutline.LongRectangle -> HALVES
+            FaceOutline.Square -> QUARTERS
+            FaceOutline.Pentagon -> FIFTHS
+            FaceOutline.Circle -> QUARTERS
+            FaceOutline.PentagonalKite, FaceOutline.EnneagonalKite -> NO_TURN
+        }
 
-    private const val MIDDLE = 0.5f
-    private const val TURN = 2 * PI
-  }
+        /** A rectangle's: it is the same rectangle turned upside down, and no other way. */
+        private const val HALVES = 2
+        private const val THIRDS = 3
+        private const val QUARTERS = 4
+        private const val FIFTHS = 5
+
+        /** A kite's, which is to say none: its only symmetry is the mirror. */
+        private const val NO_TURN = 1
+
+        private const val MIDDLE = 0.5f
+        private const val TURN = 2 * PI
+    }
 }

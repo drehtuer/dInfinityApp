@@ -14,10 +14,10 @@ package de.drehtuer.dinfinity.core.notation
  *   `null` when there is nothing honest to suggest.
  */
 data class NotationError(
-  val code: NotationErrorCode,
-  val message: String,
-  val range: IntRange,
-  val suggestion: String? = null,
+    val code: NotationErrorCode,
+    val message: String,
+    val range: IntRange,
+    val suggestion: String? = null,
 )
 
 /**
@@ -28,75 +28,75 @@ data class NotationError(
  * code.
  */
 enum class NotationErrorCode {
-  /** The formula is empty, or is nothing but a label. */
-  Empty,
+    /** The formula is empty, or is nothing but a label. */
+    Empty,
 
-  /** A character that cannot start a value, e.g. `3d6 + )`. */
-  UnexpectedCharacter,
+    /** A character that cannot start a value, e.g. `3d6 + )`. */
+    UnexpectedCharacter,
 
-  /** The formula stops in the middle of something, e.g. `3d6 +`. */
-  UnexpectedEnd,
+    /** The formula stops in the middle of something, e.g. `3d6 +`. */
+    UnexpectedEnd,
 
-  /** A `(` with no `)`. */
-  UnclosedParenthesis,
+    /** A `(` with no `)`. */
+    UnclosedParenthesis,
 
-  /** A `)` with no `(`. */
-  UnmatchedParenthesis,
+    /** A `)` with no `(`. */
+    UnmatchedParenthesis,
 
-  /** More than [NotationLimits.MAX_PARENTHESIS_DEPTH] levels of brackets. */
-  ParenthesesTooDeep,
+    /** More than [NotationLimits.MAX_PARENTHESIS_DEPTH] levels of brackets. */
+    ParenthesesTooDeep,
 
-  /** A `[` with no `]`. */
-  UnclosedLabel,
+    /** A `[` with no `]`. */
+    UnclosedLabel,
 
-  /** A label longer than [NotationLimits.MAX_LABEL_LENGTH]. */
-  LabelTooLong,
+    /** A label longer than [NotationLimits.MAX_LABEL_LENGTH]. */
+    LabelTooLong,
 
-  /** Dice written with spaces in them, e.g. `3 d 6`. */
-  SpacedDice,
+    /** Dice written with spaces in them, e.g. `3 d 6`. */
+    SpacedDice,
 
-  /** A `d` with nothing usable after it. */
-  MissingSides,
+    /** A `d` with nothing usable after it. */
+    MissingSides,
 
-  /** `d0`, or sides that are not a number the app can use. */
-  SidesOutOfRange,
+    /** `d0`, or sides that are not a number the app can use. */
+    SidesOutOfRange,
 
-  /** A number too long to be one, e.g. a forty-digit modifier. */
-  NumberOutOfRange,
+    /** A number too long to be one, e.g. a forty-digit modifier. */
+    NumberOutOfRange,
 
-  /** Fewer than one, or more than [NotationLimits.MAX_DICE_PER_FORMULA], dice in one group. */
-  GroupTooLarge,
+    /** Fewer than one, or more than [NotationLimits.MAX_DICE_PER_FORMULA], dice in one group. */
+    GroupTooLarge,
 
-  /** More than [NotationLimits.MAX_DICE_PER_FORMULA] dice in the whole formula. */
-  FormulaTooLarge,
+    /** More than [NotationLimits.MAX_DICE_PER_FORMULA] dice in the whole formula. */
+    FormulaTooLarge,
 
-  /** `2d20kh3` — keeping or dropping more dice than the group rolls. */
-  KeepDropOutOfRange,
+    /** `2d20kh3` — keeping or dropping more dice than the group rolls. */
+    KeepDropOutOfRange,
 
-  /** A modifier written twice, e.g. `4d6dl1dl1`. */
-  DuplicateModifier,
+    /** A modifier written twice, e.g. `4d6dl1dl1`. */
+    DuplicateModifier,
 
-  /** A `setref:` naming a dice set that is not installed. */
-  UnknownSet,
+    /** A `setref:` naming a dice set that is not installed. */
+    UnknownSet,
 
-  /** `{}` — braces with no die id between them. */
-  EmptyBraces,
+    /** `{}` — braces with no die id between them. */
+    EmptyBraces,
 
-  /** A `{` with no `}`. */
-  UnclosedBrace,
+    /** A `{` with no `}`. */
+    UnclosedBrace,
 
-  /** Something between braces that is not a die id, e.g. `{Skull}` or `{brass:}`. */
-  BadDieId,
+    /** Something between braces that is not a die id, e.g. `{Skull}` or `{brass:}`. */
+    BadDieId,
 
-  /** A die the set does not define, e.g. `d7`. */
-  UnknownDie,
+    /** A die the set does not define, e.g. `d7`. */
+    UnknownDie,
 
-  /** `/ 0`, which has no answer to round. */
-  DivisionByZero,
+    /** `/ 0`, which has no answer to round. */
+    DivisionByZero,
 
-  /** A formula whose result cannot be guaranteed to fit in 64 bits. */
-  ResultTooLarge,
+    /** A formula whose result cannot be guaranteed to fit in 64 bits. */
+    ResultTooLarge,
 
-  /** `!` on a die whose every face is its highest, which would never stop. */
-  ExplodesForever,
+    /** `!` on a die whose every face is its highest, which would never stop. */
+    ExplodesForever,
 }

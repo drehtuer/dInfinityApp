@@ -38,146 +38,130 @@ import de.drehtuer.dinfinity.core.model.TableLook
  * @param stages somewhere to draw one picture, given back when it is drawn.
  */
 class TrayThumbnails(
-  private val plan: ThumbnailPlan,
-  private val post: (() -> Unit) -> Unit,
-  private val cache: ThumbnailCache = ThumbnailCache(),
-  private val stages: () -> Stage,
+    private val plan: ThumbnailPlan,
+    private val post: (() -> Unit) -> Unit,
+    private val cache: ThumbnailCache = ThumbnailCache(),
+    private val stages: () -> Stage,
 ) {
-  /**
-   * Why this device has no thumbnails, once it has turned out not to have any.
-   *
-   * Read by tests and by nobody who is drawing a screen: a player is shown the
-   * swatch, not an explanation of a graphics driver.
-   */
-  @Volatile
-  var refusedBecause: String? = null
-    private set
-
-  /**
-   * Asks for a picture of [look], and calls [onDrawn] on the drawing thread
-   * when there is one.
-   *
-   * Not called back at all when there is no picture to give — a look that has
-   * been tried and could not be drawn, a device with no working engine, or a
-   * package that ships no d20 to stand on the table. Whoever wanted one goes
-   * on showing what they were showing.
-   *
-   * @param key what this look is remembered by, spelt by the caller. Two
-   *   packages may each ship a `green-felt`, so a picture filed under a look's
-   *   own id would be the wrong table's floor (`openspec/specs/tables/design.adoc`, "Selecting a
-   *   table").
-   * @param die the die standing on the table, or null to draw the table with
-   *   nothing on it.
-   */
-  fun of(
-    key: String,
-    look: TableLook,
-    die: ThumbnailDie?,
-    onDrawn: (Snapshot) -> Unit,
-  ) {
-    post {
-      if (!cache.asked(key)) cache.put(key, drawn(look, die))
-      cache.of(key)?.let(onDrawn)
-    }
-  }
-
-  /** Forgets every picture, so the next ask draws again. On the drawing thread. */
-  fun forget() {
-    post { cache.clear() }
-  }
-
-  /**
-   * One picture, drawn and read back, or null when this device cannot.
-   *
-   * The scene is [FilamentDiceRenderer]'s own, built exactly as a throw builds
-   * one — the tray mesh from the look, the same lights, the same material and
-   * the die drawn by the same code with the same artwork. A second way of
-   * building it would be a second thing to keep in step, and the first time
-   * they drifted the picker would be showing a table the tray does not draw.
-   *
-   * A frame that comes back all one colour is thrown away rather than shown.
-   * Some drivers render correctly to a screen and hand back an empty buffer
-   * when asked to read one — the emulator's software backend is one — and a
-   * black rectangle in a list of tables is worse than the swatch it replaced.
-   */
-  private fun drawn(
-    look: TableLook,
-    die: ThumbnailDie?,
-  ): Snapshot? {
-    if (refusedBecause != null) return null
-    return try {
-      stages().use { stage ->
-        // No table view given, so the angled shot: a thumbnail is a picture
-        // of a table rather than a roll in progress, and straight down would
-        // make an oak tray a rectangle of felt (`openspec/specs/tables/design.adoc`,
-        // "Thumbnails").
-        val renderer = FilamentDiceRenderer(stage)
-        paint(renderer, look, die)
-        val picture = stage.capture()
-        renderer.end()
-        picture?.takeUnless(Snapshot::uniform)
-      }
-    } catch (unavailable: IllegalStateException) {
-      // Filament refusing to build something: no engine, or a material that
-      // did not compile on this driver.
-      refusedBecause = unavailable.message ?: unavailable.toString()
-      null
-    } catch (missing: LinkageError) {
-      // Its native library, on a device or a runtime that has none.
-      refusedBecause = missing.message ?: missing.toString()
-      null
-    }
-  }
-
-  /**
-   * The tray, the die on it and the camera in the corner.
-   *
-   * Two frames rather than one, and deliberately: the renderer places a die in
-   * the act of drawing it, so [FilamentDiceRenderer.show] puts the die where
-   * the plan says and the frame after it is the one that is read back. A scene
-   * that is not moving costs nothing to draw twice, and the alternative is a
-   * place-without-drawing hole in a renderer that has no other reason for one.
-   */
-  private fun paint(
-    renderer: FilamentDiceRenderer,
-    look: TableLook,
-    die: ThumbnailDie?,
-  ) {
-    if (die == null) {
-      renderer.table(plan.geometry, look, plan.view)
-      return
-    }
-    renderer.begin(plan.spec(look, die), plan.geometry, look)
-    renderer.look(plan.view)
-    renderer.show(plan.standing(die))
-  }
-
-  companion object {
     /**
-     * Thumbnails on the application's roll thread, drawn with its engine.
+     * Why this device has no thumbnails, once it has turned out not to have any.
      *
-     * The one place a thread and a graphics engine are named. The stage is
-     * made inside the post, because [RollThread.filament] may only be called
-     * where the engine is.
-     *
-     * A swap chain made from no surface, flagged readable, which is what a
-     * picture nobody is watching wants. Post-processing is left on, unlike the
-     * device suite's readback: it is Filament's tone mapping, and a tray drawn
-     * without it is a white rectangle rather than a table — a thumbnail has to
-     * look like what the roll screen draws or it is not a preview of anything.
-     *
-     * One stage per picture, closed with the scene inside it. A stage kept
-     * between pictures would be a swap chain held for as long as the app runs,
-     * for a screen somebody visits twice.
+     * Read by tests and by nobody who is drawing a screen: a player is shown the
+     * swatch, not an explanation of a graphics driver.
      */
-    fun on(
-      host: RollThread,
-      plan: ThumbnailPlan,
-    ): TrayThumbnails =
-      TrayThumbnails(
-        plan = plan,
-        post = { work -> host.handler.post(work) },
-        stages = { host.filament().stage(surface = null, width = plan.widthPx, height = plan.heightPx) },
-      )
-  }
+    @Volatile
+    var refusedBecause: String? = null
+        private set
+
+    /**
+     * Asks for a picture of [look], and calls [onDrawn] on the drawing thread
+     * when there is one.
+     *
+     * Not called back at all when there is no picture to give — a look that has
+     * been tried and could not be drawn, a device with no working engine, or a
+     * package that ships no d20 to stand on the table. Whoever wanted one goes
+     * on showing what they were showing.
+     *
+     * @param key what this look is remembered by, spelt by the caller. Two
+     *   packages may each ship a `green-felt`, so a picture filed under a look's
+     *   own id would be the wrong table's floor (`openspec/specs/tables/design.adoc`, "Selecting a
+     *   table").
+     * @param die the die standing on the table, or null to draw the table with
+     *   nothing on it.
+     */
+    fun of(key: String, look: TableLook, die: ThumbnailDie?, onDrawn: (Snapshot) -> Unit) {
+        post {
+            if (!cache.asked(key)) cache.put(key, drawn(look, die))
+            cache.of(key)?.let(onDrawn)
+        }
+    }
+
+    /** Forgets every picture, so the next ask draws again. On the drawing thread. */
+    fun forget() {
+        post { cache.clear() }
+    }
+
+    /**
+     * One picture, drawn and read back, or null when this device cannot.
+     *
+     * The scene is [FilamentDiceRenderer]'s own, built exactly as a throw builds
+     * one — the tray mesh from the look, the same lights, the same material and
+     * the die drawn by the same code with the same artwork. A second way of
+     * building it would be a second thing to keep in step, and the first time
+     * they drifted the picker would be showing a table the tray does not draw.
+     *
+     * A frame that comes back all one colour is thrown away rather than shown.
+     * Some drivers render correctly to a screen and hand back an empty buffer
+     * when asked to read one — the emulator's software backend is one — and a
+     * black rectangle in a list of tables is worse than the swatch it replaced.
+     */
+    private fun drawn(look: TableLook, die: ThumbnailDie?): Snapshot? {
+        if (refusedBecause != null) return null
+        return try {
+            stages().use { stage ->
+                // No table view given, so the angled shot: a thumbnail is a picture
+                // of a table rather than a roll in progress, and straight down would
+                // make an oak tray a rectangle of felt (`openspec/specs/tables/design.adoc`,
+                // "Thumbnails").
+                val renderer = FilamentDiceRenderer(stage)
+                paint(renderer, look, die)
+                val picture = stage.capture()
+                renderer.end()
+                picture?.takeUnless(Snapshot::uniform)
+            }
+        } catch (unavailable: IllegalStateException) {
+            // Filament refusing to build something: no engine, or a material that
+            // did not compile on this driver.
+            refusedBecause = unavailable.message ?: unavailable.toString()
+            null
+        } catch (missing: LinkageError) {
+            // Its native library, on a device or a runtime that has none.
+            refusedBecause = missing.message ?: missing.toString()
+            null
+        }
+    }
+
+    /**
+     * The tray, the die on it and the camera in the corner.
+     *
+     * Two frames rather than one, and deliberately: the renderer places a die in
+     * the act of drawing it, so [FilamentDiceRenderer.show] puts the die where
+     * the plan says and the frame after it is the one that is read back. A scene
+     * that is not moving costs nothing to draw twice, and the alternative is a
+     * place-without-drawing hole in a renderer that has no other reason for one.
+     */
+    private fun paint(renderer: FilamentDiceRenderer, look: TableLook, die: ThumbnailDie?) {
+        if (die == null) {
+            renderer.table(plan.geometry, look, plan.view)
+            return
+        }
+        renderer.begin(plan.spec(look, die), plan.geometry, look)
+        renderer.look(plan.view)
+        renderer.show(plan.standing(die))
+    }
+
+    companion object {
+        /**
+         * Thumbnails on the application's roll thread, drawn with its engine.
+         *
+         * The one place a thread and a graphics engine are named. The stage is
+         * made inside the post, because [RollThread.filament] may only be called
+         * where the engine is.
+         *
+         * A swap chain made from no surface, flagged readable, which is what a
+         * picture nobody is watching wants. Post-processing is left on, unlike the
+         * device suite's readback: it is Filament's tone mapping, and a tray drawn
+         * without it is a white rectangle rather than a table — a thumbnail has to
+         * look like what the roll screen draws or it is not a preview of anything.
+         *
+         * One stage per picture, closed with the scene inside it. A stage kept
+         * between pictures would be a swap chain held for as long as the app runs,
+         * for a screen somebody visits twice.
+         */
+        fun on(host: RollThread, plan: ThumbnailPlan): TrayThumbnails = TrayThumbnails(
+            plan = plan,
+            post = { work -> host.handler.post(work) },
+            stages = { host.filament().stage(surface = null, width = plan.widthPx, height = plan.heightPx) },
+        )
+    }
 }

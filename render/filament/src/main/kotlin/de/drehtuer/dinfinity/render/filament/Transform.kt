@@ -16,47 +16,43 @@ import de.drehtuer.dinfinity.simulation.api.Vector3
  * talks to Filament (`docs/architecture.adoc`, decision 40).
  */
 object Transform {
-  /** How many numbers a 4×4 matrix is. */
-  const val SIZE: Int = 16
+    /** How many numbers a 4×4 matrix is. */
+    const val SIZE: Int = 16
 
-  /**
-   * A die at [position], turned by [orientation], scaled by [scale].
-   *
-   * Column-major, because that is what Filament and OpenGL both read: the
-   * three axes first, each as three numbers and a nought, then the position.
-   * Row-major is the same sixteen numbers in an order that draws everything
-   * mirrored through the diagonal, which is the mistake this comment exists
-   * to stop.
-   */
-  fun of(
-    position: Vector3,
-    orientation: Quaternion = Quaternion.Identity,
-    scale: Double = 1.0,
-  ): FloatArray {
-    val turn = orientation.normalised()
-    val x = turn.rotate(Vector3(scale, 0.0, 0.0))
-    val y = turn.rotate(Vector3(0.0, scale, 0.0))
-    val z = turn.rotate(Vector3(0.0, 0.0, scale))
-    return floatArrayOf(
-      x.x.toFloat(),
-      x.y.toFloat(),
-      x.z.toFloat(),
-      0.0f,
-      y.x.toFloat(),
-      y.y.toFloat(),
-      y.z.toFloat(),
-      0.0f,
-      z.x.toFloat(),
-      z.y.toFloat(),
-      z.z.toFloat(),
-      0.0f,
-      position.x.toFloat(),
-      position.y.toFloat(),
-      position.z.toFloat(),
-      1.0f,
-    )
-  }
+    /**
+     * A die at [position], turned by [orientation], scaled by [scale].
+     *
+     * Column-major, because that is what Filament and OpenGL both read: the
+     * three axes first, each as three numbers and a nought, then the position.
+     * Row-major is the same sixteen numbers in an order that draws everything
+     * mirrored through the diagonal, which is the mistake this comment exists
+     * to stop.
+     */
+    fun of(position: Vector3, orientation: Quaternion = Quaternion.Identity, scale: Double = 1.0): FloatArray {
+        val turn = orientation.normalised()
+        val x = turn.rotate(Vector3(scale, 0.0, 0.0))
+        val y = turn.rotate(Vector3(0.0, scale, 0.0))
+        val z = turn.rotate(Vector3(0.0, 0.0, scale))
+        return floatArrayOf(
+            x.x.toFloat(),
+            x.y.toFloat(),
+            x.z.toFloat(),
+            0.0f,
+            y.x.toFloat(),
+            y.y.toFloat(),
+            y.z.toFloat(),
+            0.0f,
+            z.x.toFloat(),
+            z.y.toFloat(),
+            z.z.toFloat(),
+            0.0f,
+            position.x.toFloat(),
+            position.y.toFloat(),
+            position.z.toFloat(),
+            1.0f,
+        )
+    }
 
-  /** Nothing moved, nothing turned, nothing scaled. */
-  fun identity(): FloatArray = of(Vector3.Zero)
+    /** Nothing moved, nothing turned, nothing scaled. */
+    fun identity(): FloatArray = of(Vector3.Zero)
 }

@@ -1,19 +1,19 @@
 plugins {
-  `kotlin-dsl`
+    `kotlin-dsl`
 }
 
 // The convention plugins compile against these; the modules that apply the
 // plugins get them on their own classpath at apply time.
 dependencies {
-  implementation(libs.agp.gradle.plugin)
-  implementation(libs.kotlin.gradle.plugin)
-  implementation(libs.compose.compiler.gradle.plugin)
-  implementation(libs.detekt.gradle.plugin)
-  implementation(libs.ktlint.gradle.plugin)
+    implementation(libs.agp.gradle.plugin)
+    implementation(libs.kotlin.gradle.plugin)
+    implementation(libs.compose.compiler.gradle.plugin)
+    implementation(libs.detekt.gradle.plugin)
+    implementation(libs.ktlint.gradle.plugin)
 }
 
 kotlin {
-  jvmToolchain(21)
+    jvmToolchain(21)
 }
 
 // The convention plugins carry one piece of real logic — the scan behind
@@ -21,14 +21,14 @@ kotlin {
 // everything. `check` here runs these, and the root build's `check` runs
 // `ktlintCheckConventions` and `test` in this build for the same reason.
 dependencies {
-  testImplementation(libs.junit4)
+    testImplementation(libs.junit4)
 }
 
 tasks.withType<Test>().configureEach {
-  useJUnit()
-  testLogging {
-    events("failed")
-  }
+    useJUnit()
+    testLogging {
+        events("failed")
+    }
 }
 
 // The convention plugins are linted by the ktlint *CLI* rather than its Gradle
@@ -40,31 +40,31 @@ tasks.withType<Test>().configureEach {
 val ktlintCli: Configuration = configurations.create("ktlintCli")
 
 dependencies {
-  ktlintCli(libs.ktlint.cli)
+    ktlintCli(libs.ktlint.cli)
 }
 
 val ktlintCheckConventions =
-  tasks.register<JavaExec>("ktlintCheckConventions") {
-    group = "verification"
-    description = "Runs ktlint over the convention plugins."
-    classpath = ktlintCli
-    mainClass.set("com.pinterest.ktlint.Main")
-    // ktlint resolves .editorconfig from the working directory upwards, and this
-    // is a separate build, so it finds build-logic/.editorconfig.
-    workingDir = layout.projectDirectory.asFile
-    args("src/main/kotlin/**/*.kt", "src/main/kotlin/**/*.kts", "*.kts")
-  }
+    tasks.register<JavaExec>("ktlintCheckConventions") {
+        group = "verification"
+        description = "Runs ktlint over the convention plugins."
+        classpath = ktlintCli
+        mainClass.set("com.pinterest.ktlint.Main")
+        // ktlint resolves .editorconfig from the working directory upwards, and this
+        // is a separate build, so it finds build-logic/.editorconfig.
+        workingDir = layout.projectDirectory.asFile
+        args("src/main/kotlin/**/*.kt", "src/main/kotlin/**/*.kts", "*.kts")
+    }
 
 val ktlintFormatConventions =
-  tasks.register<JavaExec>("ktlintFormatConventions") {
-    group = "formatting"
-    description = "Fixes what ktlint can fix in the convention plugins."
-    classpath = ktlintCli
-    mainClass.set("com.pinterest.ktlint.Main")
-    workingDir = layout.projectDirectory.asFile
-    args("--format", "src/main/kotlin/**/*.kt", "src/main/kotlin/**/*.kts", "*.kts")
-  }
+    tasks.register<JavaExec>("ktlintFormatConventions") {
+        group = "formatting"
+        description = "Fixes what ktlint can fix in the convention plugins."
+        classpath = ktlintCli
+        mainClass.set("com.pinterest.ktlint.Main")
+        workingDir = layout.projectDirectory.asFile
+        args("--format", "src/main/kotlin/**/*.kt", "src/main/kotlin/**/*.kts", "*.kts")
+    }
 
 tasks.named("check") {
-  dependsOn(ktlintCheckConventions)
+    dependsOn(ktlintCheckConventions)
 }

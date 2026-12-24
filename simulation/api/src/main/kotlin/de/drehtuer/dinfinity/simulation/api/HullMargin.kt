@@ -27,51 +27,51 @@ import de.drehtuer.dinfinity.core.model.DieMaterial
  * two limits it repeats it with are here.
  */
 object HullMargin {
-  /**
-   * The radius a die asks for when its set does not say, as a share of its
-   * nominal size: 0.48 mm on a 16 mm die.
-   */
-  const val SHARE: Double = DieMaterial.DEFAULT_EDGE_ROUNDING
+    /**
+     * The radius a die asks for when its set does not say, as a share of its
+     * nominal size: 0.48 mm on a 16 mm die.
+     */
+    const val SHARE: Double = DieMaterial.DEFAULT_EDGE_ROUNDING
 
-  /**
-   * The furthest a rounded corner may stand inside the sharp one at the
-   * default rounding, in millimetres: Jolt's own default for
-   * `ConvexHullShapeSettings::mMaxErrorConvexRadius`, 0.05 of its units —
-   * and a unit is a centimetre here, so half a millimetre.
-   */
-  const val MAX_ERROR_MM: Double = 0.5
+    /**
+     * The furthest a rounded corner may stand inside the sharp one at the
+     * default rounding, in millimetres: Jolt's own default for
+     * `ConvexHullShapeSettings::mMaxErrorConvexRadius`, 0.05 of its units —
+     * and a unit is a centimetre here, so half a millimetre.
+     */
+    const val MAX_ERROR_MM: Double = 0.5
 
-  /**
-   * The radius [material] asks for, in millimetres, before the solver shrinks
-   * it for a sharp corner: its [DieMaterial.edgeRounding] of its size.
-   *
-   * Of the nominal size, clamped to the set file's limits as the solver
-   * clamps it, and **not** of the size the capacity rule shrank the die to: a
-   * die drawn at half size asks for the same radius as a full-size one. That
-   * is what the solver has always been handed, and the picture repeats it
-   * rather than correcting it.
-   */
-  fun requestedMm(material: DieMaterial): Double {
-    val clamped = material.clampedToLimits()
-    return clamped.sizeMm * clamped.edgeRounding
-  }
+    /**
+     * The radius [material] asks for, in millimetres, before the solver shrinks
+     * it for a sharp corner: its [DieMaterial.edgeRounding] of its size.
+     *
+     * Of the nominal size, clamped to the set file's limits as the solver
+     * clamps it, and **not** of the size the capacity rule shrank the die to: a
+     * die drawn at half size asks for the same radius as a full-size one. That
+     * is what the solver has always been handed, and the picture repeats it
+     * rather than correcting it.
+     */
+    fun requestedMm(material: DieMaterial): Double {
+        val clamped = material.clampedToLimits()
+        return clamped.sizeMm * clamped.edgeRounding
+    }
 
-  /**
-   * How far a rounded corner of a die of [material] may stand inside the
-   * sharp one, in millimetres: the `mMaxErrorConvexRadius` its hull is built
-   * with.
-   *
-   * **It grows with the rounding asked for**, in proportion: [MAX_ERROR_MM]
-   * at the default share, twice that at twice the share. Held at half a
-   * millimetre, a rounder die would get what it asked for only where its
-   * corners are blunt — a d6's corner stands `0.73 r` inside its sharp one,
-   * so anything over 0.68 mm would be cut back, and a sharp point would not
-   * get rounder at all. In proportion, every shape is rounded in proportion
-   * to what it asks for, a sharp point as much as its angle lets it and the
-   * rest all of it. At the default this is
-   * exactly the half millimetre Jolt has always used, so nothing a set does
-   * not ask for moves.
-   */
-  fun maxErrorMm(material: DieMaterial): Double =
-    MAX_ERROR_MM * (material.clampedToLimits().edgeRounding / DieMaterial.DEFAULT_EDGE_ROUNDING)
+    /**
+     * How far a rounded corner of a die of [material] may stand inside the
+     * sharp one, in millimetres: the `mMaxErrorConvexRadius` its hull is built
+     * with.
+     *
+     * **It grows with the rounding asked for**, in proportion: [MAX_ERROR_MM]
+     * at the default share, twice that at twice the share. Held at half a
+     * millimetre, a rounder die would get what it asked for only where its
+     * corners are blunt — a d6's corner stands `0.73 r` inside its sharp one,
+     * so anything over 0.68 mm would be cut back, and a sharp point would not
+     * get rounder at all. In proportion, every shape is rounded in proportion
+     * to what it asks for, a sharp point as much as its angle lets it and the
+     * rest all of it. At the default this is
+     * exactly the half millimetre Jolt has always used, so nothing a set does
+     * not ask for moves.
+     */
+    fun maxErrorMm(material: DieMaterial): Double =
+        MAX_ERROR_MM * (material.clampedToLimits().edgeRounding / DieMaterial.DEFAULT_EDGE_ROUNDING)
 }

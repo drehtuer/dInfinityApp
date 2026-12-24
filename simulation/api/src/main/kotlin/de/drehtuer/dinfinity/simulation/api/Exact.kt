@@ -24,18 +24,15 @@ package de.drehtuer.dinfinity.simulation.api
  * with `CROSS_PLATFORM_DETERMINISTIC=ON` (`docs/build-setup.adoc`).
  */
 object Exact {
-  /** [StrictMath.sin], for the reason this object exists. */
-  fun sin(radians: Double): Double = StrictMath.sin(radians)
+    /** [StrictMath.sin], for the reason this object exists. */
+    fun sin(radians: Double): Double = StrictMath.sin(radians)
 
-  /** [StrictMath.cos], for the reason this object exists. */
-  fun cos(radians: Double): Double = StrictMath.cos(radians)
+    /** [StrictMath.cos], for the reason this object exists. */
+    fun cos(radians: Double): Double = StrictMath.cos(radians)
 
-  /** [StrictMath.acos], for the reason this object exists. */
-  fun acos(value: Double): Double = StrictMath.acos(value)
+    /** [StrictMath.acos], for the reason this object exists. */
+    fun acos(value: Double): Double = StrictMath.acos(value)
 
-  /** [StrictMath.atan2], for the reason this object exists. */
-  fun atan2(
-    y: Double,
-    x: Double,
-  ): Double = StrictMath.atan2(y, x)
+    /** [StrictMath.atan2], for the reason this object exists. */
+    fun atan2(y: Double, x: Double): Double = StrictMath.atan2(y, x)
 }

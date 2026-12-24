@@ -61,42 +61,42 @@ import kotlin.math.roundToInt
  */
 @Composable
 fun SetsScreen(
-  presenter: SetsPresenter,
-  modifier: Modifier = Modifier,
-  onOpen: (SetRow) -> Unit = {},
-  onInstall: () -> Unit = {},
-  menu: @Composable () -> Unit = {},
+    presenter: SetsPresenter,
+    modifier: Modifier = Modifier,
+    onOpen: (SetRow) -> Unit = {},
+    onInstall: () -> Unit = {},
+    menu: @Composable () -> Unit = {},
 ) {
-  val state = presenter.state
-  Column(
-    modifier =
-      modifier
-        .fillMaxSize()
-        .background(MaterialTheme.colorScheme.background)
-        .testTag(SetsTestTags.SCREEN),
-  ) {
-    Header(menu)
-    // Two kickers and one rule are the whole of the grouping on this screen:
-    // the system has no cards, no shadows and no rounded containers, so an
-    // accent label over a 2 dp line is the only thing that says where one
-    // block ends and the next begins (`design/dInfinityPhone.dc.html`, the
-    // Dice sets screen).
-    Kicker(stringResource(R.string.sets_kicker_install))
-    Installing(state, onInstall)
-    FromLink(state, presenter)
-    Downloading(state, onCancel = presenter::cancel)
-    Rule(modifier = Modifier.padding(top = Modernist.x2))
-    Updates(state, presenter)
-    Kicker(stringResource(R.string.sets_kicker_installed))
-    // The note goes *above* the list rather than instead of it. The bundled
-    // set is a row like any other and is always there, so replacing the list
-    // would hide the one set every fallback resolves against (`5a`).
-    if (state.empty) EmptyNote()
-    Sets(state, presenter, onOpen)
-  }
+    val state = presenter.state
+    Column(
+        modifier =
+        modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .testTag(SetsTestTags.SCREEN),
+    ) {
+        Header(menu)
+        // Two kickers and one rule are the whole of the grouping on this screen:
+        // the system has no cards, no shadows and no rounded containers, so an
+        // accent label over a 2 dp line is the only thing that says where one
+        // block ends and the next begins (`design/dInfinityPhone.dc.html`, the
+        // Dice sets screen).
+        Kicker(stringResource(R.string.sets_kicker_install))
+        Installing(state, onInstall)
+        FromLink(state, presenter)
+        Downloading(state, onCancel = presenter::cancel)
+        Rule(modifier = Modifier.padding(top = Modernist.x2))
+        Updates(state, presenter)
+        Kicker(stringResource(R.string.sets_kicker_installed))
+        // The note goes *above* the list rather than instead of it. The bundled
+        // set is a row like any other and is always there, so replacing the list
+        // would hide the one set every fallback resolves against (`5a`).
+        if (state.empty) EmptyNote()
+        Sets(state, presenter, onOpen)
+    }
 
-  state.acting?.let { row -> ActionSheet(row, presenter) }
-  state.outcome?.let { outcome -> OutcomeSheet(outcome, presenter) }
+    state.acting?.let { row -> ActionSheet(row, presenter) }
+    state.outcome?.let { outcome -> OutcomeSheet(outcome, presenter) }
 }
 
 /**
@@ -108,19 +108,16 @@ fun SetsScreen(
  * two installs racing for one folder.
  */
 @Composable
-private fun Installing(
-  state: SetsState,
-  onInstall: () -> Unit,
-) {
-  // A ghost: the prototype keeps "pick a file" as `btn-ghost` under the filled
-  // action beside the URL field.
-  ModernistButton(
-    text = stringResource(if (state.installing) R.string.sets_installing else R.string.sets_install),
-    onClick = onInstall,
-    enabled = !state.installing,
-    kind = ModernistButtonKind.Ghost,
-    modifier = Modifier.padding(horizontal = 8.dp).testTag(SetsTestTags.INSTALL),
-  )
+private fun Installing(state: SetsState, onInstall: () -> Unit) {
+    // A ghost: the prototype keeps "pick a file" as `btn-ghost` under the filled
+    // action beside the URL field.
+    ModernistButton(
+        text = stringResource(if (state.installing) R.string.sets_installing else R.string.sets_install),
+        onClick = onInstall,
+        enabled = !state.installing,
+        kind = ModernistButtonKind.Ghost,
+        modifier = Modifier.padding(horizontal = 8.dp).testTag(SetsTestTags.INSTALL),
+    )
 }
 
 /**
@@ -137,41 +134,38 @@ private fun Installing(
  * missing one would be a bar that jumps.
  */
 @Composable
-private fun Downloading(
-  state: SetsState,
-  onCancel: () -> Unit,
-) {
-  val far = state.progress ?: return
-  Row(
-    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp).testTag(SetsTestTags.PROGRESS),
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-  ) {
-    val fraction = far.fraction
-    // A bar is a picture of a number. Which number it is is the one thing a
-    // screen reader cannot see, and "downloading" with no idea how far is the
-    // state people give up in (`docs/architecture.adoc`, "Accessibility").
-    val farAlong =
-      if (fraction == null) {
-        stringResource(R.string.sets_downloading)
-      } else {
-        stringResource(R.string.sets_downloading_far, (fraction * PER_CENT).roundToInt())
-      }
-    if (fraction == null) {
-      LinearProgressIndicator(modifier = Modifier.weight(1f).semantics { contentDescription = farAlong })
-    } else {
-      LinearProgressIndicator(
-        progress = { fraction },
-        modifier = Modifier.weight(1f).semantics { contentDescription = farAlong },
-      )
+private fun Downloading(state: SetsState, onCancel: () -> Unit) {
+    val far = state.progress ?: return
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp).testTag(SetsTestTags.PROGRESS),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        val fraction = far.fraction
+        // A bar is a picture of a number. Which number it is is the one thing a
+        // screen reader cannot see, and "downloading" with no idea how far is the
+        // state people give up in (`docs/architecture.adoc`, "Accessibility").
+        val farAlong =
+            if (fraction == null) {
+                stringResource(R.string.sets_downloading)
+            } else {
+                stringResource(R.string.sets_downloading_far, (fraction * PER_CENT).roundToInt())
+            }
+        if (fraction == null) {
+            LinearProgressIndicator(modifier = Modifier.weight(1f).semantics { contentDescription = farAlong })
+        } else {
+            LinearProgressIndicator(
+                progress = { fraction },
+                modifier = Modifier.weight(1f).semantics { contentDescription = farAlong },
+            )
+        }
+        ModernistButton(
+            text = stringResource(R.string.sets_cancel),
+            onClick = onCancel,
+            kind = ModernistButtonKind.Ghost,
+            modifier = Modifier.testTag(SetsTestTags.STOP),
+        )
     }
-    ModernistButton(
-      text = stringResource(R.string.sets_cancel),
-      onClick = onCancel,
-      kind = ModernistButtonKind.Ghost,
-      modifier = Modifier.testTag(SetsTestTags.STOP),
-    )
-  }
 }
 
 /**
@@ -185,34 +179,31 @@ private fun Downloading(
  * download of nothing is a spinner that stops for no reason.
  */
 @Composable
-private fun FromLink(
-  state: SetsState,
-  presenter: SetsPresenter,
-) {
-  var url by rememberSaveable { mutableStateOf("") }
-  Row(
-    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-  ) {
-    OutlinedTextField(
-      value = url,
-      onValueChange = { typed -> url = typed },
-      singleLine = true,
-      label = { Text(stringResource(R.string.sets_link_label)) },
-      modifier = Modifier.weight(1f).testTag(SetsTestTags.LINK),
-    )
-    // The one filled button of the section: the prototype sets the action
-    // beside the URL field as `btn btn-primary` and leaves "pick a file" and
-    // "try this one" as ghosts beneath it.
-    ModernistButton(
-      text = stringResource(R.string.sets_fetch),
-      onClick = { presenter.installFrom(url) },
-      enabled = !state.installing && url.isNotBlank(),
-      kind = ModernistButtonKind.Primary,
-      modifier = Modifier.testTag(SetsTestTags.FETCH),
-    )
-  }
+private fun FromLink(state: SetsState, presenter: SetsPresenter) {
+    var url by rememberSaveable { mutableStateOf("") }
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        OutlinedTextField(
+            value = url,
+            onValueChange = { typed -> url = typed },
+            singleLine = true,
+            label = { Text(stringResource(R.string.sets_link_label)) },
+            modifier = Modifier.weight(1f).testTag(SetsTestTags.LINK),
+        )
+        // The one filled button of the section: the prototype sets the action
+        // beside the URL field as `btn btn-primary` and leaves "pick a file" and
+        // "try this one" as ghosts beneath it.
+        ModernistButton(
+            text = stringResource(R.string.sets_fetch),
+            onClick = { presenter.installFrom(url) },
+            enabled = !state.installing && url.isNotBlank(),
+            kind = ModernistButtonKind.Primary,
+            modifier = Modifier.testTag(SetsTestTags.FETCH),
+        )
+    }
 }
 
 /**
@@ -223,106 +214,102 @@ private fun FromLink(
  * be one round trip per mistake.
  */
 @Composable
-private fun OutcomeSheet(
-  outcome: PackageInstaller.Result,
-  presenter: SetsPresenter,
-) {
-  Sheet(
-    title = outcomeTitle(outcome),
-    onDismiss = { presenter.dismiss() },
-    modifier = Modifier.testTag(SetsTestTags.OUTCOME),
-    actions = {
-      // The only way out of the sheet is a dismissal, not a confirmation, so
-      // it is the ghost: there is nothing here to fill a button for.
-      ModernistButton(
-        text = stringResource(R.string.sets_install_close),
-        onClick = { presenter.dismiss() },
-        kind = ModernistButtonKind.Ghost,
-        modifier = Modifier.testTag(SetsTestTags.OUTCOME_CLOSE),
-      )
-    },
-  ) {
-    // Tighter than the sheet's own spacing: the reason and the lines the
-    // validator wrote are one block of text, not three parts of the sheet.
-    Column(verticalArrangement = Arrangement.spacedBy(Modernist.x1)) {
-      if (outcome is PackageInstaller.Result.Failed) {
-        Text(
-          text = outcome.reason,
-          style = MaterialTheme.typography.bodyMedium,
-          modifier = Modifier.testTag(SetsTestTags.OUTCOME_REASON),
-        )
-      }
-      Messages(outcome)
+private fun OutcomeSheet(outcome: PackageInstaller.Result, presenter: SetsPresenter) {
+    Sheet(
+        title = outcomeTitle(outcome),
+        onDismiss = { presenter.dismiss() },
+        modifier = Modifier.testTag(SetsTestTags.OUTCOME),
+        actions = {
+            // The only way out of the sheet is a dismissal, not a confirmation, so
+            // it is the ghost: there is nothing here to fill a button for.
+            ModernistButton(
+                text = stringResource(R.string.sets_install_close),
+                onClick = { presenter.dismiss() },
+                kind = ModernistButtonKind.Ghost,
+                modifier = Modifier.testTag(SetsTestTags.OUTCOME_CLOSE),
+            )
+        },
+    ) {
+        // Tighter than the sheet's own spacing: the reason and the lines the
+        // validator wrote are one block of text, not three parts of the sheet.
+        Column(verticalArrangement = Arrangement.spacedBy(Modernist.x1)) {
+            if (outcome is PackageInstaller.Result.Failed) {
+                Text(
+                    text = outcome.reason,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.testTag(SetsTestTags.OUTCOME_REASON),
+                )
+            }
+            Messages(outcome)
+        }
     }
-  }
 }
 
 @Composable
-private fun outcomeTitle(outcome: PackageInstaller.Result): String =
-  when (outcome) {
+private fun outcomeTitle(outcome: PackageInstaller.Result): String = when (outcome) {
     is PackageInstaller.Result.Installed ->
-      if (outcome.replaced) {
-        stringResource(R.string.sets_replaced, outcome.set.name)
-      } else {
-        stringResource(R.string.sets_installed, outcome.set.name)
-      }
+        if (outcome.replaced) {
+            stringResource(R.string.sets_replaced, outcome.set.name)
+        } else {
+            stringResource(R.string.sets_installed, outcome.set.name)
+        }
 
     is PackageInstaller.Result.Failed -> stringResource(R.string.sets_install_refused)
-  }
+}
 
 /** Every line the validator wrote, as it wrote it. */
 @Composable
 private fun Messages(outcome: PackageInstaller.Result) {
-  val messages =
-    when (outcome) {
-      is PackageInstaller.Result.Installed -> outcome.warnings
-      is PackageInstaller.Result.Failed -> outcome.report
+    val messages =
+        when (outcome) {
+            is PackageInstaller.Result.Installed -> outcome.warnings
+            is PackageInstaller.Result.Failed -> outcome.report
+        }
+    if (messages.isEmpty()) return
+    if (outcome is PackageInstaller.Result.Installed) {
+        // Muted, not the accent: the prototype writes the warning count over an
+        // install that *worked* at `opacity:.6` and keeps the accent for the
+        // refusal below, which is the one that needs doing something about.
+        Text(
+            text = stringResource(R.string.sets_install_warnings),
+            style = MaterialTheme.typography.bodySmall,
+            color = Ink.muted,
+        )
+    } else {
+        SectionKicker(text = pluralStringResource(R.plurals.sets_install_errors, messages.size, messages.size))
     }
-  if (messages.isEmpty()) return
-  if (outcome is PackageInstaller.Result.Installed) {
-    // Muted, not the accent: the prototype writes the warning count over an
-    // install that *worked* at `opacity:.6` and keeps the accent for the
-    // refusal below, which is the one that needs doing something about.
-    Text(
-      text = stringResource(R.string.sets_install_warnings),
-      style = MaterialTheme.typography.bodySmall,
-      color = Ink.muted,
-    )
-  } else {
-    SectionKicker(text = pluralStringResource(R.plurals.sets_install_errors, messages.size, messages.size))
-  }
-  messages.forEach { message ->
-    Text(
-      text = message.toString(),
-      style = MaterialTheme.typography.bodySmall,
-      color = if (outcome is PackageInstaller.Result.Failed) Ink.accent else Ink.muted,
-      modifier = Modifier.testTag(SetsTestTags.OUTCOME_LINE),
-    )
-  }
+    messages.forEach { message ->
+        Text(
+            text = message.toString(),
+            style = MaterialTheme.typography.bodySmall,
+            color = if (outcome is PackageInstaller.Result.Failed) Ink.accent else Ink.muted,
+            modifier = Modifier.testTag(SetsTestTags.OUTCOME_LINE),
+        )
+    }
 }
 
 @Composable
 private fun Header(menu: @Composable () -> Unit) {
-  Row(
-    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-  ) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.sets_title),
+            // `titleLarge` is already the heading font at 800; a `Bold` here pulled
+            // it back to Material's 700 (`--font-heading-weight: 800`).
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.weight(1f),
+        )
+        menu()
+    }
     Text(
-      text = stringResource(R.string.sets_title),
-      // `titleLarge` is already the heading font at 800; a `Bold` here pulled
-      // it back to Material's 700 (`--font-heading-weight: 800`).
-      style = MaterialTheme.typography.titleLarge,
-      modifier = Modifier.weight(1f),
+        text = stringResource(R.string.sets_order),
+        style = MaterialTheme.typography.bodySmall,
+        color = Ink.muted,
+        modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 8.dp),
     )
-    menu()
-  }
-  Text(
-    text = stringResource(R.string.sets_order),
-    style = MaterialTheme.typography.bodySmall,
-    color = Ink.muted,
-    modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 8.dp),
-  )
 }
 
 /**
@@ -335,54 +322,50 @@ private fun Header(menu: @Composable () -> Unit) {
  */
 @Composable
 private fun Kicker(text: String) {
-  SectionKicker(
-    text = text,
-    modifier =
-      Modifier
-        .fillMaxWidth()
-        .padding(horizontal = Modernist.x4)
-        .padding(top = Modernist.x3, bottom = Modernist.x1),
-  )
+    SectionKicker(
+        text = text,
+        modifier =
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Modernist.x4)
+            .padding(top = Modernist.x3, bottom = Modernist.x1),
+    )
 }
 
 @Composable
 private fun EmptyNote() {
-  Column(
-    modifier = Modifier.fillMaxWidth().padding(16.dp).testTag(SetsTestTags.EMPTY),
-    verticalArrangement = Arrangement.spacedBy(4.dp),
-  ) {
-    Text(
-      text = stringResource(R.string.sets_empty_title),
-      style = MaterialTheme.typography.titleMedium,
-      fontWeight = FontWeight.ExtraBold,
-    )
-    Text(
-      text = stringResource(R.string.sets_empty_body),
-      style = MaterialTheme.typography.bodyMedium,
-      color = Ink.muted,
-    )
-  }
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(16.dp).testTag(SetsTestTags.EMPTY),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.sets_empty_title),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.ExtraBold,
+        )
+        Text(
+            text = stringResource(R.string.sets_empty_body),
+            style = MaterialTheme.typography.bodyMedium,
+            color = Ink.muted,
+        )
+    }
 }
 
 @Composable
-private fun Sets(
-  state: SetsState,
-  presenter: SetsPresenter,
-  onOpen: (SetRow) -> Unit,
-) {
-  LazyColumn(modifier = Modifier.fillMaxSize().testTag(SetsTestTags.LIST)) {
-    items(state.sets, key = SetRow::id) { row ->
-      SetLine(
-        row = row,
-        outdated = row.id in state.outdated,
-        onOpen = { onOpen(row) },
-        onHold = { presenter.act(row) },
-      )
-      // Between the rows of one block, so the hairline rather than the 2 dp
-      // rule that separates the sections above (`ui/common/Rule.kt`).
-      Rule(weight = RuleWeight.Hairline)
+private fun Sets(state: SetsState, presenter: SetsPresenter, onOpen: (SetRow) -> Unit) {
+    LazyColumn(modifier = Modifier.fillMaxSize().testTag(SetsTestTags.LIST)) {
+        items(state.sets, key = SetRow::id) { row ->
+            SetLine(
+                row = row,
+                outdated = row.id in state.outdated,
+                onOpen = { onOpen(row) },
+                onHold = { presenter.act(row) },
+            )
+            // Between the rows of one block, so the hairline rather than the 2 dp
+            // rule that separates the sections above (`ui/common/Rule.kt`).
+            Rule(weight = RuleWeight.Hairline)
+        }
     }
-  }
 }
 
 /**
@@ -397,40 +380,37 @@ private fun Sets(
  * identical on the list — nothing is badged either way.
  */
 @Composable
-private fun Updates(
-  state: SetsState,
-  presenter: SetsPresenter,
-) {
-  if (!state.checkable) return
-  Row(
-    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-  ) {
-    ModernistButton(
-      text = stringResource(if (state.checking) R.string.sets_checking else R.string.sets_check),
-      onClick = { presenter.checkForUpdates() },
-      enabled = !state.checking && !state.installing,
-      kind = ModernistButtonKind.Ghost,
-      modifier = Modifier.testTag(SetsTestTags.CHECK),
-    )
-    state.checked?.let { checked ->
-      Text(
-        text =
-          when {
-            checked.outdated > 0 ->
-              pluralStringResource(R.plurals.sets_check_outdated, checked.outdated, checked.outdated)
-            checked.allCurrent ->
-              pluralStringResource(R.plurals.sets_check_current, checked.asked, checked.asked)
-            else ->
-              pluralStringResource(R.plurals.sets_check_unreachable, checked.unreachable, checked.unreachable)
-          },
-        style = MaterialTheme.typography.labelSmall,
-        color = Ink.muted,
-        modifier = Modifier.testTag(SetsTestTags.CHECKED),
-      )
+private fun Updates(state: SetsState, presenter: SetsPresenter) {
+    if (!state.checkable) return
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        ModernistButton(
+            text = stringResource(if (state.checking) R.string.sets_checking else R.string.sets_check),
+            onClick = { presenter.checkForUpdates() },
+            enabled = !state.checking && !state.installing,
+            kind = ModernistButtonKind.Ghost,
+            modifier = Modifier.testTag(SetsTestTags.CHECK),
+        )
+        state.checked?.let { checked ->
+            Text(
+                text =
+                when {
+                    checked.outdated > 0 ->
+                        pluralStringResource(R.plurals.sets_check_outdated, checked.outdated, checked.outdated)
+                    checked.allCurrent ->
+                        pluralStringResource(R.plurals.sets_check_current, checked.asked, checked.asked)
+                    else ->
+                        pluralStringResource(R.plurals.sets_check_unreachable, checked.unreachable, checked.unreachable)
+                },
+                style = MaterialTheme.typography.labelSmall,
+                color = Ink.muted,
+                modifier = Modifier.testTag(SetsTestTags.CHECKED),
+            )
+        }
     }
-  }
 }
 
 /**
@@ -442,65 +422,60 @@ private fun Updates(
  * node with one label.
  */
 @Composable
-private fun SetLine(
-  row: SetRow,
-  outdated: Boolean,
-  onOpen: () -> Unit,
-  onHold: () -> Unit,
-) {
-  Column(
-    modifier =
-      Modifier
-        .fillMaxWidth()
-        .pointerInput(row.id) {
-          detectTapGestures(onTap = { onOpen() }, onLongPress = { onHold() })
-        }.semantics(mergeDescendants = true) { }
-        .padding(horizontal = 16.dp, vertical = 12.dp)
-        .testTag(SetsTestTags.setOf(row.id)),
-  ) {
-    Row(
-      modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
-      verticalAlignment = Alignment.CenterVertically,
+private fun SetLine(row: SetRow, outdated: Boolean, onOpen: () -> Unit, onHold: () -> Unit) {
+    Column(
+        modifier =
+        Modifier
+            .fillMaxWidth()
+            .pointerInput(row.id) {
+                detectTapGestures(onTap = { onOpen() }, onLongPress = { onHold() })
+            }.semantics(mergeDescendants = true) { }
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .testTag(SetsTestTags.setOf(row.id)),
     ) {
-      Column(
-        modifier = Modifier.weight(1f),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-      ) {
         Row(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
-          verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-          Text(
-            text = row.name,
-            // `.card-title`: the heading font at 800, which is what every name
-            // in this system is set in.
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.ExtraBold,
-            modifier = Modifier.weight(1f),
-          )
-          row.version?.let { version ->
-            Text(
-              text = version,
-              style = MaterialTheme.typography.labelMedium,
-              color = Ink.muted,
-            )
-          }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = row.name,
+                        // `.card-title`: the heading font at 800, which is what every name
+                        // in this system is set in.
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.ExtraBold,
+                        modifier = Modifier.weight(1f),
+                    )
+                    row.version?.let { version ->
+                        Text(
+                            text = version,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Ink.muted,
+                        )
+                    }
+                }
+                Text(
+                    text = status(row),
+                    style = MaterialTheme.typography.bodySmall,
+                    // The accent is for the one state that needs doing something about.
+                    // A set that is switched off is badged at the end of the row and is
+                    // not a problem, and colouring its line like one would make every
+                    // deliberate choice look like a fault.
+                    color = if (row.broken) Ink.accent else Ink.muted,
+                )
+            }
+            Badges(row, outdated)
         }
-        Text(
-          text = status(row),
-          style = MaterialTheme.typography.bodySmall,
-          // The accent is for the one state that needs doing something about.
-          // A set that is switched off is badged at the end of the row and is
-          // not a problem, and colouring its line like one would make every
-          // deliberate choice look like a fault.
-          color = if (row.broken) Ink.accent else Ink.muted,
-        )
-      }
-      Badges(row, outdated)
     }
-  }
 }
 
 /**
@@ -531,31 +506,28 @@ private fun SetLine(
  * accent — the other two are a fact and a choice.
  */
 @Composable
-private fun Badges(
-  row: SetRow,
-  outdated: Boolean,
-) {
-  if (outdated) {
-    Tag(
-      text = stringResource(R.string.sets_outdated),
-      kind = TagKind.Accent,
-      modifier = Modifier.testTag(SetsTestTags.outdatedOf(row.id)),
-    )
-  }
-  if (row.isDefault) {
-    Tag(
-      text = stringResource(R.string.sets_tag_default),
-      kind = TagKind.Neutral,
-      modifier = Modifier.testTag(SetsTestTags.defaultOf(row.id)),
-    )
-  }
-  if (!row.enabled) {
-    Tag(
-      text = stringResource(R.string.sets_tag_disabled),
-      kind = TagKind.Outline,
-      modifier = Modifier.testTag(SetsTestTags.disabledOf(row.id)),
-    )
-  }
+private fun Badges(row: SetRow, outdated: Boolean) {
+    if (outdated) {
+        Tag(
+            text = stringResource(R.string.sets_outdated),
+            kind = TagKind.Accent,
+            modifier = Modifier.testTag(SetsTestTags.outdatedOf(row.id)),
+        )
+    }
+    if (row.isDefault) {
+        Tag(
+            text = stringResource(R.string.sets_tag_default),
+            kind = TagKind.Neutral,
+            modifier = Modifier.testTag(SetsTestTags.defaultOf(row.id)),
+        )
+    }
+    if (!row.enabled) {
+        Tag(
+            text = stringResource(R.string.sets_tag_disabled),
+            kind = TagKind.Outline,
+            modifier = Modifier.testTag(SetsTestTags.disabledOf(row.id)),
+        )
+    }
 }
 
 /**
@@ -565,8 +537,7 @@ private fun Badges(
  * a screen; all that happens here is looking the words up.
  */
 @Composable
-private fun status(row: SetRow): String =
-  when (row.status) {
+private fun status(row: SetRow): String = when (row.status) {
     SetStatus.Broken -> pluralStringResource(R.plurals.sets_problems, row.problems, row.problems)
     // The same words a set that is on gets. Once the row carries a tag saying
     // it is switched off, a line saying it again is the same fact twice — and
@@ -575,63 +546,62 @@ private fun status(row: SetRow): String =
     SetStatus.Off -> pluralStringResource(R.plurals.sets_dice, row.dice, row.dice)
     SetStatus.Bundled -> stringResource(R.string.sets_bundled)
     SetStatus.Ready -> pluralStringResource(R.plurals.sets_dice, row.dice, row.dice)
-  }
+}
 
 /** Disable or remove, on a long press (`5a`). */
 @Composable
-private fun ActionSheet(
-  row: SetRow,
-  presenter: SetsPresenter,
-) {
-  Sheet(
-    title = row.name,
-    onDismiss = { presenter.act(null) },
-    modifier = Modifier.testTag(SetsTestTags.SHEET),
-    // The prototype's order, left to right, and its kinds with it
-    // (`design/dInfinityPhone.dc.html`, the set sheet): the toggle filled, the
-    // other real choices bordered, and the ghost kept for the way out. The
-    // sheet wraps them, which is what `flex-wrap: wrap` on the prototype's
-    // `.dialog-actions` does.
-    actions = {
-      ModernistButton(
-        text = stringResource(if (row.enabled) R.string.sets_sheet_disable else R.string.sets_sheet_enable),
-        onClick = { presenter.setEnabled(row, enabled = !row.enabled) },
-        kind = ModernistButtonKind.Primary,
-        modifier = Modifier.testTag(SetsTestTags.TOGGLE),
-      )
-      if (row.checkable) {
-        ModernistButton(
-          text = stringResource(R.string.sets_sheet_update),
-          // An update is a re-install from where the set came from, and
-          // saying so at the one call site beats a wrapper that has to be
-          // kept in step with it (`SetsPresenter.installFrom`).
-          onClick = { presenter.installFrom(row.meta.source.orEmpty()) },
-          kind = ModernistButtonKind.Secondary,
-          modifier = Modifier.testTag(SetsTestTags.UPDATE),
+private fun ActionSheet(row: SetRow, presenter: SetsPresenter) {
+    Sheet(
+        title = row.name,
+        onDismiss = { presenter.act(null) },
+        modifier = Modifier.testTag(SetsTestTags.SHEET),
+        // The prototype's order, left to right, and its kinds with it
+        // (`design/dInfinityPhone.dc.html`, the set sheet): the toggle filled, the
+        // other real choices bordered, and the ghost kept for the way out. The
+        // sheet wraps them, which is what `flex-wrap: wrap` on the prototype's
+        // `.dialog-actions` does.
+        actions = {
+            ModernistButton(
+                text = stringResource(if (row.enabled) R.string.sets_sheet_disable else R.string.sets_sheet_enable),
+                onClick = { presenter.setEnabled(row, enabled = !row.enabled) },
+                kind = ModernistButtonKind.Primary,
+                modifier = Modifier.testTag(SetsTestTags.TOGGLE),
+            )
+            if (row.checkable) {
+                ModernistButton(
+                    text = stringResource(R.string.sets_sheet_update),
+                    // An update is a re-install from where the set came from, and
+                    // saying so at the one call site beats a wrapper that has to be
+                    // kept in step with it (`SetsPresenter.installFrom`).
+                    onClick = { presenter.installFrom(row.meta.source.orEmpty()) },
+                    kind = ModernistButtonKind.Secondary,
+                    modifier = Modifier.testTag(SetsTestTags.UPDATE),
+                )
+            }
+            // A second real choice rather than the way out, so it is bordered and
+            // not a ghost — `btn-secondary`, as the prototype draws it.
+            ModernistButton(
+                text = stringResource(R.string.sets_sheet_remove),
+                onClick = { presenter.remove(row) },
+                kind = ModernistButtonKind.Secondary,
+                modifier = Modifier.testTag(SetsTestTags.REMOVE),
+            )
+            ModernistButton(
+                text = stringResource(R.string.sets_sheet_cancel),
+                onClick = { presenter.act(null) },
+                kind = ModernistButtonKind.Ghost,
+                modifier = Modifier.testTag(SetsTestTags.CANCEL),
+            )
+        },
+    ) {
+        Text(
+            text = stringResource(
+                if (row.enabled) R.string.sets_sheet_disable_note else R.string.sets_sheet_remove_note,
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = Ink.muted,
         )
-      }
-      // A second real choice rather than the way out, so it is bordered and
-      // not a ghost — `btn-secondary`, as the prototype draws it.
-      ModernistButton(
-        text = stringResource(R.string.sets_sheet_remove),
-        onClick = { presenter.remove(row) },
-        kind = ModernistButtonKind.Secondary,
-        modifier = Modifier.testTag(SetsTestTags.REMOVE),
-      )
-      ModernistButton(
-        text = stringResource(R.string.sets_sheet_cancel),
-        onClick = { presenter.act(null) },
-        kind = ModernistButtonKind.Ghost,
-        modifier = Modifier.testTag(SetsTestTags.CANCEL),
-      )
-    },
-  ) {
-    Text(
-      text = stringResource(if (row.enabled) R.string.sets_sheet_disable_note else R.string.sets_sheet_remove_note),
-      style = MaterialTheme.typography.bodySmall,
-      color = Ink.muted,
-    )
-  }
+    }
 }
 
 /** A fraction is spoken as a percentage; nobody says "nought point four one". */
@@ -639,35 +609,35 @@ private const val PER_CENT = 100.0
 
 /** What the tests reach for. */
 object SetsTestTags {
-  const val SCREEN: String = "sets:screen"
-  const val LIST: String = "sets:list"
-  const val CHECK: String = "sets:check"
-  const val CHECKED: String = "sets:checked"
-  const val UPDATE: String = "sets:update"
+    const val SCREEN: String = "sets:screen"
+    const val LIST: String = "sets:list"
+    const val CHECK: String = "sets:check"
+    const val CHECKED: String = "sets:checked"
+    const val UPDATE: String = "sets:update"
 
-  fun outdatedOf(setId: String): String = "sets:outdated:$setId"
+    fun outdatedOf(setId: String): String = "sets:outdated:$setId"
 
-  /** The badges at the end of a row (`design/dInfinityPhone.dc.html`, 444–446). */
-  fun defaultOf(setId: String): String = "sets:default:$setId"
+    /** The badges at the end of a row (`design/dInfinityPhone.dc.html`, 444–446). */
+    fun defaultOf(setId: String): String = "sets:default:$setId"
 
-  fun disabledOf(setId: String): String = "sets:disabled:$setId"
+    fun disabledOf(setId: String): String = "sets:disabled:$setId"
 
-  const val EMPTY: String = "sets:empty"
-  const val SHEET: String = "sets:sheet"
-  const val TOGGLE: String = "sets:toggle"
-  const val REMOVE: String = "sets:remove"
-  const val CANCEL: String = "sets:cancel"
-  const val INSTALL: String = "sets:install"
-  const val LINK: String = "sets:link"
-  const val FETCH: String = "sets:fetch"
+    const val EMPTY: String = "sets:empty"
+    const val SHEET: String = "sets:sheet"
+    const val TOGGLE: String = "sets:toggle"
+    const val REMOVE: String = "sets:remove"
+    const val CANCEL: String = "sets:cancel"
+    const val INSTALL: String = "sets:install"
+    const val LINK: String = "sets:link"
+    const val FETCH: String = "sets:fetch"
 
-  /** The download bar, and the button that stops it (option `9i`). */
-  const val PROGRESS: String = "sets:progress"
-  const val STOP: String = "sets:stop"
-  const val OUTCOME: String = "sets:outcome"
-  const val OUTCOME_REASON: String = "sets:outcome:reason"
-  const val OUTCOME_LINE: String = "sets:outcome:line"
-  const val OUTCOME_CLOSE: String = "sets:outcome:close"
+    /** The download bar, and the button that stops it (option `9i`). */
+    const val PROGRESS: String = "sets:progress"
+    const val STOP: String = "sets:stop"
+    const val OUTCOME: String = "sets:outcome"
+    const val OUTCOME_REASON: String = "sets:outcome:reason"
+    const val OUTCOME_LINE: String = "sets:outcome:line"
+    const val OUTCOME_CLOSE: String = "sets:outcome:close"
 
-  fun setOf(id: String): String = "sets:set:$id"
+    fun setOf(id: String): String = "sets:set:$id"
 }

@@ -72,59 +72,59 @@ import de.drehtuer.dinfinity.ui.common.TOUCH_TARGET
  */
 @Composable
 internal fun FormulaDrawer(
-  text: String,
-  onChange: (String) -> Unit,
-  open: Boolean,
-  onOpen: (Boolean) -> Unit,
-  modifier: Modifier = Modifier,
-  error: NotationError? = null,
-  wrong: Boolean = error != null,
-  onDone: () -> Unit = {},
+    text: String,
+    onChange: (String) -> Unit,
+    open: Boolean,
+    onOpen: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    error: NotationError? = null,
+    wrong: Boolean = error != null,
+    onDone: () -> Unit = {},
 ) {
-  Box(modifier = modifier.fillMaxWidth()) {
-    // Both halves come and go the same way — `it` is the width of the thing
-    // sliding, so each one leaves and returns through the right-hand edge.
-    // No fade and no expansion: the fault being fixed is a menu that dropped
-    // down, and something that grew into place would be the same arrival
-    // under a different name.
-    AnimatedVisibility(
-      visible = !open,
-      enter = slideInHorizontally { it },
-      exit = slideOutHorizontally { it },
-      modifier = Modifier.align(Alignment.TopEnd),
-    ) {
-      Plate { FormulaHandle(open = false, wrong = wrong, onToggle = { onOpen(true) }) }
-    }
-    AnimatedVisibility(
-      visible = open,
-      enter = slideInHorizontally { it },
-      exit = slideOutHorizontally { it },
-      modifier = Modifier.fillMaxWidth(),
-    ) {
-      // The editor fills the width, because a field is a thing to type into
-      // and a field the width of what was last typed is a field that jumps.
-      Plate(modifier = Modifier.fillMaxWidth().testTag(RollTestTags.FORMULA_DRAWER)) {
-        Column(verticalArrangement = Arrangement.spacedBy(Modernist.x1)) {
-          Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            FormulaHandle(open = true, wrong = wrong, onToggle = { onOpen(false) })
-          }
-          FormulaField(
-            text = text,
-            onChange = onChange,
-            label = stringResource(R.string.roll_formula_label),
-            hint = stringResource(R.string.roll_formula_hint),
-            error = error,
-            wrong = wrong,
-            // Done puts the editor away and nothing more. It used to throw;
-            // it does not, because only a shake starts a roll
-            // (`docs/architecture.adoc`, decision 66).
-            onDone = onDone,
-            takeFocus = true,
-          )
+    Box(modifier = modifier.fillMaxWidth()) {
+        // Both halves come and go the same way — `it` is the width of the thing
+        // sliding, so each one leaves and returns through the right-hand edge.
+        // No fade and no expansion: the fault being fixed is a menu that dropped
+        // down, and something that grew into place would be the same arrival
+        // under a different name.
+        AnimatedVisibility(
+            visible = !open,
+            enter = slideInHorizontally { it },
+            exit = slideOutHorizontally { it },
+            modifier = Modifier.align(Alignment.TopEnd),
+        ) {
+            Plate { FormulaHandle(open = false, wrong = wrong, onToggle = { onOpen(true) }) }
         }
-      }
+        AnimatedVisibility(
+            visible = open,
+            enter = slideInHorizontally { it },
+            exit = slideOutHorizontally { it },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            // The editor fills the width, because a field is a thing to type into
+            // and a field the width of what was last typed is a field that jumps.
+            Plate(modifier = Modifier.fillMaxWidth().testTag(RollTestTags.FORMULA_DRAWER)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Modernist.x1)) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        FormulaHandle(open = true, wrong = wrong, onToggle = { onOpen(false) })
+                    }
+                    FormulaField(
+                        text = text,
+                        onChange = onChange,
+                        label = stringResource(R.string.roll_formula_label),
+                        hint = stringResource(R.string.roll_formula_hint),
+                        error = error,
+                        wrong = wrong,
+                        // Done puts the editor away and nothing more. It used to throw;
+                        // it does not, because only a shake starts a roll
+                        // (`docs/architecture.adoc`, decision 66).
+                        onDone = onDone,
+                        takeFocus = true,
+                    )
+                }
+            }
+        }
     }
-  }
 }
 
 /**
@@ -139,48 +139,44 @@ internal fun FormulaDrawer(
  * heading that says nothing.
  */
 @Composable
-private fun FormulaHandle(
-  open: Boolean,
-  wrong: Boolean,
-  onToggle: () -> Unit,
-) {
-  val name = stringResource(R.string.roll_formula_label)
-  val act = stringResource(if (open) R.string.roll_formula_close else R.string.roll_formula_open)
-  val where =
-    stringResource(
-      when {
-        open -> R.string.roll_formula_is_open
-        wrong -> R.string.roll_formula_is_shut_wrong
-        else -> R.string.roll_formula_is_shut
-      },
-    )
-  // The design system has one red and the theme maps `error` onto it, so a
-  // formula that does not read marks its door in the accent (`theme/Theme.kt`).
-  val ink = if (wrong) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onBackground
-  Row(
-    horizontalArrangement = Arrangement.spacedBy(Modernist.x2),
-    verticalAlignment = Alignment.CenterVertically,
-    modifier =
-      Modifier
-        .sizeIn(minHeight = TOUCH_TARGET, minWidth = TOUCH_TARGET)
-        .clickable(onClickLabel = act, role = Role.Button, onClick = onToggle)
-        .testTag(RollTestTags.FORMULA_TAB)
-        .semantics(mergeDescendants = true) {
-          contentDescription = name
-          stateDescription = where
-        },
-  ) {
-    if (!open) {
-      Text(
-        // The heading face, like `Dice` opposite it: these two are the titles
-        // of the table rather than captions on it.
-        text = name,
-        style = MaterialTheme.typography.titleLarge,
-        color = ink,
-      )
+private fun FormulaHandle(open: Boolean, wrong: Boolean, onToggle: () -> Unit) {
+    val name = stringResource(R.string.roll_formula_label)
+    val act = stringResource(if (open) R.string.roll_formula_close else R.string.roll_formula_open)
+    val where =
+        stringResource(
+            when {
+                open -> R.string.roll_formula_is_open
+                wrong -> R.string.roll_formula_is_shut_wrong
+                else -> R.string.roll_formula_is_shut
+            },
+        )
+    // The design system has one red and the theme maps `error` onto it, so a
+    // formula that does not read marks its door in the accent (`theme/Theme.kt`).
+    val ink = if (wrong) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onBackground
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(Modernist.x2),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier =
+        Modifier
+            .sizeIn(minHeight = TOUCH_TARGET, minWidth = TOUCH_TARGET)
+            .clickable(onClickLabel = act, role = Role.Button, onClick = onToggle)
+            .testTag(RollTestTags.FORMULA_TAB)
+            .semantics(mergeDescendants = true) {
+                contentDescription = name
+                stateDescription = where
+            },
+    ) {
+        if (!open) {
+            Text(
+                // The heading face, like `Dice` opposite it: these two are the titles
+                // of the table rather than captions on it.
+                text = name,
+                style = MaterialTheme.typography.titleLarge,
+                color = ink,
+            )
+        }
+        Canvas(modifier = Modifier.size(CHEVRON)) { caret(ink, pointingIn = !open) }
     }
-    Canvas(modifier = Modifier.size(CHEVRON)) { caret(ink, pointingIn = !open) }
-  }
 }
 
 /**
@@ -193,23 +189,20 @@ private fun FormulaHandle(
  * which is the direction a press moves the panel rather than the direction
  * the panel is now.
  */
-private fun DrawScope.caret(
-  ink: Color,
-  pointingIn: Boolean,
-) {
-  val x = { share: Float -> if (pointingIn) size.width * share else size.width * (1f - share) }
-  val y = { share: Float -> size.height * share }
-  val path =
-    Path().apply {
-      moveTo(x(SHOULDER), y(NEAR))
-      lineTo(x(POINT), y(MIDDLE))
-      lineTo(x(SHOULDER), y(FAR))
-    }
-  drawPath(
-    path = path,
-    color = ink,
-    style = Stroke(width = Modernist.rule.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
-  )
+private fun DrawScope.caret(ink: Color, pointingIn: Boolean) {
+    val x = { share: Float -> if (pointingIn) size.width * share else size.width * (1f - share) }
+    val y = { share: Float -> size.height * share }
+    val path =
+        Path().apply {
+            moveTo(x(SHOULDER), y(NEAR))
+            lineTo(x(POINT), y(MIDDLE))
+            lineTo(x(SHOULDER), y(FAR))
+        }
+    drawPath(
+        path = path,
+        color = ink,
+        style = Stroke(width = Modernist.rule.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+    )
 }
 
 /** The prototype draws its disclosures at 18 px. */

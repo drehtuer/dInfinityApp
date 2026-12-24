@@ -6,9 +6,9 @@ import de.drehtuer.dinfinity.dicesets.install.InstallSource
 import de.drehtuer.dinfinity.dicesets.install.PackageFetcher
 import de.drehtuer.dinfinity.dicesets.install.SafeExtractor
 import de.drehtuer.dinfinity.feature.saved.Fetched
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.File
 
 /**
  * Fetching a saved-roll collection from a link or from a git repository
@@ -48,92 +48,83 @@ import java.io.File
  * carry an HTTP client to do it (`docs/architecture.adoc`).
  */
 class CollectionDownload(
-  private val cacheDir: File,
-  private val fetcher: PackageFetcher = PackageFetcher(),
-  private val extractor: SafeExtractor = SafeExtractor(CollectionInRepository.Limits, CollectionInRepository),
-  /**
-   * How a pasted link is recognised.
-   *
-   * A seam only so that the routing can be tested without a forge: the real
-   * one is [InstallSource.of] and there is no second implementation of it.
-   */
-  private val sources: (String) -> InstallSource? = InstallSource::of,
+    private val cacheDir: File,
+    private val fetcher: PackageFetcher = PackageFetcher(),
+    private val extractor: SafeExtractor = SafeExtractor(CollectionInRepository.Limits, CollectionInRepository),
+    /**
+     * How a pasted link is recognised.
+     *
+     * A seam only so that the routing can be tested without a forge: the real
+     * one is [InstallSource.of] and there is no second implementation of it.
+     */
+    private val sources: (String) -> InstallSource? = InstallSource::of,
 ) {
-  /** The collection at [url], or why it did not arrive. */
-  suspend fun fetch(url: String): Fetched =
-    withContext(Dispatchers.IO) {
-      val workspace = File(cacheDir, DIRECTORY).let { File(it, "fetch-${System.nanoTime()}") }
-      workspace.mkdirs()
-      try {
-        // A link the installer recognises is an archive — a forge's tarball,
-        // or a plain `.zip` somebody keeps a repository in. Anything else is
-        // the file itself, which is the commonest case and the shortest path.
-        when (val source = sources(url)) {
-          null -> downloaded(url, workspace, ::text)
-          else -> downloaded(source.archiveUrl, workspace) { unpacked(it, workspace) }
+    /** The collection at [url], or why it did not arrive. */
+    suspend fun fetch(url: String): Fetched = withContext(Dispatchers.IO) {
+        val workspace = File(cacheDir, DIRECTORY).let { File(it, "fetch-${System.nanoTime()}") }
+        workspace.mkdirs()
+        try {
+            // A link the installer recognises is an archive — a forge's tarball,
+            // or a plain `.zip` somebody keeps a repository in. Anything else is
+            // the file itself, which is the commonest case and the shortest path.
+            when (val source = sources(url)) {
+                null -> downloaded(url, workspace, ::text)
+                else -> downloaded(source.archiveUrl, workspace) { unpacked(it, workspace) }
+            }
+        } finally {
+            // Somebody else's data, in a directory nobody empties. Whatever it
+            // held is in the database by the time anybody would want it again.
+            workspace.deleteRecursively()
         }
-      } finally {
-        // Somebody else's data, in a directory nobody empties. Whatever it
-        // held is in the database by the time anybody would want it again.
-        workspace.deleteRecursively()
-      }
     }
 
-  /**
-   * Fetches [from] into [into] and hands the file to [then].
-   *
-   * The cap is the collection's, whether what is coming down the wire is the
-   * collection or a repository carrying it. A repository with a megabyte of
-   * something else in it is not a repository this app needs to unpack.
-   */
-  private fun downloaded(
-    from: String,
-    into: File,
-    then: (File) -> Fetched,
-  ): Fetched =
-    when (val result = fetcher.fetch(from, into, CollectionLimits.MAX_BYTES.toLong())) {
-      is PackageFetcher.Result.Failed -> Fetched.Failed(result.reason)
-      // A collection is a megabyte at most and arrives in one breath, so
-      // nothing offers to stop it and nothing here asks to be stopped.
-      // Reaching this would mean the fetcher gave up for a reason it was
-      // never given, which is worth saying rather than swallowing.
-      PackageFetcher.Result.Cancelled -> Fetched.Failed("the download was stopped")
-      is PackageFetcher.Result.Downloaded -> then(result.file)
-    }
+    /**
+     * Fetches [from] into [into] and hands the file to [then].
+     *
+     * The cap is the collection's, whether what is coming down the wire is the
+     * collection or a repository carrying it. A repository with a megabyte of
+     * something else in it is not a repository this app needs to unpack.
+     */
+    private fun downloaded(from: String, into: File, then: (File) -> Fetched): Fetched =
+        when (val result = fetcher.fetch(from, into, CollectionLimits.MAX_BYTES.toLong())) {
+            is PackageFetcher.Result.Failed -> Fetched.Failed(result.reason)
+            // A collection is a megabyte at most and arrives in one breath, so
+            // nothing offers to stop it and nothing here asks to be stopped.
+            // Reaching this would mean the fetcher gave up for a reason it was
+            // never given, which is worth saying rather than swallowing.
+            PackageFetcher.Result.Cancelled -> Fetched.Failed("the download was stopped")
+            is PackageFetcher.Result.Downloaded -> then(result.file)
+        }
 
-  /**
-   * The one collection in an archive, as text.
-   *
-   * Every refusal the extractor has is passed on as it stands: they are
-   * sentences about what is wrong with the archive — a path that climbs out,
-   * more files than a package may hold, an expansion bigger than the file it
-   * carries — and the ones about the collection itself say what was looked for
-   * and what was there instead ([CollectionInRepository]).
-   */
-  private fun unpacked(
-    archive: File,
-    workspace: File,
-  ): Fetched =
-    when (val extracted = extractor.extract(archive, workspace)) {
-      is ExtractionResult.Refused -> Fetched.Failed(extracted.detail)
-      is ExtractionResult.Extracted ->
-        CollectionInRepository
-          .collectionsIn(extracted.root)
-          .firstOrNull()
-          ?.let(::text)
-          ?: Fetched.Failed("the collection could not be found after the repository was unpacked")
-    }
+    /**
+     * The one collection in an archive, as text.
+     *
+     * Every refusal the extractor has is passed on as it stands: they are
+     * sentences about what is wrong with the archive — a path that climbs out,
+     * more files than a package may hold, an expansion bigger than the file it
+     * carries — and the ones about the collection itself say what was looked for
+     * and what was there instead ([CollectionInRepository]).
+     */
+    private fun unpacked(archive: File, workspace: File): Fetched =
+        when (val extracted = extractor.extract(archive, workspace)) {
+            is ExtractionResult.Refused -> Fetched.Failed(extracted.detail)
+            is ExtractionResult.Extracted ->
+                CollectionInRepository
+                    .collectionsIn(extracted.root)
+                    .firstOrNull()
+                    ?.let(::text)
+                    ?: Fetched.Failed("the collection could not be found after the repository was unpacked")
+        }
 
-  /** The bytes of a file that has arrived, as text. */
-  private fun text(file: File): Fetched =
-    try {
-      Fetched.Text(file.readText())
+    /** The bytes of a file that has arrived, as text. */
+    private fun text(file: File): Fetched = try {
+        Fetched.Text(file.readText())
     } catch (failure: java.io.IOException) {
-      Fetched.Failed(failure.message ?: "the download could not be read")
+        Fetched.Failed(failure.message ?: "the download could not be read")
     }
 
-  private companion object {
-    /** Kept apart from installed packages: a collection is not a dice set. */
-    const val DIRECTORY = "collections"
-  }
+    private companion object {
+        /** Kept apart from installed packages: a collection is not a dice set. */
+        const val DIRECTORY = "collections"
+    }
 }

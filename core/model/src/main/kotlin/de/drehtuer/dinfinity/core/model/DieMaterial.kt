@@ -47,122 +47,118 @@ package de.drehtuer.dinfinity.core.model
  *   two are a set's to choose apart.
  */
 data class DieMaterial(
-  val colorArgb: Int = DEFAULT_COLOR_ARGB,
-  val numberColorArgb: Int = DEFAULT_NUMBER_COLOR_ARGB,
-  val roughness: Double = 0.35,
-  val metallic: Double = 0.0,
-  val sizeMm: Double = 16.0,
-  val density: Double = 1.2,
-  val translucency: Double = 0.0,
-  val restitution: Double = 0.55,
-  val friction: Double = 0.5,
-  val edgeRounding: Double = DEFAULT_EDGE_ROUNDING,
-  val glow: Double = 0.0,
-  val glowColorArgb: Int? = null,
+    val colorArgb: Int = DEFAULT_COLOR_ARGB,
+    val numberColorArgb: Int = DEFAULT_NUMBER_COLOR_ARGB,
+    val roughness: Double = 0.35,
+    val metallic: Double = 0.0,
+    val sizeMm: Double = 16.0,
+    val density: Double = 1.2,
+    val translucency: Double = 0.0,
+    val restitution: Double = 0.55,
+    val friction: Double = 0.5,
+    val edgeRounding: Double = DEFAULT_EDGE_ROUNDING,
+    val glow: Double = 0.0,
+    val glowColorArgb: Int? = null,
 ) {
-  /**
-   * The radius of the sphere that contains this die at scale 1, in
-   * millimetres. It is what the table's capacity rule sums
-   * (`openspec/specs/tables/design.adoc`), so it is derived from [sizeMm] once, here.
-   */
-  val boundingRadiusMm: Double get() = sizeMm / 2.0
+    /**
+     * The radius of the sphere that contains this die at scale 1, in
+     * millimetres. It is what the table's capacity rule sums
+     * (`openspec/specs/tables/design.adoc`), so it is derived from [sizeMm] once, here.
+     */
+    val boundingRadiusMm: Double get() = sizeMm / 2.0
 
-  /**
-   * How much of what is behind this die shows through it, nought to one.
-   *
-   * The same number as [translucency] with a name the renderer thinks in: what
-   * a shader wants is the coverage it writes into the alpha channel, which is
-   * the *opposite* end of the same scale. Having both ends spelled out here
-   * keeps the subtraction in one place instead of in every surface that has to
-   * do it, and keeps `openspec/specs/dice-set-format/design.adoc`'s word — translucency — the one an
-   * author writes.
-   */
-  val opacity: Double get() = 1.0 - translucency
+    /**
+     * How much of what is behind this die shows through it, nought to one.
+     *
+     * The same number as [translucency] with a name the renderer thinks in: what
+     * a shader wants is the coverage it writes into the alpha channel, which is
+     * the *opposite* end of the same scale. Having both ends spelled out here
+     * keeps the subtraction in one place instead of in every surface that has to
+     * do it, and keeps `openspec/specs/dice-set-format/design.adoc`'s word — translucency — the one an
+     * author writes.
+     */
+    val opacity: Double get() = 1.0 - translucency
 
-  /** True for a die that gives off light of its own. */
-  val isGlowing: Boolean get() = glow > 0.0
+    /** True for a die that gives off light of its own. */
+    val isGlowing: Boolean get() = glow > 0.0
 
-  /** The colour the die glows in: [glowColorArgb], or the body's own when the set named none. */
-  val glowingColorArgb: Int get() = glowColorArgb ?: colorArgb
+    /** The colour the die glows in: [glowColorArgb], or the body's own when the set named none. */
+    val glowingColorArgb: Int get() = glowColorArgb ?: colorArgb
 
-  /**
-   * The same material with every value forced inside its range.
-   *
-   * The validator already clamps when a set is installed, so this is the
-   * second of the two clamps `openspec/specs/dice-set-format/design.adoc` asks for: it runs at load
-   * time, on data that has been sitting in a folder on disk since. A
-   * non-finite value cannot be clamped into anything meaningful, so it falls
-   * back to the default rather than propagating a `NaN` into the solver.
-   */
-  fun clampedToLimits(): DieMaterial =
-    DieMaterial(
-      colorArgb = colorArgb,
-      numberColorArgb = numberColorArgb,
-      roughness = clamp(roughness, UnitRange, DieMaterial().roughness),
-      metallic = clamp(metallic, UnitRange, DieMaterial().metallic),
-      sizeMm = clamp(sizeMm, SizeMmRange, DieMaterial().sizeMm),
-      density = clamp(density, DensityRange, DieMaterial().density),
-      translucency = clamp(translucency, UnitRange, DieMaterial().translucency),
-      restitution = clamp(restitution, RestitutionRange, DieMaterial().restitution),
-      friction = clamp(friction, FrictionRange, DieMaterial().friction),
-      edgeRounding = clamp(edgeRounding, EdgeRoundingRange, DEFAULT_EDGE_ROUNDING),
-      glow = clamp(glow, UnitRange, DieMaterial().glow),
-      glowColorArgb = glowColorArgb,
+    /**
+     * The same material with every value forced inside its range.
+     *
+     * The validator already clamps when a set is installed, so this is the
+     * second of the two clamps `openspec/specs/dice-set-format/design.adoc` asks for: it runs at load
+     * time, on data that has been sitting in a folder on disk since. A
+     * non-finite value cannot be clamped into anything meaningful, so it falls
+     * back to the default rather than propagating a `NaN` into the solver.
+     */
+    fun clampedToLimits(): DieMaterial = DieMaterial(
+        colorArgb = colorArgb,
+        numberColorArgb = numberColorArgb,
+        roughness = clamp(roughness, UnitRange, DieMaterial().roughness),
+        metallic = clamp(metallic, UnitRange, DieMaterial().metallic),
+        sizeMm = clamp(sizeMm, SizeMmRange, DieMaterial().sizeMm),
+        density = clamp(density, DensityRange, DieMaterial().density),
+        translucency = clamp(translucency, UnitRange, DieMaterial().translucency),
+        restitution = clamp(restitution, RestitutionRange, DieMaterial().restitution),
+        friction = clamp(friction, FrictionRange, DieMaterial().friction),
+        edgeRounding = clamp(edgeRounding, EdgeRoundingRange, DEFAULT_EDGE_ROUNDING),
+        glow = clamp(glow, UnitRange, DieMaterial().glow),
+        glowColorArgb = glowColorArgb,
     )
 
-  companion object {
-    /** Bone-coloured resin, the built-in set's body colour. */
-    const val DEFAULT_COLOR_ARGB: Int = 0xFFE8DCC0.toInt()
+    companion object {
+        /** Bone-coloured resin, the built-in set's body colour. */
+        const val DEFAULT_COLOR_ARGB: Int = 0xFFE8DCC0.toInt()
 
-    /** The built-in set's numerals. */
-    const val DEFAULT_NUMBER_COLOR_ARGB: Int = 0xFF2B2B2B.toInt()
+        /** The built-in set's numerals. */
+        const val DEFAULT_NUMBER_COLOR_ARGB: Int = 0xFF2B2B2B.toInt()
 
-    /** `roughness`, `metallic`, `translucency` and `glow`: plain unit ranges. */
-    val UnitRange: ClosedFloatingPointRange<Double> = 0.0..1.0
+        /** `roughness`, `metallic`, `translucency` and `glow`: plain unit ranges. */
+        val UnitRange: ClosedFloatingPointRange<Double> = 0.0..1.0
 
-    /** A die smaller than 8 mm is unreadable; one over 40 mm is not a die. */
-    val SizeMmRange: ClosedFloatingPointRange<Double> = 8.0..40.0
+        /** A die smaller than 8 mm is unreadable; one over 40 mm is not a die. */
+        val SizeMmRange: ClosedFloatingPointRange<Double> = 8.0..40.0
 
-    /** Balsa to brass, roughly. */
-    val DensityRange: ClosedFloatingPointRange<Double> = 0.5..8.0
+        /** Balsa to brass, roughly. */
+        val DensityRange: ClosedFloatingPointRange<Double> = 0.5..8.0
 
-    /** Above 0.8 a die never settles inside a 12-second cap. */
-    val RestitutionRange: ClosedFloatingPointRange<Double> = 0.0..0.8
+        /** Above 0.8 a die never settles inside a 12-second cap. */
+        val RestitutionRange: ClosedFloatingPointRange<Double> = 0.0..0.8
 
-    /** Never 0: frictionless dice slide forever and pile like marbles. */
-    val FrictionRange: ClosedFloatingPointRange<Double> = 0.1..1.0
+        /** Never 0: frictionless dice slide forever and pile like marbles. */
+        val FrictionRange: ClosedFloatingPointRange<Double> = 0.1..1.0
 
-    /**
-     * How round a die's edges are when nothing says otherwise: 3 % of its
-     * size, 0.48 mm on a 16 mm die — what every die has been rolled with
-     * since the solver was first given a convex radius, and so what every
-     * golden and every fairness figure was measured on.
-     */
-    const val DEFAULT_EDGE_ROUNDING: Double = 0.03
+        /**
+         * How round a die's edges are when nothing says otherwise: 3 % of its
+         * size, 0.48 mm on a 16 mm die — what every die has been rolled with
+         * since the solver was first given a convex radius, and so what every
+         * golden and every fairness figure was measured on.
+         */
+        const val DEFAULT_EDGE_ROUNDING: Double = 0.03
 
-    /**
-     * Half the default to twice it (`openspec/specs/dice-set-format/design.adoc`, `edge_rounding`).
-     *
-     * Not down to nought: a die with no convex radius at all catches on its
-     * corners instead of tumbling off them, which is what the radius was
-     * given to the solver to stop. Not past 6 %, because that is where the
-     * Pixel 10a stopped saying yes: at 20,000 throws a shape every solid is
-     * fair and every coin settles at 6 %, at 8 % the coin is already at its
-     * bar for throws that never settle, and at 12 % it gives up 42 times and
-     * the d18 is a hair inside its bound (`openspec/specs/dice-fairness/design.adoc`,
-     * "How round a die may be"; `docs/architecture.adoc`, decisions 94 and 100).
-     */
-    val EdgeRoundingRange: ClosedFloatingPointRange<Double> = 0.015..0.06
+        /**
+         * Half the default to twice it (`openspec/specs/dice-set-format/design.adoc`, `edge_rounding`).
+         *
+         * Not down to nought: a die with no convex radius at all catches on its
+         * corners instead of tumbling off them, which is what the radius was
+         * given to the solver to stop. Not past 6 %, because that is where the
+         * Pixel 10a stopped saying yes: at 20,000 throws a shape every solid is
+         * fair and every coin settles at 6 %, at 8 % the coin is already at its
+         * bar for throws that never settle, and at 12 % it gives up 42 times and
+         * the d18 is a hair inside its bound (`openspec/specs/dice-fairness/design.adoc`,
+         * "How round a die may be"; `docs/architecture.adoc`, decisions 94 and 100).
+         */
+        val EdgeRoundingRange: ClosedFloatingPointRange<Double> = 0.015..0.06
 
-    /**
-     * [value] inside [range], or [fallback] when it is not a number at all.
-     * `coerceIn` would happily return `NaN` for a `NaN` input, which is the
-     * one case the physics must never see (`openspec/specs/dice-set-validation/design.adoc`, "Validation").
-     */
-    fun clamp(
-      value: Double,
-      range: ClosedFloatingPointRange<Double>,
-      fallback: Double,
-    ): Double = if (value.isFinite()) value.coerceIn(range) else fallback
-  }
+        /**
+         * [value] inside [range], or [fallback] when it is not a number at all.
+         * `coerceIn` would happily return `NaN` for a `NaN` input, which is the
+         * one case the physics must never see (`openspec/specs/dice-set-validation/design.adoc`, "Validation").
+         */
+        fun clamp(value: Double, range: ClosedFloatingPointRange<Double>, fallback: Double): Double =
+            if (value.isFinite()) value.coerceIn(range) else fallback
+    }
 }

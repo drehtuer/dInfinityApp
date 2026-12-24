@@ -48,41 +48,37 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
  *   threw nothing — a formula that does not read, or dice already in the air.
  */
 @Composable
-internal fun ShakeToRoll(
-  presenter: RollPresenter,
-  listening: Boolean = true,
-  onThrown: () -> Unit = {},
-) {
-  val context = LocalContext.current
-  var shaking by remember { mutableStateOf(false) }
-  val thrown by rememberUpdatedState(onThrown)
+internal fun ShakeToRoll(presenter: RollPresenter, listening: Boolean = true, onThrown: () -> Unit = {}) {
+    val context = LocalContext.current
+    var shaking by remember { mutableStateOf(false) }
+    val thrown by rememberUpdatedState(onThrown)
 
-  // A hand around a phone that is being shaken is a hand on both edges of it.
-  HoldTheEdges(shaking)
+    // A hand around a phone that is being shaken is a hand on both edges of it.
+    HoldTheEdges(shaking)
 
-  LifecycleResumeEffect(presenter, listening) {
-    // Nothing registered, so nothing to let go of.
-    if (!listening) return@LifecycleResumeEffect onPauseOrDispose { shaking = false }
-    val heard =
-      ShakeInput.current.listen(
-        context,
-        ShakeInput.Hand(
-          onStarted = {
-            // The edges are claimed either way: a hand is on the phone whether
-            // or not this shake had anything to throw. What the presenter
-            // answers is whether it did — and a shake at dice still in the air
-            // did not, which is what keeps its moments on their clock.
-            shaking = true
-            presenter.roll().also { threw -> if (threw) thrown() }
-          },
-          onEnded = { shaking = false },
-          onSample = presenter::shaking,
-        ),
-      )
-    onPauseOrDispose {
-      heard.stop()
-      // Leaving the screen mid-shake must not leave the edges claimed.
-      shaking = false
+    LifecycleResumeEffect(presenter, listening) {
+        // Nothing registered, so nothing to let go of.
+        if (!listening) return@LifecycleResumeEffect onPauseOrDispose { shaking = false }
+        val heard =
+            ShakeInput.current.listen(
+                context,
+                ShakeInput.Hand(
+                    onStarted = {
+                        // The edges are claimed either way: a hand is on the phone whether
+                        // or not this shake had anything to throw. What the presenter
+                        // answers is whether it did — and a shake at dice still in the air
+                        // did not, which is what keeps its moments on their clock.
+                        shaking = true
+                        presenter.roll().also { threw -> if (threw) thrown() }
+                    },
+                    onEnded = { shaking = false },
+                    onSample = presenter::shaking,
+                ),
+            )
+        onPauseOrDispose {
+            heard.stop()
+            // Leaving the screen mid-shake must not leave the edges claimed.
+            shaking = false
+        }
     }
-  }
 }

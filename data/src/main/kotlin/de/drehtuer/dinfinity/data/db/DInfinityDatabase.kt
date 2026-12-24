@@ -29,63 +29,59 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  * player's, on the player's phone (`openspec/specs/statistics/design.adoc`).
  */
 @Database(
-  entities = [
-    RollHistoryRow::class,
-    DieStatsRow::class,
-    DieSummaryRow::class,
-    SavedRollGroupRow::class,
-    SavedRollRow::class,
-    SessionRow::class,
-    InstalledSetRow::class,
-  ],
-  version = DInfinityDatabase.VERSION,
-  exportSchema = true,
+    entities = [
+        RollHistoryRow::class,
+        DieStatsRow::class,
+        DieSummaryRow::class,
+        SavedRollGroupRow::class,
+        SavedRollRow::class,
+        SessionRow::class,
+        InstalledSetRow::class,
+    ],
+    version = DInfinityDatabase.VERSION,
+    exportSchema = true,
 )
 abstract class DInfinityDatabase : RoomDatabase() {
-  abstract fun rollHistory(): RollHistoryDao
+    abstract fun rollHistory(): RollHistoryDao
 
-  abstract fun rollHistoryWriting(): RollHistoryWritingDao
+    abstract fun rollHistoryWriting(): RollHistoryWritingDao
 
-  abstract fun dieStats(): DieStatsDao
+    abstract fun dieStats(): DieStatsDao
 
-  abstract fun dieSummary(): DieSummaryDao
+    abstract fun dieSummary(): DieSummaryDao
 
-  abstract fun savedRollGroups(): SavedRollGroupDao
+    abstract fun savedRollGroups(): SavedRollGroupDao
 
-  abstract fun savedRolls(): SavedRollDao
+    abstract fun savedRolls(): SavedRollDao
 
-  abstract fun sessions(): SessionDao
+    abstract fun sessions(): SessionDao
 
-  abstract fun installedSets(): InstalledSetDao
+    abstract fun installedSets(): InstalledSetDao
 
-  companion object {
-    /** Bumping this needs a migration and a checked-in schema. Both are enforced. */
-    const val VERSION: Int = 6
+    companion object {
+        /** Bumping this needs a migration and a checked-in schema. Both are enforced. */
+        const val VERSION: Int = 6
 
-    /** The file the app opens (`docs/architecture.adoc`, "Storage layout"). */
-    const val NAME: String = "dinfinity.db"
+        /** The file the app opens (`docs/architecture.adoc`, "Storage layout"). */
+        const val NAME: String = "dinfinity.db"
 
-    /**
-     * Every migration there is, in order.
-     *
-     * The list was wired up while it was empty, which is why adding the first
-     * entry was one line rather than a change to how the database opens.
-     */
-    val MIGRATIONS: List<Migration> =
-      listOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+        /**
+         * Every migration there is, in order.
+         *
+         * The list was wired up while it was empty, which is why adding the first
+         * entry was one line rather than a change to how the database opens.
+         */
+        val MIGRATIONS: List<Migration> =
+            listOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
 
-    /** Opens the database, migrating it if it is older. */
-    fun open(
-      context: Context,
-      name: String = NAME,
-    ): DInfinityDatabase =
-      Room
-        .databaseBuilder(context.applicationContext, DInfinityDatabase::class.java, name)
-        .also { builder -> MIGRATIONS.forEach(builder::addMigrations) }
-        // No fallbackToDestructiveMigration, ever. A player's natural-20 count
-        // is not something to throw away because a schema moved.
-        .build()
-  }
+        /** Opens the database, migrating it if it is older. */
+        fun open(context: Context, name: String = NAME): DInfinityDatabase = Room
+            .databaseBuilder(context.applicationContext, DInfinityDatabase::class.java, name)
+            .also { builder -> MIGRATIONS.forEach(builder::addMigrations) }
+            // No fallbackToDestructiveMigration, ever. A player's natural-20 count
+            // is not something to throw away because a schema moved.
+            .build()
+    }
 }
 
 /**
@@ -102,10 +98,10 @@ abstract class DInfinityDatabase : RoomDatabase() {
  * is the only kind worth having, and the only way to know is to run it.
  */
 internal val MIGRATION_1_2: Migration =
-  object : Migration(1, 2) {
-    override fun migrate(db: SupportSQLiteDatabase) {
-      db.execSQL(
-        """
+    object : Migration(1, 2) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                """
         CREATE TABLE IF NOT EXISTS `saved_roll_group` (
           `id` TEXT NOT NULL,
           `name` TEXT NOT NULL,
@@ -116,13 +112,17 @@ internal val MIGRATION_1_2: Migration =
           `table_id` TEXT,
           PRIMARY KEY(`id`)
         )
-        """.trimIndent(),
-      )
-      db.execSQL("CREATE INDEX IF NOT EXISTS `index_saved_roll_group_parent_id` ON `saved_roll_group` (`parent_id`)")
-      db.execSQL("CREATE INDEX IF NOT EXISTS `index_saved_roll_group_sort_order` ON `saved_roll_group` (`sort_order`)")
+                """.trimIndent(),
+            )
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_saved_roll_group_parent_id` ON `saved_roll_group` (`parent_id`)",
+            )
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_saved_roll_group_sort_order` ON `saved_roll_group` (`sort_order`)",
+            )
 
-      db.execSQL(
-        """
+            db.execSQL(
+                """
         CREATE TABLE IF NOT EXISTS `saved_roll` (
           `id` TEXT NOT NULL,
           `group_id` TEXT NOT NULL,
@@ -140,13 +140,13 @@ internal val MIGRATION_1_2: Migration =
           FOREIGN KEY(`group_id`) REFERENCES `saved_roll_group`(`id`)
             ON UPDATE NO ACTION ON DELETE CASCADE
         )
-        """.trimIndent(),
-      )
-      db.execSQL("CREATE INDEX IF NOT EXISTS `index_saved_roll_group_id` ON `saved_roll` (`group_id`)")
-      db.execSQL("CREATE INDEX IF NOT EXISTS `index_saved_roll_favourite` ON `saved_roll` (`favourite`)")
-      db.execSQL("CREATE INDEX IF NOT EXISTS `index_saved_roll_last_used_at` ON `saved_roll` (`last_used_at`)")
+                """.trimIndent(),
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_saved_roll_group_id` ON `saved_roll` (`group_id`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_saved_roll_favourite` ON `saved_roll` (`favourite`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_saved_roll_last_used_at` ON `saved_roll` (`last_used_at`)")
+        }
     }
-  }
 
 /**
  * Version 2 → 3: sessions (`openspec/specs/statistics/design.adoc`, per session).
@@ -162,26 +162,26 @@ internal val MIGRATION_1_2: Migration =
  * join that quietly drops them.
  */
 internal val MIGRATION_2_3: Migration =
-  object : Migration(2, 3) {
-    override fun migrate(db: SupportSQLiteDatabase) {
-      db.execSQL(
-        """
+    object : Migration(2, 3) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                """
         CREATE TABLE IF NOT EXISTS `session` (
           `id` TEXT NOT NULL,
           `name` TEXT NOT NULL,
           `started_at` INTEGER NOT NULL,
           PRIMARY KEY(`id`)
         )
-        """.trimIndent(),
-      )
-      db.execSQL("CREATE INDEX IF NOT EXISTS `index_session_started_at` ON `session` (`started_at`)")
-      // The one every roll made before this migration already belongs to.
-      db.execSQL(
-        "INSERT OR IGNORE INTO `session` (`id`, `name`, `started_at`) VALUES " +
-          "('default', 'First rolls', 0)",
-      )
+                """.trimIndent(),
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_session_started_at` ON `session` (`started_at`)")
+            // The one every roll made before this migration already belongs to.
+            db.execSQL(
+                "INSERT OR IGNORE INTO `session` (`id`, `name`, `started_at`) VALUES " +
+                    "('default', 'First rolls', 0)",
+            )
+        }
     }
-  }
 
 /**
  * Version 3 → 4: the installed-set registry (`openspec/specs/dice-set-format/design.adoc`, design `5a`).
@@ -194,19 +194,19 @@ internal val MIGRATION_2_3: Migration =
  * absence of a row does not already say.
  */
 internal val MIGRATION_3_4: Migration =
-  object : Migration(3, 4) {
-    override fun migrate(db: SupportSQLiteDatabase) {
-      db.execSQL(
-        """
+    object : Migration(3, 4) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                """
         CREATE TABLE IF NOT EXISTS `installed_set` (
           `id` TEXT NOT NULL,
           `enabled` INTEGER NOT NULL,
           PRIMARY KEY(`id`)
         )
-        """.trimIndent(),
-      )
+                """.trimIndent(),
+            )
+        }
     }
-  }
 
 /**
  * Version 4 → 5: face counts grow a session (`openspec/specs/statistics/design.adoc`, per
@@ -228,10 +228,10 @@ internal val MIGRATION_3_4: Migration =
  * streak cannot be cut into sessions.
  */
 internal val MIGRATION_4_5: Migration =
-  object : Migration(4, 5) {
-    override fun migrate(db: SupportSQLiteDatabase) {
-      db.execSQL(
-        """
+    object : Migration(4, 5) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                """
         CREATE TABLE IF NOT EXISTS `die_stats_new` (
           `set_id` TEXT NOT NULL,
           `die_id` TEXT NOT NULL,
@@ -242,25 +242,25 @@ internal val MIGRATION_4_5: Migration =
           `dropped_count` INTEGER NOT NULL,
           PRIMARY KEY(`set_id`, `die_id`, `session_id`, `face_value`)
         )
-        """.trimIndent(),
-      )
-      // 'default' is written out rather than taken from
-      // `SessionRepository.DEFAULT_ID`, for the same reason `MIGRATION_2_3`
-      // writes it out: a migration is a record of what was done to a database
-      // that has already been migrated, and it must not change its mind
-      // because a constant somewhere else was renamed.
-      db.execSQL(
-        "INSERT INTO `die_stats_new` " +
-          "(`set_id`, `die_id`, `session_id`, `sides`, `face_value`, `count`, `dropped_count`) " +
-          "SELECT `set_id`, `die_id`, 'default', `sides`, `face_value`, " +
-          "`count`, `dropped_count` FROM `die_stats`",
-      )
-      db.execSQL("DROP TABLE `die_stats`")
-      db.execSQL("ALTER TABLE `die_stats_new` RENAME TO `die_stats`")
-      db.execSQL("CREATE INDEX IF NOT EXISTS `index_die_stats_sides` ON `die_stats` (`sides`)")
-      db.execSQL("CREATE INDEX IF NOT EXISTS `index_die_stats_session_id` ON `die_stats` (`session_id`)")
+                """.trimIndent(),
+            )
+            // 'default' is written out rather than taken from
+            // `SessionRepository.DEFAULT_ID`, for the same reason `MIGRATION_2_3`
+            // writes it out: a migration is a record of what was done to a database
+            // that has already been migrated, and it must not change its mind
+            // because a constant somewhere else was renamed.
+            db.execSQL(
+                "INSERT INTO `die_stats_new` " +
+                    "(`set_id`, `die_id`, `session_id`, `sides`, `face_value`, `count`, `dropped_count`) " +
+                    "SELECT `set_id`, `die_id`, 'default', `sides`, `face_value`, " +
+                    "`count`, `dropped_count` FROM `die_stats`",
+            )
+            db.execSQL("DROP TABLE `die_stats`")
+            db.execSQL("ALTER TABLE `die_stats_new` RENAME TO `die_stats`")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_die_stats_sides` ON `die_stats` (`sides`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_die_stats_session_id` ON `die_stats` (`session_id`)")
+        }
     }
-  }
 
 /**
  * Version 5 → 6: pinning goes, and the order becomes the player's
@@ -283,10 +283,10 @@ internal val MIGRATION_4_5: Migration =
  * which is below every API level this app runs on.
  */
 internal val MIGRATION_5_6: Migration =
-  object : Migration(5, 6) {
-    override fun migrate(db: SupportSQLiteDatabase) {
-      db.execSQL(
-        """
+    object : Migration(5, 6) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                """
         CREATE TABLE IF NOT EXISTS `saved_roll_new` (
           `id` TEXT NOT NULL,
           `group_id` TEXT NOT NULL,
@@ -304,10 +304,10 @@ internal val MIGRATION_5_6: Migration =
           FOREIGN KEY(`group_id`) REFERENCES `saved_roll_group`(`id`)
             ON UPDATE NO ACTION ON DELETE CASCADE
         )
-        """.trimIndent(),
-      )
-      db.execSQL(
-        """
+                """.trimIndent(),
+            )
+            db.execSQL(
+                """
         INSERT INTO `saved_roll_new`
           (`id`, `group_id`, `name`, `formula`, `icon`, `colour_argb`, `sort_order`,
            `table_set_id`, `table_id`, `created_at`, `last_used_at`, `use_count`)
@@ -318,12 +318,12 @@ internal val MIGRATION_5_6: Migration =
           ) - 1,
           `table_set_id`, `table_id`, `created_at`, `last_used_at`, `use_count`
         FROM `saved_roll`
-        """.trimIndent(),
-      )
-      db.execSQL("DROP TABLE `saved_roll`")
-      db.execSQL("ALTER TABLE `saved_roll_new` RENAME TO `saved_roll`")
-      db.execSQL("CREATE INDEX IF NOT EXISTS `index_saved_roll_group_id` ON `saved_roll` (`group_id`)")
-      db.execSQL("CREATE INDEX IF NOT EXISTS `index_saved_roll_sort_order` ON `saved_roll` (`sort_order`)")
-      db.execSQL("CREATE INDEX IF NOT EXISTS `index_saved_roll_last_used_at` ON `saved_roll` (`last_used_at`)")
+                """.trimIndent(),
+            )
+            db.execSQL("DROP TABLE `saved_roll`")
+            db.execSQL("ALTER TABLE `saved_roll_new` RENAME TO `saved_roll`")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_saved_roll_group_id` ON `saved_roll` (`group_id`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_saved_roll_sort_order` ON `saved_roll` (`sort_order`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_saved_roll_last_used_at` ON `saved_roll` (`last_used_at`)")
+        }
     }
-  }

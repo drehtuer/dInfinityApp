@@ -23,57 +23,57 @@ import org.robolectric.RobolectricTestRunner
  */
 @RunWith(RobolectricTestRunner::class)
 class TrayThumbnailsOnRollThreadTest {
-  private val plan = ThumbnailPlan(widthPx = 44, heightPx = 64)
-  private val look = TableLook(id = "oak", name = "Oak")
-  private val d20 = ThumbnailDie(StandardDice.d20, setId = "builtin")
+    private val plan = ThumbnailPlan(widthPx = 44, heightPx = 64)
+    private val look = TableLook(id = "oak", name = "Oak")
+    private val d20 = ThumbnailDie(StandardDice.d20, setId = "builtin")
 
-  @Test
-  fun `the work goes to the thread that owns the engine`() {
-    RollThread().use { host ->
-      val drawn = mutableListOf<Snapshot>()
-      val pictures = TrayThumbnails.on(host, plan)
+    @Test
+    fun `the work goes to the thread that owns the engine`() {
+        RollThread().use { host ->
+            val drawn = mutableListOf<Snapshot>()
+            val pictures = TrayThumbnails.on(host, plan)
 
-      pictures.of("builtin/oak", look, d20, drawn::add)
-      // Flushes the queue, which is also how the posting is observed at all:
-      // the work does not run where it was asked for.
-      host.await {}
+            pictures.of("builtin/oak", look, d20, drawn::add)
+            // Flushes the queue, which is also how the posting is observed at all:
+            // the work does not run where it was asked for.
+            host.await {}
 
-      assertTrue("a picture came back from a runtime with no GPU in it", drawn.isEmpty())
+            assertTrue("a picture came back from a runtime with no GPU in it", drawn.isEmpty())
+        }
     }
-  }
 
-  @Test
-  fun `a runtime with no Filament gives no picture and says why, once`() {
-    RollThread().use { host ->
-      val pictures = TrayThumbnails.on(host, plan)
+    @Test
+    fun `a runtime with no Filament gives no picture and says why, once`() {
+        RollThread().use { host ->
+            val pictures = TrayThumbnails.on(host, plan)
 
-      pictures.of("builtin/oak", look, d20) {}
-      pictures.of("builtin/felt-green", look.copy(id = "felt-green"), d20) {}
-      host.await {}
+            pictures.of("builtin/oak", look, d20) {}
+            pictures.of("builtin/felt-green", look.copy(id = "felt-green"), d20) {}
+            host.await {}
 
-      assertNotNull("nothing said why there are no thumbnails here", pictures.refusedBecause)
+            assertNotNull("nothing said why there are no thumbnails here", pictures.refusedBecause)
+        }
     }
-  }
 
-  @Test
-  fun `and the screen it was asked from carries on`() {
-    // The whole point of the fallback: no exception reaches the caller, and
-    // the table picker goes on showing its swatches.
-    RollThread().use { host ->
-      val pictures = TrayThumbnails.on(host, plan)
-      var asks = 0
+    @Test
+    fun `and the screen it was asked from carries on`() {
+        // The whole point of the fallback: no exception reaches the caller, and
+        // the table picker goes on showing its swatches.
+        RollThread().use { host ->
+            val pictures = TrayThumbnails.on(host, plan)
+            var asks = 0
 
-      repeat(THREE) {
-        pictures.of("builtin/oak", look, d20) { asks++ }
-      }
-      pictures.forget()
-      host.await {}
+            repeat(THREE) {
+                pictures.of("builtin/oak", look, d20) { asks++ }
+            }
+            pictures.forget()
+            host.await {}
 
-      assertEquals(0, asks)
+            assertEquals(0, asks)
+        }
     }
-  }
 
-  private companion object {
-    const val THREE = 3
-  }
+    private companion object {
+        const val THREE = 3
+    }
 }

@@ -18,14 +18,14 @@ import kotlinx.coroutines.flow.Flow
  * interface stays two members long.
  */
 interface SettingsRepository {
-  /** Emits the current settings and then every change to them. */
-  val settings: Flow<AppSettings>
+    /** Emits the current settings and then every change to them. */
+    val settings: Flow<AppSettings>
 
-  /**
-   * Applies [change] to what is stored.
-   *
-   * Read and write together, so two settings changed at once cannot lose one
-   * of the two.
-   */
-  suspend fun update(change: (AppSettings) -> AppSettings)
+    /**
+     * Applies [change] to what is stored.
+     *
+     * Read and write together, so two settings changed at once cannot lose one
+     * of the two.
+     */
+    suspend fun update(change: (AppSettings) -> AppSettings)
 }

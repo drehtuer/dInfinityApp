@@ -29,37 +29,35 @@ import android.os.VibratorManager
  *   touch-feedback setting governs, so a player who turned haptic feedback off
  *   in their phone gets none from this app without the app having to ask.
  */
-class SystemBuzzer(
-  context: Context,
-) : Buzzer {
-  private val vibrator: Vibrator? =
-    context
-      .getSystemService(VibratorManager::class.java)
-      ?.defaultVibrator
-      ?.takeIf { it.hasVibrator() }
+class SystemBuzzer(context: Context) : Buzzer {
+    private val vibrator: Vibrator? =
+        context
+            .getSystemService(VibratorManager::class.java)
+            ?.defaultVibrator
+            ?.takeIf { it.hasVibrator() }
 
-  private val byAmplitude: Boolean = vibrator?.hasAmplitudeControl() == true
+    private val byAmplitude: Boolean = vibrator?.hasAmplitudeControl() == true
 
-  override fun tick(tick: Tick) {
-    val motor = vibrator ?: return
-    val effect =
-      if (byAmplitude) {
-        VibrationEffect.createOneShot(tick.milliseconds, tick.amplitude)
-      } else {
-        VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK)
-      }
-    motor.vibrate(effect, TOUCH)
-  }
+    override fun tick(tick: Tick) {
+        val motor = vibrator ?: return
+        val effect =
+            if (byAmplitude) {
+                VibrationEffect.createOneShot(tick.milliseconds, tick.amplitude)
+            } else {
+                VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK)
+            }
+        motor.vibrate(effect, TOUCH)
+    }
 
-  private companion object {
-    /**
-     * What these ticks are *for*, which is what makes the system's own haptic
-     * setting apply to them.
-     *
-     * `USAGE_TOUCH` rather than `USAGE_MEDIA`: a die landing is feedback about
-     * something the player did, not part of a soundtrack, and the two are
-     * governed by different switches in Android's settings.
-     */
-    val TOUCH: VibrationAttributes = VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH)
-  }
+    private companion object {
+        /**
+         * What these ticks are *for*, which is what makes the system's own haptic
+         * setting apply to them.
+         *
+         * `USAGE_TOUCH` rather than `USAGE_MEDIA`: a die landing is feedback about
+         * something the player did, not part of a soundtrack, and the two are
+         * governed by different switches in Android's settings.
+         */
+        val TOUCH: VibrationAttributes = VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH)
+    }
 }

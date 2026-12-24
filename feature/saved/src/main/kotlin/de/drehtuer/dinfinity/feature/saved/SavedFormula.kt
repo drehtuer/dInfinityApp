@@ -28,11 +28,8 @@ import de.drehtuer.dinfinity.core.notation.RollPlanner
  * under it, which is what typing it would have given them.
  */
 object SavedFormula {
-  fun resolves(
-    formula: String,
-    catalog: DiceCatalog,
-  ): Boolean {
-    val parsed = FormulaParser.parseOrNull(formula) ?: return false
-    return RollPlanner.plan(parsed, catalog) is PlanResult.Planned
-  }
+    fun resolves(formula: String, catalog: DiceCatalog): Boolean {
+        val parsed = FormulaParser.parseOrNull(formula) ?: return false
+        return RollPlanner.plan(parsed, catalog) is PlanResult.Planned
+    }
 }

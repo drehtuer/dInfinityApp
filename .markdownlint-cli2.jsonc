@@ -1,56 +1,13 @@
-// Markdown linting. The documentation is AsciiDoc (`./gradlew asciidocLint`);
-// what is left in Markdown is what something other than a reader opens by
-// name — SECURITY.md (GitHub's security policy), .claude/CLAUDE.md (Claude
-// Code's instructions), examples/README.md (part of a dice set, whose format
-// admits .md and not .adoc) — and OpenSpec's requirements, proposals and task
-// lists under openspec/, which the openspec tool reads and writes as Markdown.
-// The rules that are off are off for a reason, not because they were noisy.
+// Managed by ansible-github (lint). Changes made here are overwritten by the
+// next playbook run; change the template in roles/github_repo/templates/lint/
+// or the settings of this repository in group_vars/all/ instead.
 {
   "config": {
     "default": true,
-
-    // MD013 (line length): the prose is hand-wrapped at about 80, but a long
-    // link or a command cannot be, and reflowing them would make the diffs
-    // worse rather than the documents better. The wrapping is a convention,
-    // not a check.
     "MD013": false,
-
-    // MD024 (no duplicate headings): only among siblings. OpenSpec gives every
-    // scenario a `#### Scenario:` heading, and two requirements may well each
-    // have a scenario called "Refused"; the same name twice under one
-    // requirement is still a fault.
     "MD024": { "siblings_only": true },
-
-    // MD060 (table column style): pinned rather than left at its default of
-    // "any". "any" checks that each table is internally consistent, which
-    // would let a new table arrive in the aligned style and leave the repo
-    // with two. Compact is the style that survives editing, because adding a
-    // longer cell to an aligned table means re-padding every row of it.
     "MD060": { "style": "compact" }
   },
-  "globs": [
-    "**/*.md",
-    "!**/build/**",
-    "!node_modules/**",
-    // Someone else's generated export, kept verbatim so it stays comparable
-    // with the source it came from.
-    "!design/_ds/**",
-    // CMake's working directory for the native build. It holds the Jolt
-    // sources it fetched, README and all, and they are not this project's to
-    // lint. CI never sees it — it lints a clean checkout — so without this the
-    // check finds different files on the two machines, which is the whole
-    // thing the local run exists to stop.
-    "!**/.cxx/**",
-    // Gradle's own, for the same reason.
-    "!**/.gradle/**",
-    // A second branch checked out beside this one. It holds every document in
-    // the repository a second time, and linting a file twice reports every
-    // fault twice — with the second copy's path, which is not where anybody
-    // would fix it. CI lints a clean checkout and never sees one.
-    "!**/.worktrees/**",
-    // And the ones Claude Code makes, which live under `.claude/`. Without
-    // this every document is linted once per worktree and every fault is
-    // reported at a path nobody would fix.
-    "!**/.claude/worktrees/**"
-  ]
+  "globs": ["**/*.md"],
+  "ignores": ["**/node_modules/**", "**/build/**", "**/.venv/**", ".claude/worktrees/**", "design/_ds/**", "**/.cxx/**", "**/.gradle/**", "**/.worktrees/**"]
 }

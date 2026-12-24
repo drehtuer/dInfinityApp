@@ -25,76 +25,76 @@ import kotlinx.coroutines.launch
  *   on a fresh install. Words on a screen, so they come from the resources.
  */
 class SessionsPresenter(
-  private val repository: SessionRepository,
-  private val scope: CoroutineScope,
-  private val defaultName: String,
-  activeId: String = SessionRepository.DEFAULT_ID,
-  private val onActive: (String) -> Unit = {},
+    private val repository: SessionRepository,
+    private val scope: CoroutineScope,
+    private val defaultName: String,
+    activeId: String = SessionRepository.DEFAULT_ID,
+    private val onActive: (String) -> Unit = {},
 ) {
-  /** What the screen draws. */
-  var state: SessionsState by mutableStateOf(SessionsState(activeId = activeId))
-    private set
+    /** What the screen draws. */
+    var state: SessionsState by mutableStateOf(SessionsState(activeId = activeId))
+        private set
 
-  /**
-   * A session that has been activated and has not appeared in the list yet.
-   *
-   * See [activeIn]: the list is a flow over a database, and an emission made
-   * before the insert lands arrives after it.
-   */
-  private var awaiting: String? = null
+    /**
+     * A session that has been activated and has not appeared in the list yet.
+     *
+     * See [activeIn]: the list is a flow over a database, and an emission made
+     * before the insert lands arrives after it.
+     */
+    private var awaiting: String? = null
 
-  init {
-    scope.launch {
-      repository.ensureDefault(defaultName)
-      repository.sessions.collect { sessions ->
-        if (sessions.any { it.id == awaiting }) awaiting = null
-        val active = activeIn(sessions, state.activeId, awaiting)
-        state = state.copy(sessions = sessions, activeId = active, loaded = true)
-      }
+    init {
+        scope.launch {
+            repository.ensureDefault(defaultName)
+            repository.sessions.collect { sessions ->
+                if (sessions.any { it.id == awaiting }) awaiting = null
+                val active = activeIn(sessions, state.activeId, awaiting)
+                state = state.copy(sessions = sessions, activeId = active, loaded = true)
+            }
+        }
     }
-  }
 
-  /** New rolls go here from now on. */
-  fun activate(sessionId: String) {
-    awaiting = sessionId
-    state = state.copy(activeId = sessionId)
-    onActive(sessionId)
-  }
-
-  /** A session is being named, or renamed. A blank draft is a new one. */
-  fun edit(draft: SessionDraft?) {
-    state = state.copy(editing = draft)
-  }
-
-  /** The name being typed into the draft. */
-  fun name(typed: String) {
-    state = state.copy(editing = state.editing?.copy(name = typed))
-  }
-
-  /**
-   * Writes the draft.
-   *
-   * A new session becomes the active one, because making a session and then
-   * having to tap it is two acts where the player meant one.
-   */
-  fun save() {
-    val draft = state.editing ?: return
-    if (!draft.savable) return
-    val name = draft.name.trim()
-    state = state.copy(editing = null)
-    scope.launch {
-      if (draft.id == null) activate(repository.create(name)) else repository.rename(draft.id, name)
+    /** New rolls go here from now on. */
+    fun activate(sessionId: String) {
+        awaiting = sessionId
+        state = state.copy(activeId = sessionId)
+        onActive(sessionId)
     }
-  }
 
-  /** Takes a session away. Its rolls move to the first session, never away. */
-  fun delete(sessionId: String) {
-    if (sessionId == SessionRepository.DEFAULT_ID) return
-    scope.launch {
-      repository.delete(sessionId, defaultName)
-      if (state.activeId == sessionId) activate(SessionRepository.DEFAULT_ID)
+    /** A session is being named, or renamed. A blank draft is a new one. */
+    fun edit(draft: SessionDraft?) {
+        state = state.copy(editing = draft)
     }
-  }
+
+    /** The name being typed into the draft. */
+    fun name(typed: String) {
+        state = state.copy(editing = state.editing?.copy(name = typed))
+    }
+
+    /**
+     * Writes the draft.
+     *
+     * A new session becomes the active one, because making a session and then
+     * having to tap it is two acts where the player meant one.
+     */
+    fun save() {
+        val draft = state.editing ?: return
+        if (!draft.savable) return
+        val name = draft.name.trim()
+        state = state.copy(editing = null)
+        scope.launch {
+            if (draft.id == null) activate(repository.create(name)) else repository.rename(draft.id, name)
+        }
+    }
+
+    /** Takes a session away. Its rolls move to the first session, never away. */
+    fun delete(sessionId: String) {
+        if (sessionId == SessionRepository.DEFAULT_ID) return
+        scope.launch {
+            repository.delete(sessionId, defaultName)
+            if (state.activeId == sessionId) activate(SessionRepository.DEFAULT_ID)
+        }
+    }
 }
 
 /**
@@ -103,22 +103,19 @@ class SessionsPresenter(
  * @param id null for one that does not exist yet, which is also what tells the
  *   sheet whether it is making or renaming.
  */
-data class SessionDraft(
-  val id: String? = null,
-  val name: String = "",
-) {
-  val fresh: Boolean get() = id == null
+data class SessionDraft(val id: String? = null, val name: String = "") {
+    val fresh: Boolean get() = id == null
 
-  /** A session needs a name of its own. */
-  val savable: Boolean get() = name.isNotBlank()
+    /** A session needs a name of its own. */
+    val savable: Boolean get() = name.isNotBlank()
 }
 
 /** What the sessions screen is showing. */
 data class SessionsState(
-  val sessions: List<Session> = emptyList(),
-  val activeId: String = SessionRepository.DEFAULT_ID,
-  val editing: SessionDraft? = null,
-  val loaded: Boolean = false,
+    val sessions: List<Session> = emptyList(),
+    val activeId: String = SessionRepository.DEFAULT_ID,
+    val editing: SessionDraft? = null,
+    val loaded: Boolean = false,
 )
 
 /**
@@ -139,13 +136,8 @@ data class SessionsState(
  * A plain function because the rule is the part that can be wrong; the
  * collector around it is a subscription.
  */
-internal fun activeIn(
-  sessions: List<Session>,
-  active: String,
-  awaiting: String?,
-): String =
-  when {
+internal fun activeIn(sessions: List<Session>, active: String, awaiting: String?): String = when {
     active == awaiting -> active
     sessions.any { it.id == active } -> active
     else -> SessionRepository.DEFAULT_ID
-  }
+}

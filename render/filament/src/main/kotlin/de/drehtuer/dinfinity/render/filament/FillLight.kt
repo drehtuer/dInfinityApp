@@ -24,88 +24,81 @@ import kotlin.math.PI
  * is for. Everything here is arithmetic, checked on a JVM (`TrayLightingTest`).
  */
 object FillLight {
-  /**
-   * The three-band harmonics of a distant lamp of [lux] shining from
-   * [towards] (a direction pointing *at* the lamp), in Filament's
-   * pre-scaled form: what a white matte surface facing `n` sends back is
-   * `lux · max(0, n · towards) / π`, and these nine grey coefficients are
-   * the clamped cosine's first three Legendre terms — 1/4, 1/2 and 5/16 —
-   * written out on [StudioLight.evaluate]'s polynomials.
-   *
-   * Three bands are what Filament's diffuse ambient has, and they hold a
-   * cosine to a few per cent: six over facing the lamp, a tenth of it
-   * wrapping round to a face side on, and a few per cent under nought just
-   * past that, which the room it is added to more than covers. A fill is
-   * meant to be soft.
-   */
-  fun harmonics(
-    towards: Vector3,
-    lux: Double,
-  ): FloatArray {
-    val d = towards.normalised()
-    val scale = lux / PI
-    val coefficients =
-      doubleArrayOf(
-        CONSTANT,
-        d.y * SLOPE,
-        d.z * SLOPE,
-        d.x * SLOPE,
-        d.y * d.x * CROSS,
-        d.y * d.z * CROSS,
-        (THREE * d.z * d.z - 1.0) * ZONAL,
-        d.z * d.x * CROSS,
-        (d.x * d.x - d.y * d.y) * SECTORAL,
-      )
-    return FloatArray(coefficients.size * CHANNELS) { (coefficients[it / CHANNELS] * scale).toFloat() }
-  }
+    /**
+     * The three-band harmonics of a distant lamp of [lux] shining from
+     * [towards] (a direction pointing *at* the lamp), in Filament's
+     * pre-scaled form: what a white matte surface facing `n` sends back is
+     * `lux · max(0, n · towards) / π`, and these nine grey coefficients are
+     * the clamped cosine's first three Legendre terms — 1/4, 1/2 and 5/16 —
+     * written out on [StudioLight.evaluate]'s polynomials.
+     *
+     * Three bands are what Filament's diffuse ambient has, and they hold a
+     * cosine to a few per cent: six over facing the lamp, a tenth of it
+     * wrapping round to a face side on, and a few per cent under nought just
+     * past that, which the room it is added to more than covers. A fill is
+     * meant to be soft.
+     */
+    fun harmonics(towards: Vector3, lux: Double): FloatArray {
+        val d = towards.normalised()
+        val scale = lux / PI
+        val coefficients =
+            doubleArrayOf(
+                CONSTANT,
+                d.y * SLOPE,
+                d.z * SLOPE,
+                d.x * SLOPE,
+                d.y * d.x * CROSS,
+                d.y * d.z * CROSS,
+                (THREE * d.z * d.z - 1.0) * ZONAL,
+                d.z * d.x * CROSS,
+                (d.x * d.x - d.y * d.y) * SECTORAL,
+            )
+        return FloatArray(coefficients.size * CHANNELS) { (coefficients[it / CHANNELS] * scale).toFloat() }
+    }
 
-  /**
-   * The studio's irradiance with the fill in it, as Filament is given it:
-   * [harmonics] turned into the panorama's frame
-   * ([TrayLighting.studioRotation]) and divided by
-   * [TrayLighting.studioIntensity], which Filament multiplies the whole room
-   * by, added to [StudioLight.IRRADIANCE].
-   */
-  fun inStudio(): FloatArray {
-    val towards = StudioLight.turned(TrayLighting.studioRotation(), -TrayLighting.FILL_DIRECTION)
-    return added(StudioLight.IRRADIANCE, harmonics(towards, TrayLighting.FILL_LUX / TrayLighting.studioIntensity()))
-  }
+    /**
+     * The studio's irradiance with the fill in it, as Filament is given it:
+     * [harmonics] turned into the panorama's frame
+     * ([TrayLighting.studioRotation]) and divided by
+     * [TrayLighting.studioIntensity], which Filament multiplies the whole room
+     * by, added to [StudioLight.IRRADIANCE].
+     */
+    fun inStudio(): FloatArray {
+        val towards = StudioLight.turned(TrayLighting.studioRotation(), -TrayLighting.FILL_DIRECTION)
+        return added(StudioLight.IRRADIANCE, harmonics(towards, TrayLighting.FILL_LUX / TrayLighting.studioIntensity()))
+    }
 
-  /**
-   * And the gradient's: its two bands, a third band of nothing, and the fill
-   * in the tray's own frame — the gradient is not turned — over
-   * [TrayLighting.gradientIntensity].
-   */
-  fun inGradient(): FloatArray =
-    added(
-      RoomLight.irradiance().copyOf(StudioLight.BANDS * StudioLight.BANDS * CHANNELS),
-      harmonics(-TrayLighting.FILL_DIRECTION, TrayLighting.FILL_LUX / TrayLighting.gradientIntensity()),
+    /**
+     * And the gradient's: its two bands, a third band of nothing, and the fill
+     * in the tray's own frame — the gradient is not turned — over
+     * [TrayLighting.gradientIntensity].
+     */
+    fun inGradient(): FloatArray = added(
+        RoomLight.irradiance().copyOf(StudioLight.BANDS * StudioLight.BANDS * CHANNELS),
+        harmonics(-TrayLighting.FILL_DIRECTION, TrayLighting.FILL_LUX / TrayLighting.gradientIntensity()),
     )
 
-  /**
-   * What the fill sends back off a white floor facing up, in candela per
-   * square metre: [harmonics] evaluated, not the exact cosine, because the
-   * harmonics are what Filament draws.
-   */
-  fun upward(): Double {
-    val fill = harmonics(-TrayLighting.FILL_DIRECTION, TrayLighting.FILL_LUX)
-    return RoomLight.luminance(StudioLight.evaluate(fill, TrayLighting.UP))
-  }
+    /**
+     * What the fill sends back off a white floor facing up, in candela per
+     * square metre: [harmonics] evaluated, not the exact cosine, because the
+     * harmonics are what Filament draws.
+     */
+    fun upward(): Double {
+        val fill = harmonics(-TrayLighting.FILL_DIRECTION, TrayLighting.FILL_LUX)
+        return RoomLight.luminance(StudioLight.evaluate(fill, TrayLighting.UP))
+    }
 
-  private fun added(
-    room: FloatArray,
-    fill: FloatArray,
-  ): FloatArray {
-    require(room.size == fill.size) { "${room.size} coefficients and ${fill.size} cannot be added" }
-    return FloatArray(room.size) { room[it] + fill[it] }
-  }
+    private fun added(room: FloatArray, fill: FloatArray): FloatArray {
+        require(room.size == fill.size) { "${room.size} coefficients and ${fill.size} cannot be added" }
+        return FloatArray(room.size) { room[it] + fill[it] }
+    }
 
-  /** The clamped cosine's Legendre terms (1/4, 1/2, 5/16), on Filament's polynomials. */
-  private const val CONSTANT = 0.25
-  private const val SLOPE = 0.5
-  private const val CROSS = 15.0 / 16.0
-  private const val ZONAL = 5.0 / 64.0
-  private const val SECTORAL = 15.0 / 64.0
-  private const val CHANNELS = 3
-  private const val THREE = 3.0
+    /** The clamped cosine's Legendre terms (1/4, 1/2, 5/16), on Filament's polynomials. */
+    private const val CONSTANT = 0.25
+    private const val SLOPE = 0.5
+    private const val CROSS = 15.0 / 16.0
+    private const val ZONAL = 5.0 / 64.0
+    private const val SECTORAL = 15.0 / 64.0
+    private const val CHANNELS = 3
+    private const val THREE = 3.0
 }

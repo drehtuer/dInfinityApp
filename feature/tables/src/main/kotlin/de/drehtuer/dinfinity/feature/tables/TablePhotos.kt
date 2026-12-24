@@ -15,29 +15,22 @@ import java.io.InputStream
  * @param label what the file was called, for the sheet to show and for the
  *   name field to start from.
  */
-class PickedPhoto(
-  val label: String,
-  val open: () -> InputStream?,
-)
+class PickedPhoto(val label: String, val open: () -> InputStream?)
 
 /** What came of asking for a photo to become a table. */
 sealed interface PhotoOutcome {
-  /** It is in the personal package, listed like any other look. */
-  data class Added(
-    val pin: TablePin,
-  ) : PhotoOutcome
+    /** It is in the personal package, listed like any other look. */
+    data class Added(val pin: TablePin) : PhotoOutcome
 
-  /**
-   * It is not, and these are the reasons.
-   *
-   * A list rather than a sentence, because the usual reason is a validation
-   * report and a report is a list — the same lines a refused install shows
-   * (`openspec/specs/dice-set-validation/design.adoc`, "Validation"). An empty list is a refusal with
-   * nothing more to say than its title.
-   */
-  data class Refused(
-    val reasons: List<String>,
-  ) : PhotoOutcome
+    /**
+     * It is not, and these are the reasons.
+     *
+     * A list rather than a sentence, because the usual reason is a validation
+     * report and a report is a list — the same lines a refused install shows
+     * (`openspec/specs/dice-set-validation/design.adoc`, "Validation"). An empty list is a refusal with
+     * nothing more to say than its title.
+     */
+    data class Refused(val reasons: List<String>) : PhotoOutcome
 }
 
 /**
@@ -54,12 +47,9 @@ sealed interface PhotoOutcome {
  * Compose draws on.
  */
 interface TablePhotos {
-  /** [photo] as a table called [name], or the reason it is not one. */
-  suspend fun add(
-    photo: PickedPhoto,
-    name: String,
-  ): PhotoOutcome
+    /** [photo] as a table called [name], or the reason it is not one. */
+    suspend fun add(photo: PickedPhoto, name: String): PhotoOutcome
 
-  /** Takes the photo table [pin] names off the phone. */
-  suspend fun remove(pin: TablePin)
+    /** Takes the photo table [pin] names off the phone. */
+    suspend fun remove(pin: TablePin)
 }

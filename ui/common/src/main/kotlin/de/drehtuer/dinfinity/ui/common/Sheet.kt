@@ -50,73 +50,73 @@ import androidx.compose.ui.window.DialogProperties
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun Sheet(
-  title: String,
-  onDismiss: () -> Unit,
-  modifier: Modifier = Modifier,
-  actions: @Composable () -> Unit = {},
-  content: @Composable ColumnScope.() -> Unit,
+    title: String,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    actions: @Composable () -> Unit = {},
+    content: @Composable ColumnScope.() -> Unit,
 ) {
-  Dialog(
-    onDismissRequest = onDismiss,
-    // Material's dialog insets itself and caps its own width. A sheet is the
-    // full width of the phone and sits on its bottom edge, so it has to be
-    // allowed to be both.
-    properties = DialogProperties(usePlatformDefaultWidth = false),
-  ) {
-    Box(
-      contentAlignment = Alignment.BottomCenter,
-      modifier =
-        Modifier
-          .fillMaxSize()
-          // A tap outside the sheet closes it, which is what the prototype's
-          // backdrop does. A raw pointer handler rather than `clickable`, and
-          // for two reasons: this is a way out rather than a control, so
-          // announcing it as a nameless button in front of everything else
-          // would be wrong — and `clickable` **merges its descendants into one
-          // semantics node**, which would flatten the whole sheet into a
-          // single lump for a screen reader and hide every `Text` in it from
-          // the merged tree. A dialog is dismissible by Back regardless, so
-          // nothing is lost by not being a button.
-          .pointerInput(Unit) { detectTapGestures { onDismiss() } }
-          .background(SCRIM),
+    Dialog(
+        onDismissRequest = onDismiss,
+        // Material's dialog insets itself and caps its own width. A sheet is the
+        // full width of the phone and sits on its bottom edge, so it has to be
+        // allowed to be both.
+        properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
-      Column(
-        verticalArrangement = Arrangement.spacedBy(Modernist.x3),
-        modifier =
-          modifier
-            .fillMaxWidth()
-            // The sheet swallows taps rather than letting them reach the
-            // backdrop behind it, or every tap inside would close it. Again
-            // not `clickable`, for the merging reason above.
-            .pointerInput(Unit) { detectTapGestures { } }
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(Modernist.x4),
-      ) {
-        Text(text = title, style = MaterialTheme.typography.titleLarge)
-        // **The content gives way, not the actions.** A sheet is anchored to
-        // the bottom edge and cannot grow past the top of the screen, so
-        // something has to yield when a sheet holds a long list — a refusal
-        // report is easily a dozen lines. Without this the content took the
-        // whole height and the buttons were measured at zero, which left a
-        // sheet whose only way out was a tap on the backdrop. `weight` with
-        // `fill = false` gives the content what is left after the title and
-        // the actions have had theirs, and no more; the scroll is what it does
-        // with the overflow. Content that would bring its own scroll should
-        // not — two scrolls in one direction fight each other.
-        Column(
-          verticalArrangement = Arrangement.spacedBy(Modernist.x3),
-          modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
-          content = content,
-        )
-        FlowRow(
-          horizontalArrangement = Arrangement.spacedBy(Modernist.x2),
-          verticalArrangement = Arrangement.spacedBy(Modernist.x2),
+        Box(
+            contentAlignment = Alignment.BottomCenter,
+            modifier =
+            Modifier
+                .fillMaxSize()
+                // A tap outside the sheet closes it, which is what the prototype's
+                // backdrop does. A raw pointer handler rather than `clickable`, and
+                // for two reasons: this is a way out rather than a control, so
+                // announcing it as a nameless button in front of everything else
+                // would be wrong — and `clickable` **merges its descendants into one
+                // semantics node**, which would flatten the whole sheet into a
+                // single lump for a screen reader and hide every `Text` in it from
+                // the merged tree. A dialog is dismissible by Back regardless, so
+                // nothing is lost by not being a button.
+                .pointerInput(Unit) { detectTapGestures { onDismiss() } }
+                .background(SCRIM),
         ) {
-          actions()
+            Column(
+                verticalArrangement = Arrangement.spacedBy(Modernist.x3),
+                modifier =
+                modifier
+                    .fillMaxWidth()
+                    // The sheet swallows taps rather than letting them reach the
+                    // backdrop behind it, or every tap inside would close it. Again
+                    // not `clickable`, for the merging reason above.
+                    .pointerInput(Unit) { detectTapGestures { } }
+                    .background(MaterialTheme.colorScheme.surface)
+                    .padding(Modernist.x4),
+            ) {
+                Text(text = title, style = MaterialTheme.typography.titleLarge)
+                // **The content gives way, not the actions.** A sheet is anchored to
+                // the bottom edge and cannot grow past the top of the screen, so
+                // something has to yield when a sheet holds a long list — a refusal
+                // report is easily a dozen lines. Without this the content took the
+                // whole height and the buttons were measured at zero, which left a
+                // sheet whose only way out was a tap on the backdrop. `weight` with
+                // `fill = false` gives the content what is left after the title and
+                // the actions have had theirs, and no more; the scroll is what it does
+                // with the overflow. Content that would bring its own scroll should
+                // not — two scrolls in one direction fight each other.
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(Modernist.x3),
+                    modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                    content = content,
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(Modernist.x2),
+                    verticalArrangement = Arrangement.spacedBy(Modernist.x2),
+                ) {
+                    actions()
+                }
+            }
         }
-      }
     }
-  }
 }
 
 /**

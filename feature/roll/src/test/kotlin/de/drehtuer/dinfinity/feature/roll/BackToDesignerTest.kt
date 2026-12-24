@@ -32,49 +32,49 @@ import org.robolectric.RobolectricTestRunner
  */
 @RunWith(RobolectricTestRunner::class)
 class BackToDesignerTest {
-  @get:Rule
-  val compose = createComposeRule()
+    @get:Rule
+    val compose = createComposeRule()
 
-  @Test
-  fun `a press on it goes back`() {
-    var went = 0
-    compose.setContent { BackToDesigner(onBack = { went++ }) }
+    @Test
+    fun `a press on it goes back`() {
+        var went = 0
+        compose.setContent { BackToDesigner(onBack = { went++ }) }
 
-    compose.onNodeWithTag(RollTestTags.BACK_TO_DESIGNER).assertIsDisplayed().performClick()
+        compose.onNodeWithTag(RollTestTags.BACK_TO_DESIGNER).assertIsDisplayed().performClick()
 
-    assertEquals("the way back did not go anywhere", 1, went)
-  }
-
-  @Test
-  fun `it survives the tray around it recomposing`() {
-    // Which it does constantly: the tray it sits over is redrawn on every
-    // frame of a roll, and the banner is not about the roll. Nothing about
-    // it changes, so Compose skips it — and skipping it has to leave it on
-    // the screen rather than take it off.
-    var tick by mutableIntStateOf(0)
-    val onBack = {}
-    compose.setContent {
-      Column {
-        Text("$tick")
-        BackToDesigner(onBack = onBack)
-      }
+        assertEquals("the way back did not go anywhere", 1, went)
     }
 
-    repeat(3) { compose.runOnIdle { tick++ } }
+    @Test
+    fun `it survives the tray around it recomposing`() {
+        // Which it does constantly: the tray it sits over is redrawn on every
+        // frame of a roll, and the banner is not about the roll. Nothing about
+        // it changes, so Compose skips it — and skipping it has to leave it on
+        // the screen rather than take it off.
+        var tick by mutableIntStateOf(0)
+        val onBack = {}
+        compose.setContent {
+            Column {
+                Text("$tick")
+                BackToDesigner(onBack = onBack)
+            }
+        }
 
-    compose.onNodeWithTag(RollTestTags.BACK_TO_DESIGNER).assertIsDisplayed()
-  }
+        repeat(3) { compose.runOnIdle { tick++ } }
 
-  @Test
-  fun `it says what is being tested, and what a press will do`() {
-    // Two lines, and the second of them is also what a screen reader is told
-    // the banner does — so it has to read as an action rather than as a
-    // caption under the first.
-    compose.setContent { BackToDesigner(onBack = {}) }
+        compose.onNodeWithTag(RollTestTags.BACK_TO_DESIGNER).assertIsDisplayed()
+    }
 
-    compose.onNodeWithText("Testing the die you drew").assertExists()
-    compose
-      .onNodeWithTag(RollTestTags.BACK_TO_DESIGNER)
-      .assertContentDescriptionEquals("Back to the face designer")
-  }
+    @Test
+    fun `it says what is being tested, and what a press will do`() {
+        // Two lines, and the second of them is also what a screen reader is told
+        // the banner does — so it has to read as an action rather than as a
+        // caption under the first.
+        compose.setContent { BackToDesigner(onBack = {}) }
+
+        compose.onNodeWithText("Testing the die you drew").assertExists()
+        compose
+            .onNodeWithTag(RollTestTags.BACK_TO_DESIGNER)
+            .assertContentDescriptionEquals("Back to the face designer")
+    }
 }

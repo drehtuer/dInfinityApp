@@ -24,17 +24,17 @@ import de.drehtuer.dinfinity.core.model.RollResult
  * JVM test can ask it (`openspec/changes/`, Step 4.1).
  */
 internal object Subtotals {
-  /**
-   * Whether [result]'s group rows show a subtotal.
-   *
-   * False only when there is one group, nothing is added to or taken from it,
-   * and what it came to is what the roll came to. Everything else — two
-   * groups, a `+ 4`, a division that makes the total something other than the
-   * sum — needs the number to be there for the rows to add up.
-   */
-  fun shownOn(result: RollResult): Boolean {
-    val only = result.groups.singleOrNull() ?: return true
-    if (result.adjustments.isNotEmpty()) return true
-    return only.subtotal != result.total
-  }
+    /**
+     * Whether [result]'s group rows show a subtotal.
+     *
+     * False only when there is one group, nothing is added to or taken from it,
+     * and what it came to is what the roll came to. Everything else — two
+     * groups, a `+ 4`, a division that makes the total something other than the
+     * sum — needs the number to be there for the rows to add up.
+     */
+    fun shownOn(result: RollResult): Boolean {
+        val only = result.groups.singleOrNull() ?: return true
+        if (result.adjustments.isNotEmpty()) return true
+        return only.subtotal != result.total
+    }
 }

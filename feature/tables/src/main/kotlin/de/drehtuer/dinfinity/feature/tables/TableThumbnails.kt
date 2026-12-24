@@ -21,18 +21,14 @@ import kotlin.math.roundToInt
  * callback, and the swatch stays.
  */
 fun interface TableThumbnails {
-  /**
-   * Asks for a picture of [look].
-   *
-   * [onDrawn] arrives on the main thread, once, or never. It is never called
-   * before this returns, so a caller may ask from a composition without
-   * writing to the state it is reading.
-   */
-  fun of(
-    pin: TablePin,
-    look: TableLook,
-    onDrawn: (ImageBitmap) -> Unit,
-  )
+    /**
+     * Asks for a picture of [look].
+     *
+     * [onDrawn] arrives on the main thread, once, or never. It is never called
+     * before this returns, so a caller may ask from a composition without
+     * writing to the state it is reading.
+     */
+    fun of(pin: TablePin, look: TableLook, onDrawn: (ImageBitmap) -> Unit)
 }
 
 /**
@@ -49,20 +45,17 @@ fun interface TableThumbnails {
  * list does not jump about as pictures arrive in it.
  */
 object TableThumbnailBox {
-  /** Across the row. */
-  val WIDTH: Dp = 44.dp
+    /** Across the row. */
+    val WIDTH: Dp = 44.dp
 
-  /** And down it. */
-  val HEIGHT: Dp = 64.dp
+    /** And down it. */
+    val HEIGHT: Dp = 64.dp
 
-  /** How wide the box is on a screen of this [density], in pixels. */
-  fun widthPx(density: Float): Int = pixels(WIDTH, density)
+    /** How wide the box is on a screen of this [density], in pixels. */
+    fun widthPx(density: Float): Int = pixels(WIDTH, density)
 
-  /** And how tall. */
-  fun heightPx(density: Float): Int = pixels(HEIGHT, density)
+    /** And how tall. */
+    fun heightPx(density: Float): Int = pixels(HEIGHT, density)
 
-  private fun pixels(
-    size: Dp,
-    density: Float,
-  ): Int = (size.value * density).roundToInt().coerceAtLeast(1)
+    private fun pixels(size: Dp, density: Float): Int = (size.value * density).roundToInt().coerceAtLeast(1)
 }

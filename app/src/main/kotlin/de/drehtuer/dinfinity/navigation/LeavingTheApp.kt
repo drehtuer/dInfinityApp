@@ -23,58 +23,56 @@ package de.drehtuer.dinfinity.navigation
  * @param window how long an arming lasts, in milliseconds. The design's two
  *   seconds (2026-09-17).
  */
-class LeavingTheApp(
-  private val window: Long = WINDOW_MILLIS,
-) {
-  /**
-   * When the arming lapses, or null while nothing is armed.
-   *
-   * A deadline rather than "when it was armed", so the comparison is one
-   * subtraction-free `<` and cannot be got the wrong way round.
-   */
-  private var armedUntil: Long? = null
+class LeavingTheApp(private val window: Long = WINDOW_MILLIS) {
+    /**
+     * When the arming lapses, or null while nothing is armed.
+     *
+     * A deadline rather than "when it was armed", so the comparison is one
+     * subtraction-free `<` and cannot be got the wrong way round.
+     */
+    private var armedUntil: Long? = null
 
-  /** Whether a second press right now would leave the app. */
-  val armed: Boolean get() = armedUntil != null
+    /** Whether a second press right now would leave the app. */
+    val armed: Boolean get() = armedUntil != null
 
-  /**
-   * System back was pressed at [now]. Says what should happen.
-   *
-   * A press exactly on the deadline arms again rather than leaving: the window
-   * is the two seconds *after* the first press, and a boundary that closes the
-   * app is the wrong one to guess at.
-   */
-  fun pressed(now: Long): Answer {
-    val deadline = armedUntil
-    if (deadline != null && now < deadline) {
-      armedUntil = null
-      return Answer.Leave
+    /**
+     * System back was pressed at [now]. Says what should happen.
+     *
+     * A press exactly on the deadline arms again rather than leaving: the window
+     * is the two seconds *after* the first press, and a boundary that closes the
+     * app is the wrong one to guess at.
+     */
+    fun pressed(now: Long): Answer {
+        val deadline = armedUntil
+        if (deadline != null && now < deadline) {
+            armedUntil = null
+            return Answer.Leave
+        }
+        armedUntil = now + window
+        return Answer.Arm
     }
-    armedUntil = now + window
-    return Answer.Arm
-  }
 
-  /**
-   * The arming is over — the words have gone, or the screen has.
-   *
-   * Called by whatever showed the toast when it takes it away, so that the
-   * promise on screen and the state in here cannot disagree.
-   */
-  fun lapse() {
-    armedUntil = null
-  }
+    /**
+     * The arming is over — the words have gone, or the screen has.
+     *
+     * Called by whatever showed the toast when it takes it away, so that the
+     * promise on screen and the state in here cannot disagree.
+     */
+    fun lapse() {
+        armedUntil = null
+    }
 
-  /** What a press of back comes to. */
-  enum class Answer {
-    /** Nothing leaves. Say that another press would. */
-    Arm,
+    /** What a press of back comes to. */
+    enum class Answer {
+        /** Nothing leaves. Say that another press would. */
+        Arm,
 
-    /** The player has said it twice. Leave the app. */
-    Leave,
-  }
+        /** The player has said it twice. Leave the app. */
+        Leave,
+    }
 
-  companion object {
-    /** The design's window: two seconds (`docs/architecture.adoc`, "Navigation"). */
-    const val WINDOW_MILLIS: Long = 2_000L
-  }
+    companion object {
+        /** The design's window: two seconds (`docs/architecture.adoc`, "Navigation"). */
+        const val WINDOW_MILLIS: Long = 2_000L
+    }
 }

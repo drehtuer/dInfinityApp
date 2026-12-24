@@ -31,43 +31,43 @@ import de.drehtuer.dinfinity.simulation.api.ThrowSpec
  *   from a roll that is still on screen.
  */
 data class FinishedThrow(
-  val result: RollResult,
-  val plan: RollPlan,
-  val thrown: ThrowSpec,
-  /**
-   * The saved roll this throw came from, and the group it is in, or null for a
-   * formula somebody typed (`openspec/specs/statistics/design.adoc`, per saved roll and per
-   * group).
-   *
-   * Without it every throw is recorded as belonging to nothing, and the
-   * saved-roll statistics screen is a screen that can never have anything on
-   * it. It is dropped the moment the formula is edited: a roll that was
-   * Fireball and has been typed over is not Fireball's throw.
-   */
-  val savedRollId: String? = null,
-  val groupId: String? = null,
-  /**
-   * The dice of the plan a hand picked up and threw again to make this
-   * result, by `DieInstance.index` — empty for a roll finishing for the first
-   * time (`openspec/specs/die-rethrow/design.adoc`, "Picking a die up and throwing it
-   * again").
-   *
-   * Not empty means **this is the same roll, finished again**: it was written
-   * down when it first landed, and what is owed now is its new total and one
-   * more throw of each of these dice — not a second roll in the history, and
-   * not every die counted twice (`openspec/specs/statistics/design.adoc`, "A die thrown again by
-   * hand").
-   */
-  val thrownAgain: Set<Int> = emptySet(),
+    val result: RollResult,
+    val plan: RollPlan,
+    val thrown: ThrowSpec,
+    /**
+     * The saved roll this throw came from, and the group it is in, or null for a
+     * formula somebody typed (`openspec/specs/statistics/design.adoc`, per saved roll and per
+     * group).
+     *
+     * Without it every throw is recorded as belonging to nothing, and the
+     * saved-roll statistics screen is a screen that can never have anything on
+     * it. It is dropped the moment the formula is edited: a roll that was
+     * Fireball and has been typed over is not Fireball's throw.
+     */
+    val savedRollId: String? = null,
+    val groupId: String? = null,
+    /**
+     * The dice of the plan a hand picked up and threw again to make this
+     * result, by `DieInstance.index` — empty for a roll finishing for the first
+     * time (`openspec/specs/die-rethrow/design.adoc`, "Picking a die up and throwing it
+     * again").
+     *
+     * Not empty means **this is the same roll, finished again**: it was written
+     * down when it first landed, and what is owed now is its new total and one
+     * more throw of each of these dice — not a second roll in the history, and
+     * not every die counted twice (`openspec/specs/statistics/design.adoc`, "A die thrown again by
+     * hand").
+     */
+    val thrownAgain: Set<Int> = emptySet(),
 ) {
-  /**
-   * The roll's own seed, for reproducing the throw when a bug report needs it.
-   * Never shown and never exported (`docs/architecture.adoc`, decision 13).
-   *
-   * Read off [thrown] rather than carried beside it, because a seed that could
-   * disagree with the spec it belongs to would reproduce a different roll.
-   */
-  val seed: Long get() = thrown.seed
+    /**
+     * The roll's own seed, for reproducing the throw when a bug report needs it.
+     * Never shown and never exported (`docs/architecture.adoc`, decision 13).
+     *
+     * Read off [thrown] rather than carried beside it, because a seed that could
+     * disagree with the spec it belongs to would reproduce a different roll.
+     */
+    val seed: Long get() = thrown.seed
 }
 
 /**
@@ -81,10 +81,10 @@ data class FinishedThrow(
  * allowed to change what the roll came to, or to make the player wait.
  */
 fun interface ThrowRecorder {
-  fun record(thrown: FinishedThrow)
+    fun record(thrown: FinishedThrow)
 
-  companion object {
-    /** Records nothing, which is what a test and a preview want. */
-    val NONE: ThrowRecorder = ThrowRecorder { }
-  }
+    companion object {
+        /** Records nothing, which is what a test and a preview want. */
+        val NONE: ThrowRecorder = ThrowRecorder { }
+    }
 }

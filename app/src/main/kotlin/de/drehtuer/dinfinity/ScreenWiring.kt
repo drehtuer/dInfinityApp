@@ -21,6 +21,7 @@ import de.drehtuer.dinfinity.feature.sets.SetDetailPresenter
 import de.drehtuer.dinfinity.feature.sets.SetsPresenter
 import de.drehtuer.dinfinity.feature.settings.DeveloperPresenter
 import de.drehtuer.dinfinity.feature.stats.HistoryPresenter
+import de.drehtuer.dinfinity.feature.stats.R as StatsR
 import de.drehtuer.dinfinity.feature.stats.SavedStatsPresenter
 import de.drehtuer.dinfinity.feature.stats.SessionsPresenter
 import de.drehtuer.dinfinity.feature.stats.StatsPresenter
@@ -35,7 +36,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import de.drehtuer.dinfinity.feature.stats.R as StatsR
 
 /**
  * How this application builds every screen (`openspec/changes/`, 4.10).
@@ -51,241 +51,233 @@ import de.drehtuer.dinfinity.feature.stats.R as StatsR
  * here is rebuilt when they change.
  */
 internal class ScreenWiring(
-  private val app: DInfinityApplication,
-  private val settings: AppSettings,
-  private val repository: SettingsRepository,
-  private val saved: SavedWiring,
-  /**
-   * Where a settings write is launched.
-   *
-   * A plain [CoroutineScope] rather than the activity's own type: launching is
-   * all this class does with it, and the narrower type was the only thing
-   * keeping the app's real wiring out of a test.
-   */
-  private val scope: CoroutineScope,
+    private val app: DInfinityApplication,
+    private val settings: AppSettings,
+    private val repository: SettingsRepository,
+    private val saved: SavedWiring,
+    /**
+     * Where a settings write is launched.
+     *
+     * A plain [CoroutineScope] rather than the activity's own type: launching is
+     * all this class does with it, and the narrower type was the only thing
+     * keeping the app's real wiring out of a test.
+     */
+    private val scope: CoroutineScope,
 ) {
-  fun presenters(): Presenters =
-    Presenters(
-      roll = {
-        app.rolls.presenter(
-          powerSaving = settings.powerSaving,
-          rounding = settings.rounding,
-          tableView = settings.tableView,
-          haptics = settings.haptics,
-          sound = settings.sound,
-          developerTools = settings.developerTools,
-          scope = scope,
+    fun presenters(): Presenters = Presenters(
+        roll = {
+            app.rolls.presenter(
+                powerSaving = settings.powerSaving,
+                rounding = settings.rounding,
+                tableView = settings.tableView,
+                haptics = settings.haptics,
+                sound = settings.sound,
+                developerTools = settings.developerTools,
+                scope = scope,
+            )
+        },
+        graph = { app.rolls.graph() },
+        savedRolls = {
+            saved.list(activeGroupId = settings.activeGroupId) { groupId ->
+                scope.launch { repository.setActiveGroup(groupId) }
+            }
+        },
+        savedGroups = saved::groups,
+        savedRollEditor = { opening -> saved.editor(opening, settings.activeGroupId) },
+        collectionImport = saved::importing,
+        history = { past() },
+        statistics = {
+            StatsPresenter(
+                statistics = app.dieStatistics,
+                writer = app.statistics,
+                catalog = app.setLibrary.catalogue,
+                scope = scope,
+                sessions = app.sessions,
+            )
+        },
+        sessions = { sessions() },
+        savedStatistics = { savedStatistics() },
+        diceSets = { diceSets() },
+        tables = { tables() },
+        faceDesigner = { die -> faceDesigner(die) },
+        developer = { developer() },
+        diceSet = { id, onGone -> diceSet(id, onGone) },
+        whatIsThere = whatIsThere(app.savedRolls.all, app.sessions.sessions),
+        catalogues = app.setLibrary.changes.map { app.setLibrary.catalogue },
+    )
+
+    /**
+     * The buckets rolls are filed into.
+     *
+     * Which one is active lives in the settings rather than on this screen,
+     * because the roll screen and the history both read it
+     * (`openspec/specs/statistics/design.adoc`).
+     */
+    private fun sessions() = SessionsPresenter(
+        repository = app.sessions,
+        scope = scope,
+        defaultName = app.getString(StatsR.string.sessions_first),
+        activeId = settings.activeSessionId,
+        onActive = { session -> scope.launch { repository.setActiveSession(session) } },
+    )
+
+    /**
+     * Past rolls, and what the chooser may filter them by.
+     *
+     * The sessions and the saved rolls are given rather than reached for,
+     * because which of each exist is the application's to know
+     * (`openspec/specs/statistics/design.adoc`).
+     */
+    private fun past() = HistoryPresenter(
+        history = app.history,
+        scope = scope,
+        sessions = app.sessions,
+        saved = app.savedRolls,
+    )
+
+    /**
+     * What each saved roll has come to, against what it should
+     * (`openspec/specs/statistics/design.adoc`; design options `8b` and `9e`).
+     *
+     * About the active group, because a saved roll belongs to one and the roll
+     * somebody wants is one they have been using.
+     */
+    private fun savedStatistics() = SavedStatsPresenter(
+        saved = app.savedRolls,
+        history = app.history,
+        catalog = app.setLibrary.catalogue,
+        scope = scope,
+        groupId = settings.activeGroupId,
+        rounding = settings.rounding,
+    )
+
+    /**
+     * Drawing the faces of a die (`openspec/specs/face-designer/design.adoc`).
+     *
+     * Opened on [wanted] when quick mode named a die — "Doodle this die", off a
+     * long press in the breakdown — and otherwise on the default set's **d6**.
+     * Which die that comes to is `designer`'s [OpeningDie], not a rule written
+     * out here: it has cases in it, and a case in a wiring function is a case no
+     * unit test reaches.
+     *
+     * Whichever die it opens on, it opens on that die's own draft — so somebody
+     * who was drawing a d20 yesterday is one tap from it rather than back at a
+     * blank d6.
+     */
+    private fun faceDesigner(wanted: String): DesignerPresenter {
+        val catalogue = app.setLibrary.catalogue
+        val everything = basesIn(catalogue, app.personalSets.ids())
+        val fromDefault = catalogue.set(catalogue.defaultSetId)?.dice.orEmpty()
+        return DesignerPresenter(
+            // Null only when nothing at all is installed, which no install is: the
+            // bundled set cannot be removed (`openspec/specs/dice-set-format/design.adoc`).
+            die =
+            OpeningDie.of(choosable = everything, fromDefaultSet = fromDefault, wanted = wanted)
+                ?: everything.first(),
+            choosable = everything,
+            // So a drawing outlives the screen it was made on, and each die keeps
+            // its own (`openspec/specs/face-designer/design.adoc`, "Drawing tools").
+            drafts = app.drafts,
+            notationOf = { die -> spellingOf(die, catalogue) },
+            // What turns the drawings into a package, and what lets **Roll it**
+            // name the die that carries them (`DrawnSets`).
+            sets =
+            DrawnSets(
+                library = app.setLibrary,
+                store = app.draftStore,
+                catalogue = { app.setLibrary.catalogue },
+                io = Dispatchers.IO,
+                personal = app.personalSets,
+            ),
+            scope = scope,
+            step = DesignerStep.openingFor(wanted),
         )
-      },
-      graph = { app.rolls.graph() },
-      savedRolls = {
-        saved.list(activeGroupId = settings.activeGroupId) { groupId ->
-          scope.launch { repository.setActiveGroup(groupId) }
-        }
-      },
-      savedGroups = saved::groups,
-      savedRollEditor = { opening -> saved.editor(opening, settings.activeGroupId) },
-      collectionImport = saved::importing,
-      history = { past() },
-      statistics = {
-        StatsPresenter(
-          statistics = app.dieStatistics,
-          writer = app.statistics,
-          catalog = app.setLibrary.catalogue,
-          scope = scope,
-          sessions = app.sessions,
-        )
-      },
-      sessions = { sessions() },
-      savedStatistics = { savedStatistics() },
-      diceSets = { diceSets() },
-      tables = { tables() },
-      faceDesigner = { die -> faceDesigner(die) },
-      developer = { developer() },
-      diceSet = { id, onGone -> diceSet(id, onGone) },
-      whatIsThere = whatIsThere(app.savedRolls.all, app.sessions.sessions),
-      catalogues = app.setLibrary.changes.map { app.setLibrary.catalogue },
+    }
+
+    /**
+     * Which table the dice are thrown onto (`openspec/specs/tables/design.adoc`).
+     *
+     * Every look from every usable package, which is what the catalogue already
+     * holds — a dice set never brings its own table along, so there is no
+     * per-set filtering to do here.
+     */
+    private fun tables() = TablesPresenter(
+        sets = { app.setLibrary.catalogue.installed },
+        chosen = settings.defaultTable,
+        onChosen = { pin -> scope.launch { repository.setDefaultTable(pin) } },
+        scope = scope,
+        // The Android half of "use a photo": a decoder, the personal package and
+        // the catalogue that has to be re-read once one lands (`TablePhotoLibrary`).
+        photos = app.tablePhotos,
+        thumbnails = tableThumbnails(),
     )
 
-  /**
-   * The buckets rolls are filed into.
-   *
-   * Which one is active lives in the settings rather than on this screen,
-   * because the roll screen and the history both read it
-   * (`openspec/specs/statistics/design.adoc`).
-   */
-  private fun sessions() =
-    SessionsPresenter(
-      repository = app.sessions,
-      scope = scope,
-      defaultName = app.getString(StatsR.string.sessions_first),
-      activeId = settings.activeSessionId,
-      onActive = { session -> scope.launch { repository.setActiveSession(session) } },
+    /**
+     * Pictures of the tables, or null where none can be drawn
+     * (`openspec/specs/tables/design.adoc`, "Thumbnails").
+     *
+     * The renderer is the roll screen's — one engine on one thread serves every
+     * screen that wants a picture (`docs/architecture.adoc`, decision 60) — and it
+     * is handed the size a row actually gives a thumbnail, because how much room
+     * that is belongs to the screen rather than to the renderer.
+     *
+     * Null in power-saving mode, which is where "no Filament engine is created
+     * at all" is kept for a screen that is not the tray. The picker then shows
+     * the swatch, which is what it shows on any device that cannot draw one.
+     */
+    private fun tableThumbnails(): TableThumbnails? {
+        val density = app.resources.displayMetrics.density
+        val pictures =
+            app.rolls.thumbnails(
+                powerSaving = settings.powerSaving,
+                widthPx = TableThumbnailBox.widthPx(density),
+                heightPx = TableThumbnailBox.heightPx(density),
+            ) ?: return null
+        return RenderedTableThumbnails(pictures, die = { ThumbnailDie.from(app.setLibrary.catalogue.installed) })
+    }
+
+    /**
+     * The debugging tools (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling").
+     *
+     * The replay is handed in as a function rather than a simulator, so this
+     * screen cannot open a physics world and cannot run one on the thread
+     * Compose draws on. `Dispatchers.Default` because a replay is a solver
+     * running flat out for up to twelve simulated seconds, and that is not work
+     * for the main thread (`docs/architecture.adoc`, "Threading").
+     */
+    private fun developer() = DeveloperPresenter(
+        log = app.developerLog,
+        throwAgain = { spec -> withContext(Dispatchers.Default) { app.rolls.replay(spec) } },
+        scope = scope,
     )
 
-  /**
-   * Past rolls, and what the chooser may filter them by.
-   *
-   * The sessions and the saved rolls are given rather than reached for,
-   * because which of each exist is the application's to know
-   * (`openspec/specs/statistics/design.adoc`).
-   */
-  private fun past() =
-    HistoryPresenter(
-      history = app.history,
-      scope = scope,
-      sessions = app.sessions,
-      saved = app.savedRolls,
+    /** What is installed, and what may be done to it (`openspec/specs/dice-set-format/design.adoc`). */
+    private fun diceSets() = SetsPresenter(
+        library = app.setLibrary,
+        scope = scope,
+        // The platform half of a link: a cache directory and an HTTP client,
+        // neither of which a screen that lists dice sets should have to carry.
+        download = PackageDownload(app.cacheDir)::fetch,
+        // Which of the two questions a set needs is decided by what its install
+        // recorded, not by reading its link again (`openspec/specs/dice-set-format/design.adoc`).
+        latestCommit = { source, commit ->
+            latestOf(source, commit, commits = CommitLookup()::latest, stamps = ArchiveLookup()::latest)
+        },
     )
 
-  /**
-   * What each saved roll has come to, against what it should
-   * (`openspec/specs/statistics/design.adoc`; design options `8b` and `9e`).
-   *
-   * About the active group, because a saved roll belongs to one and the roll
-   * somebody wants is one they have been using.
-   */
-  private fun savedStatistics() =
-    SavedStatsPresenter(
-      saved = app.savedRolls,
-      history = app.history,
-      catalog = app.setLibrary.catalogue,
-      scope = scope,
-      groupId = settings.activeGroupId,
-      rounding = settings.rounding,
+    /** One of them, in detail (`design/dInfinity.dc.html`, options `6a` and `6b`). */
+    private fun diceSet(id: String, onGone: () -> Unit) = SetDetailPresenter(
+        id = id.ifEmpty { BuiltinDiceSet.set.id },
+        library = app.setLibrary,
+        scope = scope,
+        onGone = onGone,
+        defaultSetId = { app.defaultSet },
+        onDefault = { setId -> scope.launch { repository.setDefaultSet(setId) } },
+        // The zip leaves the app the same way an exported collection does: the
+        // share sheet, over the FileProvider, out of a cache directory emptied
+        // first (`PackageSharing`).
+        onShare = { file -> PackageSharing.share(app, file) },
     )
-
-  /**
-   * Drawing the faces of a die (`openspec/specs/face-designer/design.adoc`).
-   *
-   * Opened on [wanted] when quick mode named a die — "Doodle this die", off a
-   * long press in the breakdown — and otherwise on the default set's **d6**.
-   * Which die that comes to is `designer`'s [OpeningDie], not a rule written
-   * out here: it has cases in it, and a case in a wiring function is a case no
-   * unit test reaches.
-   *
-   * Whichever die it opens on, it opens on that die's own draft — so somebody
-   * who was drawing a d20 yesterday is one tap from it rather than back at a
-   * blank d6.
-   */
-  private fun faceDesigner(wanted: String): DesignerPresenter {
-    val catalogue = app.setLibrary.catalogue
-    val everything = basesIn(catalogue, app.personalSets.ids())
-    val fromDefault = catalogue.set(catalogue.defaultSetId)?.dice.orEmpty()
-    return DesignerPresenter(
-      // Null only when nothing at all is installed, which no install is: the
-      // bundled set cannot be removed (`openspec/specs/dice-set-format/design.adoc`).
-      die = OpeningDie.of(choosable = everything, fromDefaultSet = fromDefault, wanted = wanted) ?: everything.first(),
-      choosable = everything,
-      // So a drawing outlives the screen it was made on, and each die keeps
-      // its own (`openspec/specs/face-designer/design.adoc`, "Drawing tools").
-      drafts = app.drafts,
-      notationOf = { die -> spellingOf(die, catalogue) },
-      // What turns the drawings into a package, and what lets **Roll it**
-      // name the die that carries them (`DrawnSets`).
-      sets =
-        DrawnSets(
-          library = app.setLibrary,
-          store = app.draftStore,
-          catalogue = { app.setLibrary.catalogue },
-          io = Dispatchers.IO,
-          personal = app.personalSets,
-        ),
-      scope = scope,
-      step = DesignerStep.openingFor(wanted),
-    )
-  }
-
-  /**
-   * Which table the dice are thrown onto (`openspec/specs/tables/design.adoc`).
-   *
-   * Every look from every usable package, which is what the catalogue already
-   * holds — a dice set never brings its own table along, so there is no
-   * per-set filtering to do here.
-   */
-  private fun tables() =
-    TablesPresenter(
-      sets = { app.setLibrary.catalogue.installed },
-      chosen = settings.defaultTable,
-      onChosen = { pin -> scope.launch { repository.setDefaultTable(pin) } },
-      scope = scope,
-      // The Android half of "use a photo": a decoder, the personal package and
-      // the catalogue that has to be re-read once one lands (`TablePhotoLibrary`).
-      photos = app.tablePhotos,
-      thumbnails = tableThumbnails(),
-    )
-
-  /**
-   * Pictures of the tables, or null where none can be drawn
-   * (`openspec/specs/tables/design.adoc`, "Thumbnails").
-   *
-   * The renderer is the roll screen's — one engine on one thread serves every
-   * screen that wants a picture (`docs/architecture.adoc`, decision 60) — and it
-   * is handed the size a row actually gives a thumbnail, because how much room
-   * that is belongs to the screen rather than to the renderer.
-   *
-   * Null in power-saving mode, which is where "no Filament engine is created
-   * at all" is kept for a screen that is not the tray. The picker then shows
-   * the swatch, which is what it shows on any device that cannot draw one.
-   */
-  private fun tableThumbnails(): TableThumbnails? {
-    val density = app.resources.displayMetrics.density
-    val pictures =
-      app.rolls.thumbnails(
-        powerSaving = settings.powerSaving,
-        widthPx = TableThumbnailBox.widthPx(density),
-        heightPx = TableThumbnailBox.heightPx(density),
-      ) ?: return null
-    return RenderedTableThumbnails(pictures, die = { ThumbnailDie.from(app.setLibrary.catalogue.installed) })
-  }
-
-  /**
-   * The debugging tools (`openspec/specs/debug-tooling/design.adoc`, "Debug tooling").
-   *
-   * The replay is handed in as a function rather than a simulator, so this
-   * screen cannot open a physics world and cannot run one on the thread
-   * Compose draws on. `Dispatchers.Default` because a replay is a solver
-   * running flat out for up to twelve simulated seconds, and that is not work
-   * for the main thread (`docs/architecture.adoc`, "Threading").
-   */
-  private fun developer() =
-    DeveloperPresenter(
-      log = app.developerLog,
-      throwAgain = { spec -> withContext(Dispatchers.Default) { app.rolls.replay(spec) } },
-      scope = scope,
-    )
-
-  /** What is installed, and what may be done to it (`openspec/specs/dice-set-format/design.adoc`). */
-  private fun diceSets() =
-    SetsPresenter(
-      library = app.setLibrary,
-      scope = scope,
-      // The platform half of a link: a cache directory and an HTTP client,
-      // neither of which a screen that lists dice sets should have to carry.
-      download = PackageDownload(app.cacheDir)::fetch,
-      // Which of the two questions a set needs is decided by what its install
-      // recorded, not by reading its link again (`openspec/specs/dice-set-format/design.adoc`).
-      latestCommit = { source, commit ->
-        latestOf(source, commit, commits = CommitLookup()::latest, stamps = ArchiveLookup()::latest)
-      },
-    )
-
-  /** One of them, in detail (`design/dInfinity.dc.html`, options `6a` and `6b`). */
-  private fun diceSet(
-    id: String,
-    onGone: () -> Unit,
-  ) = SetDetailPresenter(
-    id = id.ifEmpty { BuiltinDiceSet.set.id },
-    library = app.setLibrary,
-    scope = scope,
-    onGone = onGone,
-    defaultSetId = { app.defaultSet },
-    onDefault = { setId -> scope.launch { repository.setDefaultSet(setId) } },
-    // The zip leaves the app the same way an exported collection does: the
-    // share sheet, over the FileProvider, out of a cache directory emptied
-    // first (`PackageSharing`).
-    onShare = { file -> PackageSharing.share(app, file) },
-  )
 }
 
 /**
@@ -309,14 +301,11 @@ internal class ScreenWiring(
  * the face designer is a view of drawings in exactly the same way, so
  * [personal] is all of them (`docs/architecture.adoc`, decision 79).
  */
-internal fun basesIn(
-  catalogue: DiceCatalog,
-  personal: Set<String> = setOf(DiceSet.PERSONAL_ID),
-): List<Die> =
-  catalogue.installed
-    .filterNot { it.id in personal }
-    .flatMap { it.dice }
-    .distinctBy { it.id }
+internal fun basesIn(catalogue: DiceCatalog, personal: Set<String> = setOf(DiceSet.PERSONAL_ID)): List<Die> =
+    catalogue.installed
+        .filterNot { it.id in personal }
+        .flatMap { it.dice }
+        .distinctBy { it.id }
 
 /**
  * How [die] is written in a formula, or null when notation cannot name it.
@@ -342,21 +331,17 @@ internal fun basesIn(
  *   point of asking for it (`DrawnSets`; `openspec/specs/face-designer/design.adoc`, "Flow",
  *   Roll it).
  */
-internal fun spellingOf(
-  die: Die,
-  catalogue: DiceCatalog,
-  preferred: String? = null,
-): String? {
-  val wanted = preferred?.let(catalogue::set)?.takeIf { it.die(die.id) != null }
-  val default = catalogue.set(catalogue.defaultSetId)?.takeIf { it.die(die.id) != null }
-  val set = wanted ?: default ?: catalogue.installed.firstOrNull { it.die(die.id) != null } ?: return null
-  // Bare only when nobody asked for a particular set and the one plain
-  // notation already means is the one that has the die.
-  val bare = wanted == null && default != null
-  return DicePicker
-    .offeredBy(set, setRef = set.id.takeIf { !bare })
-    .firstOrNull { it.notation == die.id }
-    ?.notation(1)
+internal fun spellingOf(die: Die, catalogue: DiceCatalog, preferred: String? = null): String? {
+    val wanted = preferred?.let(catalogue::set)?.takeIf { it.die(die.id) != null }
+    val default = catalogue.set(catalogue.defaultSetId)?.takeIf { it.die(die.id) != null }
+    val set = wanted ?: default ?: catalogue.installed.firstOrNull { it.die(die.id) != null } ?: return null
+    // Bare only when nobody asked for a particular set and the one plain
+    // notation already means is the one that has the die.
+    val bare = wanted == null && default != null
+    return DicePicker
+        .offeredBy(set, setRef = set.id.takeIf { !bare })
+        .firstOrNull { it.notation == die.id }
+        ?.notation(1)
 }
 
 /**
@@ -374,10 +359,7 @@ internal fun spellingOf(
  * presenter would make the default session as a side effect, and saying hello
  * is not a reason to write to a database.
  */
-internal fun whatIsThere(
-  savedRolls: Flow<List<SavedRoll>>,
-  sessions: Flow<List<Session>>,
-): Flow<WhatIsThere> =
-  combine(savedRolls, sessions) { rolls, all ->
-    WhatIsThere(savedRolls = rolls.size, sessions = all.size)
-  }
+internal fun whatIsThere(savedRolls: Flow<List<SavedRoll>>, sessions: Flow<List<Session>>): Flow<WhatIsThere> =
+    combine(savedRolls, sessions) { rolls, all ->
+        WhatIsThere(savedRolls = rolls.size, sessions = all.size)
+    }

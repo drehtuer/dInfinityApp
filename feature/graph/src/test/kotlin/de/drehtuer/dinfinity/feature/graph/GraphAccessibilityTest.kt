@@ -21,38 +21,35 @@ import org.robolectric.RobolectricTestRunner
  */
 @RunWith(RobolectricTestRunner::class)
 class GraphAccessibilityTest {
-  @get:Rule
-  val compose = createComposeRule()
+    @get:Rule
+    val compose = createComposeRule()
 
-  @Test
-  fun `the chart says what shape it is`() {
-    show("2d6")
+    @Test
+    fun `the chart says what shape it is`() {
+        show("2d6")
 
-    compose.onNodeWithTag(GraphTestTags.CHART).assertContentDescriptionContains(
-      "Bar chart of 11 totals. They run from 2 to 12. The likeliest is 7.",
-    )
-  }
+        compose.onNodeWithTag(GraphTestTags.CHART).assertContentDescriptionContains(
+            "Bar chart of 11 totals. They run from 2 to 12. The likeliest is 7.",
+        )
+    }
 
-  @Test
-  fun `the line the roll is marked with is said as well as drawn`() {
-    // On the chart it is a stroke in the accent and nothing else.
-    show("2d6", rolled = 9)
+    @Test
+    fun `the line the roll is marked with is said as well as drawn`() {
+        // On the chart it is a stroke in the accent and nothing else.
+        show("2d6", rolled = 9)
 
-    compose.onNodeWithTag(GraphTestTags.CHART).assertContentDescriptionContains(
-      "Bar chart of 11 totals. They run from 2 to 12. The likeliest is 7. Your roll, 9, is marked.",
-    )
-  }
+        compose.onNodeWithTag(GraphTestTags.CHART).assertContentDescriptionContains(
+            "Bar chart of 11 totals. They run from 2 to 12. The likeliest is 7. Your roll, 9, is marked.",
+        )
+    }
 
-  private fun show(
-    formula: String,
-    rolled: Int? = null,
-  ) {
-    val presenter =
-      GraphPresenter(
-        machine = GraphMachine(DiceCatalog.of(listOf(BuiltinDiceSet.set))),
-        formula = formula,
-        rolled = rolled,
-      )
-    compose.setContent { GraphScreen(presenter = presenter) }
-  }
+    private fun show(formula: String, rolled: Int? = null) {
+        val presenter =
+            GraphPresenter(
+                machine = GraphMachine(DiceCatalog.of(listOf(BuiltinDiceSet.set))),
+                formula = formula,
+                rolled = rolled,
+            )
+        compose.setContent { GraphScreen(presenter = presenter) }
+    }
 }

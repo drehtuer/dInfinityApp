@@ -22,17 +22,14 @@ import kotlinx.coroutines.withContext
  * said about this set* — and telling them apart would be three ways of saying
  * it.
  */
-class ArchiveLookup(
-  private val stamps: (String) -> ArchiveStamps.Result = ArchiveStamps()::of,
-) {
-  /** What [source]'s server says about the file now, or that nothing can be said. */
-  suspend fun latest(source: String): LatestCommit =
-    withContext(Dispatchers.IO) {
-      when (val result = stamps(source)) {
-        ArchiveStamps.Result.Silent -> LatestCommit.Unknown
-        is ArchiveStamps.Result.Stamped ->
-          LatestCommit.Stamped(etag = result.etag, lastModified = result.lastModified)
-      }
+class ArchiveLookup(private val stamps: (String) -> ArchiveStamps.Result = ArchiveStamps()::of) {
+    /** What [source]'s server says about the file now, or that nothing can be said. */
+    suspend fun latest(source: String): LatestCommit = withContext(Dispatchers.IO) {
+        when (val result = stamps(source)) {
+            ArchiveStamps.Result.Silent -> LatestCommit.Unknown
+            is ArchiveStamps.Result.Stamped ->
+                LatestCommit.Stamped(etag = result.etag, lastModified = result.lastModified)
+        }
     }
 }
 
@@ -50,8 +47,8 @@ class ArchiveLookup(
  * it makes can be tested without a network — which is the whole of it.
  */
 internal suspend fun latestOf(
-  source: String,
-  commit: String?,
-  commits: suspend (String) -> LatestCommit,
-  stamps: suspend (String) -> LatestCommit,
+    source: String,
+    commit: String?,
+    commits: suspend (String) -> LatestCommit,
+    stamps: suspend (String) -> LatestCommit,
 ): LatestCommit = if (commit != null) commits(source) else stamps(source)

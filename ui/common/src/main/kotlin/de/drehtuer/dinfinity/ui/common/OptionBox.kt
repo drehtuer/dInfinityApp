@@ -71,33 +71,33 @@ import androidx.compose.ui.text.style.TextAlign
  */
 @Composable
 fun OptionBox(
-  text: String,
-  selected: Boolean,
-  onClick: () -> Unit,
-  modifier: Modifier = Modifier,
-  fill: OptionFill = OptionFill.Accent,
-  square: Boolean = false,
-  contentDescription: String? = null,
-  role: Role = Role.RadioButton,
-  enabled: Boolean = true,
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    fill: OptionFill = OptionFill.Accent,
+    square: Boolean = false,
+    contentDescription: String? = null,
+    role: Role = Role.RadioButton,
+    enabled: Boolean = true,
 ) {
-  OptionBox(
-    selected = selected,
-    onClick = onClick,
-    modifier = modifier,
-    fill = fill,
-    square = square,
-    contentDescription = contentDescription,
-    role = role,
-    enabled = enabled,
-  ) { ink ->
-    Text(
-      text = text,
-      style = MaterialTheme.typography.labelLarge,
-      textAlign = TextAlign.Center,
-      color = ink,
-    )
-  }
+    OptionBox(
+        selected = selected,
+        onClick = onClick,
+        modifier = modifier,
+        fill = fill,
+        square = square,
+        contentDescription = contentDescription,
+        role = role,
+        enabled = enabled,
+    ) { ink ->
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            textAlign = TextAlign.Center,
+            color = ink,
+        )
+    }
 }
 
 /**
@@ -115,26 +115,26 @@ fun OptionBox(
  */
 @Composable
 fun OptionBox(
-  contentDescription: String,
-  selected: Boolean,
-  onClick: () -> Unit,
-  modifier: Modifier = Modifier,
-  fill: OptionFill = OptionFill.Accent,
-  enabled: Boolean = true,
-  role: Role = Role.RadioButton,
-  content: @Composable (Color) -> Unit,
+    contentDescription: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    fill: OptionFill = OptionFill.Accent,
+    enabled: Boolean = true,
+    role: Role = Role.RadioButton,
+    content: @Composable (Color) -> Unit,
 ) {
-  OptionBox(
-    selected = selected,
-    onClick = onClick,
-    modifier = modifier,
-    fill = fill,
-    square = true,
-    contentDescription = contentDescription,
-    role = role,
-    enabled = enabled,
-    content = content,
-  )
+    OptionBox(
+        selected = selected,
+        onClick = onClick,
+        modifier = modifier,
+        fill = fill,
+        square = true,
+        contentDescription = contentDescription,
+        role = role,
+        enabled = enabled,
+        content = content,
+    )
 }
 
 /**
@@ -150,47 +150,47 @@ fun OptionBox(
 @Composable
 @NonRestartableComposable
 private fun OptionBox(
-  selected: Boolean,
-  onClick: () -> Unit,
-  modifier: Modifier,
-  fill: OptionFill,
-  square: Boolean,
-  contentDescription: String?,
-  role: Role,
-  enabled: Boolean,
-  content: @Composable (Color) -> Unit,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    fill: OptionFill,
+    square: Boolean,
+    contentDescription: String?,
+    role: Role,
+    enabled: Boolean,
+    content: @Composable (Color) -> Unit,
 ) {
-  val chosen =
-    when (fill) {
-      OptionFill.Accent -> MaterialTheme.colorScheme.primary
-      OptionFill.Ink -> MaterialTheme.colorScheme.onBackground
+    val chosen =
+        when (fill) {
+            OptionFill.Accent -> MaterialTheme.colorScheme.primary
+            OptionFill.Ink -> MaterialTheme.colorScheme.onBackground
+        }
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier =
+        modifier
+            .selectable(selected = selected, enabled = enabled, role = role, onClick = onClick)
+            .then(
+                if (contentDescription == null) {
+                    Modifier
+                } else {
+                    Modifier.semantics { this.contentDescription = contentDescription }
+                },
+            ).alpha(if (enabled) 1f else Modernist.DISABLED)
+            .then(if (square) Modifier.size(TOUCH_TARGET) else Modifier.defaultMinSize(minHeight = TOUCH_TARGET))
+            .border(Modernist.hairline, if (selected) chosen else Ink.divider)
+            .then(if (selected) Modifier.background(chosen) else Modifier)
+            .then(if (square) Modifier else Modifier.padding(horizontal = Modernist.x3, vertical = Modernist.x2)),
+    ) {
+        content(if (selected) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onBackground)
     }
-  Box(
-    contentAlignment = Alignment.Center,
-    modifier =
-      modifier
-        .selectable(selected = selected, enabled = enabled, role = role, onClick = onClick)
-        .then(
-          if (contentDescription == null) {
-            Modifier
-          } else {
-            Modifier.semantics { this.contentDescription = contentDescription }
-          },
-        ).alpha(if (enabled) 1f else Modernist.DISABLED)
-        .then(if (square) Modifier.size(TOUCH_TARGET) else Modifier.defaultMinSize(minHeight = TOUCH_TARGET))
-        .border(Modernist.hairline, if (selected) chosen else Ink.divider)
-        .then(if (selected) Modifier.background(chosen) else Modifier)
-        .then(if (square) Modifier else Modifier.padding(horizontal = Modernist.x3, vertical = Modernist.x2)),
-  ) {
-    content(if (selected) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onBackground)
-  }
 }
 
 /** What a chosen option is filled with. */
 enum class OptionFill {
-  /** `.seg-opt`: the accent, which is what an ordinary choice is marked in. */
-  Accent,
+    /** `.seg-opt`: the accent, which is what an ordinary choice is marked in. */
+    Accent,
 
-  /** The ink, for a set whose options already print in the accent themselves. */
-  Ink,
+    /** The ink, for a set whose options already print in the accent themselves. */
+    Ink,
 }

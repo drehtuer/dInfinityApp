@@ -28,71 +28,71 @@ import org.robolectric.RobolectricTestRunner
  */
 @RunWith(RobolectricTestRunner::class)
 class ModernistButtonTest {
-  @get:Rule
-  val compose = createComposeRule()
+    @get:Rule
+    val compose = createComposeRule()
 
-  @Test
-  fun `every variant says its word and reports one press per press`() {
-    // All three at once rather than three test runs: they differ by a `when`
-    // over the kind, and a variant nothing ever presses is a variant nothing
-    // ever checks.
-    val pressed = mutableListOf<ModernistButtonKind>()
-    compose.setContent {
-      Column {
-        ModernistButtonKind.entries.forEach { kind ->
-          ModernistButton(
-            text = "Replay",
-            onClick = { pressed += kind },
-            kind = kind,
-            modifier = Modifier.testTag(tagOf(kind)),
-          )
+    @Test
+    fun `every variant says its word and reports one press per press`() {
+        // All three at once rather than three test runs: they differ by a `when`
+        // over the kind, and a variant nothing ever presses is a variant nothing
+        // ever checks.
+        val pressed = mutableListOf<ModernistButtonKind>()
+        compose.setContent {
+            Column {
+                ModernistButtonKind.entries.forEach { kind ->
+                    ModernistButton(
+                        text = "Replay",
+                        onClick = { pressed += kind },
+                        kind = kind,
+                        modifier = Modifier.testTag(tagOf(kind)),
+                    )
+                }
+            }
         }
-      }
+
+        ModernistButtonKind.entries.forEach { kind ->
+            compose.onNodeWithTag(tagOf(kind)).assertTextEquals("Replay")
+            compose.onNodeWithTag(tagOf(kind)).assertIsEnabled()
+            compose.onNodeWithTag(tagOf(kind)).performClick()
+        }
+
+        assertEquals(ModernistButtonKind.entries.toList(), pressed)
     }
 
-    ModernistButtonKind.entries.forEach { kind ->
-      compose.onNodeWithTag(tagOf(kind)).assertTextEquals("Replay")
-      compose.onNodeWithTag(tagOf(kind)).assertIsEnabled()
-      compose.onNodeWithTag(tagOf(kind)).performClick()
+    @Test
+    fun `a disabled button is disabled, and a press on it does nothing`() {
+        val pressed = mutableListOf<Unit>()
+        compose.setContent {
+            ModernistButton(
+                text = "Replay those dice from that seed",
+                onClick = { pressed += Unit },
+                kind = ModernistButtonKind.Primary,
+                enabled = false,
+                modifier = Modifier.testTag(TAG),
+            )
+        }
+
+        compose.onNodeWithTag(TAG).assertIsNotEnabled()
+        compose.onNodeWithTag(TAG).performClick()
+
+        assertTrue("a disabled button reported a press", pressed.isEmpty())
     }
 
-    assertEquals(ModernistButtonKind.entries.toList(), pressed)
-  }
+    @Test
+    fun `it is as pressable as a control anywhere`() {
+        // Android's own minimum, which Material's own buttons supply and a bare
+        // `clickable` does not.
+        compose.setContent {
+            ModernistButton(text = "Share the log", onClick = {}, modifier = Modifier.testTag(TAG))
+        }
 
-  @Test
-  fun `a disabled button is disabled, and a press on it does nothing`() {
-    val pressed = mutableListOf<Unit>()
-    compose.setContent {
-      ModernistButton(
-        text = "Replay those dice from that seed",
-        onClick = { pressed += Unit },
-        kind = ModernistButtonKind.Primary,
-        enabled = false,
-        modifier = Modifier.testTag(TAG),
-      )
+        compose.onNodeWithTag(TAG).assertHeightIsAtLeast(TOUCH_TARGET)
     }
 
-    compose.onNodeWithTag(TAG).assertIsNotEnabled()
-    compose.onNodeWithTag(TAG).performClick()
+    private companion object {
+        const val TAG = "button"
+        val TOUCH_TARGET = 48.dp
 
-    assertTrue("a disabled button reported a press", pressed.isEmpty())
-  }
-
-  @Test
-  fun `it is as pressable as a control anywhere`() {
-    // Android's own minimum, which Material's own buttons supply and a bare
-    // `clickable` does not.
-    compose.setContent {
-      ModernistButton(text = "Share the log", onClick = {}, modifier = Modifier.testTag(TAG))
+        fun tagOf(kind: ModernistButtonKind): String = "button:$kind"
     }
-
-    compose.onNodeWithTag(TAG).assertHeightIsAtLeast(TOUCH_TARGET)
-  }
-
-  private companion object {
-    const val TAG = "button"
-    val TOUCH_TARGET = 48.dp
-
-    fun tagOf(kind: ModernistButtonKind): String = "button:$kind"
-  }
 }

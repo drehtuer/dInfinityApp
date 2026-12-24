@@ -35,41 +35,38 @@ import de.drehtuer.dinfinity.core.model.Hex
  * @param argb the colour as the design system spells it, opaque.
  * @param label what a screen reader says, since a swatch is a picture.
  */
-enum class RollColour(
-  val argb: Int,
-  @param:StringRes val label: Int,
-) {
-  Ink(0xFF201E1D.toInt(), R.string.colour_ink),
-  Grey(0xFF7D7979.toInt(), R.string.colour_grey),
-  Red(0xFFEC3013.toInt(), R.string.colour_red),
-  DeepRed(0xFFAE1800.toInt(), R.string.colour_deep_red),
-  Orange(0xFFC05A00.toInt(), R.string.colour_orange),
-  Amber(0xFFB8870A.toInt(), R.string.colour_amber),
-  Pine(0xFF0F7A50.toInt(), R.string.colour_pine),
-  Teal(0xFF0D7F86.toInt(), R.string.colour_teal),
-  Cobalt(0xFF1D5FD4.toInt(), R.string.colour_cobalt),
-  Violet(0xFF6B2FD0.toInt(), R.string.colour_violet),
-  Magenta(0xFFC2186F.toInt(), R.string.colour_magenta),
-  Bone(0xFFBAB6B6.toInt(), R.string.colour_bone),
-  ;
+enum class RollColour(val argb: Int, @param:StringRes val label: Int) {
+    Ink(0xFF201E1D.toInt(), R.string.colour_ink),
+    Grey(0xFF7D7979.toInt(), R.string.colour_grey),
+    Red(0xFFEC3013.toInt(), R.string.colour_red),
+    DeepRed(0xFFAE1800.toInt(), R.string.colour_deep_red),
+    Orange(0xFFC05A00.toInt(), R.string.colour_orange),
+    Amber(0xFFB8870A.toInt(), R.string.colour_amber),
+    Pine(0xFF0F7A50.toInt(), R.string.colour_pine),
+    Teal(0xFF0D7F86.toInt(), R.string.colour_teal),
+    Cobalt(0xFF1D5FD4.toInt(), R.string.colour_cobalt),
+    Violet(0xFF6B2FD0.toInt(), R.string.colour_violet),
+    Magenta(0xFFC2186F.toInt(), R.string.colour_magenta),
+    Bone(0xFFBAB6B6.toInt(), R.string.colour_bone),
+    ;
 
-  companion object {
-    /** The entry [argb] is one of, or null when it is somebody's own colour. */
-    fun of(argb: Int?): RollColour? = entries.firstOrNull { it.argb == argb }
+    companion object {
+        /** The entry [argb] is one of, or null when it is somebody's own colour. */
+        fun of(argb: Int?): RollColour? = entries.firstOrNull { it.argb == argb }
 
-    /**
-     * [argb] written out, so the editor can print what was chosen.
-     *
-     * `core/model`'s [Hex], not a fourth copy of six digits: the accent's
-     * label, the face designer's ink readout and this one used to write the
-     * same string three different ways, and two of them reached
-     * `String.format` with the default locale in tow. Named here rather than
-     * reached for directly so the call sites in this module say *a colour
-     * tag*, and so this enum owns the one thing it is: what a saved roll's
-     * colour looks like written down.
-     */
-    fun hexOf(argb: Int): String = Hex.of(argb)
-  }
+        /**
+         * [argb] written out, so the editor can print what was chosen.
+         *
+         * `core/model`'s [Hex], not a fourth copy of six digits: the accent's
+         * label, the face designer's ink readout and this one used to write the
+         * same string three different ways, and two of them reached
+         * `String.format` with the default locale in tow. Named here rather than
+         * reached for directly so the call sites in this module say *a colour
+         * tag*, and so this enum owns the one thing it is: what a saved roll's
+         * colour looks like written down.
+         */
+        fun hexOf(argb: Int): String = Hex.of(argb)
+    }
 }
 
 /**
@@ -84,13 +81,13 @@ enum class RollColour(
 @Composable
 @ReadOnlyComposable
 internal fun markColour(argb: Int?): Color {
-  val scheme = MaterialTheme.colorScheme
-  if (argb == null) return scheme.primary
-  // The same clamp the accent goes through, for the same reason: a colour a
-  // player picked is only a colour while it can be told from the page
-  // (`core/model`'s `AccentRamp`).
-  val ground = if (scheme.background.luminance() < HALF) Ground.Dark else Ground.Light
-  return Color(AccentRamp.clamp(argb, ground))
+    val scheme = MaterialTheme.colorScheme
+    if (argb == null) return scheme.primary
+    // The same clamp the accent goes through, for the same reason: a colour a
+    // player picked is only a colour while it can be told from the page
+    // (`core/model`'s `AccentRamp`).
+    val ground = if (scheme.background.luminance() < HALF) Ground.Dark else Ground.Light
+    return Color(AccentRamp.clamp(argb, ground))
 }
 
 /** Where a light ground stops being one. */

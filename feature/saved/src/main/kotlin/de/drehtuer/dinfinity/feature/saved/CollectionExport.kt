@@ -13,10 +13,7 @@ import de.drehtuer.dinfinity.core.model.SavedRollGroup
  * @param name what to call the file, extension and all.
  * @param json what is in it.
  */
-data class CollectionFile(
-  val name: String,
-  val json: String,
-)
+data class CollectionFile(val name: String, val json: String)
 
 /**
  * Deciding what to export and what to call it.
@@ -27,44 +24,39 @@ data class CollectionFile(
  * what name is this.
  */
 object CollectionExport {
-  /**
-   * What a collection file is called, so one can be recognised at a glance.
-   *
-   * The format's own, rather than this object's: the name a collection is
-   * exported under is the name importing from a git repository looks for at
-   * the repository's root, and one rule cannot be in two places
-   * ([CollectionFiles]).
-   */
-  const val EXTENSION: String = CollectionFiles.EXTENSION
+    /**
+     * What a collection file is called, so one can be recognised at a glance.
+     *
+     * The format's own, rather than this object's: the name a collection is
+     * exported under is the name importing from a git repository looks for at
+     * the repository's root, and one rule cannot be in two places
+     * ([CollectionFiles]).
+     */
+    const val EXTENSION: String = CollectionFiles.EXTENSION
 
-  /** The media type a collection travels as. */
-  const val MEDIA_TYPE: String = "application/json"
+    /** The media type a collection travels as. */
+    const val MEDIA_TYPE: String = "application/json"
 
-  /**
-   * Gathers a collection.
-   *
-   * @param only the group to export, with its subgroups, or null for
-   *   everything.
-   * @param called what the collection is named inside the file — the group's
-   *   own name when one group is being exported, and [everything] when it is
-   *   the lot.
-   */
-  fun of(
-    groups: List<SavedRollGroup>,
-    rolls: List<SavedRoll>,
-    only: String? = null,
-    called: String,
-  ): CollectionFile {
-    val collection = CollectionWriter.collect(groups = groups, rolls = rolls, only = only, name = called)
-    return CollectionFile(name = fileNameOf(called), json = CollectionWriter.write(collection))
-  }
+    /**
+     * Gathers a collection.
+     *
+     * @param only the group to export, with its subgroups, or null for
+     *   everything.
+     * @param called what the collection is named inside the file — the group's
+     *   own name when one group is being exported, and [everything] when it is
+     *   the lot.
+     */
+    fun of(groups: List<SavedRollGroup>, rolls: List<SavedRoll>, only: String? = null, called: String): CollectionFile {
+        val collection = CollectionWriter.collect(groups = groups, rolls = rolls, only = only, name = called)
+        return CollectionFile(name = fileNameOf(called), json = CollectionWriter.write(collection))
+    }
 
-  /**
-   * `Curse of Strahd` → `curse-of-strahd.dinfinity.json`.
-   *
-   * Slugged rather than used as typed, because the name is a name and a file
-   * name is a file name: a group called `D&D / 5e?` is a perfectly good group
-   * and a poor path on most of the places a share sheet can send it.
-   */
-  fun fileNameOf(called: String): String = Slugs.of(called, fallback = "collection") + EXTENSION
+    /**
+     * `Curse of Strahd` → `curse-of-strahd.dinfinity.json`.
+     *
+     * Slugged rather than used as typed, because the name is a name and a file
+     * name is a file name: a group called `D&D / 5e?` is a perfectly good group
+     * and a poor path on most of the places a share sheet can send it.
+     */
+    fun fileNameOf(called: String): String = Slugs.of(called, fallback = "collection") + EXTENSION
 }

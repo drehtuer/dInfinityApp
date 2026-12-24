@@ -19,37 +19,37 @@ import org.robolectric.RobolectricTestRunner
  */
 @RunWith(RobolectricTestRunner::class)
 class MarkColourTest {
-  @get:Rule
-  val compose = createComposeRule()
+    @get:Rule
+    val compose = createComposeRule()
 
-  @Test
-  fun `a colour is clamped against the page it is printed on`() {
-    // `ink` at night and `bone` on paper are each a mark that is simply not
-    // there; each is left alone on the other ground, where it reads.
-    val drawn = mutableMapOf<String, Color>()
-    compose.setContent {
-      MaterialTheme(colorScheme = darkColorScheme()) {
-        drawn["ink at night"] = markColour(RollColour.Ink.argb)
-      }
-      MaterialTheme(colorScheme = lightColorScheme()) {
-        drawn["bone on paper"] = markColour(RollColour.Bone.argb)
-      }
+    @Test
+    fun `a colour is clamped against the page it is printed on`() {
+        // `ink` at night and `bone` on paper are each a mark that is simply not
+        // there; each is left alone on the other ground, where it reads.
+        val drawn = mutableMapOf<String, Color>()
+        compose.setContent {
+            MaterialTheme(colorScheme = darkColorScheme()) {
+                drawn["ink at night"] = markColour(RollColour.Ink.argb)
+            }
+            MaterialTheme(colorScheme = lightColorScheme()) {
+                drawn["bone on paper"] = markColour(RollColour.Bone.argb)
+            }
+        }
+        compose.waitForIdle()
+
+        assertEquals(Color(AccentRamp.clamp(RollColour.Ink.argb, Ground.Dark)), drawn["ink at night"])
+        assertEquals(Color(AccentRamp.clamp(RollColour.Bone.argb, Ground.Light)), drawn["bone on paper"])
     }
-    compose.waitForIdle()
 
-    assertEquals(Color(AccentRamp.clamp(RollColour.Ink.argb, Ground.Dark)), drawn["ink at night"])
-    assertEquals(Color(AccentRamp.clamp(RollColour.Bone.argb, Ground.Light)), drawn["bone on paper"])
-  }
+    @Test
+    fun `a roll with no colour of its own wears the accent`() {
+        val scheme = darkColorScheme()
+        var drawn: Color? = null
+        compose.setContent {
+            MaterialTheme(colorScheme = scheme) { drawn = markColour(null) }
+        }
+        compose.waitForIdle()
 
-  @Test
-  fun `a roll with no colour of its own wears the accent`() {
-    val scheme = darkColorScheme()
-    var drawn: Color? = null
-    compose.setContent {
-      MaterialTheme(colorScheme = scheme) { drawn = markColour(null) }
+        assertEquals(scheme.primary, drawn)
     }
-    compose.waitForIdle()
-
-    assertEquals(scheme.primary, drawn)
-  }
 }

@@ -77,103 +77,103 @@ import kotlinx.coroutines.awaitCancellation
  */
 @Composable
 fun DiceTray(
-  driver: Tray,
-  geometry: TableGeometry,
-  modifier: Modifier = Modifier,
-  describing: String = "",
-  view: TrayView = TrayView.Whole,
-  onLook: (TrayView) -> Unit = {},
-  onTap: (acrossFraction: Double, downFraction: Double, aspectRatio: Double) -> Unit = { _, _, _ -> },
-  onDoubleTap: (() -> Unit)? = null,
-  actions: List<CustomAccessibilityAction> = emptyList(),
+    driver: Tray,
+    geometry: TableGeometry,
+    modifier: Modifier = Modifier,
+    describing: String = "",
+    view: TrayView = TrayView.Whole,
+    onLook: (TrayView) -> Unit = {},
+    onTap: (acrossFraction: Double, downFraction: Double, aspectRatio: Double) -> Unit = { _, _, _ -> },
+    onDoubleTap: (() -> Unit)? = null,
+    actions: List<CustomAccessibilityAction> = emptyList(),
 ) {
-  val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
 
-  // Read inside the gesture rather than captured by it. `pointerInput` keeps
-  // its block alive across recompositions, so a captured `view` would be the
-  // one the gesture was started with for ever; keying the input on the view
-  // instead would tear the gesture down and rebuild it on every frame of a
-  // drag, which is worse.
-  val looking = rememberUpdatedState(view)
-  val told = rememberUpdatedState(onLook)
-  val tapped = rememberUpdatedState(onTap)
-  val doubled = rememberUpdatedState(onDoubleTap)
+    // Read inside the gesture rather than captured by it. `pointerInput` keeps
+    // its block alive across recompositions, so a captured `view` would be the
+    // one the gesture was started with for ever; keying the input on the view
+    // instead would tear the gesture down and rebuild it on every frame of a
+    // drag, which is worse.
+    val looking = rememberUpdatedState(view)
+    val told = rememberUpdatedState(onLook)
+    val tapped = rememberUpdatedState(onTap)
+    val doubled = rememberUpdatedState(onDoubleTap)
 
-  // Keyed on the driver so that a new one gets a surface of its own. `onSurface`
-  // fires when the surface is *created*, not when this composable's arguments
-  // change, so a driver swapped in afterwards would otherwise never be told
-  // there is anywhere to draw — a silently black tray with the dice rolling on
-  // it. Swapping one mid-visit is a bug in the caller, and this is what stops
-  // that bug being invisible.
-  key(driver) {
-    AndroidExternalSurface(
-      modifier =
-        modifier
-          .testTag(RollTestTags.TRAY)
-          .semantics {
-            contentDescription = describing
-            if (actions.isNotEmpty()) customActions = actions
-          }.lookAround(geometry, Fingers(looking, told, tapped, doubled)),
-    ) {
-      onSurface { surface, width, height ->
-        // The size as it stands, because the stage is handed over again every
-        // time the screen comes back and a resize may have happened in between.
-        var size = width to height
+    // Keyed on the driver so that a new one gets a surface of its own. `onSurface`
+    // fires when the surface is *created*, not when this composable's arguments
+    // change, so a driver swapped in afterwards would otherwise never be told
+    // there is anywhere to draw — a silently black tray with the dice rolling on
+    // it. Swapping one mid-visit is a bug in the caller, and this is what stops
+    // that bug being invisible.
+    key(driver) {
+        AndroidExternalSurface(
+            modifier =
+            modifier
+                .testTag(RollTestTags.TRAY)
+                .semantics {
+                    contentDescription = describing
+                    if (actions.isNotEmpty()) customActions = actions
+                }.lookAround(geometry, Fingers(looking, told, tapped, doubled)),
+        ) {
+            onSurface { surface, width, height ->
+                // The size as it stands, because the stage is handed over again every
+                // time the screen comes back and a resize may have happened in between.
+                var size = width to height
 
-        // A resize is a new stage, because Filament fixes its swap chain and
-        // viewport when one is made. The roll being drawn does not notice: the
-        // scene is rebuilt from what the simulation has already said
-        // (`docs/architecture.adoc`, decision 49).
-        surface.onChanged { changedWidth, changedHeight ->
-          size = changedWidth to changedHeight
-          driver.surfaceAvailable(surface, changedWidth, changedHeight)
+                // A resize is a new stage, because Filament fixes its swap chain and
+                // viewport when one is made. The roll being drawn does not notice: the
+                // scene is rebuilt from what the simulation has already said
+                // (`docs/architecture.adoc`, decision 49).
+                surface.onChanged { changedWidth, changedHeight ->
+                    size = changedWidth to changedHeight
+                    driver.surfaceAvailable(surface, changedWidth, changedHeight)
+                }
+
+                // Blocks until the engine has let go. A `Surface` may not be touched
+                // after the callback that withdrew it has returned, and the roll thread
+                // is drawing to this one.
+                surface.onDestroyed { driver.surfaceLost() }
+
+                // And the stage is held only while the screen is one somebody could be
+                // looking at.
+                //
+                // `onDestroyed` is not enough on its own, which is what the lock screen
+                // showed: locking the Pixel 10a stops the screen without always taking
+                // the surface away, so nothing fired, the old stage stayed, and the
+                // roll thread went on drawing frames at a display that was off
+                // (`openspec/changes/`, Step 4.1). Nothing above this composable was
+                // watching — the whole app had one lifecycle observer and it was the
+                // accelerometer's.
+                //
+                // STARTED rather than RESUMED: a dialog over the tray pauses without
+                // hiding it, and giving the surface up for that would black the tray
+                // behind the sheet the player just opened. STARTED is "not on screen at
+                // all", which is the question being asked.
+                //
+                // The roll is not stopped with it. A roll asks for frames whether or
+                // not there is anywhere to draw, because the frame callback is what
+                // steps it and a roll that stops being asked is a roll that never lands
+                // (`openspec/specs/roll-physics/design.adoc`).
+                lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                    val (wide, high) = size
+                    // Not after the surface has been withdrawn: `onDestroyed` may have
+                    // fired on the way down, and a `Surface` is not to be touched again
+                    // once it has.
+                    if (surface.isValid) driver.surfaceAvailable(surface, wide, high)
+                    try {
+                        awaitCancellation()
+                    } finally {
+                        driver.surfaceLost()
+                    }
+                }
+            }
         }
-
-        // Blocks until the engine has let go. A `Surface` may not be touched
-        // after the callback that withdrew it has returned, and the roll thread
-        // is drawing to this one.
-        surface.onDestroyed { driver.surfaceLost() }
-
-        // And the stage is held only while the screen is one somebody could be
-        // looking at.
-        //
-        // `onDestroyed` is not enough on its own, which is what the lock screen
-        // showed: locking the Pixel 10a stops the screen without always taking
-        // the surface away, so nothing fired, the old stage stayed, and the
-        // roll thread went on drawing frames at a display that was off
-        // (`openspec/changes/`, Step 4.1). Nothing above this composable was
-        // watching — the whole app had one lifecycle observer and it was the
-        // accelerometer's.
-        //
-        // STARTED rather than RESUMED: a dialog over the tray pauses without
-        // hiding it, and giving the surface up for that would black the tray
-        // behind the sheet the player just opened. STARTED is "not on screen at
-        // all", which is the question being asked.
-        //
-        // The roll is not stopped with it. A roll asks for frames whether or
-        // not there is anywhere to draw, because the frame callback is what
-        // steps it and a roll that stops being asked is a roll that never lands
-        // (`openspec/specs/roll-physics/design.adoc`).
-        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-          val (wide, high) = size
-          // Not after the surface has been withdrawn: `onDestroyed` may have
-          // fired on the way down, and a `Surface` is not to be touched again
-          // once it has.
-          if (surface.isValid) driver.surfaceAvailable(surface, wide, high)
-          try {
-            awaitCancellation()
-          } finally {
-            driver.surfaceLost()
-          }
-        }
-      }
     }
-  }
 
-  // Giving the tray up on the way out is deliberately *not* here: this
-  // composable is only on the screen when there is something to draw, and a
-  // power-saving tray draws nothing, so a tray closed from here is a tray
-  // closed only some of the time. [RollScreen] does it for every tray it has.
+    // Giving the tray up on the way out is deliberately *not* here: this
+    // composable is only on the screen when there is something to draw, and a
+    // power-saving tray draws nothing, so a tray closed from here is a tray
+    // closed only some of the time. [RollScreen] does it for every tray it has.
 }
 
 /**
@@ -221,41 +221,37 @@ fun DiceTray(
  * second lands does not matter: the gesture is "the table, please", not a
  * finger on anything in particular.
  */
-private fun Modifier.lookAround(
-  geometry: TableGeometry,
-  fingers: Fingers,
-): Modifier =
-  this.pointerInput(geometry) {
+private fun Modifier.lookAround(geometry: TableGeometry, fingers: Fingers): Modifier = this.pointerInput(geometry) {
     awaitEachGesture {
-      // Not `requireUnconsumed`: a first finger somebody else is already
-      // handling is still the first finger of a two-finger gesture.
-      val first = awaitFirstDown(requireUnconsumed = false)
-      if (!followed(first, geometry, fingers)) return@awaitEachGesture
-      val doubled = fingers.onDoubleTap.value
-      if (doubled == null) {
-        tapAt(first, fingers)
-        return@awaitEachGesture
-      }
-      // **A tap waits to see whether it is half of a double tap** (decision
-      // 83). Picking at once and taking the pick back when a second tap came
-      // would ring a die, announce it and un-ring it inside a third of a
-      // second; waiting the system's own double-tap timeout is what every
-      // Android view that tells the two apart does, and it costs a pick that
-      // much delay and nothing else.
-      val second =
-        withTimeoutOrNull(viewConfiguration.doubleTapTimeoutMillis) {
-          awaitFirstDown(requireUnconsumed = false)
+        // Not `requireUnconsumed`: a first finger somebody else is already
+        // handling is still the first finger of a two-finger gesture.
+        val first = awaitFirstDown(requireUnconsumed = false)
+        if (!followed(first, geometry, fingers)) return@awaitEachGesture
+        val doubled = fingers.onDoubleTap.value
+        if (doubled == null) {
+            tapAt(first, fingers)
+            return@awaitEachGesture
         }
-      when {
-        second == null -> tapAt(first, fingers)
-        // The second gesture is followed exactly like the first, so a pinch
-        // that starts straight after a tap is still a pinch.
-        followed(second, geometry, fingers) -> doubled()
-        // A tap followed by something that was not one: the tap stands.
-        else -> tapAt(first, fingers)
-      }
+        // **A tap waits to see whether it is half of a double tap** (decision
+        // 83). Picking at once and taking the pick back when a second tap came
+        // would ring a die, announce it and un-ring it inside a third of a
+        // second; waiting the system's own double-tap timeout is what every
+        // Android view that tells the two apart does, and it costs a pick that
+        // much delay and nothing else.
+        val second =
+            withTimeoutOrNull(viewConfiguration.doubleTapTimeoutMillis) {
+                awaitFirstDown(requireUnconsumed = false)
+            }
+        when {
+            second == null -> tapAt(first, fingers)
+            // The second gesture is followed exactly like the first, so a pinch
+            // that starts straight after a tap is still a pinch.
+            followed(second, geometry, fingers) -> doubled()
+            // A tap followed by something that was not one: the tap stands.
+            else -> tapAt(first, fingers)
+        }
     }
-  }
+}
 
 /**
  * What the tray's fingers report to, each read when a gesture ends rather
@@ -263,10 +259,10 @@ private fun Modifier.lookAround(
  * `rememberUpdatedState`).
  */
 private class Fingers(
-  val view: State<TrayView>,
-  val onLook: State<(TrayView) -> Unit>,
-  val onTap: State<(Double, Double, Double) -> Unit>,
-  val onDoubleTap: State<(() -> Unit)?>,
+    val view: State<TrayView>,
+    val onLook: State<(TrayView) -> Unit>,
+    val onTap: State<(Double, Double, Double) -> Unit>,
+    val onDoubleTap: State<(() -> Unit)?>,
 )
 
 /**
@@ -274,33 +270,30 @@ private class Fingers(
  * the camera moved by two fingers, and whether it was a tap.
  */
 private suspend fun AwaitPointerEventScope.followed(
-  first: PointerInputChange,
-  geometry: TableGeometry,
-  fingers: Fingers,
+    first: PointerInputChange,
+    geometry: TableGeometry,
+    fingers: Fingers,
 ): Boolean {
-  val tap = OneFingerTap(first.position, first.uptimeMillis, viewConfiguration)
-  var wereDown = 1
-  var down: Int
-  do {
-    val event = awaitPointerEvent()
-    down = event.changes.count { it.pressed }
-    tap.saw(event, down)
-    if (down >= 2 && wereDown >= 2) moveTheCamera(event, geometry, fingers.view.value, fingers.onLook.value)
-    wereDown = down
-  } while (down > 0)
-  return tap.landed
+    val tap = OneFingerTap(first.position, first.uptimeMillis, viewConfiguration)
+    var wereDown = 1
+    var down: Int
+    do {
+        val event = awaitPointerEvent()
+        down = event.changes.count { it.pressed }
+        tap.saw(event, down)
+        if (down >= 2 && wereDown >= 2) moveTheCamera(event, geometry, fingers.view.value, fingers.onLook.value)
+        wereDown = down
+    } while (down > 0)
+    return tap.landed
 }
 
 /** A tap at where [first] came down, as fractions of the tray and its shape. */
-private fun AwaitPointerEventScope.tapAt(
-  first: PointerInputChange,
-  fingers: Fingers,
-) {
-  val width = size.width.toDouble()
-  val height = size.height.toDouble()
-  if (width > 0.0 && height > 0.0) {
-    fingers.onTap.value(first.position.x / width, first.position.y / height, width / height)
-  }
+private fun AwaitPointerEventScope.tapAt(first: PointerInputChange, fingers: Fingers) {
+    val width = size.width.toDouble()
+    val height = size.height.toDouble()
+    if (width > 0.0 && height > 0.0) {
+        fingers.onTap.value(first.position.x / width, first.position.y / height, width / height)
+    }
 }
 
 /**
@@ -312,28 +305,25 @@ private fun AwaitPointerEventScope.tapAt(
  * bookkeeping, as [moveTheCamera] keeps the arithmetic out of it.
  */
 private class OneFingerTap(
-  private val from: Offset,
-  private val downAtMillis: Long,
-  private val viewConfiguration: ViewConfiguration,
+    private val from: Offset,
+    private val downAtMillis: Long,
+    private val viewConfiguration: ViewConfiguration,
 ) {
-  private var spoiled = false
-  private var lifted = false
+    private var spoiled = false
+    private var lifted = false
 
-  /** True when the gesture that has ended was a tap. */
-  val landed: Boolean get() = lifted && !spoiled
+    /** True when the gesture that has ended was a tap. */
+    val landed: Boolean get() = lifted && !spoiled
 
-  fun saw(
-    event: PointerEvent,
-    down: Int,
-  ) {
-    if (down >= 2) spoiled = true
-    event.changes.forEach { change ->
-      val wandered = (change.position - from).getDistance() > viewConfiguration.touchSlop
-      val held = change.uptimeMillis - downAtMillis > viewConfiguration.longPressTimeoutMillis
-      if (wandered || held || change.isConsumed) spoiled = true
+    fun saw(event: PointerEvent, down: Int) {
+        if (down >= 2) spoiled = true
+        event.changes.forEach { change ->
+            val wandered = (change.position - from).getDistance() > viewConfiguration.touchSlop
+            val held = change.uptimeMillis - downAtMillis > viewConfiguration.longPressTimeoutMillis
+            if (wandered || held || change.isConsumed) spoiled = true
+        }
+        if (down == 0) lifted = true
     }
-    if (down == 0) lifted = true
-  }
 }
 
 /**
@@ -345,37 +335,37 @@ private class OneFingerTap(
  * [TrayView] and is tested there on a JVM rather than here on a phone.
  */
 private fun AwaitPointerEventScope.moveTheCamera(
-  event: PointerEvent,
-  geometry: TableGeometry,
-  from: TrayView,
-  onLook: (TrayView) -> Unit,
+    event: PointerEvent,
+    geometry: TableGeometry,
+    from: TrayView,
+    onLook: (TrayView) -> Unit,
 ) {
-  // Taken, so nothing under the tray reads two fingers as anything else.
-  event.changes.forEach { if (it.positionChanged()) it.consume() }
-  val width = size.width.toFloat()
-  val height = size.height.toFloat()
-  if (width <= 0f || height <= 0f) return
-  val pan = event.calculatePan()
-  val centroid = event.calculateCentroid(useCurrent = true)
-  if (centroid == Offset.Unspecified) return
-  onLook(
-    from.movedBy(
-      by = event.calculateZoom().toDouble(),
-      // **The table follows the finger.** Tray `+x` is screen-up and `+y` is
-      // screen-left (`TrayCamera`), so moving the camera's target *with* the
-      // drag is what makes the felt come with it; negating it moved the table
-      // the other way, which is what the second device session reported as
-      // the drag being inverted. Pinching is anchored the other way round on
-      // purpose — see `about` below — because that is a place on the screen
-      // rather than a movement of one.
-      alongFraction = (pan.y / height).toDouble(),
-      acrossFraction = (pan.x / width).toDouble(),
-      geometry = geometry,
-      about =
-        ScreenSpot(
-          alongFraction = -((centroid.y - height / 2f) / height).toDouble(),
-          acrossFraction = -((centroid.x - width / 2f) / width).toDouble(),
+    // Taken, so nothing under the tray reads two fingers as anything else.
+    event.changes.forEach { if (it.positionChanged()) it.consume() }
+    val width = size.width.toFloat()
+    val height = size.height.toFloat()
+    if (width <= 0f || height <= 0f) return
+    val pan = event.calculatePan()
+    val centroid = event.calculateCentroid(useCurrent = true)
+    if (centroid == Offset.Unspecified) return
+    onLook(
+        from.movedBy(
+            by = event.calculateZoom().toDouble(),
+            // **The table follows the finger.** Tray `+x` is screen-up and `+y` is
+            // screen-left (`TrayCamera`), so moving the camera's target *with* the
+            // drag is what makes the felt come with it; negating it moved the table
+            // the other way, which is what the second device session reported as
+            // the drag being inverted. Pinching is anchored the other way round on
+            // purpose — see `about` below — because that is a place on the screen
+            // rather than a movement of one.
+            alongFraction = (pan.y / height).toDouble(),
+            acrossFraction = (pan.x / width).toDouble(),
+            geometry = geometry,
+            about =
+            ScreenSpot(
+                alongFraction = -((centroid.y - height / 2f) / height).toDouble(),
+                acrossFraction = -((centroid.x - width / 2f) / width).toDouble(),
+            ),
         ),
-    ),
-  )
+    )
 }

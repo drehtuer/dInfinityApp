@@ -29,34 +29,34 @@ import kotlin.math.abs
  *   (`openspec/specs/tables/design.adoc`). A small die rings higher.
  */
 data class Impact(
-  val stepIndex: Int,
-  val dieIndex: Int,
-  val struck: Struck,
-  val speedChangeMmPerSecond: Double,
-  val dieSizeMm: Double,
+    val stepIndex: Int,
+    val dieIndex: Int,
+    val struck: Struck,
+    val speedChangeMmPerSecond: Double,
+    val dieSizeMm: Double,
 ) {
-  init {
-    require(stepIndex >= 0) { "a step is counted from zero, not $stepIndex" }
-    require(dieIndex >= 0) { "a die is numbered from zero, not $dieIndex" }
-    require(speedChangeMmPerSecond >= 0.0) { "an impact cannot be $speedChangeMmPerSecond hard" }
-    require(dieSizeMm > 0.0) { "a die is wider than nothing, not $dieSizeMm mm" }
-  }
+    init {
+        require(stepIndex >= 0) { "a step is counted from zero, not $stepIndex" }
+        require(dieIndex >= 0) { "a die is numbered from zero, not $dieIndex" }
+        require(speedChangeMmPerSecond >= 0.0) { "an impact cannot be $speedChangeMmPerSecond hard" }
+        require(dieSizeMm > 0.0) { "a die is wider than nothing, not $dieSizeMm mm" }
+    }
 
-  /** How hard, from 0 at the quietest worth reporting to 1 at the loudest. */
-  val strength: Double get() = ImpactRule.strengthOf(speedChangeMmPerSecond)
+    /** How hard, from 0 at the quietest worth reporting to 1 at the loudest. */
+    val strength: Double get() = ImpactRule.strengthOf(speedChangeMmPerSecond)
 
-  companion object {
-    /**
-     * How many impacts one throw's record can hold.
-     *
-     * A hundred dice, each landing and tumbling for twelve seconds, produce a
-     * few hundred; this is an order of magnitude above the worst case measured
-     * and exists so that a physics bug cannot turn a record into a memory leak.
-     * It is a cap on the *record*, not on the roll: impacts past it are dropped
-     * and the dice carry on exactly as they were.
-     */
-    const val MAX_RECORDED: Int = 4_096
-  }
+    companion object {
+        /**
+         * How many impacts one throw's record can hold.
+         *
+         * A hundred dice, each landing and tumbling for twelve seconds, produce a
+         * few hundred; this is an order of magnitude above the worst case measured
+         * and exists so that a physics bug cannot turn a record into a memory leak.
+         * It is a cap on the *record*, not on the roll: impacts past it are dropped
+         * and the dice carry on exactly as they were.
+         */
+        const val MAX_RECORDED: Int = 4_096
+    }
 }
 
 /**
@@ -67,14 +67,14 @@ data class Impact(
  * reports, so nothing was added to the wire format for it ([ImpactRule.struckBy]).
  */
 enum class Struck {
-  /** The tray floor, or its invisible ceiling. */
-  Floor,
+    /** The tray floor, or its invisible ceiling. */
+    Floor,
 
-  /** A wall. */
-  Wall,
+    /** A wall. */
+    Wall,
 
-  /** Another die. */
-  Die,
+    /** Another die. */
+    Die,
 }
 
 /**
@@ -95,71 +95,62 @@ enum class Struck {
  * (`openspec/changes/`, Step 5.6: "haptics fire on real impacts only").
  */
 object ImpactRule {
-  /**
-   * How much of the step's gravity a change in speed is forgiven.
-   *
-   * Twice, rather than once, because a shake can reverse which way the force
-   * points between one step and the next: a die falling through that reversal
-   * changes speed by twice the allowance without touching anything. Under
-   * ordinary gravity the allowance is 163 mm/s, which no landing comes close
-   * to; under a four-gravity shake it rises to about 830 and only real slams
-   * are reported — which during a shake that hard is the right answer anyway.
-   */
-  const val GRAVITY_ALLOWANCE: Double = 2.0
+    /**
+     * How much of the step's gravity a change in speed is forgiven.
+     *
+     * Twice, rather than once, because a shake can reverse which way the force
+     * points between one step and the next: a die falling through that reversal
+     * changes speed by twice the allowance without touching anything. Under
+     * ordinary gravity the allowance is 163 mm/s, which no landing comes close
+     * to; under a four-gravity shake it rises to about 830 and only real slams
+     * are reported — which during a shake that hard is the right answer anyway.
+     */
+    const val GRAVITY_ALLOWANCE: Double = 2.0
 
-  /** Below this, in mm/s, nothing is reported: it is a die settling, not a hit. */
-  const val QUIETEST_MM_PER_SECOND: Double = 120.0
+    /** Below this, in mm/s, nothing is reported: it is a die settling, not a hit. */
+    const val QUIETEST_MM_PER_SECOND: Double = 120.0
 
-  /** At and above this it is as hard as an impact gets, for the purpose of playing it. */
-  const val LOUDEST_MM_PER_SECOND: Double = 1_500.0
+    /** At and above this it is as hard as an impact gets, for the purpose of playing it. */
+    const val LOUDEST_MM_PER_SECOND: Double = 1_500.0
 
-  /**
-   * How long one die is left alone after an impact, in steps — a twentieth of
-   * a second.
-   *
-   * A landing is several steps of contact, and reporting each of them would
-   * turn one die hitting the table into a burst. Long enough to be one event,
-   * short enough that a die bouncing twice is two.
-   */
-  const val QUIET_STEPS: Int = 6
+    /**
+     * How long one die is left alone after an impact, in steps — a twentieth of
+     * a second.
+     *
+     * A landing is several steps of contact, and reporting each of them would
+     * turn one die hitting the table into a burst. Long enough to be one event,
+     * short enough that a die bouncing twice is two.
+     */
+    const val QUIET_STEPS: Int = 6
 
-  /**
-   * The part of a die's change in speed that gravity does not account for, in
-   * mm/s. Negative or zero for a die falling, sliding or standing still.
-   */
-  fun unexplained(
-    beforeMmPerSecond: Double,
-    afterMmPerSecond: Double,
-    gravityMmPerSecond2: Double,
-  ): Double =
-    abs(afterMmPerSecond - beforeMmPerSecond) -
-      GRAVITY_ALLOWANCE * abs(gravityMmPerSecond2) * SettleRule.TIMESTEP_SECONDS
+    /**
+     * The part of a die's change in speed that gravity does not account for, in
+     * mm/s. Negative or zero for a die falling, sliding or standing still.
+     */
+    fun unexplained(beforeMmPerSecond: Double, afterMmPerSecond: Double, gravityMmPerSecond2: Double): Double =
+        abs(afterMmPerSecond - beforeMmPerSecond) -
+            GRAVITY_ALLOWANCE * abs(gravityMmPerSecond2) * SettleRule.TIMESTEP_SECONDS
 
-  /** True when that much unexplained change is worth reporting as an impact. */
-  fun isImpact(unexplainedMmPerSecond: Double): Boolean = unexplainedMmPerSecond >= QUIETEST_MM_PER_SECOND
+    /** True when that much unexplained change is worth reporting as an impact. */
+    fun isImpact(unexplainedMmPerSecond: Double): Boolean = unexplainedMmPerSecond >= QUIETEST_MM_PER_SECOND
 
-  /** Where between the quietest and the loudest this sits, `0` to `1`. */
-  fun strengthOf(speedChangeMmPerSecond: Double): Double =
-    ((speedChangeMmPerSecond - QUIETEST_MM_PER_SECOND) / (LOUDEST_MM_PER_SECOND - QUIETEST_MM_PER_SECOND))
-      .coerceIn(0.0, 1.0)
+    /** Where between the quietest and the loudest this sits, `0` to `1`. */
+    fun strengthOf(speedChangeMmPerSecond: Double): Double =
+        ((speedChangeMmPerSecond - QUIETEST_MM_PER_SECOND) / (LOUDEST_MM_PER_SECOND - QUIETEST_MM_PER_SECOND))
+            .coerceIn(0.0, 1.0)
 
-  /**
-   * What the die hit, from the contacts the bridge reports.
-   *
-   * A die that is touching nothing the tray owns and has just lost speed hit
-   * the only other thing there is, which is another die. That is why [Struck.Die]
-   * is both the first answer and the last.
-   */
-  fun struckBy(
-    touchingFloor: Boolean,
-    touchingWall: Boolean,
-    supportedByDie: Boolean,
-  ): Struck =
-    when {
-      supportedByDie -> Struck.Die
-      touchingWall -> Struck.Wall
-      touchingFloor -> Struck.Floor
-      else -> Struck.Die
+    /**
+     * What the die hit, from the contacts the bridge reports.
+     *
+     * A die that is touching nothing the tray owns and has just lost speed hit
+     * the only other thing there is, which is another die. That is why [Struck.Die]
+     * is both the first answer and the last.
+     */
+    fun struckBy(touchingFloor: Boolean, touchingWall: Boolean, supportedByDie: Boolean): Struck = when {
+        supportedByDie -> Struck.Die
+        touchingWall -> Struck.Wall
+        touchingFloor -> Struck.Floor
+        else -> Struck.Die
     }
 }
 
@@ -174,51 +165,45 @@ object ImpactRule {
  * player.
  */
 interface Impacts {
-  /**
-   * Which table these impacts happen on, so the right sound set is ready
-   * before the first one arrives (`openspec/specs/tables/design.adoc`, "Table looks").
-   *
-   * Said when the tray is told about its table, and again whenever the look
-   * changes. A package names one of five presets rather than shipping audio.
-   */
-  fun on(sound: TableSound)
-
-  /**
-   * Plays [impacts], with the whole list laid out over [overSeconds] of wall
-   * time.
-   *
-   * **One player, two clocks.** Zero means "now", which is what a frame's
-   * worth of impacts on a watched tray already is. A whole finished roll is
-   * handed over with [REPLAY_SECONDS], which is power-saving mode: there are
-   * no frames to pace it, so the impacts the dice actually made are replayed
-   * over about a second rather than in real time
-   * (`openspec/specs/power-saving/design.adoc`, "Power-saving mode").
-   */
-  fun play(
-    impacts: List<Impact>,
-    overSeconds: Double,
-  )
-
-  companion object {
     /**
-     * How long a finished roll's impacts are played back over when there were
-     * no frames to play them on.
+     * Which table these impacts happen on, so the right sound set is ready
+     * before the first one arrives (`openspec/specs/tables/design.adoc`, "Table looks").
      *
-     * About a second: long enough to read as a handful of dice landing rather
-     * than one noise, short enough that the sound has finished before anybody
-     * has read the total.
+     * Said when the tray is told about its table, and again whenever the look
+     * changes. A package names one of five presets rather than shipping audio.
      */
-    const val REPLAY_SECONDS: Double = 1.0
+    fun on(sound: TableSound)
 
-    /** Plays nothing, and is what a tray has until something is wired to it. */
-    val NONE: Impacts =
-      object : Impacts {
-        override fun on(sound: TableSound) = Unit
+    /**
+     * Plays [impacts], with the whole list laid out over [overSeconds] of wall
+     * time.
+     *
+     * **One player, two clocks.** Zero means "now", which is what a frame's
+     * worth of impacts on a watched tray already is. A whole finished roll is
+     * handed over with [REPLAY_SECONDS], which is power-saving mode: there are
+     * no frames to pace it, so the impacts the dice actually made are replayed
+     * over about a second rather than in real time
+     * (`openspec/specs/power-saving/design.adoc`, "Power-saving mode").
+     */
+    fun play(impacts: List<Impact>, overSeconds: Double)
 
-        override fun play(
-          impacts: List<Impact>,
-          overSeconds: Double,
-        ) = Unit
-      }
-  }
+    companion object {
+        /**
+         * How long a finished roll's impacts are played back over when there were
+         * no frames to play them on.
+         *
+         * About a second: long enough to read as a handful of dice landing rather
+         * than one noise, short enough that the sound has finished before anybody
+         * has read the total.
+         */
+        const val REPLAY_SECONDS: Double = 1.0
+
+        /** Plays nothing, and is what a tray has until something is wired to it. */
+        val NONE: Impacts =
+            object : Impacts {
+                override fun on(sound: TableSound) = Unit
+
+                override fun play(impacts: List<Impact>, overSeconds: Double) = Unit
+            }
+    }
 }

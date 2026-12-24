@@ -34,49 +34,41 @@ import de.drehtuer.dinfinity.render.filament.TrayThumbnails
  * @param toMain how a picture reaches the thread that will draw it.
  */
 class RenderedTableThumbnails(
-  private val pictures: TrayThumbnails,
-  private val die: () -> ThumbnailDie?,
-  private val toMain: (Runnable) -> Unit = Handler(Looper.getMainLooper())::post,
+    private val pictures: TrayThumbnails,
+    private val die: () -> ThumbnailDie?,
+    private val toMain: (Runnable) -> Unit = Handler(Looper.getMainLooper())::post,
 ) : TableThumbnails {
-  override fun of(
-    pin: TablePin,
-    look: TableLook,
-    onDrawn: (ImageBitmap) -> Unit,
-  ) {
-    pictures.of(key = keyOf(pin, look), look = look, die = die()) { frame ->
-      val image = bitmapOf(frame)
-      toMain { onDrawn(image) }
+    override fun of(pin: TablePin, look: TableLook, onDrawn: (ImageBitmap) -> Unit) {
+        pictures.of(key = keyOf(pin, look), look = look, die = die()) { frame ->
+            val image = bitmapOf(frame)
+            toMain { onDrawn(image) }
+        }
     }
-  }
 
-  private companion object {
-    /**
-     * What a picture is filed under: which table, and what that table is.
-     *
-     * The pin alone would be enough for a package's look, which cannot change
-     * without the package being reinstalled. It is not enough for a
-     * photograph: removing `photo-oak` and making another table out of another
-     * photograph gives back the same id, and the picture kept under it would
-     * be of the table that is gone (`openspec/specs/tables/design.adoc`, "Your own photo").
-     */
-    fun keyOf(
-      pin: TablePin,
-      look: TableLook,
-    ): String = "${pin.setId}/${pin.tableId}#${look.hashCode()}"
+    private companion object {
+        /**
+         * What a picture is filed under: which table, and what that table is.
+         *
+         * The pin alone would be enough for a package's look, which cannot change
+         * without the package being reinstalled. It is not enough for a
+         * photograph: removing `photo-oak` and making another table out of another
+         * photograph gives back the same id, and the picture kept under it would
+         * be of the table that is gone (`openspec/specs/tables/design.adoc`, "Your own photo").
+         */
+        fun keyOf(pin: TablePin, look: TableLook): String = "${pin.setId}/${pin.tableId}#${look.hashCode()}"
 
-    /**
-     * The frame, as something Compose can draw.
-     *
-     * Through [Snapshot.argb] rather than by copying the bytes into a bitmap's
-     * buffer. Both are one copy; only one of them is *unambiguous*. A bitmap's
-     * bytes are laid out by the platform and read back in the machine's
-     * endianness, so a buffer copy is right on the assumption that both are
-     * what this file thought — and when they are not, the table comes out with
-     * its reds and blues swapped and nothing says so.
-     */
-    fun bitmapOf(frame: Snapshot): ImageBitmap =
-      Bitmap
-        .createBitmap(frame.argb(), frame.width, frame.height, Bitmap.Config.ARGB_8888)
-        .asImageBitmap()
-  }
+        /**
+         * The frame, as something Compose can draw.
+         *
+         * Through [Snapshot.argb] rather than by copying the bytes into a bitmap's
+         * buffer. Both are one copy; only one of them is *unambiguous*. A bitmap's
+         * bytes are laid out by the platform and read back in the machine's
+         * endianness, so a buffer copy is right on the assumption that both are
+         * what this file thought — and when they are not, the table comes out with
+         * its reds and blues swapped and nothing says so.
+         */
+        fun bitmapOf(frame: Snapshot): ImageBitmap = Bitmap
+            .createBitmap(frame.argb(), frame.width, frame.height, Bitmap.Config.ARGB_8888)
+            .asImageBitmap()
+    }
 }

@@ -17,38 +17,35 @@ import de.drehtuer.dinfinity.core.probability.Pmf
  * chart scaled to 1 is a chart of nothing.
  */
 object GraphBars {
-  /**
-   * How many bars a phone can usefully show.
-   *
-   * A 360 dp screen with a little padding gives about 340 dp of chart, so a
-   * hundred and ten bars is around three dp each — thin, and still a bar. More
-   * than that and neighbouring bars cannot be told apart, which is the point
-   * at which gathering them says more than drawing them.
-   */
-  const val MOST_BARS: Int = 110
+    /**
+     * How many bars a phone can usefully show.
+     *
+     * A 360 dp screen with a little padding gives about 340 dp of chart, so a
+     * hundred and ten bars is around three dp each — thin, and still a bar. More
+     * than that and neighbouring bars cannot be told apart, which is the point
+     * at which gathering them says more than drawing them.
+     */
+    const val MOST_BARS: Int = 110
 
-  /** [pmf] as bars answering [mode]'s question. */
-  fun of(
-    pmf: Pmf,
-    mode: GraphMode,
-  ): List<GraphBar> {
-    val totals = pmf.support.toList()
-    val perBucket = ((totals.size + MOST_BARS - 1) / MOST_BARS).coerceAtLeast(1)
-    val bars =
-      totals.chunked(perBucket) { bucket ->
-        GraphBar(
-          from = bucket.first(),
-          to = bucket.last(),
-          exact = bucket.sumOf(pmf::probabilityOf),
-          // The chance of *this much or more*, which is the chance of the
-          // lowest total in the bucket or more — not the sum of the bucket's
-          // own at-leasts, which would count the same outcomes many times.
-          atLeast = pmf.atLeast(bucket.first()),
-        )
-      }
-    val tallest = bars.maxOfOrNull { it.value(mode) } ?: return bars
-    return bars.map { bar -> bar.copy(share = bar.value(mode) / tallest) }
-  }
+    /** [pmf] as bars answering [mode]'s question. */
+    fun of(pmf: Pmf, mode: GraphMode): List<GraphBar> {
+        val totals = pmf.support.toList()
+        val perBucket = ((totals.size + MOST_BARS - 1) / MOST_BARS).coerceAtLeast(1)
+        val bars =
+            totals.chunked(perBucket) { bucket ->
+                GraphBar(
+                    from = bucket.first(),
+                    to = bucket.last(),
+                    exact = bucket.sumOf(pmf::probabilityOf),
+                    // The chance of *this much or more*, which is the chance of the
+                    // lowest total in the bucket or more — not the sum of the bucket's
+                    // own at-leasts, which would count the same outcomes many times.
+                    atLeast = pmf.atLeast(bucket.first()),
+                )
+            }
+        val tallest = bars.maxOfOrNull { it.value(mode) } ?: return bars
+        return bars.map { bar -> bar.copy(share = bar.value(mode) / tallest) }
+    }
 }
 
 /**
@@ -59,23 +56,16 @@ object GraphBars {
  * @param share how tall to draw it, `0` to `1`, against the tallest bar of the
  *   chart as it is currently asked.
  */
-data class GraphBar(
-  val from: Int,
-  val to: Int,
-  val exact: Double,
-  val atLeast: Double,
-  val share: Double = 0.0,
-) {
-  /** True when this bar is one total rather than a gathering of several. */
-  val single: Boolean get() = from == to
+data class GraphBar(val from: Int, val to: Int, val exact: Double, val atLeast: Double, val share: Double = 0.0) {
+    /** True when this bar is one total rather than a gathering of several. */
+    val single: Boolean get() = from == to
 
-  /** What this bar is worth under [mode]. */
-  fun value(mode: GraphMode): Double =
-    when (mode) {
-      GraphMode.Exact -> exact
-      GraphMode.AtLeast -> atLeast
+    /** What this bar is worth under [mode]. */
+    fun value(mode: GraphMode): Double = when (mode) {
+        GraphMode.Exact -> exact
+        GraphMode.AtLeast -> atLeast
     }
 
-  /** True when [total] falls inside this bar. */
-  operator fun contains(total: Int): Boolean = total in from..to
+    /** True when [total] falls inside this bar. */
+    operator fun contains(total: Int): Boolean = total in from..to
 }

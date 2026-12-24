@@ -1759,7 +1759,8 @@ so the name is an interface and belongs where it can be read.
 
 == Editor settings
 
-`.editorconfig` sets two-space indentation, UTF-8, LF line endings and a final
+`.editorconfig` sets four-space indentation (two for data, web and
+documentation files), UTF-8, LF line endings and a final
 newline for every file, and `.gitattributes` makes git store and check out
 every text file with LF whatever the platform does. Any editor that reads
 `.editorconfig` needs no further configuration.

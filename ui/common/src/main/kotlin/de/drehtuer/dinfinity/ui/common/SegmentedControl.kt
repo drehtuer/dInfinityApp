@@ -58,71 +58,66 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
  */
 @Composable
 fun <T> SegmentedControl(
-  options: List<T>,
-  selected: T,
-  label: @Composable (T) -> String,
-  modifier: Modifier = Modifier,
-  onSelect: ((T) -> Unit)? = null,
-  tagOf: ((T) -> String)? = null,
+    options: List<T>,
+    selected: T,
+    label: @Composable (T) -> String,
+    modifier: Modifier = Modifier,
+    onSelect: ((T) -> Unit)? = null,
+    tagOf: ((T) -> String)? = null,
 ) {
-  Row(
-    modifier =
-      modifier
-        .then(if (onSelect == null) Modifier.clearAndSetSemantics { } else Modifier.selectableGroup())
-        .height(IntrinsicSize.Min)
-        .border(HAIRLINE, Ink.divider),
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    options.forEachIndexed { index, option ->
-      if (index > 0) {
-        Box(
-          modifier =
-            Modifier
-              .width(HAIRLINE)
-              .fillMaxHeight()
-              .background(Ink.divider),
-        )
-      }
-      Option(
-        text = label(option),
-        isSelected = option == selected,
-        onSelect = onSelect?.let { select -> { select(option) } },
-        tag = tagOf?.invoke(option),
-      )
+    Row(
+        modifier =
+        modifier
+            .then(if (onSelect == null) Modifier.clearAndSetSemantics { } else Modifier.selectableGroup())
+            .height(IntrinsicSize.Min)
+            .border(HAIRLINE, Ink.divider),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        options.forEachIndexed { index, option ->
+            if (index > 0) {
+                Box(
+                    modifier =
+                    Modifier
+                        .width(HAIRLINE)
+                        .fillMaxHeight()
+                        .background(Ink.divider),
+                )
+            }
+            Option(
+                text = label(option),
+                isSelected = option == selected,
+                onSelect = onSelect?.let { select -> { select(option) } },
+                tag = tagOf?.invoke(option),
+            )
+        }
     }
-  }
 }
 
 @Composable
-private fun Option(
-  text: String,
-  isSelected: Boolean,
-  onSelect: (() -> Unit)?,
-  tag: String?,
-) {
-  Box(
-    contentAlignment = Alignment.Center,
-    modifier =
-      Modifier
-        .then(
-          if (onSelect == null) {
-            Modifier
-          } else {
-            Modifier.selectable(selected = isSelected, role = Role.RadioButton, onClick = onSelect)
-          },
-        ).then(if (tag == null) Modifier else Modifier.testTag(tag))
-        // Android's own minimum, which `FilterChip` used to supply and a bare
-        // `selectable` does not.
-        .defaultMinSize(minHeight = TOUCH_TARGET)
-        .then(if (isSelected) Modifier.background(MaterialTheme.colorScheme.primary) else Modifier)
-        .padding(horizontal = Modernist.x3, vertical = Modernist.x2),
-  ) {
-    Text(
-      text = text,
-      style = MaterialTheme.typography.labelLarge,
-      color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onBackground,
-    )
-  }
+private fun Option(text: String, isSelected: Boolean, onSelect: (() -> Unit)?, tag: String?) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier =
+        Modifier
+            .then(
+                if (onSelect == null) {
+                    Modifier
+                } else {
+                    Modifier.selectable(selected = isSelected, role = Role.RadioButton, onClick = onSelect)
+                },
+            ).then(if (tag == null) Modifier else Modifier.testTag(tag))
+            // Android's own minimum, which `FilterChip` used to supply and a bare
+            // `selectable` does not.
+            .defaultMinSize(minHeight = TOUCH_TARGET)
+            .then(if (isSelected) Modifier.background(MaterialTheme.colorScheme.primary) else Modifier)
+            .padding(horizontal = Modernist.x3, vertical = Modernist.x2),
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onBackground,
+        )
+    }
 }
 
 /** `.seg`'s own border, and the line between two options. */

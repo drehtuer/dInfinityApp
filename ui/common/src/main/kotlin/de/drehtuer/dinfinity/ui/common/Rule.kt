@@ -31,26 +31,21 @@ import androidx.compose.ui.unit.Dp
  * is not, and `SegmentedControl` says so where it draws one.
  */
 @Composable
-fun Rule(
-  modifier: Modifier = Modifier,
-  weight: RuleWeight = RuleWeight.Block,
-) {
-  Box(
-    modifier =
-      modifier
-        .fillMaxWidth()
-        .height(weight.thickness)
-        .background(Ink.divider),
-  )
+fun Rule(modifier: Modifier = Modifier, weight: RuleWeight = RuleWeight.Block) {
+    Box(
+        modifier =
+        modifier
+            .fillMaxWidth()
+            .height(weight.thickness)
+            .background(Ink.divider),
+    )
 }
 
 /** The two weights the design system draws a line at. */
-enum class RuleWeight(
-  val thickness: Dp,
-) {
-  /** Between the rows of one block. */
-  Hairline(Modernist.hairline),
+enum class RuleWeight(val thickness: Dp) {
+    /** Between the rows of one block. */
+    Hairline(Modernist.hairline),
 
-  /** Between blocks, and under a heading. The system's `.hr`. */
-  Block(Modernist.rule),
+    /** Between blocks, and under a heading. The system's `.hr`. */
+    Block(Modernist.rule),
 }

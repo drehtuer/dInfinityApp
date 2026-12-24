@@ -18,21 +18,17 @@ package de.drehtuer.dinfinity.core.model
  * @param label the trailing `[…]`, used as the outcome graph's title.
  * @param groups one entry per `dice` node in the formula, in source order.
  */
-data class RollPlan(
-  val formula: String,
-  val label: String? = null,
-  val groups: List<PlannedGroup> = emptyList(),
-) {
-  /** Every die in the throw, in spawn order. One physics throw holds them all. */
-  val dice: List<DieInstance> get() = groups.flatMap(PlannedGroup::dice)
+data class RollPlan(val formula: String, val label: String? = null, val groups: List<PlannedGroup> = emptyList()) {
+    /** Every die in the throw, in spawn order. One physics throw holds them all. */
+    val dice: List<DieInstance> get() = groups.flatMap(PlannedGroup::dice)
 
-  /**
-   * How many dice the table has to make room for: the dice thrown plus the
-   * dice a *first* explosion could add, since those land in the same tray
-   * (`openspec/specs/tables/design.adoc`, capacity rule).
-   */
-  val capacityDiceCount: Int
-    get() = groups.sumOf { group -> group.dice.size * if (group.explodes) 2 else 1 }
+    /**
+     * How many dice the table has to make room for: the dice thrown plus the
+     * dice a *first* explosion could add, since those land in the same tray
+     * (`openspec/specs/tables/design.adoc`, capacity rule).
+     */
+    val capacityDiceCount: Int
+        get() = groups.sumOf { group -> group.dice.size * if (group.explodes) 2 else 1 }
 }
 
 /**
@@ -46,13 +42,13 @@ data class RollPlan(
  *   to know before any body is created.
  */
 data class PlannedGroup(
-  val id: Int,
-  val notation: String,
-  val dice: List<DieInstance>,
-  val explodes: Boolean = false,
+    val id: Int,
+    val notation: String,
+    val dice: List<DieInstance>,
+    val explodes: Boolean = false,
 ) {
-  /** True when this group's dice did not come from the set it asked for. */
-  val fellBack: Boolean get() = dice.any(DieInstance::fellBack)
+    /** True when this group's dice did not come from the set it asked for. */
+    val fellBack: Boolean get() = dice.any(DieInstance::fellBack)
 }
 
 /**
@@ -70,15 +66,15 @@ data class PlannedGroup(
  * @param role what this die contributes; see [DieRole].
  */
 data class DieInstance(
-  val index: Int,
-  val groupId: Int,
-  val setId: String,
-  val requestedSetId: String,
-  val die: Die,
-  val role: DieRole = DieRole.Normal,
+    val index: Int,
+    val groupId: Int,
+    val setId: String,
+    val requestedSetId: String,
+    val die: Die,
+    val role: DieRole = DieRole.Normal,
 ) {
-  /** True when the breakdown has to say which set actually supplied this die. */
-  val fellBack: Boolean get() = setId != requestedSetId
+    /** True when the breakdown has to say which set actually supplied this die. */
+    val fellBack: Boolean get() = setId != requestedSetId
 }
 
 /**
@@ -89,12 +85,12 @@ data class DieInstance(
  * evaluator can add them as tens + units, with `00` + `0` reading as 100.
  */
 enum class DieRole {
-  /** Scores its face value. */
-  Normal,
+    /** Scores its face value. */
+    Normal,
 
-  /** The tens half of a d100 pair. */
-  PercentileTens,
+    /** The tens half of a d100 pair. */
+    PercentileTens,
 
-  /** The units half of a d100 pair. */
-  PercentileUnits,
+    /** The units half of a d100 pair. */
+    PercentileUnits,
 }

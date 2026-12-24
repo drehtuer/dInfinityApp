@@ -11,58 +11,57 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class DieArtworkTest {
-  @Test
-  fun `a key is taken apart into the package and the path inside it`() {
-    var asked: Pair<String, String>? = null
-    val artwork =
-      DieArtwork { setId, path ->
-        asked = setId to path
-        AtlasDecode.Drawn(image())
-      }
+    @Test
+    fun `a key is taken apart into the package and the path inside it`() {
+        var asked: Pair<String, String>? = null
+        val artwork =
+            DieArtwork { setId, path ->
+                asked = setId to path
+                AtlasDecode.Drawn(image())
+            }
 
-    val found = artwork(AtlasKey.of("mine", "textures/d20.png"))
+        val found = artwork(AtlasKey.of("mine", "textures/d20.png"))
 
-    assertEquals(30, found?.width)
-    assertEquals("mine" to "textures/d20.png", asked)
-  }
+        assertEquals(30, found?.width)
+        assertEquals("mine" to "textures/d20.png", asked)
+    }
 
-  @Test
-  fun `a path with no package is never looked for`() {
-    // A table look's floor texture: a path, and nothing saying whose
-    // (`openspec/changes/`, "Open questions").
-    var asks = 0
-    val artwork =
-      DieArtwork { _, _ ->
-        asks++
-        AtlasDecode.Drawn(image())
-      }
+    @Test
+    fun `a path with no package is never looked for`() {
+        // A table look's floor texture: a path, and nothing saying whose
+        // (`openspec/changes/`, "Open questions").
+        var asks = 0
+        val artwork =
+            DieArtwork { _, _ ->
+                asks++
+                AtlasDecode.Drawn(image())
+            }
 
-    assertNull(artwork("tables/felt.png"))
-    assertEquals(0, asks)
-  }
+        assertNull(artwork("tables/felt.png"))
+        assertEquals(0, asks)
+    }
 
-  @Test
-  fun `a texture that will not decode leaves the die with no artwork`() {
-    val artwork = DieArtwork { _, _ -> AtlasDecode.Unusable(listOf(refusal())) }
+    @Test
+    fun `a texture that will not decode leaves the die with no artwork`() {
+        val artwork = DieArtwork { _, _ -> AtlasDecode.Unusable(listOf(refusal())) }
 
-    assertNull(artwork(AtlasKey.of("mine", "textures/d20.png")))
-  }
+        assertNull(artwork(AtlasKey.of("mine", "textures/d20.png")))
+    }
 
-  @Test
-  fun `a key that names no package has no stamp`() {
-    val drawn = DieArtwork(read = { _, _ -> error("not asked") }, stamped = { _, _ -> "1@1" })
+    @Test
+    fun `a key that names no package has no stamp`() {
+        val drawn = DieArtwork(read = { _, _ -> error("not asked") }, stamped = { _, _ -> "1@1" })
 
-    assertNull(drawn.stamp("textures/felt.png"))
-    assertEquals("1@1", drawn.stamp(AtlasKey.of("mine", "textures/d6.png")))
-  }
+        assertNull(drawn.stamp("textures/felt.png"))
+        assertEquals("1@1", drawn.stamp(AtlasKey.of("mine", "textures/d6.png")))
+    }
 
-  private fun refusal() =
-    ValidationMessage(
-      severity = Severity.Error,
-      code = ValidationCode.TextureWillNotDecode,
-      text = "will not decode",
-      file = "mine/textures/d20.png",
+    private fun refusal() = ValidationMessage(
+        severity = Severity.Error,
+        code = ValidationCode.TextureWillNotDecode,
+        text = "will not decode",
+        file = "mine/textures/d20.png",
     )
 
-  private fun image(): AtlasImage = AtlasImage(30, 20, ByteArray(30 * 20 * AtlasImage.CHANNELS))
+    private fun image(): AtlasImage = AtlasImage(30, 20, ByteArray(30 * 20 * AtlasImage.CHANNELS))
 }

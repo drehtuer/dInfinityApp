@@ -14,20 +14,16 @@ package de.drehtuer.dinfinity.core.collection
  * enforce rather than something the screens remember to do.
  */
 sealed interface CollectionResult {
-  /**
-   * The file reads. [warnings] may still have things in it — a formula naming
-   * a dice set that is not installed is kept and flagged, because the set may
-   * be installed tomorrow and rewriting what somebody wrote would be worse.
-   */
-  data class Loaded(
-    val collection: DiceCollection,
-    val warnings: List<CollectionProblem> = emptyList(),
-  ) : CollectionResult
+    /**
+     * The file reads. [warnings] may still have things in it — a formula naming
+     * a dice set that is not installed is kept and flagged, because the set may
+     * be installed tomorrow and rewriting what somebody wrote would be worse.
+     */
+    data class Loaded(val collection: DiceCollection, val warnings: List<CollectionProblem> = emptyList()) :
+        CollectionResult
 
-  /** The file does not read, and this is everything wrong with it. */
-  data class Rejected(
-    val errors: List<CollectionProblem>,
-  ) : CollectionResult
+    /** The file does not read, and this is everything wrong with it. */
+    data class Rejected(val errors: List<CollectionProblem>) : CollectionResult
 }
 
 /**
@@ -38,13 +34,9 @@ sealed interface CollectionResult {
  *   itself. JSON has no line numbers once it is parsed, and a path is what a
  *   text editor's search box takes.
  */
-data class CollectionProblem(
-  val code: CollectionCode,
-  val text: String,
-  val at: String = "",
-) {
-  /** `rolls[3].formula: a formula that does not read: "3d" ends after "d"` */
-  override fun toString(): String = if (at.isEmpty()) text else "$at: $text"
+data class CollectionProblem(val code: CollectionCode, val text: String, val at: String = "") {
+    /** `rolls[3].formula: a formula that does not read: "3d" ends after "d"` */
+    override fun toString(): String = if (at.isEmpty()) text else "$at: $text"
 }
 
 /**
@@ -56,53 +48,53 @@ data class CollectionProblem(
  * has a whole message for — matches on the code.
  */
 enum class CollectionCode {
-  /** The file is bigger than [CollectionLimits.MAX_BYTES]. Not parsed at all. */
-  TooLarge,
+    /** The file is bigger than [CollectionLimits.MAX_BYTES]. Not parsed at all. */
+    TooLarge,
 
-  /** Not JSON. */
-  NotJson,
+    /** Not JSON. */
+    NotJson,
 
-  /** JSON, but not an object with the fields a collection has. */
-  NotACollection,
+    /** JSON, but not an object with the fields a collection has. */
+    NotACollection,
 
-  /** A `format` this app does not read. */
-  UnknownFormat,
+    /** A `format` this app does not read. */
+    UnknownFormat,
 
-  /** A field a collection cannot do without is not there. */
-  MissingField,
+    /** A field a collection cannot do without is not there. */
+    MissingField,
 
-  /** A field is there but is the wrong kind of thing. */
-  WrongType,
+    /** A field is there but is the wrong kind of thing. */
+    WrongType,
 
-  /** A name, icon or formula longer than it may be. */
-  TooLong,
+    /** A name, icon or formula longer than it may be. */
+    TooLong,
 
-  /** More rolls or groups than a collection may carry. */
-  TooMany,
+    /** More rolls or groups than a collection may carry. */
+    TooMany,
 
-  /** An id that is not a slug, so nothing could refer to it reliably. */
-  BadId,
+    /** An id that is not a slug, so nothing could refer to it reliably. */
+    BadId,
 
-  /** Two groups claiming the same id. */
-  DuplicateId,
+    /** Two groups claiming the same id. */
+    DuplicateId,
 
-  /** Two groups claiming the same name, which the app does not allow either. */
-  DuplicateName,
+    /** Two groups claiming the same name, which the app does not allow either. */
+    DuplicateName,
 
-  /** A roll filed in a group the collection does not contain. */
-  UnknownGroup,
+    /** A roll filed in a group the collection does not contain. */
+    UnknownGroup,
 
-  /** A group inside a group that is itself inside one. */
-  NestedTooDeep,
+    /** A group inside a group that is itself inside one. */
+    NestedTooDeep,
 
-  /** A formula the parser refuses. */
-  BadFormula,
+    /** A formula the parser refuses. */
+    BadFormula,
 
-  /** Nothing in it at all. */
-  Empty,
+    /** Nothing in it at all. */
+    Empty,
 
-  /** A formula naming a dice set that is not installed. A warning, never an error. */
-  UnknownDiceSet,
+    /** A formula naming a dice set that is not installed. A warning, never an error. */
+    UnknownDiceSet,
 }
 
 /**
@@ -114,22 +106,14 @@ enum class CollectionCode {
  */
 internal fun missing(at: String) = CollectionProblem(CollectionCode.MissingField, "\"$at\" is not there", at)
 
-internal fun wrongType(
-  at: String,
-  wanted: String,
-) = CollectionProblem(CollectionCode.WrongType, "\"$at\" should be $wanted", at)
+internal fun wrongType(at: String, wanted: String) =
+    CollectionProblem(CollectionCode.WrongType, "\"$at\" should be $wanted", at)
 
-internal fun tooLong(
-  at: String,
-  was: Int,
-  max: Int,
-) = CollectionProblem(CollectionCode.TooLong, "\"$at\" is $was characters; at most $max", at)
+internal fun tooLong(at: String, was: Int, max: Int) =
+    CollectionProblem(CollectionCode.TooLong, "\"$at\" is $was characters; at most $max", at)
 
-internal fun badId(
-  at: String,
-  text: String,
-) = CollectionProblem(
-  CollectionCode.BadId,
-  "\"$text\" is not an id: use lower-case letters, digits, \"-\" and \"_\"",
-  at,
+internal fun badId(at: String, text: String) = CollectionProblem(
+    CollectionCode.BadId,
+    "\"$text\" is not an id: use lower-case letters, digits, \"-\" and \"_\"",
+    at,
 )

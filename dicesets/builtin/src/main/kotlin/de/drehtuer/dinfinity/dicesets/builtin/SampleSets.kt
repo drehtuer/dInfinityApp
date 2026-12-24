@@ -14,19 +14,18 @@ package de.drehtuer.dinfinity.dicesets.builtin
  * (`PreinstalledSets`), which is where the validator is.
  */
 object SampleSets {
-  /** Where the archives sit in this module's resources. */
-  const val RESOURCE_ROOT: String = "dicesets/samples"
+    /** Where the archives sit in this module's resources. */
+    const val RESOURCE_ROOT: String = "dicesets/samples"
 
-  /**
-   * Every archive, by file name. A list rather than a scan of the resources,
-   * which a class loader cannot do; `SampleSetsTest` holds it to the zips in
-   * `sample-sets/`, so a sixth set cannot be committed and left out.
-   */
-  val ARCHIVES: List<String> = listOf("green-resin.zip", "halloween.zip", "marble.zip", "red-glass.zip", "steel.zip")
+    /**
+     * Every archive, by file name. A list rather than a scan of the resources,
+     * which a class loader cannot do; `SampleSetsTest` holds it to the zips in
+     * `sample-sets/`, so a sixth set cannot be committed and left out.
+     */
+    val ARCHIVES: List<String> = listOf("green-resin.zip", "halloween.zip", "marble.zip", "red-glass.zip", "steel.zip")
 
-  /** The bytes of the archive called [name], or null when the app does not carry it. */
-  fun read(name: String): ByteArray? =
-    SampleSets::class.java.classLoader
-      ?.getResourceAsStream("$RESOURCE_ROOT/$name")
-      ?.use { it.readBytes() }
+    /** The bytes of the archive called [name], or null when the app does not carry it. */
+    fun read(name: String): ByteArray? = SampleSets::class.java.classLoader
+        ?.getResourceAsStream("$RESOURCE_ROOT/$name")
+        ?.use { it.readBytes() }
 }

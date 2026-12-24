@@ -23,45 +23,45 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class MainActivityDeviceTest {
-  @get:Rule
-  val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule
+    val compose = createAndroidComposeRule<MainActivity>()
 
-  @Test
-  fun launchesOnTheRollScreen() {
-    // The real screen, not the placeholder the graph shows where there is
-    // nothing to build a presenter with: on a device there is, so the tray is
-    // what has to be on screen.
-    compose.onNodeWithTag(RollTestTags.SCREEN).assertIsDisplayed()
-    compose.onNodeWithTag(RollTestTags.TRAY).assertIsDisplayed()
-  }
+    @Test
+    fun launchesOnTheRollScreen() {
+        // The real screen, not the placeholder the graph shows where there is
+        // nothing to build a presenter with: on a device there is, so the tray is
+        // what has to be on screen.
+        compose.onNodeWithTag(RollTestTags.SCREEN).assertIsDisplayed()
+        compose.onNodeWithTag(RollTestTags.TRAY).assertIsDisplayed()
+    }
 
-  @Test
-  fun survivesActivityRecreation() {
-    compose.activityRule.scenario.recreate()
-    compose.waitForIdle()
-    compose.onNodeWithTag(RollTestTags.SCREEN).assertIsDisplayed()
-    compose.onNodeWithTag(RollTestTags.TRAY).assertIsDisplayed()
-  }
+    @Test
+    fun survivesActivityRecreation() {
+        compose.activityRule.scenario.recreate()
+        compose.waitForIdle()
+        compose.onNodeWithTag(RollTestTags.SCREEN).assertIsDisplayed()
+        compose.onNodeWithTag(RollTestTags.TRAY).assertIsDisplayed()
+    }
 
-  /**
-   * Guards the tier itself. A device suite that quietly fell back to a
-   * simulated runtime would report green while proving nothing, which is the
-   * one failure mode this tier exists to rule out.
-   */
-  @Test
-  fun runsOnRealHardware() {
-    assertFalse(
-      "expected a device, got ${Build.FINGERPRINT}",
-      Build.FINGERPRINT.contains("robolectric", ignoreCase = true),
-    )
-    assertTrue(
-      "device runs API ${Build.VERSION.SDK_INT}, below the app's minSdk",
-      Build.VERSION.SDK_INT >= MIN_SDK,
-    )
-  }
+    /**
+     * Guards the tier itself. A device suite that quietly fell back to a
+     * simulated runtime would report green while proving nothing, which is the
+     * one failure mode this tier exists to rule out.
+     */
+    @Test
+    fun runsOnRealHardware() {
+        assertFalse(
+            "expected a device, got ${Build.FINGERPRINT}",
+            Build.FINGERPRINT.contains("robolectric", ignoreCase = true),
+        )
+        assertTrue(
+            "device runs API ${Build.VERSION.SDK_INT}, below the app's minSdk",
+            Build.VERSION.SDK_INT >= MIN_SDK,
+        )
+    }
 
-  private companion object {
-    /** Mirrors `dinfinity.minSdk` in `gradle.properties`. */
-    const val MIN_SDK = 36
-  }
+    private companion object {
+        /** Mirrors `dinfinity.minSdk` in `gradle.properties`. */
+        const val MIN_SDK = 36
+    }
 }

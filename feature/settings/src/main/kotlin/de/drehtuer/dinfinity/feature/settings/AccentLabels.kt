@@ -15,12 +15,11 @@ import de.drehtuer.dinfinity.core.model.AccentColor
  * must not move anybody's choice (`AccentColor`).
  */
 @StringRes
-internal fun AccentColor.labelRes(): Int =
-  when (this) {
+internal fun AccentColor.labelRes(): Int = when (this) {
     AccentColor.LightBlue -> R.string.accent_light_blue
     AccentColor.ModernistRed -> R.string.accent_modernist_red
     AccentColor.Magenta -> R.string.accent_magenta
     AccentColor.Cobalt -> R.string.accent_cobalt
     AccentColor.Pine -> R.string.accent_pine
     AccentColor.Amber -> R.string.accent_amber
-  }
+}

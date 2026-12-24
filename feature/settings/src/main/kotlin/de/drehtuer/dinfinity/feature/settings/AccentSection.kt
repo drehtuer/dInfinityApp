@@ -58,85 +58,78 @@ import de.drehtuer.dinfinity.ui.common.TOUCH_TARGET
  * already on the screen.
  */
 @Composable
-internal fun AccentSection(
-  selected: AccentChoice,
-  onAccentSelected: (AccentChoice) -> Unit,
-) {
-  // The only state on this screen, and it is not a setting: a sheet that is
-  // open is not something the app should remember having been opened.
-  var picking by remember { mutableStateOf(false) }
-  Section(
-    heading = stringResource(R.string.settings_accent_heading),
-    explanation = stringResource(R.string.settings_accent_explanation),
-  ) {
-    Text(
-      text = selected.hex,
-      style = MaterialTheme.typography.labelSmall,
-      color = MaterialTheme.colorScheme.onBackground,
-      modifier = Modifier.testTag(SettingsTestTags.ACCENT_HEX),
-    )
-    Column(
-      verticalArrangement = Arrangement.spacedBy(Modernist.x2),
-      modifier = Modifier.selectableGroup(),
+internal fun AccentSection(selected: AccentChoice, onAccentSelected: (AccentChoice) -> Unit) {
+    // The only state on this screen, and it is not a setting: a sheet that is
+    // open is not something the app should remember having been opened.
+    var picking by remember { mutableStateOf(false) }
+    Section(
+        heading = stringResource(R.string.settings_accent_heading),
+        explanation = stringResource(R.string.settings_accent_explanation),
     ) {
-      // `null` is the custom swatch, last, where the prototype puts it.
-      (AccentColor.entries + null).chunked(COLUMNS).forEach { cells ->
-        Row(
-          horizontalArrangement = Arrangement.spacedBy(Modernist.x2),
-          modifier = Modifier.fillMaxWidth(),
+        Text(
+            text = selected.hex,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.testTag(SettingsTestTags.ACCENT_HEX),
+        )
+        Column(
+            verticalArrangement = Arrangement.spacedBy(Modernist.x2),
+            modifier = Modifier.selectableGroup(),
         ) {
-          cells.forEach { preset ->
-            if (preset == null) {
-              CustomSwatch(selected = selected, onClick = { picking = true })
-            } else {
-              PresetSwatch(
-                accent = preset,
-                isSelected = preset == selected,
-                onClick = { onAccentSelected(preset) },
-              )
+            // `null` is the custom swatch, last, where the prototype puts it.
+            (AccentColor.entries + null).chunked(COLUMNS).forEach { cells ->
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(Modernist.x2),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    cells.forEach { preset ->
+                        if (preset == null) {
+                            CustomSwatch(selected = selected, onClick = { picking = true })
+                        } else {
+                            PresetSwatch(
+                                accent = preset,
+                                isSelected = preset == selected,
+                                onClick = { onAccentSelected(preset) },
+                            )
+                        }
+                    }
+                    // So a short last row keeps the columns of the one above it rather
+                    // than spreading three swatches across the width of four.
+                    repeat(COLUMNS - cells.size) { Spacer(modifier = Modifier.weight(1f)) }
+                }
             }
-          }
-          // So a short last row keeps the columns of the one above it rather
-          // than spreading three swatches across the width of four.
-          repeat(COLUMNS - cells.size) { Spacer(modifier = Modifier.weight(1f)) }
         }
-      }
     }
-  }
-  if (picking) {
-    // `ui/common`'s picker, which is the one the face designer and the
-    // saved-roll editor open too. **The patch shows the colour as chosen**:
-    // what the app paints may be deeper, the sentence above the grid says so,
-    // and a patch showing the clamped colour would make the slider look
-    // broken (`ColourPicker`).
-    ColourPicker(
-      start = selected.argb,
-      title = stringResource(R.string.settings_accent_picker_title),
-      tags = SettingsTestTags.ACCENT_PICKER,
-      onDismiss = { picking = false },
-      onChosen = {
-        picking = false
-        onAccentSelected(AccentChoice.Custom(it))
-      },
-    )
-  }
+    if (picking) {
+        // `ui/common`'s picker, which is the one the face designer and the
+        // saved-roll editor open too. **The patch shows the colour as chosen**:
+        // what the app paints may be deeper, the sentence above the grid says so,
+        // and a patch showing the clamped colour would make the slider look
+        // broken (`ColourPicker`).
+        ColourPicker(
+            start = selected.argb,
+            title = stringResource(R.string.settings_accent_picker_title),
+            tags = SettingsTestTags.ACCENT_PICKER,
+            onDismiss = { picking = false },
+            onChosen = {
+                picking = false
+                onAccentSelected(AccentChoice.Custom(it))
+            },
+        )
+    }
 }
 
 /** One of the six, drawn in itself. */
 @Composable
-private fun RowScope.PresetSwatch(
-  accent: AccentColor,
-  isSelected: Boolean,
-  onClick: () -> Unit,
-) {
-  val label = stringResource(accent.labelRes())
-  Swatch(
-    colour = Color(accent.argb),
-    isSelected = isSelected,
-    label = label,
-    tag = SettingsTestTags.accentSwatch(accent),
-    onClick = onClick,
-  )
+private fun RowScope.PresetSwatch(accent: AccentColor, isSelected: Boolean, onClick: () -> Unit) {
+    val label = stringResource(accent.labelRes())
+    Swatch(
+        colour = Color(accent.argb),
+        isSelected = isSelected,
+        label = label,
+        tag = SettingsTestTags.accentSwatch(accent),
+        onClick = onClick,
+    )
 }
 
 /**
@@ -148,18 +141,15 @@ private fun RowScope.PresetSwatch(
  * chose is a swatch that will be tapped by somebody expecting to get *that*.
  */
 @Composable
-private fun RowScope.CustomSwatch(
-  selected: AccentChoice,
-  onClick: () -> Unit,
-) {
-  val custom = selected as? AccentChoice.Custom
-  Swatch(
-    colour = custom?.let { Color(it.argb) } ?: MaterialTheme.colorScheme.surface,
-    isSelected = custom != null,
-    label = stringResource(R.string.accent_custom),
-    tag = SettingsTestTags.ACCENT_CUSTOM,
-    onClick = onClick,
-  )
+private fun RowScope.CustomSwatch(selected: AccentChoice, onClick: () -> Unit) {
+    val custom = selected as? AccentChoice.Custom
+    Swatch(
+        colour = custom?.let { Color(it.argb) } ?: MaterialTheme.colorScheme.surface,
+        isSelected = custom != null,
+        label = stringResource(R.string.accent_custom),
+        tag = SettingsTestTags.ACCENT_CUSTOM,
+        onClick = onClick,
+    )
 }
 
 /**
@@ -175,40 +165,34 @@ private fun RowScope.CustomSwatch(
  * another colour is the only one guaranteed to be visible on all seven.
  */
 @Composable
-private fun RowScope.Swatch(
-  colour: Color,
-  isSelected: Boolean,
-  label: String,
-  tag: String,
-  onClick: () -> Unit,
-) {
-  Box(
-    contentAlignment = Alignment.Center,
-    modifier =
-      Modifier
-        .weight(1f)
-        .heightIn(min = TOUCH_TARGET)
-        .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick)
-        .semantics { contentDescription = label }
-        .testTag(tag),
-  ) {
+private fun RowScope.Swatch(colour: Color, isSelected: Boolean, label: String, tag: String, onClick: () -> Unit) {
     Box(
-      modifier =
+        contentAlignment = Alignment.Center,
+        modifier =
         Modifier
-          .fillMaxWidth()
-          .height(SWATCH)
-          .background(colour)
-          .border(
-            width = if (isSelected) Modernist.rule else Modernist.hairline,
-            color =
-              if (isSelected) {
-                MaterialTheme.colorScheme.onBackground
-              } else {
-                MaterialTheme.colorScheme.outline
-              },
-          ),
-    )
-  }
+            .weight(1f)
+            .heightIn(min = TOUCH_TARGET)
+            .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick)
+            .semantics { contentDescription = label }
+            .testTag(tag),
+    ) {
+        Box(
+            modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(SWATCH)
+                .background(colour)
+                .border(
+                    width = if (isSelected) Modernist.rule else Modernist.hairline,
+                    color =
+                    if (isSelected) {
+                        MaterialTheme.colorScheme.onBackground
+                    } else {
+                        MaterialTheme.colorScheme.outline
+                    },
+                ),
+        )
+    }
 }
 
 /** Four across (`docs/design-handover.adoc`). */

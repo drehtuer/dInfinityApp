@@ -47,43 +47,36 @@ import de.drehtuer.dinfinity.ui.common.Modernist
  * @param why which dice the shake is for, which is what decides the words.
  * @param count how many of them, at least one.
  */
-internal data class ShakePrompt(
-  val why: Why,
-  val count: Int,
-) {
-  /** The three things a shake can be owed. */
-  enum class Why {
-    /** Dice nobody could read, or that never stopped: thrown again (decision 70). */
-    AGAIN,
+internal data class ShakePrompt(val why: Why, val count: Int) {
+    /** The three things a shake can be owed. */
+    enum class Why {
+        /** Dice nobody could read, or that never stopped: thrown again (decision 70). */
+        AGAIN,
 
-    /** Dice an exploding chain earned and nobody has thrown yet. */
-    EARNED,
+        /** Dice an exploding chain earned and nobody has thrown yet. */
+        EARNED,
 
-    /** Dice of a landed roll a finger picked up (decisions 68 and 76). */
-    PICKED,
-  }
+        /** Dice of a landed roll a finger picked up (decisions 68 and 76). */
+        PICKED,
+    }
 
-  companion object {
-    /**
-     * The prompt for [state] with [picked] dice picked up, or null when the
-     * next shake is not owed to anything — a first throw, or a whole roll
-     * thrown again, which the ready plate and the result sheet already say.
-     *
-     * A roll waiting on dice comes before a pick, because nothing can be
-     * picked until every die of a throw is read (decision 76).
-     */
-    fun of(
-      state: RollState,
-      picked: Int,
-    ): ShakePrompt? =
-      when (state) {
-        is RollState.ThrowAgain -> ShakePrompt(Why.AGAIN, state.unread)
-        is RollState.Stalled -> ShakePrompt(Why.AGAIN, state.unsettled)
-        is RollState.ShakeAgain -> ShakePrompt(Why.EARNED, state.waiting)
-        is RollState.Settled if picked > 0 -> ShakePrompt(Why.PICKED, picked)
-        else -> null
-      }
-  }
+    companion object {
+        /**
+         * The prompt for [state] with [picked] dice picked up, or null when the
+         * next shake is not owed to anything — a first throw, or a whole roll
+         * thrown again, which the ready plate and the result sheet already say.
+         *
+         * A roll waiting on dice comes before a pick, because nothing can be
+         * picked until every die of a throw is read (decision 76).
+         */
+        fun of(state: RollState, picked: Int): ShakePrompt? = when (state) {
+            is RollState.ThrowAgain -> ShakePrompt(Why.AGAIN, state.unread)
+            is RollState.Stalled -> ShakePrompt(Why.AGAIN, state.unsettled)
+            is RollState.ShakeAgain -> ShakePrompt(Why.EARNED, state.waiting)
+            is RollState.Settled if picked > 0 -> ShakePrompt(Why.PICKED, picked)
+            else -> null
+        }
+    }
 }
 
 /**
@@ -106,63 +99,59 @@ internal data class ShakePrompt(
  * it was drawn from does.
  */
 @Composable
-internal fun ShakePromptBanner(
-  prompt: ShakePrompt,
-  modifier: Modifier = Modifier,
-) {
-  val accent = Ink.accent
-  val onAccent = MaterialTheme.colorScheme.onPrimary
-  Column(
-    modifier =
-      modifier
-        .shadow(elevation = Modernist.Shadow.md, shape = Modernist.square)
-        // One node: the words and the hint under them are one notice.
-        .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
-        .testTag(RollTestTags.SHAKE_PROMPT),
-  ) {
-    Row(
-      modifier = Modifier.background(accent).padding(horizontal = SIDE, vertical = Modernist.x2),
-      horizontalArrangement = Arrangement.spacedBy(Modernist.x2),
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      ShakeMark(ink = onAccent)
-      Text(
-        text = prompt.words(),
-        style = MaterialTheme.typography.titleLarge,
-        color = onAccent,
-        modifier = Modifier.testTag(RollTestTags.SHAKE_PROMPT_TEXT),
-      )
-    }
-    if (prompt.why == ShakePrompt.Why.PICKED) {
-      Box(
+internal fun ShakePromptBanner(prompt: ShakePrompt, modifier: Modifier = Modifier) {
+    val accent = Ink.accent
+    val onAccent = MaterialTheme.colorScheme.onPrimary
+    Column(
         modifier =
-          Modifier
-            .background(MaterialTheme.colorScheme.background)
-            .padding(horizontal = SIDE, vertical = Modernist.x1),
-      ) {
-        Text(
-          text = pluralStringResource(R.plurals.roll_prompt_picked_back, prompt.count),
-          style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onBackground,
-          modifier = Modifier.testTag(RollTestTags.SHAKE_PROMPT_HINT),
-        )
-      }
+        modifier
+            .shadow(elevation = Modernist.Shadow.md, shape = Modernist.square)
+            // One node: the words and the hint under them are one notice.
+            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
+            .testTag(RollTestTags.SHAKE_PROMPT),
+    ) {
+        Row(
+            modifier = Modifier.background(accent).padding(horizontal = SIDE, vertical = Modernist.x2),
+            horizontalArrangement = Arrangement.spacedBy(Modernist.x2),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ShakeMark(ink = onAccent)
+            Text(
+                text = prompt.words(),
+                style = MaterialTheme.typography.titleLarge,
+                color = onAccent,
+                modifier = Modifier.testTag(RollTestTags.SHAKE_PROMPT_TEXT),
+            )
+        }
+        if (prompt.why == ShakePrompt.Why.PICKED) {
+            Box(
+                modifier =
+                Modifier
+                    .background(MaterialTheme.colorScheme.background)
+                    .padding(horizontal = SIDE, vertical = Modernist.x1),
+            ) {
+                Text(
+                    text = pluralStringResource(R.plurals.roll_prompt_picked_back, prompt.count),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.testTag(RollTestTags.SHAKE_PROMPT_HINT),
+                )
+            }
+        }
     }
-  }
 }
 
 /** The banner's main line, with the count in it. */
 @Composable
-private fun ShakePrompt.words(): String =
-  pluralStringResource(
+private fun ShakePrompt.words(): String = pluralStringResource(
     when (why) {
-      ShakePrompt.Why.AGAIN -> R.plurals.roll_prompt_again
-      ShakePrompt.Why.EARNED -> R.plurals.roll_prompt_earned
-      ShakePrompt.Why.PICKED -> R.plurals.roll_prompt_picked
+        ShakePrompt.Why.AGAIN -> R.plurals.roll_prompt_again
+        ShakePrompt.Why.EARNED -> R.plurals.roll_prompt_earned
+        ShakePrompt.Why.PICKED -> R.plurals.roll_prompt_picked
     },
     count,
     count,
-  )
+)
 
 /**
  * A phone, leaning, with a motion arc either side of it.
@@ -173,41 +162,41 @@ private fun ShakePrompt.words(): String =
  */
 @Composable
 private fun ShakeMark(ink: Color) {
-  Box(
-    modifier =
-      Modifier
-        .size(MARK)
-        .clearAndSetSemantics { }
-        .drawBehind { shakeMark(ink) },
-  )
+    Box(
+        modifier =
+        Modifier
+            .size(MARK)
+            .clearAndSetSemantics { }
+            .drawBehind { shakeMark(ink) },
+    )
 }
 
 private fun DrawScope.shakeMark(ink: Color) {
-  val stroke = MARK_STROKE.toPx()
-  val bodyWidth = size.width * BODY_WIDTH
-  val bodyHeight = size.height * BODY_HEIGHT
-  rotate(degrees = LEAN) {
-    drawRoundRect(
-      color = ink,
-      topLeft = Offset((size.width - bodyWidth) / 2f, (size.height - bodyHeight) / 2f),
-      size = Size(bodyWidth, bodyHeight),
-      cornerRadius = CornerRadius(stroke * 2f),
-      style = Stroke(width = stroke),
-    )
-  }
-  val reach = size.width * ARC_REACH
-  listOf(-1f, 1f).forEach { side ->
-    val x = size.width / 2f + side * reach
-    drawArc(
-      color = ink,
-      startAngle = if (side < 0f) ARC_LEFT_START else ARC_RIGHT_START,
-      sweepAngle = ARC_SWEEP,
-      useCenter = false,
-      topLeft = Offset(x - size.width * ARC_RADIUS, size.height / 2f - size.height * ARC_RADIUS),
-      size = Size(size.width * ARC_RADIUS * 2f, size.height * ARC_RADIUS * 2f),
-      style = Stroke(width = stroke, cap = StrokeCap.Round),
-    )
-  }
+    val stroke = MARK_STROKE.toPx()
+    val bodyWidth = size.width * BODY_WIDTH
+    val bodyHeight = size.height * BODY_HEIGHT
+    rotate(degrees = LEAN) {
+        drawRoundRect(
+            color = ink,
+            topLeft = Offset((size.width - bodyWidth) / 2f, (size.height - bodyHeight) / 2f),
+            size = Size(bodyWidth, bodyHeight),
+            cornerRadius = CornerRadius(stroke * 2f),
+            style = Stroke(width = stroke),
+        )
+    }
+    val reach = size.width * ARC_REACH
+    listOf(-1f, 1f).forEach { side ->
+        val x = size.width / 2f + side * reach
+        drawArc(
+            color = ink,
+            startAngle = if (side < 0f) ARC_LEFT_START else ARC_RIGHT_START,
+            sweepAngle = ARC_SWEEP,
+            useCenter = false,
+            topLeft = Offset(x - size.width * ARC_RADIUS, size.height / 2f - size.height * ARC_RADIUS),
+            size = Size(size.width * ARC_RADIUS * 2f, size.height * ARC_RADIUS * 2f),
+            style = Stroke(width = stroke, cap = StrokeCap.Round),
+        )
+    }
 }
 
 /** The toast's `padding: 8px 14px`, which this is the louder sibling of. */

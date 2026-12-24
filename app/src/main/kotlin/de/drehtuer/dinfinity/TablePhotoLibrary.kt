@@ -39,54 +39,50 @@ import kotlinx.coroutines.withContext
  * takes it back out again — this class has nothing to undo.
  */
 class TablePhotoLibrary(
-  private val mine: MineSets,
-  private val refresh: suspend () -> Unit,
-  private val scaler: PhotoScaler,
-  private val io: CoroutineDispatcher,
+    private val mine: MineSets,
+    private val refresh: suspend () -> Unit,
+    private val scaler: PhotoScaler,
+    private val io: CoroutineDispatcher,
 ) : TablePhotos {
-  override suspend fun add(
-    photo: PickedPhoto,
-    name: String,
-  ): PhotoOutcome {
-    val result =
-      withContext(io) {
-        val image = scaler.scaled(PhotoSource { photo.open() }) ?: return@withContext null
-        mine.addPhoto(name, image)
-      }
-    if (result is PhotoResult.Added) refresh()
-    return outcome(result)
-  }
-
-  override suspend fun remove(pin: TablePin) {
-    if (pin.setId != DiceSet.PERSONAL_ID) return
-    withContext(io) { mine.removePhoto(pin.tableId) }
-    refresh()
-  }
-
-  /**
-   * What the table picker is told.
-   *
-   * A rejection keeps the validator's own lines, formatted the way a refused
-   * install formats them — `diceset.toml:14: error: …` — because they say
-   * which file and which line, and a photo that made a package invalid is
-   * exactly the case where that matters.
-   */
-  private fun outcome(result: PhotoResult?): PhotoOutcome =
-    when (result) {
-      null -> PhotoOutcome.Refused(listOf(UNREADABLE))
-      is PhotoResult.Added -> PhotoOutcome.Added(TablePin(DiceSet.PERSONAL_ID, result.look.id))
-      is PhotoResult.Rejected -> PhotoOutcome.Refused(result.report.map(ValidationMessage::toString))
-      is PhotoResult.NoRoom -> PhotoOutcome.Refused(listOf(noRoom(result.kept)))
-      PhotoResult.Unnamed -> PhotoOutcome.Refused(listOf(UNNAMED))
-      PhotoResult.NotWritten -> PhotoOutcome.Refused(listOf(NOT_WRITTEN))
+    override suspend fun add(photo: PickedPhoto, name: String): PhotoOutcome {
+        val result =
+            withContext(io) {
+                val image = scaler.scaled(PhotoSource { photo.open() }) ?: return@withContext null
+                mine.addPhoto(name, image)
+            }
+        if (result is PhotoResult.Added) refresh()
+        return outcome(result)
     }
 
-  private fun noRoom(kept: Int): String = "there is room for $kept photo tables, and that many are already kept"
+    override suspend fun remove(pin: TablePin) {
+        if (pin.setId != DiceSet.PERSONAL_ID) return
+        withContext(io) { mine.removePhoto(pin.tableId) }
+        refresh()
+    }
 
-  private companion object {
-    const val UNREADABLE =
-      "that file is not a picture this app can read, or it is too large to be scaled down into one"
-    const val UNNAMED = "a table needs a name"
-    const val NOT_WRITTEN = "it could not be written to this phone's storage"
-  }
+    /**
+     * What the table picker is told.
+     *
+     * A rejection keeps the validator's own lines, formatted the way a refused
+     * install formats them — `diceset.toml:14: error: …` — because they say
+     * which file and which line, and a photo that made a package invalid is
+     * exactly the case where that matters.
+     */
+    private fun outcome(result: PhotoResult?): PhotoOutcome = when (result) {
+        null -> PhotoOutcome.Refused(listOf(UNREADABLE))
+        is PhotoResult.Added -> PhotoOutcome.Added(TablePin(DiceSet.PERSONAL_ID, result.look.id))
+        is PhotoResult.Rejected -> PhotoOutcome.Refused(result.report.map(ValidationMessage::toString))
+        is PhotoResult.NoRoom -> PhotoOutcome.Refused(listOf(noRoom(result.kept)))
+        PhotoResult.Unnamed -> PhotoOutcome.Refused(listOf(UNNAMED))
+        PhotoResult.NotWritten -> PhotoOutcome.Refused(listOf(NOT_WRITTEN))
+    }
+
+    private fun noRoom(kept: Int): String = "there is room for $kept photo tables, and that many are already kept"
+
+    private companion object {
+        const val UNREADABLE =
+            "that file is not a picture this app can read, or it is too large to be scaled down into one"
+        const val UNNAMED = "a table needs a name"
+        const val NOT_WRITTEN = "it could not be written to this phone's storage"
+    }
 }

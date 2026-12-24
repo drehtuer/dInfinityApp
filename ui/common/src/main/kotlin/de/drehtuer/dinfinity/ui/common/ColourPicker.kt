@@ -70,56 +70,50 @@ import de.drehtuer.dinfinity.core.model.Hsv
  *   accepted.
  */
 @Composable
-fun ColourPicker(
-  start: Int,
-  title: String,
-  tags: ColourPickerTags,
-  onDismiss: () -> Unit,
-  onChosen: (Int) -> Unit,
-) {
-  var hsv by remember(start) { mutableStateOf(Hsv.of(start)) }
-  Sheet(
-    title = title,
-    onDismiss = onDismiss,
-    modifier = Modifier.testTag(tags.sheet),
-    // Taking the colour first and leaving it after, because the sheet reads
-    // left to right and the confirming action is what it is for.
-    actions = {
-      ModernistButton(
-        text = stringResource(R.string.colour_picker_use),
-        onClick = { onChosen(hsv.argb) },
-        kind = ModernistButtonKind.Primary,
-        modifier = Modifier.testTag(tags.use),
-      )
-      ModernistButton(
-        text = stringResource(R.string.colour_picker_cancel),
-        onClick = onDismiss,
-        kind = ModernistButtonKind.Ghost,
-        modifier = Modifier.testTag(tags.cancel),
-      )
-    },
-  ) {
-    // Tighter than the sheet's own spacing: the patch and the three sliders
-    // are one control, not four blocks of the sheet.
-    Column(verticalArrangement = Arrangement.spacedBy(Modernist.x1)) {
-      Box(
-        modifier =
-          Modifier
-            .fillMaxWidth()
-            .height(TOUCH_TARGET)
-            .background(Color(hsv.argb))
-            .border(Modernist.rule, MaterialTheme.colorScheme.outline)
-            // A patch of colour is a picture, and a picture with no words is
-            // nothing at all to a screen reader. The hex is what it says,
-            // because it is the one description of a colour that is exact.
-            .semantics { contentDescription = Hex.of(hsv.argb) }
-            .testTag(tags.patch),
-      )
-      Channel(R.string.colour_picker_hue, hsv.hue, Hsv.ROUND, tags.hue) { hsv = hsv.copy(hue = it) }
-      Channel(R.string.colour_picker_depth, hsv.saturation, 1f, tags.depth) { hsv = hsv.copy(saturation = it) }
-      Channel(R.string.colour_picker_brightness, hsv.value, 1f, tags.brightness) { hsv = hsv.copy(value = it) }
+fun ColourPicker(start: Int, title: String, tags: ColourPickerTags, onDismiss: () -> Unit, onChosen: (Int) -> Unit) {
+    var hsv by remember(start) { mutableStateOf(Hsv.of(start)) }
+    Sheet(
+        title = title,
+        onDismiss = onDismiss,
+        modifier = Modifier.testTag(tags.sheet),
+        // Taking the colour first and leaving it after, because the sheet reads
+        // left to right and the confirming action is what it is for.
+        actions = {
+            ModernistButton(
+                text = stringResource(R.string.colour_picker_use),
+                onClick = { onChosen(hsv.argb) },
+                kind = ModernistButtonKind.Primary,
+                modifier = Modifier.testTag(tags.use),
+            )
+            ModernistButton(
+                text = stringResource(R.string.colour_picker_cancel),
+                onClick = onDismiss,
+                kind = ModernistButtonKind.Ghost,
+                modifier = Modifier.testTag(tags.cancel),
+            )
+        },
+    ) {
+        // Tighter than the sheet's own spacing: the patch and the three sliders
+        // are one control, not four blocks of the sheet.
+        Column(verticalArrangement = Arrangement.spacedBy(Modernist.x1)) {
+            Box(
+                modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(TOUCH_TARGET)
+                    .background(Color(hsv.argb))
+                    .border(Modernist.rule, MaterialTheme.colorScheme.outline)
+                    // A patch of colour is a picture, and a picture with no words is
+                    // nothing at all to a screen reader. The hex is what it says,
+                    // because it is the one description of a colour that is exact.
+                    .semantics { contentDescription = Hex.of(hsv.argb) }
+                    .testTag(tags.patch),
+            )
+            Channel(R.string.colour_picker_hue, hsv.hue, Hsv.ROUND, tags.hue) { hsv = hsv.copy(hue = it) }
+            Channel(R.string.colour_picker_depth, hsv.saturation, 1f, tags.depth) { hsv = hsv.copy(saturation = it) }
+            Channel(R.string.colour_picker_brightness, hsv.value, 1f, tags.brightness) { hsv = hsv.copy(value = it) }
+        }
     }
-  }
 }
 
 /**
@@ -136,24 +130,18 @@ fun ColourPicker(
  * which here is the width of the sheet.
  */
 @Composable
-private fun Channel(
-  label: Int,
-  value: Float,
-  most: Float,
-  tag: String,
-  onChange: (Float) -> Unit,
-) {
-  val name = stringResource(label)
-  Text(text = name, style = MaterialTheme.typography.labelSmall, color = Ink.muted)
-  Slider(
-    value = value,
-    onValueChange = onChange,
-    valueRange = 0f..most,
-    modifier =
-      Modifier
-        .semantics { contentDescription = name }
-        .testTag(tag),
-  )
+private fun Channel(label: Int, value: Float, most: Float, tag: String, onChange: (Float) -> Unit) {
+    val name = stringResource(label)
+    Text(text = name, style = MaterialTheme.typography.labelSmall, color = Ink.muted)
+    Slider(
+        value = value,
+        onValueChange = onChange,
+        valueRange = 0f..most,
+        modifier =
+        Modifier
+            .semantics { contentDescription = name }
+            .testTag(tag),
+    )
 }
 
 /**
@@ -167,24 +155,24 @@ private fun Channel(
  */
 @JvmInline
 value class ColourPickerTags(
-  /** The sheet itself. */
-  val sheet: String,
+    /** The sheet itself. */
+    val sheet: String,
 ) {
-  /** The patch showing the colour the three sliders make. */
-  val patch: String get() = "$sheet:patch"
+    /** The patch showing the colour the three sliders make. */
+    val patch: String get() = "$sheet:patch"
 
-  /** **Use it**, which reports the colour. */
-  val use: String get() = "$sheet:use"
+    /** **Use it**, which reports the colour. */
+    val use: String get() = "$sheet:use"
 
-  /** **Cancel**, which reports nothing. */
-  val cancel: String get() = "$sheet:cancel"
+    /** **Cancel**, which reports nothing. */
+    val cancel: String get() = "$sheet:cancel"
 
-  /** Round the wheel, `0..360`. */
-  val hue: String get() = "$sheet:hue"
+    /** Round the wheel, `0..360`. */
+    val hue: String get() = "$sheet:hue"
 
-  /** Grey to as deep as the screen goes. */
-  val depth: String get() = "$sheet:depth"
+    /** Grey to as deep as the screen goes. */
+    val depth: String get() = "$sheet:depth"
 
-  /** Black to as bright as the screen goes. */
-  val brightness: String get() = "$sheet:brightness"
+    /** Black to as bright as the screen goes. */
+    val brightness: String get() = "$sheet:brightness"
 }

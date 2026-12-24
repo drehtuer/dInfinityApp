@@ -38,62 +38,62 @@ import de.drehtuer.dinfinity.ui.common.Sheet
  */
 @Composable
 internal fun ExportSheet(
-  state: SavedState,
-  onExport: (String?) -> Unit,
-  onImport: () -> Unit,
-  onDismiss: () -> Unit,
-  modifier: Modifier = Modifier,
+    state: SavedState,
+    onExport: (String?) -> Unit,
+    onImport: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-  val group = state.activeGroup
-  Sheet(
-    title = stringResource(R.string.collections_title),
-    onDismiss = onDismiss,
-    modifier = modifier.testTag(ExportTestTags.SHEET),
-    actions = {
-      // The only action is the way out, and a way out is a `.btn-ghost`.
-      ModernistButton(
-        text = stringResource(R.string.group_cancel),
-        onClick = onDismiss,
-        kind = ModernistButtonKind.Ghost,
-        modifier = Modifier.testTag(ExportTestTags.CANCEL),
-      )
-    },
-  ) {
-    Text(
-      text = stringResource(R.string.export_note),
-      style = MaterialTheme.typography.bodyLarge,
-      color = Ink.muted,
-    )
-    if (group != null) {
-      Choice(
-        label = stringResource(R.string.export_group, group.group.name),
-        note = pluralStringResource(R.plurals.saved_group_rolls, group.rolls, group.rolls),
-        tag = ExportTestTags.GROUP,
-        onClick = { onExport(group.group.id) },
-      )
+    val group = state.activeGroup
+    Sheet(
+        title = stringResource(R.string.collections_title),
+        onDismiss = onDismiss,
+        modifier = modifier.testTag(ExportTestTags.SHEET),
+        actions = {
+            // The only action is the way out, and a way out is a `.btn-ghost`.
+            ModernistButton(
+                text = stringResource(R.string.group_cancel),
+                onClick = onDismiss,
+                kind = ModernistButtonKind.Ghost,
+                modifier = Modifier.testTag(ExportTestTags.CANCEL),
+            )
+        },
+    ) {
+        Text(
+            text = stringResource(R.string.export_note),
+            style = MaterialTheme.typography.bodyLarge,
+            color = Ink.muted,
+        )
+        if (group != null) {
+            Choice(
+                label = stringResource(R.string.export_group, group.group.name),
+                note = pluralStringResource(R.plurals.saved_group_rolls, group.rolls, group.rolls),
+                tag = ExportTestTags.GROUP,
+                onClick = { onExport(group.group.id) },
+            )
+        }
+        Choice(
+            label = stringResource(R.string.export_everything),
+            note =
+            pluralStringResource(
+                R.plurals.saved_group_rolls,
+                state.allRolls.size,
+                state.allRolls.size,
+            ),
+            tag = ExportTestTags.EVERYTHING,
+            onClick = { onExport(null) },
+        )
+        Rule(weight = RuleWeight.Hairline)
+        // In as well as out. The same sheet, because a file arriving and a
+        // file leaving are one idea to a player and the alternative is a
+        // second control on a bar that already has a group name in it.
+        Choice(
+            label = stringResource(R.string.import_open),
+            note = stringResource(R.string.import_note),
+            tag = ExportTestTags.IMPORT,
+            onClick = onImport,
+        )
     }
-    Choice(
-      label = stringResource(R.string.export_everything),
-      note =
-        pluralStringResource(
-          R.plurals.saved_group_rolls,
-          state.allRolls.size,
-          state.allRolls.size,
-        ),
-      tag = ExportTestTags.EVERYTHING,
-      onClick = { onExport(null) },
-    )
-    Rule(weight = RuleWeight.Hairline)
-    // In as well as out. The same sheet, because a file arriving and a
-    // file leaving are one idea to a player and the alternative is a
-    // second control on a bar that already has a group name in it.
-    Choice(
-      label = stringResource(R.string.import_open),
-      note = stringResource(R.string.import_note),
-      tag = ExportTestTags.IMPORT,
-      onClick = onImport,
-    )
-  }
 }
 
 /**
@@ -106,44 +106,39 @@ internal fun ExportSheet(
  * "Everything, 24 rolls" is one thing to hear.
  */
 @Composable
-private fun Choice(
-  label: String,
-  note: String,
-  tag: String,
-  onClick: () -> Unit,
-) {
-  Column(
-    modifier =
-      Modifier
-        .fillMaxWidth()
-        .clickable(role = Role.Button, onClick = onClick)
-        .semantics(mergeDescendants = true) {}
-        .testTag(tag)
-        // What `TextButton` was padding it by, so the row stays a target.
-        .padding(vertical = Modernist.x2),
-  ) {
-    Text(
-      text = label,
-      style = MaterialTheme.typography.bodyLarge,
-      // Explicitly the text colour: `TextButton` was printing this in the
-      // accent, where the prototype's sheet rows are ink and only the count
-      // under them is muted.
-      color = MaterialTheme.colorScheme.onBackground,
-    )
-    Text(
-      text = note,
-      style = MaterialTheme.typography.labelSmall,
-      color = Ink.muted,
-    )
-  }
+private fun Choice(label: String, note: String, tag: String, onClick: () -> Unit) {
+    Column(
+        modifier =
+        Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics(mergeDescendants = true) {}
+            .testTag(tag)
+            // What `TextButton` was padding it by, so the row stays a target.
+            .padding(vertical = Modernist.x2),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            // Explicitly the text colour: `TextButton` was printing this in the
+            // accent, where the prototype's sheet rows are ink and only the count
+            // under them is muted.
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+        Text(
+            text = note,
+            style = MaterialTheme.typography.labelSmall,
+            color = Ink.muted,
+        )
+    }
 }
 
 /** What the tests reach the export sheet by. */
 object ExportTestTags {
-  const val OPEN: String = "export:open"
-  const val SHEET: String = "export:sheet"
-  const val GROUP: String = "export:group"
-  const val EVERYTHING: String = "export:everything"
-  const val IMPORT: String = "export:import"
-  const val CANCEL: String = "export:cancel"
+    const val OPEN: String = "export:open"
+    const val SHEET: String = "export:sheet"
+    const val GROUP: String = "export:group"
+    const val EVERYTHING: String = "export:everything"
+    const val IMPORT: String = "export:import"
+    const val CANCEL: String = "export:cancel"
 }

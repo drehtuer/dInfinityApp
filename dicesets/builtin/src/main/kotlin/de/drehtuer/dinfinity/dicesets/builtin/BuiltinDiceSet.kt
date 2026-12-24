@@ -21,35 +21,34 @@ import de.drehtuer.dinfinity.dicesets.format.ValidationResult
  * and needs no `Context` to reach.
  */
 object BuiltinDiceSet {
-  /** Where the package sits in this module's resources. */
-  const val RESOURCE_ROOT: String = "dicesets/builtin"
+    /** Where the package sits in this module's resources. */
+    const val RESOURCE_ROOT: String = "dicesets/builtin"
 
-  /**
-   * The bundled set.
-   *
-   * Built once and kept: it is read on the first roll of every session and
-   * never changes afterwards.
-   */
-  val set: DiceSet by lazy { load() }
+    /**
+     * The bundled set.
+     *
+     * Built once and kept: it is read on the first roll of every session and
+     * never changes afterwards.
+     */
+    val set: DiceSet by lazy { load() }
 
-  /** The package's files, for anything that wants to validate it itself. */
-  fun files(): PackageFiles = ResourcePackage(RESOURCE_ROOT, BuiltinDiceSet::class.java.classLoader)
+    /** The package's files, for anything that wants to validate it itself. */
+    fun files(): PackageFiles = ResourcePackage(RESOURCE_ROOT, BuiltinDiceSet::class.java.classLoader)
 
-  /**
-   * Reads and validates the package.
-   *
-   * A failure here is not a user's problem and cannot be recovered from — the
-   * app has no dice — so it throws rather than degrading. `BuiltinDiceSetTest`
-   * is what makes sure it never happens outside a broken working copy.
-   */
-  fun load(): DiceSet =
-    when (val result = DiceSetValidator.validate(files())) {
-      is ValidationResult.Valid -> result.set
-      is ValidationResult.Rejected ->
-        error(
-          "The bundled dice set does not pass the validator:\n" +
-            result.messages.joinToString("\n") { "  $it" },
-        )
+    /**
+     * Reads and validates the package.
+     *
+     * A failure here is not a user's problem and cannot be recovered from — the
+     * app has no dice — so it throws rather than degrading. `BuiltinDiceSetTest`
+     * is what makes sure it never happens outside a broken working copy.
+     */
+    fun load(): DiceSet = when (val result = DiceSetValidator.validate(files())) {
+        is ValidationResult.Valid -> result.set
+        is ValidationResult.Rejected ->
+            error(
+                "The bundled dice set does not pass the validator:\n" +
+                    result.messages.joinToString("\n") { "  $it" },
+            )
     }
 }
 
@@ -62,15 +61,14 @@ object BuiltinDiceSet {
  * (`InstalledArtwork`) — and holding their bytes as well as the textures made
  * from them would be a megabyte and a half kept for nothing.
  */
-private class ResourcePackage(
-  private val root: String,
-  private val loader: ClassLoader?,
-) : PackageFiles {
-  private val sizes = mutableMapOf<String, Long?>()
+private class ResourcePackage(private val root: String, private val loader: ClassLoader?) : PackageFiles {
+    private val sizes = mutableMapOf<String, Long?>()
 
-  override fun read(path: String): ByteArray? = bytes(path)
+    override fun read(path: String): ByteArray? = bytes(path)
 
-  override fun size(path: String): Long? = synchronized(sizes) { sizes.getOrPut(path) { bytes(path)?.size?.toLong() } }
+    override fun size(path: String): Long? = synchronized(sizes) {
+        sizes.getOrPut(path) { bytes(path)?.size?.toLong() }
+    }
 
-  private fun bytes(path: String): ByteArray? = loader?.getResourceAsStream("$root/$path")?.use { it.readBytes() }
+    private fun bytes(path: String): ByteArray? = loader?.getResourceAsStream("$root/$path")?.use { it.readBytes() }
 }

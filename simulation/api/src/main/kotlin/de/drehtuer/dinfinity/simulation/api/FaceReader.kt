@@ -17,57 +17,50 @@ import de.drehtuer.dinfinity.core.model.Die
  * within fifteen degrees of up and is cocked like any other (decision 109).
  */
 object FaceReader {
-  /** How far from upright a face may be and still count as the one on top. */
-  const val COCKED_DEGREES: Double = 15.0
+    /** How far from upright a face may be and still count as the one on top. */
+    const val COCKED_DEGREES: Double = 15.0
 
-  /** The dot product that corresponds to [COCKED_DEGREES]. */
-  val UPRIGHT_THRESHOLD: Double = Exact.cos(Math.toRadians(COCKED_DEGREES))
+    /** The dot product that corresponds to [COCKED_DEGREES]. */
+    val UPRIGHT_THRESHOLD: Double = Exact.cos(Math.toRadians(COCKED_DEGREES))
 
-  /**
-   * Which position of [die] is up when it is turned by [orientation], or
-   * [Reading.Cocked] when none of them is up enough to read.
-   */
-  fun read(
-    die: Die,
-    orientation: Quaternion,
-  ): Reading {
-    val directions = ShapeGeometry.directionsOf(die.shape)
-    require(directions.size == die.faces.size) {
-      "${die.shape.id} has ${directions.size} positions but '${die.id}' has ${die.faces.size} faces"
+    /**
+     * Which position of [die] is up when it is turned by [orientation], or
+     * [Reading.Cocked] when none of them is up enough to read.
+     */
+    fun read(die: Die, orientation: Quaternion): Reading {
+        val directions = ShapeGeometry.directionsOf(die.shape)
+        require(directions.size == die.faces.size) {
+            "${die.shape.id} has ${directions.size} positions but '${die.id}' has ${die.faces.size} faces"
+        }
+        var best = -1
+        var bestAlignment = -Double.MAX_VALUE
+        directions.forEachIndexed { index, direction ->
+            val alignment = orientation.rotate(direction) dot Vector3.Up
+            if (alignment > bestAlignment) {
+                bestAlignment = alignment
+                best = index
+            }
+        }
+        return if (bestAlignment >= UPRIGHT_THRESHOLD) Reading.Face(best) else Reading.Cocked(bestAlignment)
     }
-    var best = -1
-    var bestAlignment = -Double.MAX_VALUE
-    directions.forEachIndexed { index, direction ->
-      val alignment = orientation.rotate(direction) dot Vector3.Up
-      if (alignment > bestAlignment) {
-        bestAlignment = alignment
-        best = index
-      }
-    }
-    return if (bestAlignment >= UPRIGHT_THRESHOLD) Reading.Face(best) else Reading.Cocked(bestAlignment)
-  }
 }
 
 /** What a settled die said. */
 sealed interface Reading {
-  /** The index of the position that came up, which the die's faces turn into a value. */
-  data class Face(
-    val index: Int,
-  ) : Reading
+    /** The index of the position that came up, which the die's faces turn into a value. */
+    data class Face(val index: Int) : Reading
 
-  /**
-   * Nothing is up enough to read: the die is on an edge, on a corner, or
-   * resting on another die.
-   *
-   * It is **not** nudged, tilted or snapped to the nearest face — that would
-   * fabricate a result nobody rolled. It is thrown again, visibly
-   * (`openspec/specs/roll-physics/design.adoc`, rung 4: "Never").
-   *
-   * @param bestAlignment how close the nearest position came to being up. Which
-   *   position that was is deliberately not said: it is not the result, and
-   *   reading it would fabricate a number nobody rolled.
-   */
-  data class Cocked(
-    val bestAlignment: Double,
-  ) : Reading
+    /**
+     * Nothing is up enough to read: the die is on an edge, on a corner, or
+     * resting on another die.
+     *
+     * It is **not** nudged, tilted or snapped to the nearest face — that would
+     * fabricate a result nobody rolled. It is thrown again, visibly
+     * (`openspec/specs/roll-physics/design.adoc`, rung 4: "Never").
+     *
+     * @param bestAlignment how close the nearest position came to being up. Which
+     *   position that was is deliberately not said: it is not the result, and
+     *   reading it would fabricate a number nobody rolled.
+     */
+    data class Cocked(val bestAlignment: Double) : Reading
 }

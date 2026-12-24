@@ -64,61 +64,57 @@ internal const val PARKED_BELOW_MM: Double = 1000.0
  *
  * The world is the caller's to close.
  */
-internal fun settleOn(
-  world: PhysicsWorld,
-  request: BoardRequest,
-): BoardTrack {
-  val bodies = request.bodies
-  val radii = bodies.map { ClearSpace.radiusOf(it.die, it.dieScale) }
-  val largest = radii.maxOrNull() ?: 0.0
-  val poses = bodies.mapTo(mutableListOf()) { BoardPose(it.placement.position, it.placement.rotation) }
-  val inPlay = BooleanArray(bodies.size) { bodies[it].dropStep == null }
+internal fun settleOn(world: PhysicsWorld, request: BoardRequest): BoardTrack {
+    val bodies = request.bodies
+    val radii = bodies.map { ClearSpace.radiusOf(it.die, it.dieScale) }
+    val largest = radii.maxOrNull() ?: 0.0
+    val poses = bodies.mapTo(mutableListOf()) { BoardPose(it.placement.position, it.placement.rotation) }
+    val inPlay = BooleanArray(bodies.size) { bodies[it].dropStep == null }
 
-  // Lets go every die whose turn is [step], in index order, each clear of the
-  // dice in play by then — the ones let go just before it included.
-  fun letGoAt(step: Int): List<Pair<Int, Placement>> =
-    bodies.indices
-      .filter { bodies[it].dropStep == step }
-      .map { die ->
-        val others = bodies.indices.filter { inPlay[it] }.map { poses[it].position }
-        val placement = BoardDrops.letGo(request.geometry, bodies[die].placement, radii[die], largest, others)
-        poses[die] = BoardPose(placement.position, placement.rotation)
-        inPlay[die] = true
-        die to placement
-      }
+    // Lets go every die whose turn is [step], in index order, each clear of the
+    // dice in play by then — the ones let go just before it included.
+    fun letGoAt(step: Int): List<Pair<Int, Placement>> = bodies.indices
+        .filter { bodies[it].dropStep == step }
+        .map { die ->
+            val others = bodies.indices.filter { inPlay[it] }.map { poses[it].position }
+            val placement = BoardDrops.letGo(request.geometry, bodies[die].placement, radii[die], largest, others)
+            poses[die] = BoardPose(placement.position, placement.rotation)
+            inPlay[die] = true
+            die to placement
+        }
 
-  val atOnce = letGoAt(0).toMap()
-  val spacing = 2 * largest + 2 * ClearSpace.CLEARANCE_MM
-  bodies.forEachIndexed { die, body ->
-    world.addDie(
-      hull = ShapeGeometry.hullOf(body.die, body.dieScale),
-      material = body.die.material,
-      placement = atOnce[die] ?: if (inPlay[die]) body.placement else parked(die, spacing),
-    )
-  }
-  world.finish()
-  world.setGravity(ShakeDriver.DEFAULT_GRAVITY)
-
-  val lastDrop = bodies.maxOfOrNull { it.firstStep } ?: 0
-  val recorder = BoardTrack.Recorder(bodies, poses.toList())
-  val tracker = RestTracker(bodies.size)
-  while (tracker.stepsTaken < lastDrop + MOST_BOARD_STEPS) {
-    world.step(SettleRule.TIMESTEP_SECONDS)
-    val step = tracker.stepsTaken + 1
-    val states = world.readStates()
-    states.forEachIndexed { die, state ->
-      if (inPlay[die]) poses[die] = BoardPose(state.position, state.orientation)
+    val atOnce = letGoAt(0).toMap()
+    val spacing = 2 * largest + 2 * ClearSpace.CLEARANCE_MM
+    bodies.forEachIndexed { die, body ->
+        world.addDie(
+            hull = ShapeGeometry.hullOf(body.die, body.dieScale),
+            material = body.die.material,
+            placement = atOnce[die] ?: if (inPlay[die]) body.placement else parked(die, spacing),
+        )
     }
-    val motions =
-      states.mapIndexedTo(mutableListOf()) { die, state -> if (inPlay[die]) state.motion else DieMotion.Stopped }
-    letGoAt(step).forEach { (die, placement) ->
-      world.respawn(die, placement)
-      motions[die] = DieMotion(placement.linearVelocity.length, placement.angularVelocity.length)
+    world.finish()
+    world.setGravity(ShakeDriver.DEFAULT_GRAVITY)
+
+    val lastDrop = bodies.maxOfOrNull { it.firstStep } ?: 0
+    val recorder = BoardTrack.Recorder(bodies, poses.toList())
+    val tracker = RestTracker(bodies.size)
+    while (tracker.stepsTaken < lastDrop + MOST_BOARD_STEPS) {
+        world.step(SettleRule.TIMESTEP_SECONDS)
+        val step = tracker.stepsTaken + 1
+        val states = world.readStates()
+        states.forEachIndexed { die, state ->
+            if (inPlay[die]) poses[die] = BoardPose(state.position, state.orientation)
+        }
+        val motions =
+            states.mapIndexedTo(mutableListOf()) { die, state -> if (inPlay[die]) state.motion else DieMotion.Stopped }
+        letGoAt(step).forEach { (die, placement) ->
+            world.respawn(die, placement)
+            motions[die] = DieMotion(placement.linearVelocity.length, placement.angularVelocity.length)
+        }
+        recorder.record(poses.toList())
+        if (tracker.step(motions) && step >= lastDrop) break
     }
-    recorder.record(poses.toList())
-    if (tracker.step(motions) && step >= lastDrop) break
-  }
-  return recorder.finish()
+    return recorder.finish()
 }
 
 /**
@@ -127,13 +123,9 @@ internal fun settleOn(
  * way from the same height, so they stay that far apart for as long as they
  * wait.
  */
-internal fun parked(
-  die: Int,
-  spacing: Double,
-): Placement =
-  Placement(
+internal fun parked(die: Int, spacing: Double): Placement = Placement(
     position = Vector3(die * spacing, 0.0, -PARKED_BELOW_MM),
     rotation = Quaternion.Identity,
     linearVelocity = Vector3.Zero,
     angularVelocity = Vector3.Zero,
-  )
+)

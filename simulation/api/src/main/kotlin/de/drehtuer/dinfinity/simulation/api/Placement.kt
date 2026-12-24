@@ -15,8 +15,8 @@ package de.drehtuer.dinfinity.simulation.api
  *   (`openspec/specs/shake-input/design.adoc`, "Starting a roll").
  */
 data class Placement(
-  val position: Vector3,
-  val rotation: Quaternion,
-  val linearVelocity: Vector3,
-  val angularVelocity: Vector3,
+    val position: Vector3,
+    val rotation: Quaternion,
+    val linearVelocity: Vector3,
+    val angularVelocity: Vector3,
 )

@@ -27,24 +27,23 @@ import kotlinx.coroutines.withContext
  * ways of saying it.
  */
 class CommitLookup(
-  /**
-   * Asking one forge, as a function.
-   *
-   * [RefResolver] reaches a real host and only recognises real forges, so a
-   * test cannot stand a server in front of it — the seam is here instead, and
-   * what is tested here is the mapping: which answers become a commit and
-   * which become "nothing can be said".
-   */
-  private val resolve: (InstallSource) -> RefResolver.Result = RefResolver()::resolve,
+    /**
+     * Asking one forge, as a function.
+     *
+     * [RefResolver] reaches a real host and only recognises real forges, so a
+     * test cannot stand a server in front of it — the seam is here instead, and
+     * what is tested here is the mapping: which answers become a commit and
+     * which become "nothing can be said".
+     */
+    private val resolve: (InstallSource) -> RefResolver.Result = RefResolver()::resolve,
 ) {
-  /** What [source] is at now, or that nothing can be said. */
-  suspend fun latest(source: String): LatestCommit =
-    withContext(Dispatchers.IO) {
-      val known = InstallSource.of(source) ?: return@withContext LatestCommit.Unknown
-      when (val result = resolve(known)) {
-        is RefResolver.Result.Resolved -> LatestCommit.At(result.sha)
-        RefResolver.Result.NotAForge -> LatestCommit.Unknown
-        is RefResolver.Result.Failed -> LatestCommit.Unknown
-      }
+    /** What [source] is at now, or that nothing can be said. */
+    suspend fun latest(source: String): LatestCommit = withContext(Dispatchers.IO) {
+        val known = InstallSource.of(source) ?: return@withContext LatestCommit.Unknown
+        when (val result = resolve(known)) {
+            is RefResolver.Result.Resolved -> LatestCommit.At(result.sha)
+            RefResolver.Result.NotAForge -> LatestCommit.Unknown
+            is RefResolver.Result.Failed -> LatestCommit.Unknown
+        }
     }
 }

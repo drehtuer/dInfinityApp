@@ -14,31 +14,31 @@ import org.junit.Test
  * two lists and the one map from drifting apart.
  */
 class MarkNamesTest {
-  @Test
-  fun `every mark a roll can wear is named`() {
-    ICONS.forEach { mark -> assertNotNull("no name for $mark", markName(mark)) }
-  }
+    @Test
+    fun `every mark a roll can wear is named`() {
+        ICONS.forEach { mark -> assertNotNull("no name for $mark", markName(mark)) }
+    }
 
-  @Test
-  fun `every mark a group can wear is named`() {
-    GROUP_ICONS.forEach { mark -> assertNotNull("no name for $mark", markName(mark)) }
-  }
+    @Test
+    fun `every mark a group can wear is named`() {
+        GROUP_ICONS.forEach { mark -> assertNotNull("no name for $mark", markName(mark)) }
+    }
 
-  @Test
-  fun `a mark that is in both lists has one name, not two`() {
-    // `⚔️` and `🎲` are offered in both pickers. A mark is a picture, and the
-    // picture is the same one whichever list it is in — naming it twice would
-    // be two places for the same word to drift.
-    val shared = ICONS.toSet() intersect GROUP_ICONS.toSet()
-    assertEquals("the lists no longer overlap; this test is about what happens when they do", 2, shared.size)
-    shared.forEach { mark -> assertNotNull(markName(mark)) }
-  }
+    @Test
+    fun `a mark that is in both lists has one name, not two`() {
+        // `⚔️` and `🎲` are offered in both pickers. A mark is a picture, and the
+        // picture is the same one whichever list it is in — naming it twice would
+        // be two places for the same word to drift.
+        val shared = ICONS.toSet() intersect GROUP_ICONS.toSet()
+        assertEquals("the lists no longer overlap; this test is about what happens when they do", 2, shared.size)
+        shared.forEach { mark -> assertNotNull(markName(mark)) }
+    }
 
-  @Test
-  fun `a mark nobody has named falls back to no name, not to the emoji`() {
-    // A screen reader given the raw string says "crossed swords emoji
-    // variation selector" or nothing at all, depending on the platform. None
-    // is the honest answer, and it is the one that shows up as a bug.
-    assertNull(markName("🦆"))
-  }
+    @Test
+    fun `a mark nobody has named falls back to no name, not to the emoji`() {
+        // A screen reader given the raw string says "crossed swords emoji
+        // variation selector" or nothing at all, depending on the platform. None
+        // is the honest answer, and it is the one that shows up as a bug.
+        assertNull(markName("🦆"))
+    }
 }

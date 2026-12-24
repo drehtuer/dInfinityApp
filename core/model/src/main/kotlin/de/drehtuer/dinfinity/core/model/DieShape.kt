@@ -20,50 +20,46 @@ package de.drehtuer.dinfinity.core.model
  *   be read from. A coin's rim and a long d4's ends are not among them.
  * @param naturalRead how this solid is read when the set file does not say.
  */
-enum class DieShape(
-  val id: String,
-  val faceCount: Int,
-  val naturalRead: FaceRead,
-) {
-  /** Two faces, for a d2. Landing on the rim counts as cocked. */
-  Coin("coin", faceCount = 2, naturalRead = FaceRead.FaceUp),
+enum class DieShape(val id: String, val faceCount: Int, val naturalRead: FaceRead) {
+    /** Two faces, for a d2. Landing on the rim counts as cocked. */
+    Coin("coin", faceCount = 2, naturalRead = FaceRead.FaceUp),
 
-  /**
-   * The d4: a long die, a square prism with a short pyramid on each end
-   * ([LongDieShape]). It rests on one of its four long faces and is read from
-   * the face on top, like every other die. It replaced the tetrahedron, which
-   * had no face on top and was read from its corners (decision 109).
-   */
-  ElongatedSquareBipyramid("elongated-square-bipyramid", faceCount = 4, naturalRead = FaceRead.FaceUp),
-
-  /** The d6, and the d2 of a set with no coin (`openspec/specs/dice-notation/design.adoc`). */
-  Cube("cube", faceCount = 6, naturalRead = FaceRead.FaceUp),
-
-  /** The d8. */
-  Octahedron("octahedron", faceCount = 8, naturalRead = FaceRead.FaceUp),
-
-  /** The d10, and the tens die of a d100 pair. */
-  PentagonalTrapezohedron("pentagonal-trapezohedron", faceCount = 10, naturalRead = FaceRead.FaceUp),
-
-  /** The d12. */
-  Dodecahedron("dodecahedron", faceCount = 12, naturalRead = FaceRead.FaceUp),
-
-  /** The d18. */
-  EnneagonalTrapezohedron("enneagonal-trapezohedron", faceCount = 18, naturalRead = FaceRead.FaceUp),
-
-  /** The d20. */
-  Icosahedron("icosahedron", faceCount = 20, naturalRead = FaceRead.FaceUp),
-  ;
-
-  companion object {
     /**
-     * The shape a set file's `shape = "…"` names, or `null` when the name is
-     * not in the catalogue. Set files come from the internet, so this never
-     * throws and never guesses: an unknown name is a validation error with a
-     * message, not an exception (`openspec/specs/dice-set-validation/design.adoc`, "Validation").
+     * The d4: a long die, a square prism with a short pyramid on each end
+     * ([LongDieShape]). It rests on one of its four long faces and is read from
+     * the face on top, like every other die. It replaced the tetrahedron, which
+     * had no face on top and was read from its corners (decision 109).
      */
-    fun ofId(id: String?): DieShape? = entries.firstOrNull { it.id == id }
-  }
+    ElongatedSquareBipyramid("elongated-square-bipyramid", faceCount = 4, naturalRead = FaceRead.FaceUp),
+
+    /** The d6, and the d2 of a set with no coin (`openspec/specs/dice-notation/design.adoc`). */
+    Cube("cube", faceCount = 6, naturalRead = FaceRead.FaceUp),
+
+    /** The d8. */
+    Octahedron("octahedron", faceCount = 8, naturalRead = FaceRead.FaceUp),
+
+    /** The d10, and the tens die of a d100 pair. */
+    PentagonalTrapezohedron("pentagonal-trapezohedron", faceCount = 10, naturalRead = FaceRead.FaceUp),
+
+    /** The d12. */
+    Dodecahedron("dodecahedron", faceCount = 12, naturalRead = FaceRead.FaceUp),
+
+    /** The d18. */
+    EnneagonalTrapezohedron("enneagonal-trapezohedron", faceCount = 18, naturalRead = FaceRead.FaceUp),
+
+    /** The d20. */
+    Icosahedron("icosahedron", faceCount = 20, naturalRead = FaceRead.FaceUp),
+    ;
+
+    companion object {
+        /**
+         * The shape a set file's `shape = "…"` names, or `null` when the name is
+         * not in the catalogue. Set files come from the internet, so this never
+         * throws and never guesses: an unknown name is a validation error with a
+         * message, not an exception (`openspec/specs/dice-set-validation/design.adoc`, "Validation").
+         */
+        fun ofId(id: String?): DieShape? = entries.firstOrNull { it.id == id }
+    }
 }
 
 /**
@@ -72,19 +68,17 @@ enum class DieShape(
  *
  * @param id the name written in a set file as `read = "…"`.
  */
-enum class FaceRead(
-  val id: String,
-) {
-  /**
-   * The face whose outward normal points most nearly up — the one way every
-   * die in the catalogue is read since the tetrahedron, which was read from
-   * its top corner, was replaced by the long d4 (decision 109).
-   */
-  FaceUp("face-up"),
-  ;
+enum class FaceRead(val id: String) {
+    /**
+     * The face whose outward normal points most nearly up — the one way every
+     * die in the catalogue is read since the tetrahedron, which was read from
+     * its top corner, was replaced by the long d4 (decision 109).
+     */
+    FaceUp("face-up"),
+    ;
 
-  companion object {
-    /** What a set file means by `read = "…"`, or `null` if it means nothing. */
-    fun ofId(id: String?): FaceRead? = entries.firstOrNull { it.id == id }
-  }
+    companion object {
+        /** What a set file means by `read = "…"`, or `null` if it means nothing. */
+        fun ofId(id: String?): FaceRead? = entries.firstOrNull { it.id == id }
+    }
 }

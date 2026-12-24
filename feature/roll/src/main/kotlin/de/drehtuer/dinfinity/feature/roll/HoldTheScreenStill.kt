@@ -58,20 +58,20 @@ import androidx.compose.ui.platform.LocalView
  */
 @Composable
 internal fun LockTheOrientation() {
-  val activity = LocalContext.current.activity()
-  val shape = eitherWayUp(LocalConfiguration.current)
+    val activity = LocalContext.current.activity()
+    val shape = eitherWayUp(LocalConfiguration.current)
 
-  // Keyed on the activity and not on [shape]: what is held is the shape the
-  // screen *opened* in. A configuration that changes under it later — a
-  // multi-window resize, say — is not a reason to start asking for something
-  // else half way through a throw.
-  DisposableEffect(activity) {
-    val wasRequesting = activity?.requestedOrientation
-    activity?.requestedOrientation = shape
-    onDispose {
-      activity?.requestedOrientation = wasRequesting ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+    // Keyed on the activity and not on [shape]: what is held is the shape the
+    // screen *opened* in. A configuration that changes under it later — a
+    // multi-window resize, say — is not a reason to start asking for something
+    // else half way through a throw.
+    DisposableEffect(activity) {
+        val wasRequesting = activity?.requestedOrientation
+        activity?.requestedOrientation = shape
+        onDispose {
+            activity?.requestedOrientation = wasRequesting ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        }
     }
-  }
 }
 
 /**
@@ -87,11 +87,11 @@ internal fun LockTheOrientation() {
  * without an activity in either orientation to ask.
  */
 internal fun eitherWayUp(configuration: Configuration): Int =
-  if (configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
-    ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
-  } else {
-    ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT
-  }
+    if (configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+        ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
+    } else {
+        ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT
+    }
 
 /**
  * Keeps the back gesture off the edges of the screen while a shake is going on.
@@ -113,27 +113,27 @@ internal fun eitherWayUp(configuration: Configuration): Int =
  */
 @Composable
 internal fun HoldTheEdges(shaking: Boolean) {
-  val view = LocalView.current
+    val view = LocalView.current
 
-  DisposableEffect(view, shaking) {
-    if (!shaking) {
-      view.systemGestureExclusionRects = emptyList()
-      return@DisposableEffect onDispose { }
+    DisposableEffect(view, shaking) {
+        if (!shaking) {
+            view.systemGestureExclusionRects = emptyList()
+            return@DisposableEffect onDispose { }
+        }
+
+        // Re-measured as well as measured: a view that has not been laid out yet
+        // has no edges to claim, and one that is laid out again has different ones.
+        // Reading the size once and hoping is how this quietly does nothing.
+        val claim = { view.systemGestureExclusionRects = gripBands(view.width, view.height) }
+        claim()
+        val onLayout = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> claim() }
+        view.addOnLayoutChangeListener(onLayout)
+
+        onDispose {
+            view.removeOnLayoutChangeListener(onLayout)
+            view.systemGestureExclusionRects = emptyList()
+        }
     }
-
-    // Re-measured as well as measured: a view that has not been laid out yet
-    // has no edges to claim, and one that is laid out again has different ones.
-    // Reading the size once and hoping is how this quietly does nothing.
-    val claim = { view.systemGestureExclusionRects = gripBands(view.width, view.height) }
-    claim()
-    val onLayout = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> claim() }
-    view.addOnLayoutChangeListener(onLayout)
-
-    onDispose {
-      view.removeOnLayoutChangeListener(onLayout)
-      view.systemGestureExclusionRects = emptyList()
-    }
-  }
 }
 
 /**
@@ -143,17 +143,14 @@ internal fun HoldTheEdges(shaking: Boolean) {
  * so asking for the whole height would quietly get most of it dropped. The
  * middle is where the grip is.
  */
-private fun gripBands(
-  width: Int,
-  height: Int,
-): List<Rect> {
-  if (width <= 0 || height <= 0) return emptyList()
-  val band = (height * GRIP_SHARE).toInt().coerceAtLeast(1)
-  val top = (height - band) / 2
-  return listOf(
-    Rect(0, top, EDGE_PIXELS, top + band),
-    Rect(width - EDGE_PIXELS, top, width, top + band),
-  )
+private fun gripBands(width: Int, height: Int): List<Rect> {
+    if (width <= 0 || height <= 0) return emptyList()
+    val band = (height * GRIP_SHARE).toInt().coerceAtLeast(1)
+    val top = (height - band) / 2
+    return listOf(
+        Rect(0, top, EDGE_PIXELS, top + band),
+        Rect(width - EDGE_PIXELS, top, width, top + band),
+    )
 }
 
 /**
@@ -178,19 +175,18 @@ private fun gripBands(
  */
 @Composable
 internal fun KeepTheScreenAwake() {
-  val view = LocalView.current
-  DisposableEffect(view) {
-    view.keepScreenOn = true
-    onDispose { view.keepScreenOn = false }
-  }
+    val view = LocalView.current
+    DisposableEffect(view) {
+        view.keepScreenOn = true
+        onDispose { view.keepScreenOn = false }
+    }
 }
 
-private tailrec fun Context.activity(): Activity? =
-  when (this) {
+private tailrec fun Context.activity(): Activity? = when (this) {
     is Activity -> this
     is ContextWrapper -> baseContext.activity()
     else -> null
-  }
+}
 
 /** How much of the screen's height each grip band covers. */
 private const val GRIP_SHARE = 0.4

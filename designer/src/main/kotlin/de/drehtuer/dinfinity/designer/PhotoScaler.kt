@@ -16,8 +16,8 @@ import java.io.InputStream
  * that application may have moved it since.
  */
 fun interface PhotoSource {
-  /** A fresh stream over the picture, or null when it cannot be opened. */
-  fun open(): InputStream?
+    /** A fresh stream over the picture, or null when it cannot be opened. */
+    fun open(): InputStream?
 }
 
 /**
@@ -30,18 +30,18 @@ fun interface PhotoSource {
  * fail but cannot be wrong.
  */
 fun interface PhotoScaler {
-  /**
-   * [source] as WebP bytes small enough to be a texture, or null.
-   *
-   * Null for a picture that is not one, that will not open, that the phone
-   * would not give up the memory for, or that would not encode small enough
-   * even at [PhotoScaling.SMALLEST_SIDE]. The caller's answer to all of those
-   * is the same — the photo cannot be a table — so they are not told apart.
-   */
-  fun scaled(source: PhotoSource): ByteArray?
+    /**
+     * [source] as WebP bytes small enough to be a texture, or null.
+     *
+     * Null for a picture that is not one, that will not open, that the phone
+     * would not give up the memory for, or that would not encode small enough
+     * even at [PhotoScaling.SMALLEST_SIDE]. The caller's answer to all of those
+     * is the same — the photo cannot be a table — so they are not told apart.
+     */
+    fun scaled(source: PhotoSource): ByteArray?
 
-  companion object {
-    /** Scales nothing. The fallback, and what a test uses when the pixels are not the point. */
-    val NONE: PhotoScaler = PhotoScaler { null }
-  }
+    companion object {
+        /** Scales nothing. The fallback, and what a test uses when the pixels are not the point. */
+        val NONE: PhotoScaler = PhotoScaler { null }
+    }
 }

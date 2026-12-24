@@ -34,87 +34,87 @@ import org.robolectric.RobolectricTestRunner
  */
 @RunWith(RobolectricTestRunner::class)
 class EarnedThrowTest {
-  @get:Rule
-  val compose = createComposeRule()
+    @get:Rule
+    val compose = createComposeRule()
 
-  @get:Rule
-  val shaking = ShakingHand()
+    @get:Rule
+    val shaking = ShakingHand()
 
-  @Test
-  fun `a six that explodes asks for the throw it earned, and scores nothing yet`() {
-    val rolls = PassingRolls(listOf(SIX, ONE))
-    compose.setContent { RollScreen(presenter = rollPresenter(DirectTray(), rolls)) }
+    @Test
+    fun `a six that explodes asks for the throw it earned, and scores nothing yet`() {
+        val rolls = PassingRolls(listOf(SIX, ONE))
+        compose.setContent { RollScreen(presenter = rollPresenter(DirectTray(), rolls)) }
 
-    typeFormula("1d6!")
-    shake()
+        typeFormula("1d6!")
+        shake()
 
-    compose.onNodeWithTag(RollTestTags.SHAKE_AGAIN).assertIsDisplayed()
-    compose
-      .onNodeWithTag(RollTestTags.SHAKE_PROMPT_TEXT, useUnmergedTree = true)
-      .assertTextEquals("Shake to throw the earned die")
-    compose
-      .onNodeWithTag(RollTestTags.TRAY)
-      .assertContentDescriptionEquals("Dice tray, 1 die down, shake again for the one it earned")
-    compose.onNodeWithTag(RollTestTags.TOTAL).assertDoesNotExist()
-    assertEquals("the app threw the earned die by itself", 1, rolls.started.size)
-  }
+        compose.onNodeWithTag(RollTestTags.SHAKE_AGAIN).assertIsDisplayed()
+        compose
+            .onNodeWithTag(RollTestTags.SHAKE_PROMPT_TEXT, useUnmergedTree = true)
+            .assertTextEquals("Shake to throw the earned die")
+        compose
+            .onNodeWithTag(RollTestTags.TRAY)
+            .assertContentDescriptionEquals("Dice tray, 1 die down, shake again for the one it earned")
+        compose.onNodeWithTag(RollTestTags.TOTAL).assertDoesNotExist()
+        assertEquals("the app threw the earned die by itself", 1, rolls.started.size)
+    }
 
-  @Test
-  fun `the shake throws the earned die alone, and the total is both of them`() {
-    val rolls = PassingRolls(listOf(SIX, ONE))
-    compose.setContent { RollScreen(presenter = rollPresenter(DirectTray(), rolls)) }
-    typeFormula("1d6!")
-    shake()
+    @Test
+    fun `the shake throws the earned die alone, and the total is both of them`() {
+        val rolls = PassingRolls(listOf(SIX, ONE))
+        compose.setContent { RollScreen(presenter = rollPresenter(DirectTray(), rolls)) }
+        typeFormula("1d6!")
+        shake()
 
-    assertTrue("the earned throw would not go into the air", shake())
+        assertTrue("the earned throw would not go into the air", shake())
 
-    assertEquals(
-      "the die that was down went back into the air",
-      1,
-      rolls.started
-        .last()
-        .dice.size,
-    )
-    compose.onNodeWithTag(RollTestTags.SHAKE_AGAIN).assertDoesNotExist()
-    compose.onNodeWithTag(RollTestTags.SHAKE_PROMPT).assertDoesNotExist()
-    compose.onNodeWithTag(RollTestTags.TOTAL).assertTextEquals("7")
-  }
+        assertEquals(
+            "the die that was down went back into the air",
+            1,
+            rolls.started
+                .last()
+                .dice.size,
+        )
+        compose.onNodeWithTag(RollTestTags.SHAKE_AGAIN).assertDoesNotExist()
+        compose.onNodeWithTag(RollTestTags.SHAKE_PROMPT).assertDoesNotExist()
+        compose.onNodeWithTag(RollTestTags.TOTAL).assertTextEquals("7")
+    }
 
-  @Test
-  fun `the plate asking for the earned die says where the roll can still come out`() {
-    val tray = CountingThenLanding(mapOf(0 to 5))
-    compose.setContent { RollScreen(presenter = rollPresenter(tray, PassingRolls(listOf(SIX, ONE)))) }
-    typeFormula("1d6!")
+    @Test
+    fun `the plate asking for the earned die says where the roll can still come out`() {
+        val tray = CountingThenLanding(mapOf(0 to 5))
+        compose.setContent { RollScreen(presenter = rollPresenter(tray, PassingRolls(listOf(SIX, ONE)))) }
+        typeFormula("1d6!")
 
-    shake()
+        shake()
 
-    compose.onNodeWithTag(RollTestTags.SHAKE_AGAIN).assertIsDisplayed()
-    compose.onNodeWithTag(RollTestTags.STILL_TO_COME).assertIsDisplayed()
-  }
+        compose.onNodeWithTag(RollTestTags.SHAKE_AGAIN).assertIsDisplayed()
+        compose.onNodeWithTag(RollTestTags.STILL_TO_COME).assertIsDisplayed()
+    }
 
-  private fun typeFormula(text: String) {
-    compose.onNodeWithTag(RollTestTags.FORMULA_TAB).performClick()
-    compose.onNodeWithTag(RollTestTags.FORMULA).performTextInput(text)
-  }
+    private fun typeFormula(text: String) {
+        compose.onNodeWithTag(RollTestTags.FORMULA_TAB).performClick()
+        compose.onNodeWithTag(RollTestTags.FORMULA).performTextInput(text)
+    }
 
-  private fun shake(): Boolean {
-    val threw = compose.runOnUiThread { shaking.hand.shake() }
-    compose.waitForIdle()
-    return threw
-  }
+    private fun shake(): Boolean {
+        val threw = compose.runOnUiThread { shaking.hand.shake() }
+        compose.waitForIdle()
+        return threw
+    }
 
-  private companion object {
-    /**
-     * The built-in d6 on its sixth face, which explodes, lying in the middle
-     * of the tray — where it lies is what makes it a die that is down.
-     */
-    val SIX =
-      SimulationOutcome(
-        faces = mapOf(0 to 5),
-        restingAt = mapOf(0 to RestingPlace(Vector3(0.0, 0.0, 8.0), Quaternion.Identity)),
-      )
+    private companion object {
+        /**
+         * The built-in d6 on its sixth face, which explodes, lying in the middle
+         * of the tray — where it lies is what makes it a die that is down.
+         */
+        val SIX =
+            SimulationOutcome(
+                faces = mapOf(0 to 5),
+                restingAt = mapOf(0 to RestingPlace(Vector3(0.0, 0.0, 8.0), Quaternion.Identity)),
+            )
 
-    /** And on its first, which does not. */
-    val ONE = SimulationOutcome(faces = mapOf(0 to 0))
-  }
+        /** And on its first, which does not. */
+        val ONE = SimulationOutcome(faces = mapOf(0 to 0))
+    }
 }

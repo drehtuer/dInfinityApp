@@ -39,27 +39,27 @@ import de.drehtuer.dinfinity.ui.common.SectionKicker
  */
 @Composable
 fun PowerSavingPanel(modifier: Modifier = Modifier) {
-  Column(
-    horizontalAlignment = Alignment.CenterHorizontally,
-    verticalArrangement = Arrangement.spacedBy(Modernist.x2, Alignment.CenterVertically),
-    modifier =
-      modifier
-        .fillMaxSize()
-        .background(PANEL)
-        // One thing to a screen reader rather than two: it is a notice, and a
-        // notice read as a heading and then a sentence is a notice read twice
-        // (`docs/architecture.adoc`, "Accessibility").
-        .semantics(mergeDescendants = true) {}
-        .testTag(RollTestTags.POWER_SAVING)
-        .padding(Modernist.x6),
-  ) {
-    SectionKicker(text = stringResource(R.string.roll_power_saving), color = INK)
-    Text(
-      text = stringResource(R.string.roll_power_saving_same),
-      style = MaterialTheme.typography.bodyMedium,
-      color = INK,
-    )
-  }
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Modernist.x2, Alignment.CenterVertically),
+        modifier =
+        modifier
+            .fillMaxSize()
+            .background(PANEL)
+            // One thing to a screen reader rather than two: it is a notice, and a
+            // notice read as a heading and then a sentence is a notice read twice
+            // (`docs/architecture.adoc`, "Accessibility").
+            .semantics(mergeDescendants = true) {}
+            .testTag(RollTestTags.POWER_SAVING)
+            .padding(Modernist.x6),
+    ) {
+        SectionKicker(text = stringResource(R.string.roll_power_saving), color = INK)
+        Text(
+            text = stringResource(R.string.roll_power_saving_same),
+            style = MaterialTheme.typography.bodyMedium,
+            color = INK,
+        )
+    }
 }
 
 /**

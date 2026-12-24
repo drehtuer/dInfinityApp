@@ -45,62 +45,58 @@ import de.drehtuer.dinfinity.ui.common.Rule
  * the two together.
  */
 @Composable
-fun NotationScreen(
-  modifier: Modifier = Modifier,
-  onRoll: (String) -> Unit = {},
-  menu: @Composable () -> Unit = {},
-) {
-  Column(
-    modifier =
-      modifier
-        .fillMaxSize()
-        .background(MaterialTheme.colorScheme.background)
-        .verticalScroll(rememberScrollState())
-        .padding(24.dp)
-        .testTag(NotationTestTags.SCREEN),
-    verticalArrangement = Arrangement.spacedBy(24.dp),
-  ) {
-    Row(
-      modifier = Modifier.fillMaxWidth(),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.SpaceBetween,
+fun NotationScreen(modifier: Modifier = Modifier, onRoll: (String) -> Unit = {}, menu: @Composable () -> Unit = {}) {
+    Column(
+        modifier =
+        modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp)
+            .testTag(NotationTestTags.SCREEN),
+        verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
-      Text(
-        text = stringResource(R.string.notation_title),
-        style = MaterialTheme.typography.headlineMedium,
-        color = MaterialTheme.colorScheme.onBackground,
-      )
-      menu()
-    }
-    Text(
-      text = stringResource(R.string.notation_blurb),
-      style = MaterialTheme.typography.bodyLarge,
-      color = Ink.muted,
-    )
-    Rule()
-    // Inline rather than a `Section` composable, for the reason `Limits` gives
-    // below: a `@Composable` costs skip branches per parameter whether or not
-    // anything ever calls it twice, and a heading with a loop under it is not
-    // worth a function. `Entry` stays one because a row is the thing that
-    // repeats and the thing a test points at.
-    NotationReference.sections.forEach { section ->
-      Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = stringResource(R.string.notation_title),
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onBackground,
+            )
+            menu()
+        }
         Text(
-          text = section.title,
-          style = MaterialTheme.typography.titleLarge,
-          color = MaterialTheme.colorScheme.onBackground,
+            text = stringResource(R.string.notation_blurb),
+            style = MaterialTheme.typography.bodyLarge,
+            color = Ink.muted,
         )
-        Text(
-          text = section.blurb,
-          style = MaterialTheme.typography.labelLarge,
-          fontWeight = FontWeight.Normal,
-          color = Ink.muted,
-        )
-        section.entries.forEach { entry -> Entry(entry = entry, onRoll = onRoll) }
-      }
+        Rule()
+        // Inline rather than a `Section` composable, for the reason `Limits` gives
+        // below: a `@Composable` costs skip branches per parameter whether or not
+        // anything ever calls it twice, and a heading with a loop under it is not
+        // worth a function. `Entry` stays one because a row is the thing that
+        // repeats and the thing a test points at.
+        NotationReference.sections.forEach { section ->
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = section.title,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+                Text(
+                    text = section.blurb,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Normal,
+                    color = Ink.muted,
+                )
+                section.entries.forEach { entry -> Entry(entry = entry, onRoll = onRoll) }
+            }
+        }
+        Limits()
     }
-    Limits()
-  }
 }
 
 /**
@@ -111,41 +107,38 @@ fun NotationScreen(
  * there is nothing else on the row to tap by accident.
  */
 @Composable
-private fun Entry(
-  entry: NotationEntry,
-  onRoll: (String) -> Unit,
-) {
-  Row(
-    modifier =
-      Modifier
-        .fillMaxWidth()
-        .clickable(role = Role.Button, onClick = { onRoll(entry.example) })
-        // Square, and on the design system's own surface. It was an 8 dp
-        // rounded rectangle on `surfaceVariant` — the one corner radius in an
-        // interface whose `--radius-*` is 0, and a Material role that promises
-        // nothing about this palette where `surface` is the ground the system
-        // actually names.
-        .background(MaterialTheme.colorScheme.surface)
-        .padding(horizontal = 12.dp, vertical = 12.dp)
-        .testTag(NotationTestTags.entryOf(entry.syntax)),
-    horizontalArrangement = Arrangement.spacedBy(12.dp),
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    Text(
-      text = entry.syntax,
-      style = MaterialTheme.typography.labelLarge,
-      fontFamily = FontFamily.Monospace,
-      color = MaterialTheme.colorScheme.onSurface,
-      modifier = Modifier.weight(SYNTAX_SHARE),
-    )
-    Text(
-      text = entry.meaning,
-      style = MaterialTheme.typography.labelLarge,
-      fontWeight = FontWeight.Normal,
-      color = MaterialTheme.colorScheme.onSurface,
-      modifier = Modifier.weight(MEANING_SHARE),
-    )
-  }
+private fun Entry(entry: NotationEntry, onRoll: (String) -> Unit) {
+    Row(
+        modifier =
+        Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = { onRoll(entry.example) })
+            // Square, and on the design system's own surface. It was an 8 dp
+            // rounded rectangle on `surfaceVariant` — the one corner radius in an
+            // interface whose `--radius-*` is 0, and a Material role that promises
+            // nothing about this palette where `surface` is the ground the system
+            // actually names.
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(horizontal = 12.dp, vertical = 12.dp)
+            .testTag(NotationTestTags.entryOf(entry.syntax)),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = entry.syntax,
+            style = MaterialTheme.typography.labelLarge,
+            fontFamily = FontFamily.Monospace,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(SYNTAX_SHARE),
+        )
+        Text(
+            text = entry.meaning,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Normal,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(MEANING_SHARE),
+        )
+    }
 }
 
 /**
@@ -157,28 +150,28 @@ private fun Entry(
  */
 @Composable
 private fun Limits() {
-  Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag(NotationTestTags.LIMITS)) {
-    Text(
-      text = stringResource(R.string.notation_limits),
-      style = MaterialTheme.typography.titleLarge,
-      color = MaterialTheme.colorScheme.onBackground,
-    )
-    NotationReference.limits.forEach { limit ->
-      Column {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag(NotationTestTags.LIMITS)) {
         Text(
-          text = "${limit.what}: ${limit.value}",
-          style = MaterialTheme.typography.bodyLarge,
-          color = MaterialTheme.colorScheme.onBackground,
+            text = stringResource(R.string.notation_limits),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onBackground,
         )
-        Text(
-          text = limit.then,
-          style = MaterialTheme.typography.labelLarge,
-          fontWeight = FontWeight.Normal,
-          color = Ink.muted,
-        )
-      }
+        NotationReference.limits.forEach { limit ->
+            Column {
+                Text(
+                    text = "${limit.what}: ${limit.value}",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+                Text(
+                    text = limit.then,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Normal,
+                    color = Ink.muted,
+                )
+            }
+        }
     }
-  }
 }
 
 /** How the row is split between what you write and what it means. */
@@ -187,8 +180,8 @@ private const val MEANING_SHARE = 0.68f
 
 /** Handles for the tests (`docs/architecture.adoc`, "Testing"). */
 object NotationTestTags {
-  const val SCREEN: String = "notation:screen"
-  const val LIMITS: String = "notation:limits"
+    const val SCREEN: String = "notation:screen"
+    const val LIMITS: String = "notation:limits"
 
-  fun entryOf(syntax: String): String = "notation:entry:$syntax"
+    fun entryOf(syntax: String): String = "notation:entry:$syntax"
 }

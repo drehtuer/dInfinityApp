@@ -13,19 +13,18 @@ import de.drehtuer.dinfinity.core.model.Contrast
  * looked like a button that did nothing.
  */
 object PaperInk {
-  /** Black, for a light paper. */
-  const val BLACK: Int = 0xFF000000.toInt()
+    /** Black, for a light paper. */
+    const val BLACK: Int = 0xFF000000.toInt()
 
-  /** White, for a dark one. */
-  const val WHITE: Int = 0xFFFFFFFF.toInt()
+    /** White, for a dark one. */
+    const val WHITE: Int = 0xFFFFFFFF.toInt()
 
-  /** Black or white, whichever has the greater contrast against [paperArgb]. */
-  fun on(paperArgb: Int): Int =
-    if (Contrast.ratio(BLACK, paperArgb) >=
-      Contrast.ratio(WHITE, paperArgb)
+    /** Black or white, whichever has the greater contrast against [paperArgb]. */
+    fun on(paperArgb: Int): Int = if (Contrast.ratio(BLACK, paperArgb) >=
+        Contrast.ratio(WHITE, paperArgb)
     ) {
-      BLACK
+        BLACK
     } else {
-      WHITE
+        WHITE
     }
 }

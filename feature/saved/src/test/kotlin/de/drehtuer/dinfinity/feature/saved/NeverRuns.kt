@@ -1,7 +1,7 @@
 package de.drehtuer.dinfinity.feature.saved
 
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlin.coroutines.CoroutineContext
+import kotlinx.coroutines.CoroutineDispatcher
 
 /**
  * A dispatcher that never runs what it is given.
@@ -12,8 +12,5 @@ import kotlin.coroutines.CoroutineContext
  * look at.
  */
 internal object NeverRuns : CoroutineDispatcher() {
-  override fun dispatch(
-    context: CoroutineContext,
-    block: Runnable,
-  ) = Unit
+    override fun dispatch(context: CoroutineContext, block: Runnable) = Unit
 }

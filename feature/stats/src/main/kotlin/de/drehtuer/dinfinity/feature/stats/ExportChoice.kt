@@ -27,34 +27,29 @@ import de.drehtuer.dinfinity.ui.common.Sheet
  * @param body a line above the choice saying what is about to be written.
  */
 @Composable
-internal fun ExportChoice(
-  tagPrefix: String,
-  body: String,
-  onDismiss: () -> Unit,
-  onChosen: (ExportFormat) -> Unit,
-) {
-  Sheet(
-    title = stringResource(R.string.export_title),
-    onDismiss = onDismiss,
-    modifier = Modifier.testTag("$tagPrefix:dialog"),
-    actions = {
-      ModernistButton(
-        text = stringResource(R.string.export_json),
-        onClick = { onChosen(ExportFormat.Json) },
-        kind = ModernistButtonKind.Primary,
-        modifier = Modifier.testTag("$tagPrefix:json"),
-      )
-      // The second format is a choice too, not a way out, so it is the
-      // bordered `.btn-secondary` the prototype gives a sheet's second real
-      // action — not the ghost, which is what a Cancel is.
-      ModernistButton(
-        text = stringResource(R.string.export_csv),
-        onClick = { onChosen(ExportFormat.Csv) },
-        kind = ModernistButtonKind.Secondary,
-        modifier = Modifier.testTag("$tagPrefix:csv"),
-      )
-    },
-  ) {
-    Text(body)
-  }
+internal fun ExportChoice(tagPrefix: String, body: String, onDismiss: () -> Unit, onChosen: (ExportFormat) -> Unit) {
+    Sheet(
+        title = stringResource(R.string.export_title),
+        onDismiss = onDismiss,
+        modifier = Modifier.testTag("$tagPrefix:dialog"),
+        actions = {
+            ModernistButton(
+                text = stringResource(R.string.export_json),
+                onClick = { onChosen(ExportFormat.Json) },
+                kind = ModernistButtonKind.Primary,
+                modifier = Modifier.testTag("$tagPrefix:json"),
+            )
+            // The second format is a choice too, not a way out, so it is the
+            // bordered `.btn-secondary` the prototype gives a sheet's second real
+            // action — not the ghost, which is what a Cancel is.
+            ModernistButton(
+                text = stringResource(R.string.export_csv),
+                onClick = { onChosen(ExportFormat.Csv) },
+                kind = ModernistButtonKind.Secondary,
+                modifier = Modifier.testTag("$tagPrefix:csv"),
+            )
+        },
+    ) {
+        Text(body)
+    }
 }

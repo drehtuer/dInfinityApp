@@ -82,60 +82,57 @@ import de.drehtuer.dinfinity.ui.common.SectionKicker
  * read aloud (`docs/architecture.adoc`, "Accessibility").
  */
 @Composable
-internal fun CountingPlate(
-  progress: RollProgress,
-  modifier: Modifier = Modifier,
-) {
-  val ceiling =
-    if (progress.range.more) {
-      stringResource(R.string.roll_ceiling_more, progress.range.highest)
-    } else {
-      progress.range.highest.toString()
-    }
-  val spoken =
-    pluralStringResource(
-      R.plurals.roll_counting,
-      progress.of,
-      progress.read,
-      progress.of,
-      progress.range.lowest,
-      ceiling,
-    )
-  Plate(
-    modifier =
-      modifier
-        .fillMaxWidth()
-        // Merged and named rather than cleared. A listener hears the sentence
-        // once instead of four loose figures, and the pieces stay in the
-        // unmerged tree where a test can still measure them — clearing the
-        // subtree would take the rule and the `+` out of reach with them.
-        .semantics(mergeDescendants = true) { contentDescription = spoken }
-        .testTag(RollTestTags.COUNTING),
-  ) {
-    Column(verticalArrangement = Arrangement.spacedBy(ROW_GAP)) {
-      SectionKicker(text = stringResource(R.string.roll_counting_kicker), color = Ink.muted)
-      Row(
-        horizontalArrangement = Arrangement.spacedBy(Modernist.x2),
-        verticalAlignment = Alignment.Bottom,
-      ) {
-        Text(
-          text = progress.read.toString(),
-          // `.card-title`: the heading face at 17 sp and 800, which is the one
-          // step of the scale between the body and a title.
-          style = MaterialTheme.typography.titleMedium.tabular(),
-          color = MaterialTheme.colorScheme.onBackground,
+internal fun CountingPlate(progress: RollProgress, modifier: Modifier = Modifier) {
+    val ceiling =
+        if (progress.range.more) {
+            stringResource(R.string.roll_ceiling_more, progress.range.highest)
+        } else {
+            progress.range.highest.toString()
+        }
+    val spoken =
+        pluralStringResource(
+            R.plurals.roll_counting,
+            progress.of,
+            progress.read,
+            progress.of,
+            progress.range.lowest,
+            ceiling,
         )
-        Text(
-          text = pluralStringResource(R.plurals.roll_counting_read, progress.of, progress.of),
-          style = MaterialTheme.typography.bodyMedium,
-          color = Ink.muted,
-        )
-        Box(modifier = Modifier.weight(1f))
-        Range(range = progress.range)
-      }
-      ProgressRule(filled = progress.filled)
+    Plate(
+        modifier =
+        modifier
+            .fillMaxWidth()
+            // Merged and named rather than cleared. A listener hears the sentence
+            // once instead of four loose figures, and the pieces stay in the
+            // unmerged tree where a test can still measure them — clearing the
+            // subtree would take the rule and the `+` out of reach with them.
+            .semantics(mergeDescendants = true) { contentDescription = spoken }
+            .testTag(RollTestTags.COUNTING),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(ROW_GAP)) {
+            SectionKicker(text = stringResource(R.string.roll_counting_kicker), color = Ink.muted)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Modernist.x2),
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                Text(
+                    text = progress.read.toString(),
+                    // `.card-title`: the heading face at 17 sp and 800, which is the one
+                    // step of the scale between the body and a title.
+                    style = MaterialTheme.typography.titleMedium.tabular(),
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+                Text(
+                    text = pluralStringResource(R.plurals.roll_counting_read, progress.of, progress.of),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Ink.muted,
+                )
+                Box(modifier = Modifier.weight(1f))
+                Range(range = progress.range)
+            }
+            ProgressRule(filled = progress.filled)
+        }
     }
-  }
 }
 
 /**
@@ -149,23 +146,23 @@ internal fun CountingPlate(
  */
 @Composable
 private fun Range(range: RollRange) {
-  Row(verticalAlignment = Alignment.Bottom) {
-    Text(
-      text = stringResource(R.string.roll_counting_range, range.lowest, range.highest),
-      style = MaterialTheme.typography.bodyMedium.tabular(),
-      fontWeight = FontWeight.SemiBold,
-      color = MaterialTheme.colorScheme.onBackground,
-    )
-    if (range.more) {
-      Text(
-        text = stringResource(R.string.roll_counting_more),
-        style = MaterialTheme.typography.bodyMedium,
-        fontWeight = FontWeight.ExtraBold,
-        color = Ink.accentDeep,
-        modifier = Modifier.testTag(RollTestTags.COUNTING_MORE),
-      )
+    Row(verticalAlignment = Alignment.Bottom) {
+        Text(
+            text = stringResource(R.string.roll_counting_range, range.lowest, range.highest),
+            style = MaterialTheme.typography.bodyMedium.tabular(),
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+        if (range.more) {
+            Text(
+                text = stringResource(R.string.roll_counting_more),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.ExtraBold,
+                color = Ink.accentDeep,
+                modifier = Modifier.testTag(RollTestTags.COUNTING_MORE),
+            )
+        }
     }
-  }
 }
 
 /**
@@ -185,31 +182,27 @@ private fun Range(range: RollRange) {
  * about the whole rule — that one is a progress bar to a screen reader.
  */
 @Composable
-internal fun ProgressRule(
-  filled: Float,
-  modifier: Modifier = Modifier,
-  fillTag: String = RollTestTags.COUNTING_RULE,
-) {
-  val dark = MaterialTheme.colorScheme.background.luminance() < HALF
-  Box(
-    modifier =
-      modifier
-        .fillMaxWidth()
-        .height(RULE)
-        .background(if (dark) Modernist.Neutral.v800 else Modernist.Neutral.v200),
-  ) {
+internal fun ProgressRule(filled: Float, modifier: Modifier = Modifier, fillTag: String = RollTestTags.COUNTING_RULE) {
+    val dark = MaterialTheme.colorScheme.background.luminance() < HALF
     Box(
-      modifier =
-        Modifier
-          .fillMaxHeight()
-          .layout { measurable, constraints ->
-            val width = (constraints.maxWidth * filled).toInt()
-            val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
-            layout(width, placeable.height) { placeable.place(0, 0) }
-          }.background(MaterialTheme.colorScheme.onBackground)
-          .testTag(fillTag),
-    )
-  }
+        modifier =
+        modifier
+            .fillMaxWidth()
+            .height(RULE)
+            .background(if (dark) Modernist.Neutral.v800 else Modernist.Neutral.v200),
+    ) {
+        Box(
+            modifier =
+            Modifier
+                .fillMaxHeight()
+                .layout { measurable, constraints ->
+                    val width = (constraints.maxWidth * filled).toInt()
+                    val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+                    layout(width, placeable.height) { placeable.place(0, 0) }
+                }.background(MaterialTheme.colorScheme.onBackground)
+                .testTag(fillTag),
+        )
+    }
 }
 
 /**
@@ -230,21 +223,18 @@ internal fun ProgressRule(
  *   is a hint to give and nothing to expect.
  */
 @Composable
-internal fun ReadyPlate(
-  expected: Expectation?,
-  modifier: Modifier = Modifier,
-) {
-  Plate(modifier = modifier) {
-    Column(verticalArrangement = Arrangement.spacedBy(ROW_GAP)) {
-      Text(
-        text = stringResource(R.string.roll_hint_ready),
-        style = MaterialTheme.typography.bodyLarge,
-        color = Ink.muted,
-        modifier = Modifier.testTag(RollTestTags.HINT),
-      )
-      if (expected != null) Expected(expected)
+internal fun ReadyPlate(expected: Expectation?, modifier: Modifier = Modifier) {
+    Plate(modifier = modifier) {
+        Column(verticalArrangement = Arrangement.spacedBy(ROW_GAP)) {
+            Text(
+                text = stringResource(R.string.roll_hint_ready),
+                style = MaterialTheme.typography.bodyLarge,
+                color = Ink.muted,
+                modifier = Modifier.testTag(RollTestTags.HINT),
+            )
+            if (expected != null) Expected(expected)
+        }
     }
-  }
 }
 
 /**
@@ -260,39 +250,36 @@ internal fun ReadyPlate(
  * (`openspec/specs/outcome-graph/design.adoc`, limits).
  */
 @Composable
-internal fun Expected(
-  expected: Expectation,
-  modifier: Modifier = Modifier,
-) {
-  val range = expected.range
-  val ceiling =
-    if (range.more) stringResource(R.string.roll_ceiling_more, range.highest) else range.highest.toString()
-  val average = expected.mean?.let { stringResource(R.string.roll_expected_average, it) }
-  val spoken =
-    if (average == null) {
-      stringResource(R.string.roll_expected_spoken, range.lowest, ceiling)
-    } else {
-      stringResource(R.string.roll_expected_spoken_average, range.lowest, ceiling, average)
+internal fun Expected(expected: Expectation, modifier: Modifier = Modifier) {
+    val range = expected.range
+    val ceiling =
+        if (range.more) stringResource(R.string.roll_ceiling_more, range.highest) else range.highest.toString()
+    val average = expected.mean?.let { stringResource(R.string.roll_expected_average, it) }
+    val spoken =
+        if (average == null) {
+            stringResource(R.string.roll_expected_spoken, range.lowest, ceiling)
+        } else {
+            stringResource(R.string.roll_expected_spoken_average, range.lowest, ceiling, average)
+        }
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(Modernist.x2),
+        verticalAlignment = Alignment.Bottom,
+        modifier =
+        modifier
+            .semantics(mergeDescendants = true) { contentDescription = spoken }
+            .testTag(RollTestTags.EXPECTED),
+    ) {
+        SectionKicker(text = stringResource(R.string.roll_expected_kicker), color = Ink.muted)
+        Range(range = range)
+        if (average != null) {
+            Text(
+                text = average,
+                style = MaterialTheme.typography.bodyMedium.tabular(),
+                color = Ink.muted,
+                modifier = Modifier.testTag(RollTestTags.EXPECTED_AVERAGE),
+            )
+        }
     }
-  Row(
-    horizontalArrangement = Arrangement.spacedBy(Modernist.x2),
-    verticalAlignment = Alignment.Bottom,
-    modifier =
-      modifier
-        .semantics(mergeDescendants = true) { contentDescription = spoken }
-        .testTag(RollTestTags.EXPECTED),
-  ) {
-    SectionKicker(text = stringResource(R.string.roll_expected_kicker), color = Ink.muted)
-    Range(range = range)
-    if (average != null) {
-      Text(
-        text = average,
-        style = MaterialTheme.typography.bodyMedium.tabular(),
-        color = Ink.muted,
-        modifier = Modifier.testTag(RollTestTags.EXPECTED_AVERAGE),
-      )
-    }
-  }
 }
 
 /**
@@ -319,22 +306,18 @@ internal fun Expected(
  *   Null for a chain whose progress has been forgotten.
  */
 @Composable
-internal fun EarnedPlate(
-  waiting: Int,
-  modifier: Modifier = Modifier,
-  range: RollRange? = null,
-) {
-  Plate(modifier = modifier.fillMaxWidth().testTag(RollTestTags.SHAKE_AGAIN)) {
-    Column(verticalArrangement = Arrangement.spacedBy(ROW_GAP)) {
-      SectionKicker(text = stringResource(R.string.roll_earned_kicker), color = Ink.accentDeep)
-      Text(
-        text = pluralStringResource(R.plurals.roll_earned_body, waiting, waiting),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onBackground,
-      )
-      if (range != null) StillToCome(range)
+internal fun EarnedPlate(waiting: Int, modifier: Modifier = Modifier, range: RollRange? = null) {
+    Plate(modifier = modifier.fillMaxWidth().testTag(RollTestTags.SHAKE_AGAIN)) {
+        Column(verticalArrangement = Arrangement.spacedBy(ROW_GAP)) {
+            SectionKicker(text = stringResource(R.string.roll_earned_kicker), color = Ink.accentDeep)
+            Text(
+                text = pluralStringResource(R.plurals.roll_earned_body, waiting, waiting),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onBackground,
+            )
+            if (range != null) StillToCome(range)
+        }
     }
-  }
 }
 
 /**
@@ -356,23 +339,18 @@ internal fun EarnedPlate(
  *   counting plate drew a moment ago.
  */
 @Composable
-internal fun UnreadPlate(
-  unread: Int,
-  read: Int,
-  modifier: Modifier = Modifier,
-  range: RollRange? = null,
-) {
-  Plate(modifier = modifier.fillMaxWidth().testTag(RollTestTags.THROW_AGAIN)) {
-    Column(verticalArrangement = Arrangement.spacedBy(ROW_GAP)) {
-      SectionKicker(text = stringResource(R.string.roll_unread_kicker), color = Ink.accentDeep)
-      Text(
-        text = pluralStringResource(R.plurals.roll_unread_body, unread, unread, unread + read, read),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onBackground,
-      )
-      if (range != null) StillToCome(range)
+internal fun UnreadPlate(unread: Int, read: Int, modifier: Modifier = Modifier, range: RollRange? = null) {
+    Plate(modifier = modifier.fillMaxWidth().testTag(RollTestTags.THROW_AGAIN)) {
+        Column(verticalArrangement = Arrangement.spacedBy(ROW_GAP)) {
+            SectionKicker(text = stringResource(R.string.roll_unread_kicker), color = Ink.accentDeep)
+            Text(
+                text = pluralStringResource(R.plurals.roll_unread_body, unread, unread, unread + read, read),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onBackground,
+            )
+            if (range != null) StillToCome(range)
+        }
     }
-  }
 }
 
 /**
@@ -389,20 +367,20 @@ internal fun UnreadPlate(
  */
 @Composable
 private fun StillToCome(range: RollRange) {
-  val ceiling =
-    if (range.more) stringResource(R.string.roll_ceiling_more, range.highest) else range.highest.toString()
-  val spoken = stringResource(R.string.roll_still_spoken, range.lowest, ceiling)
-  Row(
-    horizontalArrangement = Arrangement.spacedBy(Modernist.x2),
-    verticalAlignment = Alignment.Bottom,
-    modifier =
-      Modifier
-        .semantics(mergeDescendants = true) { contentDescription = spoken }
-        .testTag(RollTestTags.STILL_TO_COME),
-  ) {
-    SectionKicker(text = stringResource(R.string.roll_still_kicker), color = Ink.muted)
-    Range(range = range)
-  }
+    val ceiling =
+        if (range.more) stringResource(R.string.roll_ceiling_more, range.highest) else range.highest.toString()
+    val spoken = stringResource(R.string.roll_still_spoken, range.lowest, ceiling)
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(Modernist.x2),
+        verticalAlignment = Alignment.Bottom,
+        modifier =
+        Modifier
+            .semantics(mergeDescendants = true) { contentDescription = spoken }
+            .testTag(RollTestTags.STILL_TO_COME),
+    ) {
+        SectionKicker(text = stringResource(R.string.roll_still_kicker), color = Ink.muted)
+        Range(range = range)
+    }
 }
 
 /**
@@ -425,35 +403,35 @@ private fun StillToCome(range: RollRange) {
  */
 @Composable
 internal fun StalledPlate(
-  unsettled: Int,
-  read: Int,
-  onCancel: () -> Unit,
-  modifier: Modifier = Modifier,
-  range: RollRange? = null,
+    unsettled: Int,
+    read: Int,
+    onCancel: () -> Unit,
+    modifier: Modifier = Modifier,
+    range: RollRange? = null,
 ) {
-  Plate(modifier = modifier.fillMaxWidth().testTag(RollTestTags.STALLED)) {
-    Column(verticalArrangement = Arrangement.spacedBy(ROW_GAP)) {
-      Row(
-        horizontalArrangement = Arrangement.spacedBy(BUTTON_GAP),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        AlertMark()
-        SectionKicker(text = stringResource(R.string.roll_stalled_kicker), color = Ink.accentDeep)
-      }
-      Text(
-        text = pluralStringResource(R.plurals.roll_stalled, unsettled, unsettled, unsettled + read, read),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onBackground,
-      )
-      if (range != null) StillToCome(range)
-      ModernistButton(
-        text = stringResource(R.string.roll_stalled_cancel),
-        onClick = onCancel,
-        kind = ModernistButtonKind.Ghost,
-        modifier = Modifier.testTag(RollTestTags.STALLED_CANCEL),
-      )
+    Plate(modifier = modifier.fillMaxWidth().testTag(RollTestTags.STALLED)) {
+        Column(verticalArrangement = Arrangement.spacedBy(ROW_GAP)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(BUTTON_GAP),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                AlertMark()
+                SectionKicker(text = stringResource(R.string.roll_stalled_kicker), color = Ink.accentDeep)
+            }
+            Text(
+                text = pluralStringResource(R.plurals.roll_stalled, unsettled, unsettled, unsettled + read, read),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onBackground,
+            )
+            if (range != null) StillToCome(range)
+            ModernistButton(
+                text = stringResource(R.string.roll_stalled_cancel),
+                onClick = onCancel,
+                kind = ModernistButtonKind.Ghost,
+                modifier = Modifier.testTag(RollTestTags.STALLED_CANCEL),
+            )
+        }
     }
-  }
 }
 
 /**
@@ -467,41 +445,41 @@ internal fun StalledPlate(
  */
 @Composable
 private fun AlertMark() {
-  val ink = Ink.accentDeep
-  val alert = stringResource(R.string.roll_stalled_alert)
-  Box(
-    modifier =
-      Modifier
-        .size(ALERT)
-        .clearAndSetSemantics { contentDescription = alert }
-        .drawBehind { alertMark(ink) },
-  )
+    val ink = Ink.accentDeep
+    val alert = stringResource(R.string.roll_stalled_alert)
+    Box(
+        modifier =
+        Modifier
+            .size(ALERT)
+            .clearAndSetSemantics { contentDescription = alert }
+            .drawBehind { alertMark(ink) },
+    )
 }
 
 /** The triangle, its bar and its dot, at the stroke the prototype draws it in. */
 private fun DrawScope.alertMark(ink: Color) {
-  val stroke = ALERT_STROKE.toPx()
-  val middle = size.width / 2f
-  val triangle =
-    Path().apply {
-      moveTo(middle, stroke)
-      lineTo(size.width - stroke, size.height - stroke)
-      lineTo(stroke, size.height - stroke)
-      close()
-    }
-  drawPath(path = triangle, color = ink, style = Stroke(width = stroke))
-  drawLine(
-    color = ink,
-    start = Offset(middle, size.height * BAR_TOP),
-    end = Offset(middle, size.height * BAR_BOTTOM),
-    strokeWidth = stroke,
-  )
-  drawLine(
-    color = ink,
-    start = Offset(middle, size.height * DOT),
-    end = Offset(middle, size.height * DOT + stroke / 2f),
-    strokeWidth = stroke,
-  )
+    val stroke = ALERT_STROKE.toPx()
+    val middle = size.width / 2f
+    val triangle =
+        Path().apply {
+            moveTo(middle, stroke)
+            lineTo(size.width - stroke, size.height - stroke)
+            lineTo(stroke, size.height - stroke)
+            close()
+        }
+    drawPath(path = triangle, color = ink, style = Stroke(width = stroke))
+    drawLine(
+        color = ink,
+        start = Offset(middle, size.height * BAR_TOP),
+        end = Offset(middle, size.height * BAR_BOTTOM),
+        strokeWidth = stroke,
+    )
+    drawLine(
+        color = ink,
+        start = Offset(middle, size.height * DOT),
+        end = Offset(middle, size.height * DOT + stroke / 2f),
+        strokeWidth = stroke,
+    )
 }
 
 /** `gap: 5px` inside the counting plate — a gap, not a step of the scale. */

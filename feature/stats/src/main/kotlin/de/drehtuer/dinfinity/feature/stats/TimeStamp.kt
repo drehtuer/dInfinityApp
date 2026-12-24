@@ -14,12 +14,10 @@ import java.time.format.FormatStyle
  * else's laptop.
  */
 object TimeStamp {
-  private val format: DateTimeFormatter =
-    DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
+    private val format: DateTimeFormatter =
+        DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
 
-  /** [atEpochMs] in the phone's own timezone and the reader's own locale. */
-  fun of(
-    atEpochMs: Long,
-    zone: ZoneId = ZoneId.systemDefault(),
-  ): String = format.format(Instant.ofEpochMilli(atEpochMs).atZone(zone))
+    /** [atEpochMs] in the phone's own timezone and the reader's own locale. */
+    fun of(atEpochMs: Long, zone: ZoneId = ZoneId.systemDefault()): String =
+        format.format(Instant.ofEpochMilli(atEpochMs).atZone(zone))
 }

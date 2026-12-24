@@ -19,46 +19,45 @@ import de.drehtuer.dinfinity.core.model.RolledDie
  * than by two that could come to disagree.
  */
 internal enum class DieReading {
-  /** Counted, and nothing more to say: the label is the whole of it. */
-  Kept,
+    /** Counted, and nothing more to say: the label is the whole of it. */
+    Kept,
 
-  /** Counted, and it showed its highest face. */
-  NaturalMax,
+    /** Counted, and it showed its highest face. */
+    NaturalMax,
 
-  /** Thrown, shown, and not counted — `4d6dl1`'s 1. */
-  Dropped,
-  ;
+    /** Thrown, shown, and not counted — `4d6dl1`'s 1. */
+    Dropped,
+    ;
 
-  /**
-   * What a screen reader says about the die, around its label, or `null` when
-   * the label alone already says everything.
-   *
-   * `null` rather than a string that repeats the label: an announcement of
-   * "7, ordinary" on every die of a breakdown is noise, and noise is what
-   * makes somebody switch the reader off.
-   */
-  @get:StringRes
-  val said: Int?
-    get() =
-      when (this) {
-        Kept -> null
-        NaturalMax -> R.string.roll_die_natural_max
-        Dropped -> R.string.roll_die_dropped
-      }
-
-  companion object {
     /**
-     * Which of the three [die] is.
+     * What a screen reader says about the die, around its label, or `null` when
+     * the label alone already says everything.
      *
-     * Dropped wins over a natural maximum, because a die that does not count
-     * is the more surprising of the two things to be told: a 6 on a dropped
-     * die is still a 6 that changed nothing.
+     * `null` rather than a string that repeats the label: an announcement of
+     * "7, ordinary" on every die of a breakdown is noise, and noise is what
+     * makes somebody switch the reader off.
      */
-    fun of(die: RolledDie): DieReading =
-      when {
-        !die.kept -> Dropped
-        die.naturalMax -> NaturalMax
-        else -> Kept
-      }
-  }
+    @get:StringRes
+    val said: Int?
+        get() =
+            when (this) {
+                Kept -> null
+                NaturalMax -> R.string.roll_die_natural_max
+                Dropped -> R.string.roll_die_dropped
+            }
+
+    companion object {
+        /**
+         * Which of the three [die] is.
+         *
+         * Dropped wins over a natural maximum, because a die that does not count
+         * is the more surprising of the two things to be told: a 6 on a dropped
+         * die is still a 6 that changed nothing.
+         */
+        fun of(die: RolledDie): DieReading = when {
+            !die.kept -> Dropped
+            die.naturalMax -> NaturalMax
+            else -> Kept
+        }
+    }
 }

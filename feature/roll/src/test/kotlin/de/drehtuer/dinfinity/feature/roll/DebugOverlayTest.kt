@@ -43,256 +43,259 @@ import org.robolectric.Shadows.shadowOf
  */
 @RunWith(RobolectricTestRunner::class)
 class DebugOverlayTest {
-  @get:Rule
-  val compose = createComposeRule()
+    @get:Rule
+    val compose = createComposeRule()
 
-  private val geometry = TableGeometry.referenceDevice()
+    private val geometry = TableGeometry.referenceDevice()
 
-  @Test
-  fun `the overlay says how far the roll has got and how many dice have stopped`() {
-    compose.setContent {
-      DebugOverlay(
-        diagnostics = RollDiagnostics(steps = 137, dice = listOf(die(0, still = SettleRule.REST_STEPS), die(1))),
-        geometry = geometry,
-      )
+    @Test
+    fun `the overlay says how far the roll has got and how many dice have stopped`() {
+        compose.setContent {
+            DebugOverlay(
+                diagnostics = RollDiagnostics(
+                    steps = 137,
+                    dice = listOf(die(0, still = SettleRule.REST_STEPS), die(1)),
+                ),
+                geometry = geometry,
+            )
+        }
+
+        compose.onNodeWithTag(DebugTestTags.OVERLAY).assertIsDisplayed()
+        compose.onNodeWithTag(
+            DebugTestTags.COUNTERS,
+            useUnmergedTree = true,
+        ).assertTextContains("step 137 · at rest 1/2")
+        compose.onNodeWithTag(DebugTestTags.PLAN, useUnmergedTree = true).assertIsDisplayed()
     }
 
-    compose.onNodeWithTag(DebugTestTags.OVERLAY).assertIsDisplayed()
-    compose.onNodeWithTag(DebugTestTags.COUNTERS, useUnmergedTree = true).assertTextContains("step 137 · at rest 1/2")
-    compose.onNodeWithTag(DebugTestTags.PLAN, useUnmergedTree = true).assertIsDisplayed()
-  }
+    @Test
+    fun `the overlay counts the corrections, the dice waiting for a shake and the contacts`() {
+        compose.setContent {
+            DebugOverlay(
+                diagnostics =
+                RollDiagnostics(
+                    dice = listOf(die(0)),
+                    corrections = 9,
+                    waiting = 1,
+                    contacts = listOf(contact(), contact()),
+                ),
+                geometry = geometry,
+            )
+        }
 
-  @Test
-  fun `the overlay counts the corrections, the dice waiting for a shake and the contacts`() {
-    compose.setContent {
-      DebugOverlay(
-        diagnostics =
-          RollDiagnostics(
-            dice = listOf(die(0)),
-            corrections = 9,
-            waiting = 1,
-            contacts = listOf(contact(), contact()),
-          ),
-        geometry = geometry,
-      )
+        compose
+            .onNodeWithTag(DebugTestTags.LADDER, useUnmergedTree = true)
+            .assertTextContains("corr 9 · waiting 1 · hits 2")
     }
 
-    compose
-      .onNodeWithTag(DebugTestTags.LADDER, useUnmergedTree = true)
-      .assertTextContains("corr 9 · waiting 1 · hits 2")
-  }
+    @Test
+    fun `the overlay says the frame rate and the p99 frame time`() {
+        compose.setContent {
+            DebugOverlay(
+                diagnostics = RollDiagnostics.NONE,
+                geometry = geometry,
+                frameRate = FrameRate(framesPerSecond = 59.6, p99Millis = 33.34, frames = 120),
+            )
+        }
 
-  @Test
-  fun `the overlay says the frame rate and the p99 frame time`() {
-    compose.setContent {
-      DebugOverlay(
-        diagnostics = RollDiagnostics.NONE,
-        geometry = geometry,
-        frameRate = FrameRate(framesPerSecond = 59.6, p99Millis = 33.34, frames = 120),
-      )
+        compose.onNodeWithTag(DebugTestTags.FRAMES, useUnmergedTree = true).assertTextContains("60 fps · p99 33.3 ms")
     }
 
-    compose.onNodeWithTag(DebugTestTags.FRAMES, useUnmergedTree = true).assertTextContains("60 fps · p99 33.3 ms")
-  }
+    @Test
+    fun `before two frames in a row the frame-rate line says so rather than nought`() {
+        compose.setContent { DebugOverlay(diagnostics = RollDiagnostics.NONE, geometry = geometry) }
 
-  @Test
-  fun `before two frames in a row the frame-rate line says so rather than nought`() {
-    compose.setContent { DebugOverlay(diagnostics = RollDiagnostics.NONE, geometry = geometry) }
-
-    compose.onNodeWithTag(DebugTestTags.FRAMES, useUnmergedTree = true).assertTextContains("fps — no frames yet")
-  }
-
-  @Test
-  fun `the overlay says the steps this roll and this visit have dropped`() {
-    compose.setContent {
-      DebugOverlay(
-        diagnostics = RollDiagnostics(droppedSteps = 12),
-        geometry = geometry,
-        droppedThisVisit = 40,
-      )
+        compose.onNodeWithTag(DebugTestTags.FRAMES, useUnmergedTree = true).assertTextContains("fps — no frames yet")
     }
 
-    compose.onNodeWithTag(DebugTestTags.DROPPED, useUnmergedTree = true).assertTextContains("dropped 12 · visit 40")
-  }
+    @Test
+    fun `the overlay says the steps this roll and this visit have dropped`() {
+        compose.setContent {
+            DebugOverlay(
+                diagnostics = RollDiagnostics(droppedSteps = 12),
+                geometry = geometry,
+                droppedThisVisit = 40,
+            )
+        }
 
-  @Test
-  fun `a clean roll has no line saying something went wrong`() {
-    compose.setContent {
-      DebugOverlay(diagnostics = RollDiagnostics(dice = listOf(die(0)), corrections = 40), geometry = geometry)
+        compose.onNodeWithTag(DebugTestTags.DROPPED, useUnmergedTree = true).assertTextContains("dropped 12 · visit 40")
     }
 
-    // Corrections and re-throws are ordinary. The anomaly row is for the two
-    // things that are supposed to be impossible, and a row that is always
-    // there is a row nobody reads (`openspec/changes/`, Step 5.5).
-    assertEquals(0, compose.onAllNodesWithTag(DebugTestTags.ANOMALY).fetchSemanticsNodes().size)
-  }
+    @Test
+    fun `a clean roll has no line saying something went wrong`() {
+        compose.setContent {
+            DebugOverlay(diagnostics = RollDiagnostics(dice = listOf(die(0)), corrections = 40), geometry = geometry)
+        }
 
-  @Test
-  fun `a forced settle puts the word BUG on the tray, because that is what it is`() {
-    compose.setContent {
-      DebugOverlay(
-        diagnostics = RollDiagnostics(dice = listOf(die(0)), forcedSettles = 1, postRestCorrections = 2),
-        geometry = geometry,
-      )
+        // Corrections and re-throws are ordinary. The anomaly row is for the two
+        // things that are supposed to be impossible, and a row that is always
+        // there is a row nobody reads (`openspec/changes/`, Step 5.5).
+        assertEquals(0, compose.onAllNodesWithTag(DebugTestTags.ANOMALY).fetchSemanticsNodes().size)
     }
 
-    compose
-      .onNodeWithTag(DebugTestTags.ANOMALY, useUnmergedTree = true)
-      .assertTextContains("BUG: forced 1 · post-rest 2")
-  }
+    @Test
+    fun `a forced settle puts the word BUG on the tray, because that is what it is`() {
+        compose.setContent {
+            DebugOverlay(
+                diagnostics = RollDiagnostics(dice = listOf(die(0)), forcedSettles = 1, postRestCorrections = 2),
+                geometry = geometry,
+            )
+        }
 
-  @Test
-  fun `the overlay is one thing for a screen reader rather than four rows of numbers`() {
-    compose.setContent {
-      DebugOverlay(diagnostics = RollDiagnostics(dice = listOf(die(0))), geometry = geometry)
+        compose
+            .onNodeWithTag(DebugTestTags.ANOMALY, useUnmergedTree = true)
+            .assertTextContains("BUG: forced 1 · post-rest 2")
     }
 
-    compose.onNodeWithTag(DebugTestTags.OVERLAY).assertContentDescriptionContains("Debug overlay")
-  }
+    @Test
+    fun `the overlay is one thing for a screen reader rather than four rows of numbers`() {
+        compose.setContent {
+            DebugOverlay(diagnostics = RollDiagnostics(dice = listOf(die(0))), geometry = geometry)
+        }
 
-  /**
-   * The plan tints a die's box by its state, and two of the three tints are
-   * red on red. The counts are the whole of what the picture claims, so a
-   * `Canvas` that would otherwise be silent says them
-   * (`docs/architecture.adoc`, "Accessibility").
-   */
-  @Test
-  fun `the plan says how many dice are in each state rather than only tinting them`() {
-    compose.setContent {
-      DebugOverlay(
-        diagnostics =
-          RollDiagnostics(
-            dice =
-              listOf(
-                die(0, still = SettleRule.REST_STEPS),
-                die(1),
-                die(2, stacked = true),
-              ),
-          ),
-        geometry = geometry,
-      )
+        compose.onNodeWithTag(DebugTestTags.OVERLAY).assertContentDescriptionContains("Debug overlay")
     }
 
-    compose
-      .onNodeWithTag(DebugTestTags.PLAN, useUnmergedTree = true)
-      .assertContentDescriptionEquals("Tray plan: 3 dice, 1 at rest, 1 moving, 1 stacked")
-  }
+    /**
+     * The plan tints a die's box by its state, and two of the three tints are
+     * red on red. The counts are the whole of what the picture claims, so a
+     * `Canvas` that would otherwise be silent says them
+     * (`docs/architecture.adoc`, "Accessibility").
+     */
+    @Test
+    fun `the plan says how many dice are in each state rather than only tinting them`() {
+        compose.setContent {
+            DebugOverlay(
+                diagnostics =
+                RollDiagnostics(
+                    dice =
+                    listOf(
+                        die(0, still = SettleRule.REST_STEPS),
+                        die(1),
+                        die(2, stacked = true),
+                    ),
+                ),
+                geometry = geometry,
+            )
+        }
 
-  @Test
-  fun `a new snapshot is what the overlay shows next`() {
-    // Sixty of these a second while a roll runs, each one a new value of the
-    // same parameter. What must not happen is the overlay keeping the numbers
-    // it drew first.
-    var diagnostics by mutableStateOf(RollDiagnostics(steps = 1, dice = listOf(die(0))))
-    compose.setContent { DebugOverlay(diagnostics = diagnostics, geometry = geometry) }
-
-    compose.runOnIdle { diagnostics = RollDiagnostics(steps = 2, dice = listOf(die(0, still = SettleRule.REST_STEPS))) }
-
-    compose.onNodeWithTag(DebugTestTags.COUNTERS, useUnmergedTree = true).assertTextContains("step 2 · at rest 1/1")
-  }
-
-  @Test
-  fun `a recomposition around the overlay that changes nothing leaves it saying the same thing`() {
-    var tick by mutableStateOf(0)
-    compose.setContent {
-      Column {
-        Text("tick $tick")
-        DebugOverlay(diagnostics = RollDiagnostics(steps = 9, dice = listOf(die(0))), geometry = geometry)
-      }
+        compose
+            .onNodeWithTag(DebugTestTags.PLAN, useUnmergedTree = true)
+            .assertContentDescriptionEquals("Tray plan: 3 dice, 1 at rest, 1 moving, 1 stacked")
     }
 
-    compose.runOnIdle { tick++ }
+    @Test
+    fun `a new snapshot is what the overlay shows next`() {
+        // Sixty of these a second while a roll runs, each one a new value of the
+        // same parameter. What must not happen is the overlay keeping the numbers
+        // it drew first.
+        var diagnostics by mutableStateOf(RollDiagnostics(steps = 1, dice = listOf(die(0))))
+        compose.setContent { DebugOverlay(diagnostics = diagnostics, geometry = geometry) }
 
-    compose.onNodeWithText("tick 1").assertIsDisplayed()
-    compose.onNodeWithTag(DebugTestTags.COUNTERS, useUnmergedTree = true).assertTextContains("step 9 · at rest 0/1")
-  }
+        compose.runOnIdle {
+            diagnostics =
+                RollDiagnostics(steps = 2, dice = listOf(die(0, still = SettleRule.REST_STEPS)))
+        }
 
-  @Test
-  fun `a relay carries a snapshot to the screen and returns nothing`() {
-    // The seam between the roll thread and Compose. It is a `DebugWatch`, so
-    // what the roll gets back from being watched is `Unit`
-    // (`docs/architecture.adoc`, decision 38).
-    val relay = DebugRelay(toTheScreen = { it() })
-    // Typed as the watcher, so what the roll hands it is all it ever gets and
-    // `Unit` is all it can hand back.
-    val watch: DebugWatch = relay
-    assertEquals(RollDiagnostics.NONE, relay.latest)
+        compose.onNodeWithTag(DebugTestTags.COUNTERS, useUnmergedTree = true).assertTextContains("step 2 · at rest 1/1")
+    }
 
-    watch.saw(RollDiagnostics(steps = 5))
+    @Test
+    fun `a recomposition around the overlay that changes nothing leaves it saying the same thing`() {
+        var tick by mutableStateOf(0)
+        compose.setContent {
+            Column {
+                Text("tick $tick")
+                DebugOverlay(diagnostics = RollDiagnostics(steps = 9, dice = listOf(die(0))), geometry = geometry)
+            }
+        }
 
-    assertTrue(watch.watching)
-    assertEquals(5, relay.latest.steps)
-  }
+        compose.runOnIdle { tick++ }
 
-  @Test
-  fun `a relay adds up the steps every roll of the visit dropped`() {
-    val relay = DebugRelay(toTheScreen = { it() })
+        compose.onNodeWithText("tick 1").assertIsDisplayed()
+        compose.onNodeWithTag(DebugTestTags.COUNTERS, useUnmergedTree = true).assertTextContains("step 9 · at rest 0/1")
+    }
 
-    relay.saw(RollDiagnostics(steps = 40, droppedSteps = 30))
-    relay.saw(RollDiagnostics(steps = 0))
-    relay.saw(RollDiagnostics(steps = 8, droppedSteps = 2))
+    @Test
+    fun `a relay carries a snapshot to the screen and returns nothing`() {
+        // The seam between the roll thread and Compose. It is a `DebugWatch`, so
+        // what the roll gets back from being watched is `Unit`
+        // (`docs/architecture.adoc`, decision 38).
+        val relay = DebugRelay(toTheScreen = { it() })
+        // Typed as the watcher, so what the roll hands it is all it ever gets and
+        // `Unit` is all it can hand back.
+        val watch: DebugWatch = relay
+        assertEquals(RollDiagnostics.NONE, relay.latest)
 
-    assertEquals(2, relay.latest.droppedSteps)
-    assertEquals(32L, relay.droppedThisVisit)
-  }
+        watch.saw(RollDiagnostics(steps = 5))
 
-  @Test
-  fun `a relay posts a frame rate once it has a window's share of frames, and not every frame`() {
-    val posted = mutableListOf<() -> Unit>()
-    val relay = DebugRelay(toTheScreen = { posted += it })
+        assertTrue(watch.watching)
+        assertEquals(5, relay.latest.steps)
+    }
 
-    repeat((DebugRelay.POST_EVERY - 1).toInt()) { relay.framed(SIXTIETH) }
-    assertTrue("a reading crossed before it was due", posted.isEmpty())
+    @Test
+    fun `a relay adds up the steps every roll of the visit dropped`() {
+        val relay = DebugRelay(toTheScreen = { it() })
 
-    relay.framed(SIXTIETH)
-    assertEquals(1, posted.size)
-    assertNull("the screen's copy moved before the post ran", relay.frameRate)
+        relay.saw(RollDiagnostics(steps = 40, droppedSteps = 30))
+        relay.saw(RollDiagnostics(steps = 0))
+        relay.saw(RollDiagnostics(steps = 8, droppedSteps = 2))
 
-    posted.single().invoke()
-    val rate = requireNotNull(relay.frameRate)
-    assertEquals(60.0, rate.framesPerSecond, 0.01)
-    assertEquals(DebugRelay.POST_EVERY.toInt(), rate.frames)
-    assertTrue(rate.frames <= FrameMeter.WINDOW)
-  }
+        assertEquals(2, relay.latest.droppedSteps)
+        assertEquals(32L, relay.droppedThisVisit)
+    }
 
-  @Test
-  fun `a relay made the way the app makes one posts to the screen's own thread`() {
-    // The default: the roll thread hands a snapshot over and the main looper
-    // delivers it, which is the same crossing a finished throw makes
-    // (`docs/architecture.adoc`, "Threading").
-    val relay = DebugRelay()
+    @Test
+    fun `a relay posts a frame rate once it has a window's share of frames, and not every frame`() {
+        val posted = mutableListOf<() -> Unit>()
+        val relay = DebugRelay(toTheScreen = { posted += it })
 
-    relay.saw(RollDiagnostics(steps = 3))
+        repeat((DebugRelay.POST_EVERY - 1).toInt()) { relay.framed(SIXTIETH) }
+        assertTrue("a reading crossed before it was due", posted.isEmpty())
 
-    assertEquals("a snapshot arrived before the looper ran", 0, relay.latest.steps)
-    shadowOf(Looper.getMainLooper()).idle()
-    assertEquals(3, relay.latest.steps)
-  }
+        relay.framed(SIXTIETH)
+        assertEquals(1, posted.size)
+        assertNull("the screen's copy moved before the post ran", relay.frameRate)
 
-  private fun die(
-    index: Int,
-    still: Int = 0,
-    stacked: Boolean = false,
-  ): DieDiagnostic =
-    DieDiagnostic(
-      index = index,
-      position = Vector3(0.0, 0.0, 8.0),
-      acrossMm = 16.0,
-      stillForSteps = still,
-      atRest = still >= SettleRule.REST_STEPS,
-      supportedByDie = stacked,
+        posted.single().invoke()
+        val rate = requireNotNull(relay.frameRate)
+        assertEquals(60.0, rate.framesPerSecond, 0.01)
+        assertEquals(DebugRelay.POST_EVERY.toInt(), rate.frames)
+        assertTrue(rate.frames <= FrameMeter.WINDOW)
+    }
+
+    @Test
+    fun `a relay made the way the app makes one posts to the screen's own thread`() {
+        // The default: the roll thread hands a snapshot over and the main looper
+        // delivers it, which is the same crossing a finished throw makes
+        // (`docs/architecture.adoc`, "Threading").
+        val relay = DebugRelay()
+
+        relay.saw(RollDiagnostics(steps = 3))
+
+        assertEquals("a snapshot arrived before the looper ran", 0, relay.latest.steps)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(3, relay.latest.steps)
+    }
+
+    private fun die(index: Int, still: Int = 0, stacked: Boolean = false): DieDiagnostic = DieDiagnostic(
+        index = index,
+        position = Vector3(0.0, 0.0, 8.0),
+        acrossMm = 16.0,
+        stillForSteps = still,
+        atRest = still >= SettleRule.REST_STEPS,
+        supportedByDie = stacked,
     )
 
-  private fun contact(): ContactPoint =
-    ContactPoint(
-      stepIndex = 0,
-      dieIndex = 0,
-      position = Vector3(0.0, 0.0, 8.0),
-      struck = Struck.Die,
-      strength = 0.5,
+    private fun contact(): ContactPoint = ContactPoint(
+        stepIndex = 0,
+        dieIndex = 0,
+        position = Vector3(0.0, 0.0, 8.0),
+        struck = Struck.Die,
+        strength = 0.5,
     )
 
-  private companion object {
-    const val SIXTIETH = 16_666_667L
-  }
+    private companion object {
+        const val SIXTIETH = 16_666_667L
+    }
 }

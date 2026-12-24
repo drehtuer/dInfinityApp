@@ -14,24 +14,24 @@ import org.gradle.kotlin.dsl.register
  * it is the only variant that has instrumented tests.
  */
 fun Project.configureDeviceTestVerification() {
-  val resultsDirectory = layout.buildDirectory.dir("outputs/androidTest-results/connected/debug")
-  val hasDeviceTests = file("src/androidTest").isDirectory
-  // Read here rather than inside the task block, where `path` is the *task's*.
-  val modulePath = path
+    val resultsDirectory = layout.buildDirectory.dir("outputs/androidTest-results/connected/debug")
+    val hasDeviceTests = file("src/androidTest").isDirectory
+    // Read here rather than inside the task block, where `path` is the *task's*.
+    val modulePath = path
 
-  val verify =
-    tasks.register<VerifyDeviceTestResultsTask>("verifyDeviceTestResults") {
-      group = "verification"
-      description = "Reads the instrumented test report and fails if anything in it failed."
-      this.resultsDirectory.set(resultsDirectory)
-      expectResults.set(hasDeviceTests)
-      this.modulePath.set(modulePath)
+    val verify =
+        tasks.register<VerifyDeviceTestResultsTask>("verifyDeviceTestResults") {
+            group = "verification"
+            description = "Reads the instrumented test report and fails if anything in it failed."
+            this.resultsDirectory.set(resultsDirectory)
+            expectResults.set(hasDeviceTests)
+            this.modulePath.set(modulePath)
+        }
+
+    // The task does not exist yet while the convention plugin is applied, so it
+    // is matched lazily.
+    tasks.matching { it.name == "connectedDebugAndroidTest" }.configureEach {
+        (this as VerificationTask).ignoreFailures = true
+        finalizedBy(verify)
     }
-
-  // The task does not exist yet while the convention plugin is applied, so it
-  // is matched lazily.
-  tasks.matching { it.name == "connectedDebugAndroidTest" }.configureEach {
-    (this as VerificationTask).ignoreFailures = true
-    finalizedBy(verify)
-  }
 }

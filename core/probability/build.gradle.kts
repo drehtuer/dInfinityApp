@@ -1,10 +1,10 @@
 plugins {
-  id("dinfinity.kotlin-jvm")
+    id("dinfinity.kotlin-jvm")
 }
 
 dependencies {
-  api(project(":core:model"))
-  api(project(":core:notation"))
+    api(project(":core:model"))
+    api(project(":core:notation"))
 
-  testImplementation(project(":test-fixtures"))
+    testImplementation(project(":test-fixtures"))
 }

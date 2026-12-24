@@ -24,18 +24,18 @@ import org.junit.Test
  * failed while it did that, which is the whole reason for this file.
  */
 class GraphInkTest {
-  @Test
-  fun `a bar outside the deviation band is the ramp step itself`() {
-    assertEquals(Modernist.Neutral.v500, BAR_GREY)
-  }
+    @Test
+    fun `a bar outside the deviation band is the ramp step itself`() {
+        assertEquals(Modernist.Neutral.v500, BAR_GREY)
+    }
 
-  @Test
-  fun `the bar grey is opaque, so it cannot have gone back to thinning the ink`() {
-    // Every way of thinning the ink is translucent: the drifted colour came
-    // from compositing the text colour over whatever happened to be behind
-    // the bar, which is why it was three greys rather than one. An opaque
-    // step is the same colour wherever it is drawn, and this is the assertion
-    // that says so without needing a screenshot to prove it.
-    assertEquals(1f, BAR_GREY.alpha, 0f)
-  }
+    @Test
+    fun `the bar grey is opaque, so it cannot have gone back to thinning the ink`() {
+        // Every way of thinning the ink is translucent: the drifted colour came
+        // from compositing the text colour over whatever happened to be behind
+        // the bar, which is why it was three greys rather than one. An opaque
+        // step is the same colour wherever it is drawn, and this is the assertion
+        // that says so without needing a screenshot to prove it.
+        assertEquals(1f, BAR_GREY.alpha, 0f)
+    }
 }

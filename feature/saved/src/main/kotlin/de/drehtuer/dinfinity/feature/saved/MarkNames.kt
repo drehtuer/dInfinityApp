@@ -25,23 +25,23 @@ import androidx.annotation.StringRes
 internal fun markName(mark: String): Int? = MARK_NAMES[mark]
 
 private val MARK_NAMES: Map<String, Int> =
-  mapOf(
-    "⚔️" to R.string.mark_crossed_swords,
-    "🏹" to R.string.mark_bow,
-    "🔥" to R.string.mark_fire,
-    "🛡️" to R.string.mark_shield,
-    "✨" to R.string.mark_sparkles,
-    "💀" to R.string.mark_skull,
-    "🗡️" to R.string.mark_dagger,
-    "💥" to R.string.mark_burst,
-    "🎲" to R.string.mark_dice,
-    "🧪" to R.string.mark_potion,
-    "🐉" to R.string.mark_dragon,
-    "🏰" to R.string.mark_castle,
-    "🗺️" to R.string.mark_map,
-    "🧙" to R.string.mark_wizard,
-    "🌲" to R.string.mark_tree,
-    "🚀" to R.string.mark_rocket,
-    "📕" to R.string.mark_book,
-    "⭐" to R.string.mark_star,
-  )
+    mapOf(
+        "⚔️" to R.string.mark_crossed_swords,
+        "🏹" to R.string.mark_bow,
+        "🔥" to R.string.mark_fire,
+        "🛡️" to R.string.mark_shield,
+        "✨" to R.string.mark_sparkles,
+        "💀" to R.string.mark_skull,
+        "🗡️" to R.string.mark_dagger,
+        "💥" to R.string.mark_burst,
+        "🎲" to R.string.mark_dice,
+        "🧪" to R.string.mark_potion,
+        "🐉" to R.string.mark_dragon,
+        "🏰" to R.string.mark_castle,
+        "🗺️" to R.string.mark_map,
+        "🧙" to R.string.mark_wizard,
+        "🌲" to R.string.mark_tree,
+        "🚀" to R.string.mark_rocket,
+        "📕" to R.string.mark_book,
+        "⭐" to R.string.mark_star,
+    )

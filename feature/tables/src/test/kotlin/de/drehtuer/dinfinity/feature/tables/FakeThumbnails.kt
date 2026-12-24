@@ -19,37 +19,31 @@ import de.drehtuer.dinfinity.core.model.TablePin
  * @param answer whether a look gets a picture at all. False is a device that
  *   cannot draw one, which is the case the swatch exists for.
  */
-internal class FakeThumbnails(
-  private val answer: Boolean = true,
-) : TableThumbnails {
-  /** Every look that has been asked about, in order, with repeats. */
-  val asked: MutableList<TablePin> = mutableListOf()
+internal class FakeThumbnails(private val answer: Boolean = true) : TableThumbnails {
+    /** Every look that has been asked about, in order, with repeats. */
+    val asked: MutableList<TablePin> = mutableListOf()
 
-  private val waiting = mutableMapOf<TablePin, (ImageBitmap) -> Unit>()
+    private val waiting = mutableMapOf<TablePin, (ImageBitmap) -> Unit>()
 
-  override fun of(
-    pin: TablePin,
-    look: TableLook,
-    onDrawn: (ImageBitmap) -> Unit,
-  ) {
-    asked += pin
-    if (answer) waiting[pin] = onDrawn
-  }
+    override fun of(pin: TablePin, look: TableLook, onDrawn: (ImageBitmap) -> Unit) {
+        asked += pin
+        if (answer) waiting[pin] = onDrawn
+    }
 
-  /** Hands over the picture of [pin], as the renderer would when it had one. */
-  fun draw(pin: TablePin): ImageBitmap {
-    val picture = ImageBitmap(WIDTH, HEIGHT)
-    waiting.remove(pin)?.invoke(picture)
-    return picture
-  }
+    /** Hands over the picture of [pin], as the renderer would when it had one. */
+    fun draw(pin: TablePin): ImageBitmap {
+        val picture = ImageBitmap(WIDTH, HEIGHT)
+        waiting.remove(pin)?.invoke(picture)
+        return picture
+    }
 
-  /** And hands over every picture that has been waited for. */
-  fun drawAll() {
-    waiting.keys.toList().forEach(::draw)
-  }
+    /** And hands over every picture that has been waited for. */
+    fun drawAll() {
+        waiting.keys.toList().forEach(::draw)
+    }
 
-  private companion object {
-    const val WIDTH = 8
-    const val HEIGHT = 12
-  }
+    private companion object {
+        const val WIDTH = 8
+        const val HEIGHT = 12
+    }
 }

@@ -45,25 +45,25 @@ import androidx.compose.ui.unit.dp
  */
 @Composable
 fun ModernistIconButton(
-  contentDescription: String,
-  onClick: () -> Unit,
-  modifier: Modifier = Modifier,
-  enabled: Boolean = true,
-  content: @Composable () -> Unit,
+    contentDescription: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable () -> Unit,
 ) {
-  Box(
-    contentAlignment = Alignment.Center,
-    modifier =
-      modifier
-        .semantics(mergeDescendants = true) { this.contentDescription = contentDescription }
-        .alpha(if (enabled) 1f else Modernist.DISABLED)
-        .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-        // `.btn-icon` is 36 px, and Android's smallest pressable thing is 48.
-        // The box is the design's size; the target around it is the platform's.
-        .defaultMinSize(minWidth = TOUCH_TARGET, minHeight = TOUCH_TARGET),
-  ) {
-    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(ICON_BUTTON)) { content() }
-  }
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier =
+        modifier
+            .semantics(mergeDescendants = true) { this.contentDescription = contentDescription }
+            .alpha(if (enabled) 1f else Modernist.DISABLED)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            // `.btn-icon` is 36 px, and Android's smallest pressable thing is 48.
+            // The box is the design's size; the target around it is the platform's.
+            .defaultMinSize(minWidth = TOUCH_TARGET, minHeight = TOUCH_TARGET),
+    ) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(ICON_BUTTON)) { content() }
+    }
 }
 
 /** `.btn-icon`'s `width: 36px; height: 36px`. */

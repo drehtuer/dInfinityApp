@@ -26,38 +26,38 @@ import de.drehtuer.dinfinity.render.filament.AtlasKey
  *   ([InstalledArtwork.stamp]); the default knows none.
  */
 class DieArtwork(
-  private val stamped: (String, String) -> String? = { _, _ -> null },
-  private val read: (String, String) -> AtlasDecode,
+    private val stamped: (String, String) -> String? = { _, _ -> null },
+    private val read: (String, String) -> AtlasDecode,
 ) : (String) -> AtlasImage? {
-  /**
-   * Which version of [key]'s file is on disk, or `null` when there is none
-   * or [key] names no package — what the renderer's cache compares to know a
-   * package was rewritten under the same name (`AtlasCache`).
-   */
-  fun stamp(key: String): String? {
-    val (setId, path) = AtlasKey.split(key) ?: return null
-    return stamped(setId, path)
-  }
+    /**
+     * Which version of [key]'s file is on disk, or `null` when there is none
+     * or [key] names no package — what the renderer's cache compares to know a
+     * package was rewritten under the same name (`AtlasCache`).
+     */
+    fun stamp(key: String): String? {
+        val (setId, path) = AtlasKey.split(key) ?: return null
+        return stamped(setId, path)
+    }
 
-  /**
-   * The picture [key] names, or `null` when there is not one.
-   *
-   * A key that names no package is not an error and not a miss worth
-   * reporting: nothing the tray asks for is spelt that way, and a path on its
-   * own names no file — two packages may both ship it.
-   *
-   * A table's pictures come through here too, keyed by the package the look
-   * was read from (`openspec/specs/tables/design.adoc`, "Textures"), and the bundled package's
-   * are answered by [InstalledArtwork] from its resources.
-   *
-   * Everything else that goes wrong — a package that is not installed, a path
-   * that tries to leave it, a file that will not decode — comes back from
-   * [read] as lines of a report, and the die answers them by printing its
-   * labels. Nothing here throws, because this runs on the roll thread and a
-   * stranger's PNG must not be able to take a roll with it.
-   */
-  override fun invoke(key: String): AtlasImage? {
-    val (setId, path) = AtlasKey.split(key) ?: return null
-    return read(setId, path).drawn
-  }
+    /**
+     * The picture [key] names, or `null` when there is not one.
+     *
+     * A key that names no package is not an error and not a miss worth
+     * reporting: nothing the tray asks for is spelt that way, and a path on its
+     * own names no file — two packages may both ship it.
+     *
+     * A table's pictures come through here too, keyed by the package the look
+     * was read from (`openspec/specs/tables/design.adoc`, "Textures"), and the bundled package's
+     * are answered by [InstalledArtwork] from its resources.
+     *
+     * Everything else that goes wrong — a package that is not installed, a path
+     * that tries to leave it, a file that will not decode — comes back from
+     * [read] as lines of a report, and the die answers them by printing its
+     * labels. Nothing here throws, because this runs on the roll thread and a
+     * stranger's PNG must not be able to take a roll with it.
+     */
+    override fun invoke(key: String): AtlasImage? {
+        val (setId, path) = AtlasKey.split(key) ?: return null
+        return read(setId, path).drawn
+    }
 }

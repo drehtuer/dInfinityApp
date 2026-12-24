@@ -22,10 +22,10 @@ package de.drehtuer.dinfinity.core.collection
  *   it can is a format that silently drops what it does not understand.
  */
 data class DiceCollection(
-  val name: String,
-  val groups: List<CollectionGroup> = emptyList(),
-  val rolls: List<CollectionRoll> = emptyList(),
-  val format: Int = CollectionLimits.FORMAT,
+    val name: String,
+    val groups: List<CollectionGroup> = emptyList(),
+    val rolls: List<CollectionRoll> = emptyList(),
+    val format: Int = CollectionLimits.FORMAT,
 )
 
 /**
@@ -37,12 +37,7 @@ data class DiceCollection(
  *   One level, like everywhere else: a group whose parent has a parent is
  *   refused at import (`openspec/specs/dice-notation/design.adoc`).
  */
-data class CollectionGroup(
-  val id: String,
-  val name: String,
-  val icon: String = "",
-  val parent: String? = null,
-)
+data class CollectionGroup(val id: String, val name: String, val icon: String = "", val parent: String? = null)
 
 /**
  * One saved roll in a collection.
@@ -59,9 +54,4 @@ data class CollectionGroup(
  * spelling that cannot disagree with itself (`openspec/specs/saved-rolls/design.adoc`,
  * "Export and import").
  */
-data class CollectionRoll(
-  val group: String,
-  val name: String,
-  val formula: String,
-  val icon: String = "",
-)
+data class CollectionRoll(val group: String, val name: String, val formula: String, val icon: String = "")

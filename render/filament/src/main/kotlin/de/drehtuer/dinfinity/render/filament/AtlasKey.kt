@@ -26,27 +26,24 @@ import de.drehtuer.dinfinity.core.model.ShapeAtlas
  * own package's files (`openspec/specs/tables/design.adoc`, "Textures").
  */
 object AtlasKey {
-  /** What separates the package from the path inside it. */
-  const val SEPARATOR: String = "::"
+    /** What separates the package from the path inside it. */
+    const val SEPARATOR: String = "::"
 
-  /** The key for [texturePath] inside the package called [setId]. */
-  fun of(
-    setId: String,
-    texturePath: String,
-  ): String = "$setId$SEPARATOR$texturePath"
+    /** The key for [texturePath] inside the package called [setId]. */
+    fun of(setId: String, texturePath: String): String = "$setId$SEPARATOR$texturePath"
 
-  /**
-   * The package and the path [key] names, or `null` when it names no package.
-   *
-   * Split at the *first* separator: a set id cannot contain one and a path
-   * conceivably could, so everything after the first is the path.
-   */
-  fun split(key: String): Pair<String, String>? {
-    val at = key.indexOf(SEPARATOR)
-    if (at <= 0) return null
-    val path = key.substring(at + SEPARATOR.length)
-    return if (path.isEmpty()) null else key.substring(0, at) to path
-  }
+    /**
+     * The package and the path [key] names, or `null` when it names no package.
+     *
+     * Split at the *first* separator: a set id cannot contain one and a path
+     * conceivably could, so everything after the first is the path.
+     */
+    fun split(key: String): Pair<String, String>? {
+        val at = key.indexOf(SEPARATOR)
+        if (at <= 0) return null
+        val path = key.substring(at + SEPARATOR.length)
+        return if (path.isEmpty()) null else key.substring(0, at) to path
+    }
 }
 
 /**
@@ -90,43 +87,40 @@ object AtlasKey {
  *   whatever was made first.
  */
 class AtlasCache<T : Any>(
-  private val artwork: (String) -> AtlasImage?,
-  private val upload: (AtlasImage) -> T,
-  private val destroy: (T) -> Unit,
-  private val stamp: (String) -> Any? = { null },
+    private val artwork: (String) -> AtlasImage?,
+    private val upload: (AtlasImage) -> T,
+    private val destroy: (T) -> Unit,
+    private val stamp: (String) -> Any? = { null },
 ) : AutoCloseable {
-  private class Held<T>(
-    val stamp: Any?,
-    val made: T?,
-  )
+    private class Held<T>(val stamp: Any?, val made: T?)
 
-  private val held = mutableMapOf<String, Held<T>>()
+    private val held = mutableMapOf<String, Held<T>>()
 
-  /** How many atlases are on the GPU, which is what a test asks to see the cache work. */
-  val uploaded: Int get() = held.values.count { it.made != null }
+    /** How many atlases are on the GPU, which is what a test asks to see the cache work. */
+    val uploaded: Int get() = held.values.count { it.made != null }
 
-  /** How many keys have been asked about, answered or not. */
-  val asked: Int get() = held.size
+    /** How many keys have been asked about, answered or not. */
+    val asked: Int get() = held.size
 
-  /**
-   * What [key] names, made once per version of its file, or `null` when there
-   * is nothing to draw.
-   */
-  fun of(key: String): T? {
-    val now = stamp(key)
-    val before = held[key]
-    if (before != null && before.stamp == now) return before.made
-    before?.made?.let(destroy)
-    val made = artwork(key)?.let(upload)
-    held[key] = Held(now, made)
-    return made
-  }
+    /**
+     * What [key] names, made once per version of its file, or `null` when there
+     * is nothing to draw.
+     */
+    fun of(key: String): T? {
+        val now = stamp(key)
+        val before = held[key]
+        if (before != null && before.stamp == now) return before.made
+        before?.made?.let(destroy)
+        val made = artwork(key)?.let(upload)
+        held[key] = Held(now, made)
+        return made
+    }
 
-  /** Gives every handle back. Nothing made from this may be used again. */
-  override fun close() {
-    held.values.mapNotNull { it.made }.forEach(destroy)
-    held.clear()
-  }
+    /** Gives every handle back. Nothing made from this may be used again. */
+    override fun close() {
+        held.values.mapNotNull { it.made }.forEach(destroy)
+        held.clear()
+    }
 }
 
 /**
@@ -139,22 +133,19 @@ class AtlasCache<T : Any>(
  * they are on the GPU. Eight short scans of an image that is already in
  * memory, once per version of the file.
  */
-class AtlasCoverage private constructor(
-  private val drawn: Map<Int, Set<Int>>,
-) {
-  /** The faces of a die with [faces] faces this atlas draws on; none for a count no catalogue die has. */
-  fun drawnOn(faces: Int): Set<Int> = drawn[faces].orEmpty()
+class AtlasCoverage private constructor(private val drawn: Map<Int, Set<Int>>) {
+    /** The faces of a die with [faces] faces this atlas draws on; none for a count no catalogue die has. */
+    fun drawnOn(faces: Int): Set<Int> = drawn[faces].orEmpty()
 
-  companion object {
-    /** What [image] draws on, for every catalogue die. */
-    fun of(image: AtlasImage): AtlasCoverage =
-      AtlasCoverage(
-        DieShape.entries
-          .map(DieShape::faceCount)
-          .distinct()
-          .associateWith(image::drawnCells),
-      )
-  }
+    companion object {
+        /** What [image] draws on, for every catalogue die. */
+        fun of(image: AtlasImage): AtlasCoverage = AtlasCoverage(
+            DieShape.entries
+                .map(DieShape::faceCount)
+                .distinct()
+                .associateWith(image::drawnCells),
+        )
+    }
 }
 
 /**
@@ -166,15 +157,9 @@ class AtlasCoverage private constructor(
  * which faces — is a JVM test's to ask about; on a phone [T] is Filament's
  * `Texture`.
  */
-class DieArtwork<T : Any>(
-  val texture: T,
-  val coverage: AtlasCoverage,
-) {
-  companion object {
-    /** The faces of a die with [faces] faces [artwork] draws on, and none when there is no artwork. */
-    fun drawnBy(
-      artwork: DieArtwork<*>?,
-      faces: Int,
-    ): Set<Int> = artwork?.coverage?.drawnOn(faces).orEmpty()
-  }
+class DieArtwork<T : Any>(val texture: T, val coverage: AtlasCoverage) {
+    companion object {
+        /** The faces of a die with [faces] faces [artwork] draws on, and none when there is no artwork. */
+        fun drawnBy(artwork: DieArtwork<*>?, faces: Int): Set<Int> = artwork?.coverage?.drawnOn(faces).orEmpty()
+    }
 }

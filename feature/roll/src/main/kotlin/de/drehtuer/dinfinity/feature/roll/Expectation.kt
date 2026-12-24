@@ -31,35 +31,27 @@ import de.drehtuer.dinfinity.core.probability.OutcomeGraph
  *   graph computes exactly. A range without an average is still worth having;
  *   nothing at all is not (`openspec/specs/outcome-graph/design.adoc`, limits).
  */
-data class Expectation(
-  val range: RollRange,
-  val mean: Double?,
-) {
-  companion object {
-    /**
-     * What [formula], planned as [plan], is expected to come to.
-     *
-     * Both halves come from code that already exists and is already tested:
-     * [RollBounds] for the ends and [OutcomeGraph] for the middle. The graph
-     * is the expensive one and it is the one that can decline, which is why
-     * the average is nullable and the range is not.
-     */
-    fun of(
-      formula: Formula,
-      plan: RollPlan,
-      rounding: Rounding = Rounding.Default,
-    ): Expectation =
-      Expectation(
-        range =
-          RollBounds.of(
-            formula = formula,
-            plan = plan,
-            // No die has been read, so every one of them is forced to each end
-            // in turn — which is exactly the pre-throw range.
-            outcome = ThrowOutcome(faces = emptyMap()),
-            rounding = rounding,
-          ),
-        mean = (OutcomeGraph.of(formula, plan, rounding) as? DistributionResult.Computed)?.pmf?.mean,
-      )
-  }
+data class Expectation(val range: RollRange, val mean: Double?) {
+    companion object {
+        /**
+         * What [formula], planned as [plan], is expected to come to.
+         *
+         * Both halves come from code that already exists and is already tested:
+         * [RollBounds] for the ends and [OutcomeGraph] for the middle. The graph
+         * is the expensive one and it is the one that can decline, which is why
+         * the average is nullable and the range is not.
+         */
+        fun of(formula: Formula, plan: RollPlan, rounding: Rounding = Rounding.Default): Expectation = Expectation(
+            range =
+            RollBounds.of(
+                formula = formula,
+                plan = plan,
+                // No die has been read, so every one of them is forced to each end
+                // in turn — which is exactly the pre-throw range.
+                outcome = ThrowOutcome(faces = emptyMap()),
+                rounding = rounding,
+            ),
+            mean = (OutcomeGraph.of(formula, plan, rounding) as? DistributionResult.Computed)?.pmf?.mean,
+        )
+    }
 }

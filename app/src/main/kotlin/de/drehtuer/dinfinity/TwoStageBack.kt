@@ -39,45 +39,45 @@ import de.drehtuer.dinfinity.ui.common.ModernistToast
  */
 @Composable
 internal fun TwoStageBack(
-  onLeave: () -> Unit,
-  modifier: Modifier = Modifier,
-  now: () -> Long = { SystemClock.elapsedRealtime() },
+    onLeave: () -> Unit,
+    modifier: Modifier = Modifier,
+    now: () -> Long = { SystemClock.elapsedRealtime() },
 ) {
-  val leaving = remember { LeavingTheApp() }
-  // When the words went up, or null while there are none. The time rather than
-  // a flag, so that arming again while the last toast is still on screen is a
-  // *new* toast with its own time to run rather than the tail of the old one.
-  var saidAt by remember { mutableStateOf<Long?>(null) }
-  BackHandler {
-    val pressed = now()
-    when (leaving.pressed(pressed)) {
-      LeavingTheApp.Answer.Arm -> saidAt = pressed
-      LeavingTheApp.Answer.Leave -> {
-        saidAt = null
-        onLeave()
-      }
+    val leaving = remember { LeavingTheApp() }
+    // When the words went up, or null while there are none. The time rather than
+    // a flag, so that arming again while the last toast is still on screen is a
+    // *new* toast with its own time to run rather than the tail of the old one.
+    var saidAt by remember { mutableStateOf<Long?>(null) }
+    BackHandler {
+        val pressed = now()
+        when (leaving.pressed(pressed)) {
+            LeavingTheApp.Answer.Arm -> saidAt = pressed
+            LeavingTheApp.Answer.Leave -> {
+                saidAt = null
+                onLeave()
+            }
+        }
     }
-  }
-  saidAt?.let { armed ->
-    key(armed) {
-      ModernistToast(
-        text = stringResource(R.string.back_again),
-        // The toast keeps its own 2.6 s and the window is 2 s, so the words
-        // outlive what they promise by six tenths of a second. A press in that
-        // gap arms again rather than leaving, which is the failure worth
-        // having: an app that stays open when it was asked twice to close is a
-        // press away from closing, and one that closes when it was asked once
-        // is gone.
-        onDismissed = {
-          saidAt = null
-          leaving.lapse()
-        },
-        // The prototype puts it 18 px off the bottom edge, over everything and
-        // clear of the system's own bar.
-        modifier = modifier.safeDrawingPadding().padding(bottom = ABOVE_THE_EDGE),
-      )
+    saidAt?.let { armed ->
+        key(armed) {
+            ModernistToast(
+                text = stringResource(R.string.back_again),
+                // The toast keeps its own 2.6 s and the window is 2 s, so the words
+                // outlive what they promise by six tenths of a second. A press in that
+                // gap arms again rather than leaving, which is the failure worth
+                // having: an app that stays open when it was asked twice to close is a
+                // press away from closing, and one that closes when it was asked once
+                // is gone.
+                onDismissed = {
+                    saidAt = null
+                    leaving.lapse()
+                },
+                // The prototype puts it 18 px off the bottom edge, over everything and
+                // clear of the system's own bar.
+                modifier = modifier.safeDrawingPadding().padding(bottom = ABOVE_THE_EDGE),
+            )
+        }
     }
-  }
 }
 
 /** The prototype's `bottom: 18px`. */

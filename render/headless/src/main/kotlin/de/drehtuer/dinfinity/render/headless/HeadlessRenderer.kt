@@ -21,44 +21,40 @@ import de.drehtuer.dinfinity.simulation.api.ThrowSpec
  * a renderer can honestly offer that is not a picture.
  */
 class HeadlessRenderer : Renderer {
-  /** How many frames were offered. In power-saving mode, usually none. */
-  var framesShown: Int = 0
-    private set
+    /** How many frames were offered. In power-saving mode, usually none. */
+    var framesShown: Int = 0
+        private set
 
-  /** Whether a throw is in progress. */
-  var running: Boolean = false
-    private set
+    /** Whether a throw is in progress. */
+    var running: Boolean = false
+        private set
 
-  /** The last frame handed over, settled or not. */
-  var lastFrame: RenderFrame? = null
-    private set
+    /** The last frame handed over, settled or not. */
+    var lastFrame: RenderFrame? = null
+        private set
 
-  /** Whether the roll it was shown has settled. */
-  var finished: Boolean = false
-    private set
+    /** Whether the roll it was shown has settled. */
+    var finished: Boolean = false
+        private set
 
-  override fun begin(
-    spec: ThrowSpec,
-    geometry: TableGeometry,
-    look: TableLook,
-  ) {
-    running = true
-    finished = false
-    framesShown = 0
-    lastFrame = null
-  }
+    override fun begin(spec: ThrowSpec, geometry: TableGeometry, look: TableLook) {
+        running = true
+        finished = false
+        framesShown = 0
+        lastFrame = null
+    }
 
-  override fun show(frame: RenderFrame) {
-    framesShown++
-    lastFrame = frame
-  }
+    override fun show(frame: RenderFrame) {
+        framesShown++
+        lastFrame = frame
+    }
 
-  override fun settled(frame: RenderFrame) {
-    lastFrame = frame
-    finished = true
-  }
+    override fun settled(frame: RenderFrame) {
+        lastFrame = frame
+        finished = true
+    }
 
-  override fun end() {
-    running = false
-  }
+    override fun end() {
+        running = false
+    }
 }

@@ -33,90 +33,87 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class ModesAgreeTest {
-  private val cases = Fixtures.goldenCases()
+    private val cases = Fixtures.goldenCases()
 
-  @Test
-  fun everyGoldenCaseComesToTheSameFacesWithTheRendererOffAndOn() {
-    cases.forEach { case ->
-      val saving = powerSaving(case)
-      val drawn = asDrawn(case)
+    @Test
+    fun everyGoldenCaseComesToTheSameFacesWithTheRendererOffAndOn() {
+        cases.forEach { case ->
+            val saving = powerSaving(case)
+            val drawn = asDrawn(case)
 
-      assertEquals(
-        "seed ${case.seed} '${case.formula}' read different faces with the renderer on",
-        saving.faces,
-        drawn.faces,
-      )
-      assertEquals(
-        "seed ${case.seed} '${case.formula}' took a different number of steps with the renderer on",
-        saving.steps,
-        drawn.steps,
-      )
-      assertEquals(
-        "seed ${case.seed} '${case.formula}' corrected a different number of dice with the renderer on",
-        saving.corrections,
-        drawn.corrections,
-      )
-    }
-  }
-
-  @Test
-  fun aFrameRateThatKeepsChangingStillGivesTheSameRoll() {
-    // The worst a panel can do to a roll: frames of wildly different lengths,
-    // so the clock hands the loop nothing on one and four steps on the next.
-    // A roll that came out differently under that would be a roll whose answer
-    // depended on how busy the phone was.
-    val case = cases.first()
-    val steady = asDrawn(case)
-    val stuttering = asDrawn(case, frames = STUTTER)
-
-    assertEquals("a stuttering frame rate changed the roll", steady.faces, stuttering.faces)
-    assertEquals("a stuttering frame rate changed the roll's length", steady.steps, stuttering.steps)
-  }
-
-  /** The roll as power-saving mode makes it: stepped by nobody, nothing drawn. */
-  private fun powerSaving(case: GoldenCase): SimulationOutcome = JoltDiceSimulator().run(GoldenThrow.specOf(case))
-
-  /**
-   * And as the tray makes it: a frame at a time, through the clock.
-   *
-   * [frames] is the wall time each frame took, cycled — the default being a
-   * steady sixty a second. A pass that leaves dice unread is followed by the
-   * throw of those dice at once, as the power-saving half does: the shake that
-   * throws them on screen is a player's, and neither half has one
-   * ([Passes.scripted]).
-   */
-  private fun asDrawn(
-    case: GoldenCase,
-    frames: List<Double> = STEADY,
-  ): SimulationOutcome {
-    val spec = GoldenThrow.specOf(case)
-    return requireNotNull(
-      Passes.scripted(spec) { pass ->
-        JoltDiceSimulator().start(pass).use { roll ->
-          var frame = 0
-          while (roll.running) {
-            roll.advance(frames[frame % frames.size])
-            frame++
-            if (frame > GIVE_UP) error("seed ${case.seed} never settled when drawn")
-          }
-          requireNotNull(roll.outcome) { "a roll that stopped running reported nothing" }
+            assertEquals(
+                "seed ${case.seed} '${case.formula}' read different faces with the renderer on",
+                saving.faces,
+                drawn.faces,
+            )
+            assertEquals(
+                "seed ${case.seed} '${case.formula}' took a different number of steps with the renderer on",
+                saving.steps,
+                drawn.steps,
+            )
+            assertEquals(
+                "seed ${case.seed} '${case.formula}' corrected a different number of dice with the renderer on",
+                saving.corrections,
+                drawn.corrections,
+            )
         }
-      },
-    ) { "seed ${case.seed} left dice unread after every pass it was given" }
-  }
+    }
 
-  private companion object {
-    /** Sixty frames a second, which is what a panel does when nothing is wrong. */
-    val STEADY = listOf(1.0 / 60)
+    @Test
+    fun aFrameRateThatKeepsChangingStillGivesTheSameRoll() {
+        // The worst a panel can do to a roll: frames of wildly different lengths,
+        // so the clock hands the loop nothing on one and four steps on the next.
+        // A roll that came out differently under that would be a roll whose answer
+        // depended on how busy the phone was.
+        val case = cases.first()
+        val steady = asDrawn(case)
+        val stuttering = asDrawn(case, frames = STUTTER)
+
+        assertEquals("a stuttering frame rate changed the roll", steady.faces, stuttering.faces)
+        assertEquals("a stuttering frame rate changed the roll's length", steady.steps, stuttering.steps)
+    }
+
+    /** The roll as power-saving mode makes it: stepped by nobody, nothing drawn. */
+    private fun powerSaving(case: GoldenCase): SimulationOutcome = JoltDiceSimulator().run(GoldenThrow.specOf(case))
 
     /**
-     * And what one does when something is: a dropped frame, a long one, a
-     * couple of quick ones. The clock is what turns these into whole steps, and
-     * whole steps are what the solver sees.
+     * And as the tray makes it: a frame at a time, through the clock.
+     *
+     * [frames] is the wall time each frame took, cycled — the default being a
+     * steady sixty a second. A pass that leaves dice unread is followed by the
+     * throw of those dice at once, as the power-saving half does: the shake that
+     * throws them on screen is a player's, and neither half has one
+     * ([Passes.scripted]).
      */
-    val STUTTER = listOf(0.0, 1.0 / 120, 1.0 / 30, 1.0 / 240, 1.0 / 15, 1.0 / 60)
+    private fun asDrawn(case: GoldenCase, frames: List<Double> = STEADY): SimulationOutcome {
+        val spec = GoldenThrow.specOf(case)
+        return requireNotNull(
+            Passes.scripted(spec) { pass ->
+                JoltDiceSimulator().start(pass).use { roll ->
+                    var frame = 0
+                    while (roll.running) {
+                        roll.advance(frames[frame % frames.size])
+                        frame++
+                        if (frame > GIVE_UP) error("seed ${case.seed} never settled when drawn")
+                    }
+                    requireNotNull(roll.outcome) { "a roll that stopped running reported nothing" }
+                }
+            },
+        ) { "seed ${case.seed} left dice unread after every pass it was given" }
+    }
 
-    /** More frames than any roll can need, so a hang is a failure rather than a hang. */
-    const val GIVE_UP = 10_000
-  }
+    private companion object {
+        /** Sixty frames a second, which is what a panel does when nothing is wrong. */
+        val STEADY = listOf(1.0 / 60)
+
+        /**
+         * And what one does when something is: a dropped frame, a long one, a
+         * couple of quick ones. The clock is what turns these into whole steps, and
+         * whole steps are what the solver sees.
+         */
+        val STUTTER = listOf(0.0, 1.0 / 120, 1.0 / 30, 1.0 / 240, 1.0 / 15, 1.0 / 60)
+
+        /** More frames than any roll can need, so a hang is a failure rather than a hang. */
+        const val GIVE_UP = 10_000
+    }
 }

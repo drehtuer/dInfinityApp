@@ -69,49 +69,49 @@ import de.drehtuer.dinfinity.ui.common.TOUCH_TARGET
  */
 @Composable
 internal fun DiceMenu(
-  dice: List<PickableDie>,
-  counts: Map<PickableDie, Int>,
-  sets: List<DiceSet>,
-  pickingFrom: String,
-  expanded: Boolean,
-  onExpand: (Boolean) -> Unit,
-  onAdd: (PickableDie) -> Unit,
-  onRemove: (PickableDie) -> Unit,
-  onChoose: (String) -> Unit,
-  modifier: Modifier = Modifier,
-  stowed: Boolean = false,
+    dice: List<PickableDie>,
+    counts: Map<PickableDie, Int>,
+    sets: List<DiceSet>,
+    pickingFrom: String,
+    expanded: Boolean,
+    onExpand: (Boolean) -> Unit,
+    onAdd: (PickableDie) -> Unit,
+    onRemove: (PickableDie) -> Unit,
+    onChoose: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    stowed: Boolean = false,
 ) {
-  // A menu with nothing behind it is a control that lies. It happens: a
-  // catalogue with no sets in it is what a screen wired to nothing has.
-  if (dice.isEmpty()) return
-  Column(
-    modifier = modifier.fillMaxWidth(),
-    verticalArrangement = Arrangement.spacedBy(Modernist.x2),
-  ) {
-    // Hugging, so the head is a tab at the top of the table rather than a
-    // band across it. The panel under it fills, because a scrolling row of
-    // dice wants every millimetre it can have.
-    Plate {
-      DiceMenuHead(
-        expanded = expanded,
-        count = counts.values.sum(),
-        stowed = stowed,
-        onToggle = { onExpand(!expanded) },
-      )
-    }
-    if (expanded) {
-      Plate(modifier = Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(Modernist.x2)) {
-          PickerRow(dice = dice, counts = counts, onAdd = onAdd, onRemove = onRemove)
-          // Inside the pull-down rather than under the row on the screen: it
-          // is how the row is switched, and the device session read a
-          // segmented control sitting under the dice as a tab bar that did
-          // not belong to them.
-          SetChooser(sets = sets, chosen = pickingFrom, onChoose = onChoose)
+    // A menu with nothing behind it is a control that lies. It happens: a
+    // catalogue with no sets in it is what a screen wired to nothing has.
+    if (dice.isEmpty()) return
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(Modernist.x2),
+    ) {
+        // Hugging, so the head is a tab at the top of the table rather than a
+        // band across it. The panel under it fills, because a scrolling row of
+        // dice wants every millimetre it can have.
+        Plate {
+            DiceMenuHead(
+                expanded = expanded,
+                count = counts.values.sum(),
+                stowed = stowed,
+                onToggle = { onExpand(!expanded) },
+            )
         }
-      }
+        if (expanded) {
+            Plate(modifier = Modifier.fillMaxWidth()) {
+                Column(verticalArrangement = Arrangement.spacedBy(Modernist.x2)) {
+                    PickerRow(dice = dice, counts = counts, onAdd = onAdd, onRemove = onRemove)
+                    // Inside the pull-down rather than under the row on the screen: it
+                    // is how the row is switched, and the device session read a
+                    // segmented control sitting under the dice as a tab bar that did
+                    // not belong to them.
+                    SetChooser(sets = sets, chosen = pickingFrom, onChoose = onChoose)
+                }
+            }
+        }
     }
-  }
 }
 
 /**
@@ -122,57 +122,52 @@ internal fun DiceMenu(
  * (`docs/architecture.adoc`, "Accessibility").
  */
 @Composable
-private fun DiceMenuHead(
-  expanded: Boolean,
-  count: Int,
-  stowed: Boolean,
-  onToggle: () -> Unit,
-) {
-  val name = stringResource(R.string.roll_dice_menu)
-  val act =
-    stringResource(
-      when {
-        expanded -> R.string.roll_dice_menu_close
-        stowed -> R.string.roll_dice_menu_open_stowed
-        else -> R.string.roll_dice_menu_open
-      },
-    )
-  val where = stringResource(if (expanded) R.string.roll_dice_menu_is_open else R.string.roll_dice_menu_is_shut)
-  val ink = MaterialTheme.colorScheme.onBackground
-  Row(
-    horizontalArrangement = Arrangement.spacedBy(Modernist.x2),
-    verticalAlignment = Alignment.CenterVertically,
-    modifier =
-      Modifier
-        .sizeIn(minHeight = TOUCH_TARGET)
-        .clickable(onClickLabel = act, role = Role.Button, onClick = onToggle)
-        .testTag(RollTestTags.DICE_MENU)
-        .semantics(mergeDescendants = true) {
-          contentDescription = if (count > 0) "$name, $count" else name
-          stateDescription = where
-        },
-  ) {
-    Text(
-      text = name,
-      // The heading face, like the formula opposite it: these two are the
-      // titles of the table rather than captions on it.
-      style = MaterialTheme.typography.titleLarge,
-      color = ink,
-    )
-    if (count > 0) {
-      Text(
-        text = count.toString(),
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onPrimary,
+private fun DiceMenuHead(expanded: Boolean, count: Int, stowed: Boolean, onToggle: () -> Unit) {
+    val name = stringResource(R.string.roll_dice_menu)
+    val act =
+        stringResource(
+            when {
+                expanded -> R.string.roll_dice_menu_close
+                stowed -> R.string.roll_dice_menu_open_stowed
+                else -> R.string.roll_dice_menu_open
+            },
+        )
+    val where = stringResource(if (expanded) R.string.roll_dice_menu_is_open else R.string.roll_dice_menu_is_shut)
+    val ink = MaterialTheme.colorScheme.onBackground
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(Modernist.x2),
+        verticalAlignment = Alignment.CenterVertically,
         modifier =
-          Modifier
-            .background(MaterialTheme.colorScheme.primary)
-            .padding(horizontal = Modernist.x1)
-            .testTag(RollTestTags.DICE_MENU_COUNT),
-      )
+        Modifier
+            .sizeIn(minHeight = TOUCH_TARGET)
+            .clickable(onClickLabel = act, role = Role.Button, onClick = onToggle)
+            .testTag(RollTestTags.DICE_MENU)
+            .semantics(mergeDescendants = true) {
+                contentDescription = if (count > 0) "$name, $count" else name
+                stateDescription = where
+            },
+    ) {
+        Text(
+            text = name,
+            // The heading face, like the formula opposite it: these two are the
+            // titles of the table rather than captions on it.
+            style = MaterialTheme.typography.titleLarge,
+            color = ink,
+        )
+        if (count > 0) {
+            Text(
+                text = count.toString(),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onPrimary,
+                modifier =
+                Modifier
+                    .background(MaterialTheme.colorScheme.primary)
+                    .padding(horizontal = Modernist.x1)
+                    .testTag(RollTestTags.DICE_MENU_COUNT),
+            )
+        }
+        Canvas(modifier = Modifier.size(CHEVRON)) { chevron(ink, down = !expanded) }
     }
-    Canvas(modifier = Modifier.size(CHEVRON)) { chevron(ink, down = !expanded) }
-  }
 }
 
 /**
@@ -183,23 +178,20 @@ private fun DiceMenuHead(
  * number here that is a pixel. Turned over for the open state, which is what
  * every disclosure in the prototype does.
  */
-private fun DrawScope.chevron(
-  ink: Color,
-  down: Boolean,
-) {
-  val x = { share: Float -> size.width * share }
-  val y = { share: Float -> if (down) size.height * share else size.height * (1f - share) }
-  val path =
-    Path().apply {
-      moveTo(x(LEFT), y(SHOULDER))
-      lineTo(x(MIDDLE), y(POINT))
-      lineTo(x(RIGHT), y(SHOULDER))
-    }
-  drawPath(
-    path = path,
-    color = ink,
-    style = Stroke(width = Modernist.rule.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
-  )
+private fun DrawScope.chevron(ink: Color, down: Boolean) {
+    val x = { share: Float -> size.width * share }
+    val y = { share: Float -> if (down) size.height * share else size.height * (1f - share) }
+    val path =
+        Path().apply {
+            moveTo(x(LEFT), y(SHOULDER))
+            lineTo(x(MIDDLE), y(POINT))
+            lineTo(x(RIGHT), y(SHOULDER))
+        }
+    drawPath(
+        path = path,
+        color = ink,
+        style = Stroke(width = Modernist.rule.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+    )
 }
 
 /** The prototype draws its disclosures at 18 px. */

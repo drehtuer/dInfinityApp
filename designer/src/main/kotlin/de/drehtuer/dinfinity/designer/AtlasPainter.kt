@@ -10,18 +10,18 @@ package de.drehtuer.dinfinity.designer
  * (`docs/architecture.adoc`, decisions 40 and 47).
  */
 fun interface AtlasPainter {
-  /**
-   * [plan] as the bytes of a PNG, or null when it could not be drawn.
-   *
-   * Null rather than an exception: a phone that cannot allocate a 1280×1024
-   * bitmap is a phone the export still has to survive, and a die whose atlas
-   * could not be drawn is a die with no texture — which is a die that prints
-   * its labels, and a package that still installs.
-   */
-  fun png(plan: AtlasPlan): ByteArray?
+    /**
+     * [plan] as the bytes of a PNG, or null when it could not be drawn.
+     *
+     * Null rather than an exception: a phone that cannot allocate a 1280×1024
+     * bitmap is a phone the export still has to survive, and a die whose atlas
+     * could not be drawn is a die with no texture — which is a die that prints
+     * its labels, and a package that still installs.
+     */
+    fun png(plan: AtlasPlan): ByteArray?
 
-  companion object {
-    /** Paints nothing. The fallback, and what a test uses when the pixels are not the point. */
-    val NONE: AtlasPainter = AtlasPainter { null }
-  }
+    companion object {
+        /** Paints nothing. The fallback, and what a test uses when the pixels are not the point. */
+        val NONE: AtlasPainter = AtlasPainter { null }
+    }
 }

@@ -26,51 +26,51 @@ import org.gradle.api.tasks.TaskAction
  */
 @CacheableTask
 abstract class VerifyTextIsAResourceTask : DefaultTask() {
-  @get:InputFiles
-  @get:SkipWhenEmpty
-  @get:PathSensitive(PathSensitivity.RELATIVE)
-  abstract val sources: ConfigurableFileCollection
+    @get:InputFiles
+    @get:SkipWhenEmpty
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val sources: ConfigurableFileCollection
 
-  /**
-   * What paths are reported relative to, so the message is something to click
-   * rather than an absolute path out of somebody else's checkout.
-   */
-  @get:Internal
-  abstract val relativeTo: DirectoryProperty
+    /**
+     * What paths are reported relative to, so the message is something to click
+     * rather than an absolute path out of somebody else's checkout.
+     */
+    @get:Internal
+    abstract val relativeTo: DirectoryProperty
 
-  /**
-   * File names this module is allowed to write English into, each one an
-   * argument somebody had to make.
-   *
-   * By name rather than by directory, and declared in the module's own build
-   * script beside the reason, so the gap is a line in a diff instead of a
-   * folder nothing looks in — the same way the coverage exclusions are kept
-   * (`.claude/CLAUDE.md`).
-   */
-  @get:Input
-  abstract val exempt: SetProperty<String>
+    /**
+     * File names this module is allowed to write English into, each one an
+     * argument somebody had to make.
+     *
+     * By name rather than by directory, and declared in the module's own build
+     * script beside the reason, so the gap is a line in a diff instead of a
+     * folder nothing looks in — the same way the coverage exclusions are kept
+     * (`.claude/CLAUDE.md`).
+     */
+    @get:Input
+    abstract val exempt: SetProperty<String>
 
-  @TaskAction
-  fun verify() {
-    val root = relativeTo.get().asFile
-    val excused = exempt.get()
-    val complaints =
-      sources.files.sortedBy { it.path }.filterNot { it.name in excused }.flatMap { file ->
-        TextIsAResource.offences(file.readText()).map { offence ->
-          "  - ${file.relativeTo(root).path}:${offence.line}: \"${offence.literal}\""
+    @TaskAction
+    fun verify() {
+        val root = relativeTo.get().asFile
+        val excused = exempt.get()
+        val complaints =
+            sources.files.sortedBy { it.path }.filterNot { it.name in excused }.flatMap { file ->
+                TextIsAResource.offences(file.readText()).map { offence ->
+                    "  - ${file.relativeTo(root).path}:${offence.line}: \"${offence.literal}\""
+                }
+            }
+        if (complaints.isNotEmpty()) {
+            throw GradleException(
+                "Text a person reads must be a string resource, not a Kotlin literal:\n" +
+                    complaints.joinToString("\n") +
+                    "\nMove each one into the module's res/values/strings.xml and read it with " +
+                    "stringResource(...). See docs/architecture.adoc, \"Text a person reads\".",
+            )
         }
-      }
-    if (complaints.isNotEmpty()) {
-      throw GradleException(
-        "Text a person reads must be a string resource, not a Kotlin literal:\n" +
-          complaints.joinToString("\n") +
-          "\nMove each one into the module's res/values/strings.xml and read it with " +
-          "stringResource(...). See docs/architecture.adoc, \"Text a person reads\".",
-      )
+        logger.lifecycle(
+            "Text: ${sources.files.size} files, every word a person reads is a resource " +
+                "(${excused.size} excused).",
+        )
     }
-    logger.lifecycle(
-      "Text: ${sources.files.size} files, every word a person reads is a resource " +
-        "(${excused.size} excused).",
-    )
-  }
 }

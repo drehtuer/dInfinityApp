@@ -27,39 +27,30 @@ import de.drehtuer.dinfinity.core.notation.Sides
  * *is*.
  */
 @Composable
-fun DieSilhouette(
-  sides: Sides,
-  fill: Color,
-  ink: Color,
-  modifier: Modifier = Modifier,
-) {
-  Canvas(modifier = modifier) {
-    val outline = outlineOf(sides)
-    if (outline == null) {
-      drawCircle(color = fill, radius = size.minDimension * COIN_RADIUS, center = center)
-      drawCircle(color = ink, radius = size.minDimension * COIN_RADIUS, center = center, style = stroke())
-      return@Canvas
+fun DieSilhouette(sides: Sides, fill: Color, ink: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier) {
+        val outline = outlineOf(sides)
+        if (outline == null) {
+            drawCircle(color = fill, radius = size.minDimension * COIN_RADIUS, center = center)
+            drawCircle(color = ink, radius = size.minDimension * COIN_RADIUS, center = center, style = stroke())
+            return@Canvas
+        }
+        val path = pathOf(outline, size)
+        drawPath(path, color = fill)
+        drawPath(path, color = ink, style = stroke())
     }
-    val path = pathOf(outline, size)
-    drawPath(path, color = fill)
-    drawPath(path, color = ink, style = stroke())
-  }
 }
 
 private fun DrawScope.stroke(): Stroke = Stroke(width = size.minDimension * INK_WIDTH)
 
-internal fun pathOf(
-  corners: List<Offset>,
-  size: Size,
-): Path =
-  Path().apply {
+internal fun pathOf(corners: List<Offset>, size: Size): Path = Path().apply {
     corners.forEachIndexed { index, corner ->
-      val x = corner.x / DRAWN_ON * size.width
-      val y = corner.y / DRAWN_ON * size.height
-      if (index == 0) moveTo(x, y) else lineTo(x, y)
+        val x = corner.x / DRAWN_ON * size.width
+        val y = corner.y / DRAWN_ON * size.height
+        if (index == 0) moveTo(x, y) else lineTo(x, y)
     }
     close()
-  }
+}
 
 /**
  * The corners of [sides] on the hundred-unit square, or `null` for the coin,
@@ -73,19 +64,18 @@ internal fun pathOf(
  * shape a player reads as "a die" when they cannot tell which one, and a blank
  * button would be worse than a wrong one.
  */
-internal fun outlineOf(sides: Sides): List<Offset>? =
-  when (sides) {
+internal fun outlineOf(sides: Sides): List<Offset>? = when (sides) {
     is Sides.Percentile -> KITE
     is Sides.Fudge -> SQUARE
     // An id says nothing about the solid; a caller that knows the shape
     // passes its face count instead (`PickableDie.outline`).
     is Sides.Named -> SQUARE
     is Sides.Numeric ->
-      when (sides.value) {
-        COIN_SIDES -> null
-        else -> OUTLINES[sides.value] ?: SQUARE
-      }
-  }
+        when (sides.value) {
+            COIN_SIDES -> null
+            else -> OUTLINES[sides.value] ?: SQUARE
+        }
+}
 
 private fun corners(vararg xy: Float): List<Offset> = xy.toList().chunked(2) { Offset(it[0], it[1]) }
 
@@ -103,15 +93,15 @@ private val TALL_HEXAGON = corners(50f, 5f, 89f, 27.5f, 89f, 72.5f, 50f, 95f, 11
 
 /** Which outline each numeric die wears, by its number of sides. */
 private val OUTLINES: Map<Int, List<Offset>> =
-  mapOf(
-    4 to LONG_DIE,
-    6 to SQUARE,
-    8 to HEXAGON,
-    10 to KITE,
-    12 to PENTAGON,
-    18 to OCTAGON,
-    20 to TALL_HEXAGON,
-  )
+    mapOf(
+        4 to LONG_DIE,
+        6 to SQUARE,
+        8 to HEXAGON,
+        10 to KITE,
+        12 to PENTAGON,
+        18 to OCTAGON,
+        20 to TALL_HEXAGON,
+    )
 
 /** The square the prototype drew them on. */
 private const val DRAWN_ON = 100f

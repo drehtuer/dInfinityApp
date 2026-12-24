@@ -4,9 +4,9 @@ import de.drehtuer.dinfinity.core.model.DiceSet
 import de.drehtuer.dinfinity.core.model.TableLook
 import de.drehtuer.dinfinity.core.model.TablePin
 import de.drehtuer.dinfinity.designer.PhotoTable
-import kotlinx.coroutines.CompletableDeferred
 import java.io.ByteArrayInputStream
 import java.io.InputStream
+import kotlinx.coroutines.CompletableDeferred
 
 /**
  * A photo library that writes nothing, for the screen that cannot tell.
@@ -20,39 +20,35 @@ import java.io.InputStream
  * library is the name that was typed" is a claim worth making.
  */
 internal class FakePhotos(
-  /** The looks the personal package holds, which grows as photos are added. */
-  private val kept: MutableList<TableLook> = mutableListOf(),
-  private val refuse: List<String>? = null,
+    /** The looks the personal package holds, which grows as photos are added. */
+    private val kept: MutableList<TableLook> = mutableListOf(),
+    private val refuse: List<String>? = null,
 ) : TablePhotos {
-  val asked: MutableList<Pair<String, String>> = mutableListOf()
-  val removed: MutableList<TablePin> = mutableListOf()
+    val asked: MutableList<Pair<String, String>> = mutableListOf()
+    val removed: MutableList<TablePin> = mutableListOf()
 
-  /** The personal package as the catalogue would hand it back. */
-  fun personal(): List<DiceSet> =
-    if (kept.isEmpty()) {
-      emptyList()
+    /** The personal package as the catalogue would hand it back. */
+    fun personal(): List<DiceSet> = if (kept.isEmpty()) {
+        emptyList()
     } else {
-      listOf(DiceSet(id = DiceSet.PERSONAL_ID, name = "My dice", version = "1.0.0", tables = kept.toList()))
+        listOf(DiceSet(id = DiceSet.PERSONAL_ID, name = "My dice", version = "1.0.0", tables = kept.toList()))
     }
 
-  override suspend fun add(
-    photo: PickedPhoto,
-    name: String,
-  ): PhotoOutcome {
-    // Opened, because the real one opens it — twice — and a fake that never
-    // did would let a presenter hand over a photo nothing could read.
-    photo.open()?.close()
-    asked += photo.label to name
-    refuse?.let { return PhotoOutcome.Refused(it) }
-    val id = PhotoTable.idOf(name, kept.map(TableLook::id).toSet())
-    kept += PhotoTable.lookOf(id, PhotoTable.nameOf(name))
-    return PhotoOutcome.Added(TablePin(DiceSet.PERSONAL_ID, id))
-  }
+    override suspend fun add(photo: PickedPhoto, name: String): PhotoOutcome {
+        // Opened, because the real one opens it — twice — and a fake that never
+        // did would let a presenter hand over a photo nothing could read.
+        photo.open()?.close()
+        asked += photo.label to name
+        refuse?.let { return PhotoOutcome.Refused(it) }
+        val id = PhotoTable.idOf(name, kept.map(TableLook::id).toSet())
+        kept += PhotoTable.lookOf(id, PhotoTable.nameOf(name))
+        return PhotoOutcome.Added(TablePin(DiceSet.PERSONAL_ID, id))
+    }
 
-  override suspend fun remove(pin: TablePin) {
-    removed += pin
-    kept.removeAll { it.id == pin.tableId }
-  }
+    override suspend fun remove(pin: TablePin) {
+        removed += pin
+        kept.removeAll { it.id == pin.tableId }
+    }
 }
 
 /**
@@ -62,30 +58,25 @@ internal class FakePhotos(
  * that the sheet has a state for it — and a fake that answered at once would
  * leave that state, and whatever happens to the sheet during it, unreachable.
  */
-internal class GatedPhotos(
-  private val inner: FakePhotos = FakePhotos(),
-) : TablePhotos by inner {
-  private val gate = CompletableDeferred<Unit>()
+internal class GatedPhotos(private val inner: FakePhotos = FakePhotos()) : TablePhotos by inner {
+    private val gate = CompletableDeferred<Unit>()
 
-  /** The photo waiting at the door goes through, and its answer comes back. */
-  fun letThrough() {
-    gate.complete(Unit)
-  }
+    /** The photo waiting at the door goes through, and its answer comes back. */
+    fun letThrough() {
+        gate.complete(Unit)
+    }
 
-  /** The personal package, as the inner library holds it. */
-  fun personal(): List<DiceSet> = inner.personal()
+    /** The personal package, as the inner library holds it. */
+    fun personal(): List<DiceSet> = inner.personal()
 
-  override suspend fun add(
-    photo: PickedPhoto,
-    name: String,
-  ): PhotoOutcome {
-    gate.await()
-    return inner.add(photo, name)
-  }
+    override suspend fun add(photo: PickedPhoto, name: String): PhotoOutcome {
+        gate.await()
+        return inner.add(photo, name)
+    }
 }
 
 /** A file the picker might have handed back. */
 internal fun pickedPhoto(
-  label: String = "oak_table.jpg",
-  open: () -> InputStream? = { ByteArrayInputStream(ByteArray(1)) },
+    label: String = "oak_table.jpg",
+    open: () -> InputStream? = { ByteArrayInputStream(ByteArray(1)) },
 ): PickedPhoto = PickedPhoto(label = label, open = open)

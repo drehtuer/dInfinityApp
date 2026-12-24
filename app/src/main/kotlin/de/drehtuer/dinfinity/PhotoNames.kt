@@ -20,14 +20,10 @@ import android.provider.OpenableColumns
  * carry.
  */
 object PhotoNames {
-  /** The display name of [uri], or its last path segment when there is none. */
-  fun of(
-    resolver: ContentResolver,
-    uri: Uri,
-  ): String =
-    runCatching {
-      resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
-        if (cursor.moveToFirst()) cursor.getString(0) else null
-      }
+    /** The display name of [uri], or its last path segment when there is none. */
+    fun of(resolver: ContentResolver, uri: Uri): String = runCatching {
+        resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+            if (cursor.moveToFirst()) cursor.getString(0) else null
+        }
     }.getOrNull().orEmpty().ifEmpty { uri.lastPathSegment.orEmpty() }
 }

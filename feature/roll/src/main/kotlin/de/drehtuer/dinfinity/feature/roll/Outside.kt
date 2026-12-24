@@ -15,7 +15,4 @@ import java.security.SecureRandom
  * predicted from the last is a dice app somebody will eventually notice
  * (`docs/architecture.adoc`, goal 1).
  */
-class Outside(
-  val seeds: () -> Long = { SecureRandom().nextLong() },
-  val clock: () -> Long = System::currentTimeMillis,
-)
+class Outside(val seeds: () -> Long = { SecureRandom().nextLong() }, val clock: () -> Long = System::currentTimeMillis)

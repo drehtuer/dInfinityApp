@@ -19,15 +19,15 @@ import de.drehtuer.dinfinity.core.model.TableLook
  * second implementation that has to be kept in step.
  */
 interface DiceSimulator {
-  /**
-   * Runs [spec] to completion and reports what the dice did.
-   *
-   * The same spec must produce the same outcome every time, on every device
-   * and every ABI. That is not a nicety: it is what the golden determinism
-   * suite asserts, what makes power-saving provably the same roll, and what
-   * makes a bug report reproducible (`openspec/specs/roll-physics/design.adoc`).
-   */
-  fun run(spec: ThrowSpec): SimulationOutcome
+    /**
+     * Runs [spec] to completion and reports what the dice did.
+     *
+     * The same spec must produce the same outcome every time, on every device
+     * and every ABI. That is not a nicety: it is what the golden determinism
+     * suite asserts, what makes power-saving provably the same roll, and what
+     * makes a bug report reproducible (`openspec/specs/roll-physics/design.adoc`).
+     */
+    fun run(spec: ThrowSpec): SimulationOutcome
 }
 
 /**
@@ -60,40 +60,40 @@ interface DiceSimulator {
  *   was, and for a tap.
  */
 data class ThrowSpec(
-  val dice: List<DieInstance>,
-  val geometry: TableGeometry,
-  val table: TableLook,
-  val seed: Long,
-  val dieScale: Double = 1.0,
-  val shake: List<ShakeSample> = emptyList(),
-  val among: List<DieAtRest> = emptyList(),
-  val toss: Boolean = false,
+    val dice: List<DieInstance>,
+    val geometry: TableGeometry,
+    val table: TableLook,
+    val seed: Long,
+    val dieScale: Double = 1.0,
+    val shake: List<ShakeSample> = emptyList(),
+    val among: List<DieAtRest> = emptyList(),
+    val toss: Boolean = false,
 ) {
-  init {
-    require(dieScale in TableCapacity.MIN_SCALE..1.0) {
-      "a die is thrown between ${TableCapacity.MIN_SCALE} and full size, not $dieScale"
+    init {
+        require(dieScale in TableCapacity.MIN_SCALE..1.0) {
+            "a die is thrown between ${TableCapacity.MIN_SCALE} and full size, not $dieScale"
+        }
+        require(dice.size <= TableCapacity.MAX_DICE) { "${dice.size} dice is past the engine's cap" }
+        // A round of added dice may be several — three sixes in `8d6!` earn three
+        // throws, and a player throws them together — so this is no longer one die
+        // at a time. What made it one was that two dice asked [ClearSpace] the same
+        // question and were dropped onto the same patch of floor; the spawn now
+        // stands each die of a round where the last one went before placing the
+        // next (`SpawnLayout`), so they make room for each other.
+        require(among.isEmpty() || dice.isNotEmpty()) {
+            "a throw into a tray that already holds ${among.size} dice is a throw of at least one die"
+        }
     }
-    require(dice.size <= TableCapacity.MAX_DICE) { "${dice.size} dice is past the engine's cap" }
-    // A round of added dice may be several — three sixes in `8d6!` earn three
-    // throws, and a player throws them together — so this is no longer one die
-    // at a time. What made it one was that two dice asked [ClearSpace] the same
-    // question and were dropped onto the same patch of floor; the spawn now
-    // stands each die of a round where the last one went before placing the
-    // next (`SpawnLayout`), so they make room for each other.
-    require(among.isEmpty() || dice.isNotEmpty()) {
-      "a throw into a tray that already holds ${among.size} dice is a throw of at least one die"
-    }
-  }
 
-  /**
-   * How much room the biggest die in this throw needs, at this throw's scale.
-   *
-   * The grid is laid out for it rather than for each die's own size: a throw
-   * can mix a d4 and a d20 from different sets, and cells sized for the d4
-   * would put the d20 through its neighbour's cell wall before anything had
-   * been thrown.
-   */
-  val largestDieRadiusMm: Double get() = dice.maxOf { ClearSpace.radiusOf(it.die, dieScale) }
+    /**
+     * How much room the biggest die in this throw needs, at this throw's scale.
+     *
+     * The grid is laid out for it rather than for each die's own size: a throw
+     * can mix a d4 and a d20 from different sets, and cells sized for the d4
+     * would put the d20 through its neighbour's cell wall before anything had
+     * been thrown.
+     */
+    val largestDieRadiusMm: Double get() = dice.maxOf { ClearSpace.radiusOf(it.die, dieScale) }
 }
 
 /**
@@ -110,36 +110,32 @@ data class ThrowSpec(
  *   shake feel like a cupped hand rather than like random impulses.
  * @param gravity which way down is, after the gyroscope has turned it.
  */
-data class ShakeSample(
-  val stepIndex: Int,
-  val accelerationMmPerSecond2: Vector3,
-  val gravity: Vector3,
-) {
-  /**
-   * True when this moment names a step a roll could actually take.
-   *
-   * A hand goes on shaking for as long as it likes and the record of it does
-   * not: the simulation takes fixed 1/120 s steps and is force-settled at
-   * [SettleRule.HARD_CAP_STEPS], so a sample naming a later step has no step
-   * to drive and never will. Keeping it would grow the record of a
-   * thirty-second shake without bound and without adding anything a replay
-   * could use.
-   */
-  val drivesAStep: Boolean get() = stepIndex in 0 until MAX_RECORDED
-
-  companion object {
+data class ShakeSample(val stepIndex: Int, val accelerationMmPerSecond2: Vector3, val gravity: Vector3) {
     /**
-     * How many moments a throw's record can hold, at most.
+     * True when this moment names a step a roll could actually take.
      *
-     * Not a number picked to feel safe: it is the twelve-second cap at the
-     * simulation's own 120 Hz, which is every step a roll can possibly take,
-     * and a step holds one sample. So the bound is "every moment that could
-     * have shaped this throw, and nothing else" — 1,440 samples, about 50 kB,
-     * for a roll that cannot last longer than twelve seconds however long the
-     * hand does (`openspec/specs/shake-input/design.adoc`, "Shake input").
+     * A hand goes on shaking for as long as it likes and the record of it does
+     * not: the simulation takes fixed 1/120 s steps and is force-settled at
+     * [SettleRule.HARD_CAP_STEPS], so a sample naming a later step has no step
+     * to drive and never will. Keeping it would grow the record of a
+     * thirty-second shake without bound and without adding anything a replay
+     * could use.
      */
-    const val MAX_RECORDED: Int = SettleRule.HARD_CAP_STEPS
-  }
+    val drivesAStep: Boolean get() = stepIndex in 0 until MAX_RECORDED
+
+    companion object {
+        /**
+         * How many moments a throw's record can hold, at most.
+         *
+         * Not a number picked to feel safe: it is the twelve-second cap at the
+         * simulation's own 120 Hz, which is every step a roll can possibly take,
+         * and a step holds one sample. So the bound is "every moment that could
+         * have shaped this throw, and nothing else" — 1,440 samples, about 50 kB,
+         * for a roll that cannot last longer than twelve seconds however long the
+         * hand does (`openspec/specs/shake-input/design.adoc`, "Shake input").
+         */
+        const val MAX_RECORDED: Int = SettleRule.HARD_CAP_STEPS
+    }
 }
 
 /**
@@ -210,40 +206,40 @@ data class ShakeSample(
  *   ([Tumble]). A reading, never an input.
  */
 data class SimulationOutcome(
-  val faces: Map<Int, Int>,
-  val steps: Int = 0,
-  val corrections: Int = 0,
-  val rethrows: Int = 0,
-  val forcedSettles: Int = 0,
-  val postRestCorrections: Int = 0,
-  val stackedAtRest: Int = 0,
-  val deepestDiePenetrationMm: Double = 0.0,
-  val restingAt: Map<Int, RestingPlace> = emptyMap(),
-  val medianTurnsAfterLanding: Double = 0.0,
-  val unread: List<Int> = emptyList(),
-  val passes: Int = 1,
-  val unreadReasons: Map<Int, UnreadReason> = emptyMap(),
-  val rethrowsBy: Map<UnreadReason, Int> = emptyMap(),
+    val faces: Map<Int, Int>,
+    val steps: Int = 0,
+    val corrections: Int = 0,
+    val rethrows: Int = 0,
+    val forcedSettles: Int = 0,
+    val postRestCorrections: Int = 0,
+    val stackedAtRest: Int = 0,
+    val deepestDiePenetrationMm: Double = 0.0,
+    val restingAt: Map<Int, RestingPlace> = emptyMap(),
+    val medianTurnsAfterLanding: Double = 0.0,
+    val unread: List<Int> = emptyList(),
+    val passes: Int = 1,
+    val unreadReasons: Map<Int, UnreadReason> = emptyMap(),
+    val rethrowsBy: Map<UnreadReason, Int> = emptyMap(),
 ) {
-  /** How many dice were in the throw, read or not. */
-  val diceCount: Int get() = faces.size + unread.size
+    /** How many dice were in the throw, read or not. */
+    val diceCount: Int get() = faces.size + unread.size
 
-  /** True when every die was read, and false while some wait for a shake ([unread]). */
-  val complete: Boolean get() = unread.isEmpty()
+    /** True when every die was read, and false while some wait for a shake ([unread]). */
+    val complete: Boolean get() = unread.isEmpty()
 
-  /** True when the roll finished inside the cap with nothing forced. */
-  val clean: Boolean get() = forcedSettles == 0 && postRestCorrections == 0
+    /** True when the roll finished inside the cap with nothing forced. */
+    val clean: Boolean get() = forcedSettles == 0 && postRestCorrections == 0
 
-  init {
-    require(passes >= 1) { "an outcome of $passes throws is not an outcome of a throw" }
-    require(steps <= SettleRule.HARD_CAP_STEPS * passes) {
-      "a throw cannot run past the ${SettleRule.HARD_CAP_SECONDS}s cap"
+    init {
+        require(passes >= 1) { "an outcome of $passes throws is not an outcome of a throw" }
+        require(steps <= SettleRule.HARD_CAP_STEPS * passes) {
+            "a throw cannot run past the ${SettleRule.HARD_CAP_SECONDS}s cap"
+        }
+        require(unread.none { it in faces }) { "a die cannot be read and unread at once" }
+        require(unread.containsAll(unreadReasons.keys)) { "a die that was read has no reason to be unread" }
+        require(rethrowsBy.values.sum() <= rethrows) { "more re-throws have a reason than there were re-throws" }
+        require(stackedAtRest <= diceCount) { "$stackedAtRest of $diceCount dice cannot be stacked" }
+        require(deepestDiePenetrationMm >= 0.0) { "an overlap of $deepestDiePenetrationMm mm is not a depth" }
+        require(medianTurnsAfterLanding >= 0.0) { "$medianTurnsAfterLanding turns is not an amount of turning" }
     }
-    require(unread.none { it in faces }) { "a die cannot be read and unread at once" }
-    require(unread.containsAll(unreadReasons.keys)) { "a die that was read has no reason to be unread" }
-    require(rethrowsBy.values.sum() <= rethrows) { "more re-throws have a reason than there were re-throws" }
-    require(stackedAtRest <= diceCount) { "$stackedAtRest of $diceCount dice cannot be stacked" }
-    require(deepestDiePenetrationMm >= 0.0) { "an overlap of $deepestDiePenetrationMm mm is not a depth" }
-    require(medianTurnsAfterLanding >= 0.0) { "$medianTurnsAfterLanding turns is not an amount of turning" }
-  }
 }

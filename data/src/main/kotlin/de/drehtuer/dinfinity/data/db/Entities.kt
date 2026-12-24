@@ -24,59 +24,57 @@ import androidx.room.PrimaryKey
  *   rolls.
  */
 @Entity(
-  tableName = "roll_history",
-  indices = [
-    Index("timestamp"),
-    Index("session_id"),
-    Index("saved_roll_id"),
-  ],
+    tableName = "roll_history",
+    indices = [
+        Index("timestamp"),
+        Index("session_id"),
+        Index("saved_roll_id"),
+    ],
 )
 data class RollHistoryRow(
-  @PrimaryKey(autoGenerate = true)
-  val id: Long = 0,
-  @ColumnInfo(name = "timestamp")
-  val timestamp: Long,
-  @ColumnInfo(name = "session_id")
-  val sessionId: String,
-  @ColumnInfo(name = "saved_roll_id")
-  val savedRollId: String? = null,
-  @ColumnInfo(name = "group_id")
-  val groupId: String? = null,
-  val formula: String,
-  val total: Long,
-  val seed: Long,
-  @ColumnInfo(name = "input_blob", typeAffinity = ColumnInfo.BLOB)
-  val inputBlob: ByteArray? = null,
-  @ColumnInfo(name = "breakdown_json")
-  val breakdownJson: String,
-  /** Corrections, re-throws and forced settles, behind the developer toggle. */
-  val anomalies: Int = 0,
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    @ColumnInfo(name = "timestamp")
+    val timestamp: Long,
+    @ColumnInfo(name = "session_id")
+    val sessionId: String,
+    @ColumnInfo(name = "saved_roll_id")
+    val savedRollId: String? = null,
+    @ColumnInfo(name = "group_id")
+    val groupId: String? = null,
+    val formula: String,
+    val total: Long,
+    val seed: Long,
+    @ColumnInfo(name = "input_blob", typeAffinity = ColumnInfo.BLOB)
+    val inputBlob: ByteArray? = null,
+    @ColumnInfo(name = "breakdown_json")
+    val breakdownJson: String,
+    /** Corrections, re-throws and forced settles, behind the developer toggle. */
+    val anomalies: Int = 0,
 ) {
-  // A data class with a ByteArray gets equals and hashCode that compare the
-  // array by identity, which is never what anyone means. Room reads rows back
-  // as new objects, so identity equality would make every row unequal to
-  // itself the moment it made a round trip.
-  override fun equals(other: Any?): Boolean =
-    this === other ||
-      (other is RollHistoryRow && id == other.id && sameContent(other))
+    // A data class with a ByteArray gets equals and hashCode that compare the
+    // array by identity, which is never what anyone means. Room reads rows back
+    // as new objects, so identity equality would make every row unequal to
+    // itself the moment it made a round trip.
+    override fun equals(other: Any?): Boolean = this === other ||
+        (other is RollHistoryRow && id == other.id && sameContent(other))
 
-  override fun hashCode(): Int = id.hashCode() * HASH_FACTOR + (inputBlob?.contentHashCode() ?: 0)
+    override fun hashCode(): Int = id.hashCode() * HASH_FACTOR + (inputBlob?.contentHashCode() ?: 0)
 
-  private fun sameContent(other: RollHistoryRow): Boolean =
-    timestamp == other.timestamp &&
-      sessionId == other.sessionId &&
-      savedRollId == other.savedRollId &&
-      groupId == other.groupId &&
-      formula == other.formula &&
-      total == other.total &&
-      seed == other.seed &&
-      breakdownJson == other.breakdownJson &&
-      anomalies == other.anomalies &&
-      inputBlob.contentEquals(other.inputBlob)
+    private fun sameContent(other: RollHistoryRow): Boolean = timestamp == other.timestamp &&
+        sessionId == other.sessionId &&
+        savedRollId == other.savedRollId &&
+        groupId == other.groupId &&
+        formula == other.formula &&
+        total == other.total &&
+        seed == other.seed &&
+        breakdownJson == other.breakdownJson &&
+        anomalies == other.anomalies &&
+        inputBlob.contentEquals(other.inputBlob)
 
-  private companion object {
-    const val HASH_FACTOR = 31
-  }
+    private companion object {
+        const val HASH_FACTOR = 31
+    }
 }
 
 /**
@@ -98,23 +96,23 @@ data class RollHistoryRow(
  * kept twice.
  */
 @Entity(
-  tableName = "die_stats",
-  primaryKeys = ["set_id", "die_id", "session_id", "face_value"],
-  indices = [Index("sides"), Index("session_id")],
+    tableName = "die_stats",
+    primaryKeys = ["set_id", "die_id", "session_id", "face_value"],
+    indices = [Index("sides"), Index("session_id")],
 )
 data class DieStatsRow(
-  @ColumnInfo(name = "set_id")
-  val setId: String,
-  @ColumnInfo(name = "die_id")
-  val dieId: String,
-  @ColumnInfo(name = "session_id")
-  val sessionId: String,
-  val sides: Int,
-  @ColumnInfo(name = "face_value")
-  val faceValue: Int,
-  val count: Long = 0,
-  @ColumnInfo(name = "dropped_count")
-  val droppedCount: Long = 0,
+    @ColumnInfo(name = "set_id")
+    val setId: String,
+    @ColumnInfo(name = "die_id")
+    val dieId: String,
+    @ColumnInfo(name = "session_id")
+    val sessionId: String,
+    val sides: Int,
+    @ColumnInfo(name = "face_value")
+    val faceValue: Int,
+    val count: Long = 0,
+    @ColumnInfo(name = "dropped_count")
+    val droppedCount: Long = 0,
 )
 
 /**
@@ -135,30 +133,30 @@ data class DieStatsRow(
  * off [DieStatsRow] instead, where they are exact.
  */
 @Entity(
-  tableName = "die_summary",
-  primaryKeys = ["set_id", "die_id"],
-  indices = [Index("sides"), Index("last_rolled_at")],
+    tableName = "die_summary",
+    primaryKeys = ["set_id", "die_id"],
+    indices = [Index("sides"), Index("last_rolled_at")],
 )
 data class DieSummaryRow(
-  @ColumnInfo(name = "set_id")
-  val setId: String,
-  @ColumnInfo(name = "die_id")
-  val dieId: String,
-  val sides: Int,
-  val throws: Long = 0,
-  val sum: Long = 0,
-  @ColumnInfo(name = "sum_sq")
-  val sumOfSquares: Long = 0,
-  @ColumnInfo(name = "hi_streak")
-  val highestStreak: Int = 0,
-  @ColumnInfo(name = "hi_streak_max")
-  val highestStreakMax: Int = 0,
-  @ColumnInfo(name = "lo_streak")
-  val lowestStreak: Int = 0,
-  @ColumnInfo(name = "lo_streak_max")
-  val lowestStreakMax: Int = 0,
-  @ColumnInfo(name = "last_rolled_at")
-  val lastRolledAtEpochMs: Long = 0,
+    @ColumnInfo(name = "set_id")
+    val setId: String,
+    @ColumnInfo(name = "die_id")
+    val dieId: String,
+    val sides: Int,
+    val throws: Long = 0,
+    val sum: Long = 0,
+    @ColumnInfo(name = "sum_sq")
+    val sumOfSquares: Long = 0,
+    @ColumnInfo(name = "hi_streak")
+    val highestStreak: Int = 0,
+    @ColumnInfo(name = "hi_streak_max")
+    val highestStreakMax: Int = 0,
+    @ColumnInfo(name = "lo_streak")
+    val lowestStreak: Int = 0,
+    @ColumnInfo(name = "lo_streak_max")
+    val lowestStreakMax: Int = 0,
+    @ColumnInfo(name = "last_rolled_at")
+    val lastRolledAtEpochMs: Long = 0,
 )
 
 /**
@@ -176,22 +174,22 @@ data class DieSummaryRow(
  *   import, so a re-import can recognise what it already has.
  */
 @Entity(
-  tableName = "saved_roll_group",
-  indices = [Index("parent_id"), Index("sort_order")],
+    tableName = "saved_roll_group",
+    indices = [Index("parent_id"), Index("sort_order")],
 )
 data class SavedRollGroupRow(
-  @PrimaryKey
-  val id: String,
-  val name: String,
-  val icon: String = "",
-  @ColumnInfo(name = "parent_id")
-  val parentId: String? = null,
-  @ColumnInfo(name = "sort_order")
-  val sortOrder: Int = 0,
-  @ColumnInfo(name = "table_set_id")
-  val tableSetId: String? = null,
-  @ColumnInfo(name = "table_id")
-  val tableId: String? = null,
+    @PrimaryKey
+    val id: String,
+    val name: String,
+    val icon: String = "",
+    @ColumnInfo(name = "parent_id")
+    val parentId: String? = null,
+    @ColumnInfo(name = "sort_order")
+    val sortOrder: Int = 0,
+    @ColumnInfo(name = "table_set_id")
+    val tableSetId: String? = null,
+    @ColumnInfo(name = "table_id")
+    val tableId: String? = null,
 )
 
 /**
@@ -219,40 +217,40 @@ data class SavedRollGroupRow(
  * behaviour.
  */
 @Entity(
-  tableName = "saved_roll",
-  foreignKeys = [
-    ForeignKey(
-      entity = SavedRollGroupRow::class,
-      parentColumns = ["id"],
-      childColumns = ["group_id"],
-      onDelete = ForeignKey.CASCADE,
-    ),
-  ],
-  indices = [Index("group_id"), Index("sort_order"), Index("last_used_at")],
+    tableName = "saved_roll",
+    foreignKeys = [
+        ForeignKey(
+            entity = SavedRollGroupRow::class,
+            parentColumns = ["id"],
+            childColumns = ["group_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("group_id"), Index("sort_order"), Index("last_used_at")],
 )
 data class SavedRollRow(
-  @PrimaryKey
-  val id: String,
-  @ColumnInfo(name = "group_id")
-  val groupId: String,
-  val name: String,
-  val formula: String,
-  val icon: String = "",
-  @ColumnInfo(name = "colour_argb")
-  val colourArgb: Int? = null,
-  /** Where the player dragged it, low first. The whole of the list's order. */
-  @ColumnInfo(name = "sort_order")
-  val sortOrder: Int = 0,
-  @ColumnInfo(name = "table_set_id")
-  val tableSetId: String? = null,
-  @ColumnInfo(name = "table_id")
-  val tableId: String? = null,
-  @ColumnInfo(name = "created_at")
-  val createdAtEpochMs: Long = 0,
-  @ColumnInfo(name = "last_used_at")
-  val lastUsedAtEpochMs: Long? = null,
-  @ColumnInfo(name = "use_count")
-  val useCount: Int = 0,
+    @PrimaryKey
+    val id: String,
+    @ColumnInfo(name = "group_id")
+    val groupId: String,
+    val name: String,
+    val formula: String,
+    val icon: String = "",
+    @ColumnInfo(name = "colour_argb")
+    val colourArgb: Int? = null,
+    /** Where the player dragged it, low first. The whole of the list's order. */
+    @ColumnInfo(name = "sort_order")
+    val sortOrder: Int = 0,
+    @ColumnInfo(name = "table_set_id")
+    val tableSetId: String? = null,
+    @ColumnInfo(name = "table_id")
+    val tableId: String? = null,
+    @ColumnInfo(name = "created_at")
+    val createdAtEpochMs: Long = 0,
+    @ColumnInfo(name = "last_used_at")
+    val lastUsedAtEpochMs: Long? = null,
+    @ColumnInfo(name = "use_count")
+    val useCount: Int = 0,
 )
 
 /**
@@ -270,15 +268,15 @@ data class SavedRollRow(
  *   only ordering that means anything: a session is not renamed to the top.
  */
 @Entity(
-  tableName = "session",
-  indices = [Index("started_at")],
+    tableName = "session",
+    indices = [Index("started_at")],
 )
 data class SessionRow(
-  @PrimaryKey
-  val id: String,
-  val name: String,
-  @ColumnInfo(name = "started_at")
-  val startedAtEpochMs: Long = 0,
+    @PrimaryKey
+    val id: String,
+    val name: String,
+    @ColumnInfo(name = "started_at")
+    val startedAtEpochMs: Long = 0,
 )
 
 /**
@@ -307,7 +305,7 @@ data class SessionRow(
  */
 @Entity(tableName = "installed_set")
 data class InstalledSetRow(
-  @PrimaryKey
-  val id: String,
-  val enabled: Boolean = true,
+    @PrimaryKey
+    val id: String,
+    val enabled: Boolean = true,
 )

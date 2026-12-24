@@ -89,54 +89,54 @@ import de.drehtuer.dinfinity.ui.common.TOUCH_TARGET
  */
 @Composable
 fun DesignerScreen(
-  presenter: DesignerPresenter,
-  modifier: Modifier = Modifier,
-  onRoll: (String) -> Unit = {},
-  menu: @Composable () -> Unit = {},
+    presenter: DesignerPresenter,
+    modifier: Modifier = Modifier,
+    onRoll: (String) -> Unit = {},
+    menu: @Composable () -> Unit = {},
 ) {
-  val state = presenter.state
-  Turning(state, presenter)
-  Column(
-    modifier =
-      modifier
-        .fillMaxSize()
-        .background(MaterialTheme.colorScheme.background)
-        .testTag(DesignerTestTags.SCREEN),
-    verticalArrangement = Arrangement.spacedBy(8.dp),
-  ) {
-    Header(state, presenter, menu)
-    Steps(state, presenter)
-
+    val state = presenter.state
+    Turning(state, presenter)
     Column(
-      // Everything between the step bar and the strip scrolls, as the body
-      // does in the prototype: a square canvas and its rows of tools do not
-      // fit on a short phone, and a control squeezed off the bottom is one
-      // nobody can reach.
-      modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
-      verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier =
+        modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .testTag(DesignerTestTags.SCREEN),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-      when (state.step) {
-        DesignerStep.Shape -> {
-          BaseDice(state, presenter)
-          SolidPane(state, presenter)
+        Header(state, presenter, menu)
+        Steps(state, presenter)
+
+        Column(
+            // Everything between the step bar and the strip scrolls, as the body
+            // does in the prototype: a square canvas and its rows of tools do not
+            // fit on a short phone, and a control squeezed off the bottom is one
+            // nobody can reach.
+            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            when (state.step) {
+                DesignerStep.Shape -> {
+                    BaseDice(state, presenter)
+                    SolidPane(state, presenter)
+                }
+                DesignerStep.Material -> {
+                    SolidPane(state, presenter)
+                    FinishPane(state, presenter)
+                }
+                DesignerStep.Faces -> {
+                    ViewTabs(state, presenter)
+                    if (state.view == DesignerView.Face) Editor(state, presenter) else SolidPane(state, presenter)
+                }
+            }
         }
-        DesignerStep.Material -> {
-          SolidPane(state, presenter)
-          FinishPane(state, presenter)
-        }
-        DesignerStep.Faces -> {
-          ViewTabs(state, presenter)
-          if (state.view == DesignerView.Face) Editor(state, presenter) else SolidPane(state, presenter)
-        }
-      }
+        // The strip stays on the Faces step: which face is in front of the player
+        // is where that step is steered from, and a steering wheel that scrolls
+        // away is not one.
+        if (state.step == DesignerStep.Faces) FaceStrip(state, presenter)
+        Footer(state, presenter, onRoll)
     }
-    // The strip stays on the Faces step: which face is in front of the player
-    // is where that step is steered from, and a steering wheel that scrolls
-    // away is not one.
-    if (state.step == DesignerStep.Faces) FaceStrip(state, presenter)
-    Footer(state, presenter, onRoll)
-  }
-  if (state.saving != null) SaveSheet(state.saving, presenter)
+    if (state.saving != null) SaveSheet(state.saving, presenter)
 }
 
 /**
@@ -154,21 +154,18 @@ fun DesignerScreen(
  */
 @Composable
 @NonRestartableComposable
-private fun Steps(
-  state: DesignerState,
-  presenter: DesignerPresenter,
-) {
-  Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).testTag(DesignerTestTags.STEPS)) {
-    SegmentedControl(
-      options = DesignerStep.entries,
-      selected = state.step,
-      label = { step ->
-        stringResource(R.string.designer_step_numbered, step.ordinal + 1, stringResource(labelOf(step)))
-      },
-      onSelect = presenter::go,
-      tagOf = DesignerTestTags::stepOf,
-    )
-  }
+private fun Steps(state: DesignerState, presenter: DesignerPresenter) {
+    Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).testTag(DesignerTestTags.STEPS)) {
+        SegmentedControl(
+            options = DesignerStep.entries,
+            selected = state.step,
+            label = { step ->
+                stringResource(R.string.designer_step_numbered, step.ordinal + 1, stringResource(labelOf(step)))
+            },
+            onSelect = presenter::go,
+            tagOf = DesignerTestTags::stepOf,
+        )
+    }
 }
 
 /**
@@ -183,20 +180,17 @@ private fun Steps(
  */
 @Composable
 @NonRestartableComposable
-private fun Turning(
-  state: DesignerState,
-  presenter: DesignerPresenter,
-) {
-  LaunchedEffect(state.showsSolid, state.spinning) {
-    if (!state.showsSolid || !state.spinning) return@LaunchedEffect
-    var last = 0L
-    while (true) {
-      withInfiniteAnimationFrameNanos { now ->
-        if (last != 0L) presenter.spun((now - last) / NANOS_A_SECOND)
-        last = now
-      }
+private fun Turning(state: DesignerState, presenter: DesignerPresenter) {
+    LaunchedEffect(state.showsSolid, state.spinning) {
+        if (!state.showsSolid || !state.spinning) return@LaunchedEffect
+        var last = 0L
+        while (true) {
+            withInfiniteAnimationFrameNanos { now ->
+                if (last != 0L) presenter.spun((now - last) / NANOS_A_SECOND)
+                last = now
+            }
+        }
     }
-  }
 }
 
 /**
@@ -208,19 +202,16 @@ private fun Turning(
  * and a tab row is an underline and a ripple.
  */
 @Composable
-private fun ViewTabs(
-  state: DesignerState,
-  presenter: DesignerPresenter,
-) {
-  Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-    SegmentedControl(
-      options = DesignerView.entries,
-      selected = state.view,
-      label = { view -> stringResource(labelOf(view)) },
-      onSelect = presenter::look,
-      tagOf = DesignerTestTags::viewOf,
-    )
-  }
+private fun ViewTabs(state: DesignerState, presenter: DesignerPresenter) {
+    Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+        SegmentedControl(
+            options = DesignerView.entries,
+            selected = state.view,
+            label = { view -> stringResource(labelOf(view)) },
+            onSelect = presenter::look,
+            tagOf = DesignerTestTags::viewOf,
+        )
+    }
 }
 
 /**
@@ -231,16 +222,13 @@ private fun ViewTabs(
  * six-branch `if` in the middle of the screen.
  */
 @Composable
-private fun Editor(
-  state: DesignerState,
-  presenter: DesignerPresenter,
-) {
-  FaceCanvas(state = state, onStroke = presenter::drew)
-  Warning(state)
-  Tools(state, presenter)
-  StampBar(state, presenter)
-  Clipboard(state, presenter)
-  Palette(state, presenter)
+private fun Editor(state: DesignerState, presenter: DesignerPresenter) {
+    FaceCanvas(state = state, onStroke = presenter::drew)
+    Warning(state)
+    Tools(state, presenter)
+    StampBar(state, presenter)
+    Clipboard(state, presenter)
+    Palette(state, presenter)
 }
 
 /**
@@ -260,75 +248,67 @@ private fun Editor(
  * way the dice-set details header already is.
  */
 @Composable
-private fun Header(
-  state: DesignerState,
-  presenter: DesignerPresenter,
-  menu: @Composable () -> Unit,
-) {
-  val ink = MaterialTheme.colorScheme.onBackground
-  Row(
-    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    Column(modifier = Modifier.weight(1f)) {
-      Text(
-        text = stringResource(R.string.designer_title),
-        // `titleLarge` is already the heading font at 800; a `Bold` here pulled
-        // it back to Material's 700 (`--font-heading-weight: 800`).
-        style = MaterialTheme.typography.titleLarge,
-        color = ink,
-      )
-      if (state.step == DesignerStep.Faces) {
-        Text(
-          text = stringResource(R.string.designer_which_face, state.label, state.draft.cells),
-          style = MaterialTheme.typography.labelSmall,
-          color = Ink.muted,
-          modifier = Modifier.testTag(DesignerTestTags.WHICH_FACE),
-        )
-      } else {
-        Text(
-          text =
-            stringResource(
-              R.string.designer_step_of,
-              state.step.ordinal + 1,
-              DesignerStep.entries.size,
-              state.die.id,
-            ),
-          style = MaterialTheme.typography.labelSmall,
-          color = Ink.muted,
-          modifier = Modifier.testTag(DesignerTestTags.WHICH_STEP),
-        )
-      }
+private fun Header(state: DesignerState, presenter: DesignerPresenter, menu: @Composable () -> Unit) {
+    val ink = MaterialTheme.colorScheme.onBackground
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.designer_title),
+                // `titleLarge` is already the heading font at 800; a `Bold` here pulled
+                // it back to Material's 700 (`--font-heading-weight: 800`).
+                style = MaterialTheme.typography.titleLarge,
+                color = ink,
+            )
+            if (state.step == DesignerStep.Faces) {
+                Text(
+                    text = stringResource(R.string.designer_which_face, state.label, state.draft.cells),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Ink.muted,
+                    modifier = Modifier.testTag(DesignerTestTags.WHICH_FACE),
+                )
+            } else {
+                Text(
+                    text =
+                    stringResource(
+                        R.string.designer_step_of,
+                        state.step.ordinal + 1,
+                        DesignerStep.entries.size,
+                        state.die.id,
+                    ),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Ink.muted,
+                    modifier = Modifier.testTag(DesignerTestTags.WHICH_STEP),
+                )
+            }
+        }
+        if (state.step == DesignerStep.Faces) TakingBack(state, presenter, ink)
+        menu()
     }
-    if (state.step == DesignerStep.Faces) TakingBack(state, presenter, ink)
-    menu()
-  }
 }
 
 /** Undo and redo, which only the Faces step has anything to take back of. */
 @Composable
 @NonRestartableComposable
-private fun TakingBack(
-  state: DesignerState,
-  presenter: DesignerPresenter,
-  ink: Color,
-) {
-  ModernistIconButton(
-    contentDescription = stringResource(R.string.designer_undo),
-    onClick = { presenter.take(Step.Back) },
-    enabled = state.canUndo,
-    modifier = Modifier.testTag(DesignerTestTags.UNDO),
-  ) {
-    Glyph(DesignerIcons.UNDO, ink)
-  }
-  ModernistIconButton(
-    contentDescription = stringResource(R.string.designer_redo),
-    onClick = { presenter.take(Step.Forward) },
-    enabled = state.canRedo,
-    modifier = Modifier.testTag(DesignerTestTags.REDO),
-  ) {
-    Glyph(DesignerIcons.REDO, ink)
-  }
+private fun TakingBack(state: DesignerState, presenter: DesignerPresenter, ink: Color) {
+    ModernistIconButton(
+        contentDescription = stringResource(R.string.designer_undo),
+        onClick = { presenter.take(Step.Back) },
+        enabled = state.canUndo,
+        modifier = Modifier.testTag(DesignerTestTags.UNDO),
+    ) {
+        Glyph(DesignerIcons.UNDO, ink)
+    }
+    ModernistIconButton(
+        contentDescription = stringResource(R.string.designer_redo),
+        onClick = { presenter.take(Step.Forward) },
+        enabled = state.canRedo,
+        modifier = Modifier.testTag(DesignerTestTags.REDO),
+    ) {
+        Glyph(DesignerIcons.REDO, ink)
+    }
 }
 
 /**
@@ -345,56 +325,52 @@ private fun TakingBack(
  * **Save to set** is beside it, and absent when there is nowhere to save.
  */
 @Composable
-private fun Footer(
-  state: DesignerState,
-  presenter: DesignerPresenter,
-  onRoll: (String) -> Unit,
-) {
-  val rollable = presenter.rollable
-  Row(
-    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    if (state.step.previous != null) {
-      ModernistButton(
-        text = stringResource(R.string.designer_back),
-        onClick = presenter::back,
-        kind = ModernistButtonKind.Ghost,
-        modifier = Modifier.testTag(DesignerTestTags.BACK),
-      )
+private fun Footer(state: DesignerState, presenter: DesignerPresenter, onRoll: (String) -> Unit) {
+    val rollable = presenter.rollable
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (state.step.previous != null) {
+            ModernistButton(
+                text = stringResource(R.string.designer_back),
+                onClick = presenter::back,
+                kind = ModernistButtonKind.Ghost,
+                modifier = Modifier.testTag(DesignerTestTags.BACK),
+            )
+        }
+        if (state.step.next != null) {
+            // The one filled button on the first two steps: going on is what they
+            // are for.
+            ModernistButton(
+                text = stringResource(R.string.designer_next),
+                onClick = presenter::next,
+                kind = ModernistButtonKind.Primary,
+                modifier = Modifier.testTag(DesignerTestTags.NEXT),
+            )
+            return@Row
+        }
+        if (presenter.writable.isNotEmpty()) {
+            ModernistButton(
+                text = stringResource(R.string.designer_save),
+                onClick = presenter::offerSave,
+                kind = ModernistButtonKind.Secondary,
+                modifier = Modifier.testTag(DesignerTestTags.SAVE),
+            )
+        }
+        if (rollable != null) {
+            // `btn btn-primary` in the prototype's footer — the one filled button
+            // on the screen. What it hands up is the presenter's to decide, because
+            // making the drawing real is part of throwing it (`DesignerPresenter.roll`).
+            ModernistButton(
+                text = stringResource(R.string.designer_roll),
+                onClick = { presenter.roll(onRoll) },
+                kind = ModernistButtonKind.Primary,
+                modifier = Modifier.testTag(DesignerTestTags.ROLL),
+            )
+        }
     }
-    if (state.step.next != null) {
-      // The one filled button on the first two steps: going on is what they
-      // are for.
-      ModernistButton(
-        text = stringResource(R.string.designer_next),
-        onClick = presenter::next,
-        kind = ModernistButtonKind.Primary,
-        modifier = Modifier.testTag(DesignerTestTags.NEXT),
-      )
-      return@Row
-    }
-    if (presenter.writable.isNotEmpty()) {
-      ModernistButton(
-        text = stringResource(R.string.designer_save),
-        onClick = presenter::offerSave,
-        kind = ModernistButtonKind.Secondary,
-        modifier = Modifier.testTag(DesignerTestTags.SAVE),
-      )
-    }
-    if (rollable != null) {
-      // `btn btn-primary` in the prototype's footer — the one filled button
-      // on the screen. What it hands up is the presenter's to decide, because
-      // making the drawing real is part of throwing it (`DesignerPresenter.roll`).
-      ModernistButton(
-        text = stringResource(R.string.designer_roll),
-        onClick = { presenter.roll(onRoll) },
-        kind = ModernistButtonKind.Primary,
-        modifier = Modifier.testTag(DesignerTestTags.ROLL),
-      )
-    }
-  }
 }
 
 /**
@@ -413,61 +389,58 @@ private fun Footer(
  * not what somebody pressing Save is asking.
  */
 @Composable
-private fun SaveSheet(
-  saving: Saving,
-  presenter: DesignerPresenter,
-) {
-  Sheet(
-    title = stringResource(R.string.designer_save_title),
-    onDismiss = presenter::stopSaving,
-    modifier = Modifier.testTag(DesignerTestTags.SAVE_SHEET),
-    actions = {
-      ModernistButton(
-        text = stringResource(R.string.designer_save_do),
-        onClick = presenter::save,
-        kind = ModernistButtonKind.Primary,
-        enabled = saving.canSave,
-        modifier = Modifier.testTag(DesignerTestTags.SAVE_DO),
-      )
-      ModernistButton(
-        text = stringResource(R.string.designer_save_close),
-        onClick = presenter::stopSaving,
-        kind = ModernistButtonKind.Ghost,
-        modifier = Modifier.testTag(DesignerTestTags.SAVE_CLOSE),
-      )
-    },
-  ) {
-    Text(
-      text = stringResource(R.string.designer_save_where),
-      style = MaterialTheme.typography.labelSmall,
-      color = Ink.muted,
-    )
-    presenter.writable.forEach { set ->
-      OptionBox(
-        text = set.name,
-        selected = set.id == saving.into,
-        onClick = { presenter.saveInto(set.id) },
-        modifier = Modifier.fillMaxWidth().testTag(DesignerTestTags.saveInto(set.id)),
-      )
+private fun SaveSheet(saving: Saving, presenter: DesignerPresenter) {
+    Sheet(
+        title = stringResource(R.string.designer_save_title),
+        onDismiss = presenter::stopSaving,
+        modifier = Modifier.testTag(DesignerTestTags.SAVE_SHEET),
+        actions = {
+            ModernistButton(
+                text = stringResource(R.string.designer_save_do),
+                onClick = presenter::save,
+                kind = ModernistButtonKind.Primary,
+                enabled = saving.canSave,
+                modifier = Modifier.testTag(DesignerTestTags.SAVE_DO),
+            )
+            ModernistButton(
+                text = stringResource(R.string.designer_save_close),
+                onClick = presenter::stopSaving,
+                kind = ModernistButtonKind.Ghost,
+                modifier = Modifier.testTag(DesignerTestTags.SAVE_CLOSE),
+            )
+        },
+    ) {
+        Text(
+            text = stringResource(R.string.designer_save_where),
+            style = MaterialTheme.typography.labelSmall,
+            color = Ink.muted,
+        )
+        presenter.writable.forEach { set ->
+            OptionBox(
+                text = set.name,
+                selected = set.id == saving.into,
+                onClick = { presenter.saveInto(set.id) },
+                modifier = Modifier.fillMaxWidth().testTag(DesignerTestTags.saveInto(set.id)),
+            )
+        }
+        NewSetChoice(saving, presenter)
+        if (saving.busy) {
+            Text(
+                text = stringResource(R.string.designer_save_busy),
+                style = MaterialTheme.typography.labelSmall,
+                color = Ink.muted,
+                modifier = Modifier.testTag(DesignerTestTags.SAVE_BUSY),
+            )
+        }
+        saving.done?.let { done ->
+            Text(
+                text = stringResource(sentenceOf(done), wordOf(done)),
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (done is SaveResult.Saved) MaterialTheme.colorScheme.onSurface else Ink.accent,
+                modifier = Modifier.testTag(DesignerTestTags.SAVE_SAID),
+            )
+        }
     }
-    NewSetChoice(saving, presenter)
-    if (saving.busy) {
-      Text(
-        text = stringResource(R.string.designer_save_busy),
-        style = MaterialTheme.typography.labelSmall,
-        color = Ink.muted,
-        modifier = Modifier.testTag(DesignerTestTags.SAVE_BUSY),
-      )
-    }
-    saving.done?.let { done ->
-      Text(
-        text = stringResource(sentenceOf(done), wordOf(done)),
-        style = MaterialTheme.typography.bodyMedium,
-        color = if (done is SaveResult.Saved) MaterialTheme.colorScheme.onSurface else Ink.accent,
-        modifier = Modifier.testTag(DesignerTestTags.SAVE_SAID),
-      )
-    }
-  }
 }
 
 /**
@@ -480,39 +453,36 @@ private fun SaveSheet(
  * them takes the set's name, so the one that has no set to name is handed an
  * empty string it does not print.
  */
-internal fun sentenceOf(done: SaveResult): Int =
-  when (done) {
+internal fun sentenceOf(done: SaveResult): Int = when (done) {
     is SaveResult.Saved -> R.string.designer_save_done
     SaveResult.Blank -> R.string.designer_save_blank
     SaveResult.Refused -> R.string.designer_save_refused
     is SaveResult.NotMade -> sentenceOf(done.why)
-  }
+}
 
 /** Which sentence says why a new set was not made. */
-internal fun sentenceOf(why: NewSet): Int =
-  when (why) {
+internal fun sentenceOf(why: NewSet): Int = when (why) {
     NewSet.Unnamed -> R.string.designer_save_new_unnamed
     NewSet.NameTooLong -> R.string.designer_save_new_long
     is NewSet.BadId -> R.string.designer_save_new_bad_id
     is NewSet.Taken -> R.string.designer_save_new_taken
     is NewSet.Made, is NewSet.Rejected, NewSet.NotWritten -> R.string.designer_save_new_refused
-  }
+}
 
 /**
  * The one word a save's sentence is filled in with: the set it went into, the
  * id a refused name came to, or nothing for a sentence that names neither.
  */
-internal fun wordOf(done: SaveResult): String =
-  when (done) {
+internal fun wordOf(done: SaveResult): String = when (done) {
     is SaveResult.Saved -> done.set.name
     is SaveResult.NotMade ->
-      when (val why = done.why) {
-        is NewSet.BadId -> why.id
-        is NewSet.Taken -> why.id
-        else -> ""
-      }
+        when (val why = done.why) {
+            is NewSet.BadId -> why.id
+            is NewSet.Taken -> why.id
+            else -> ""
+        }
     else -> ""
-  }
+}
 
 /**
  * **New set…**, and the name field it opens (`openspec/specs/face-designer/design.adoc`, "Save
@@ -522,38 +492,35 @@ internal fun wordOf(done: SaveResult): String =
  * in it — what the id will be, whether Save can be pressed — are [Saving]'s.
  */
 @Composable
-private fun NewSetChoice(
-  saving: Saving,
-  presenter: DesignerPresenter,
-) {
-  OptionBox(
-    text = stringResource(R.string.designer_save_new),
-    selected = saving.naming,
-    onClick = presenter::nameNewSet,
-    modifier = Modifier.fillMaxWidth().testTag(DesignerTestTags.SAVE_NEW),
-  )
-  if (!saving.naming) return
-  val label = stringResource(R.string.designer_save_new_name)
-  OutlinedTextField(
-    value = saving.name,
-    onValueChange = presenter::newSetName,
-    label = { Text(label) },
-    singleLine = true,
-    isError = saving.done is SaveResult.NotMade,
-    modifier =
-      Modifier
-        .fillMaxWidth()
-        .semantics { contentDescription = label }
-        .testTag(DesignerTestTags.SAVE_NEW_NAME),
-  )
-  if (saving.newId.isNotEmpty()) {
-    Text(
-      text = stringResource(R.string.designer_save_new_id, saving.newId),
-      style = MaterialTheme.typography.labelSmall,
-      color = Ink.muted,
-      modifier = Modifier.testTag(DesignerTestTags.SAVE_NEW_ID),
+private fun NewSetChoice(saving: Saving, presenter: DesignerPresenter) {
+    OptionBox(
+        text = stringResource(R.string.designer_save_new),
+        selected = saving.naming,
+        onClick = presenter::nameNewSet,
+        modifier = Modifier.fillMaxWidth().testTag(DesignerTestTags.SAVE_NEW),
     )
-  }
+    if (!saving.naming) return
+    val label = stringResource(R.string.designer_save_new_name)
+    OutlinedTextField(
+        value = saving.name,
+        onValueChange = presenter::newSetName,
+        label = { Text(label) },
+        singleLine = true,
+        isError = saving.done is SaveResult.NotMade,
+        modifier =
+        Modifier
+            .fillMaxWidth()
+            .semantics { contentDescription = label }
+            .testTag(DesignerTestTags.SAVE_NEW_NAME),
+    )
+    if (saving.newId.isNotEmpty()) {
+        Text(
+            text = stringResource(R.string.designer_save_new_id, saving.newId),
+            style = MaterialTheme.typography.labelSmall,
+            color = Ink.muted,
+            modifier = Modifier.testTag(DesignerTestTags.SAVE_NEW_ID),
+        )
+    }
 }
 
 /**
@@ -573,31 +540,28 @@ private fun NewSetChoice(
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun BaseDice(
-  state: DesignerState,
-  presenter: DesignerPresenter,
-) {
-  val dice = state.choosable.ifEmpty { listOf(state.die) }
-  // Wrapping now it has a step to itself: a die hidden off the edge of a row
-  // is a die nobody finds.
-  FlowRow(
-    modifier =
-      Modifier
-        .fillMaxWidth()
-        .padding(horizontal = 16.dp)
-        .testTag(DesignerTestTags.BASES),
-    horizontalArrangement = Arrangement.spacedBy(4.dp),
-    verticalArrangement = Arrangement.spacedBy(4.dp),
-  ) {
-    dice.forEach { die ->
-      OptionBox(
-        text = die.id,
-        selected = die.id == state.die.id,
-        onClick = { presenter.base(die) },
-        modifier = Modifier.testTag(DesignerTestTags.baseOf(die.id)),
-      )
+private fun BaseDice(state: DesignerState, presenter: DesignerPresenter) {
+    val dice = state.choosable.ifEmpty { listOf(state.die) }
+    // Wrapping now it has a step to itself: a die hidden off the edge of a row
+    // is a die nobody finds.
+    FlowRow(
+        modifier =
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .testTag(DesignerTestTags.BASES),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        dice.forEach { die ->
+            OptionBox(
+                text = die.id,
+                selected = die.id == state.die.id,
+                onClick = { presenter.base(die) },
+                modifier = Modifier.testTag(DesignerTestTags.baseOf(die.id)),
+            )
+        }
     }
-  }
 }
 
 /**
@@ -608,73 +572,70 @@ private fun BaseDice(
  * than a hint about it.
  */
 @Composable
-private fun FaceCanvas(
-  state: DesignerState,
-  onStroke: (List<Dot>) -> Unit,
-) {
-  // The stroke in progress, which is the screen's business until the finger
-  // lifts: the model takes a whole stroke, so that one undo is one line.
-  var drawing by remember { mutableStateOf(emptyList<Dot>()) }
-  val outline = state.draft.outline
-  // The guide is ink that reads on the *paper*, not on the page: in the
-  // page's own ink it was a pale grey on a dark theme, which on white paper is
-  // nothing at all — and a guide nobody can see is a button that does nothing.
-  val paper = Color(state.bodyArgb)
-  val guideColour = guideOn(paper)
-  val edge = MaterialTheme.colorScheme.outline
+private fun FaceCanvas(state: DesignerState, onStroke: (List<Dot>) -> Unit) {
+    // The stroke in progress, which is the screen's business until the finger
+    // lifts: the model takes a whole stroke, so that one undo is one line.
+    var drawing by remember { mutableStateOf(emptyList<Dot>()) }
+    val outline = state.draft.outline
+    // The guide is ink that reads on the *paper*, not on the page: in the
+    // page's own ink it was a pale grey on a dark theme, which on white paper is
+    // nothing at all — and a guide nobody can see is a button that does nothing.
+    val paper = Color(state.bodyArgb)
+    val guideColour = guideOn(paper)
+    val edge = MaterialTheme.colorScheme.outline
 
-  Canvas(
-    modifier =
-      Modifier
-        .fillMaxWidth()
-        .padding(horizontal = 24.dp)
-        .aspectRatio(1f)
-        // `outline:2px solid var(--color-divider)`. The system draws rules,
-        // not hairlines.
-        .border(Modernist.rule, edge)
-        .testTag(DesignerTestTags.CANVAS)
-        .pointerInput(state.cell, state.nib, state.colorArgb, state.stamping) {
-          // One gesture or the other, never both: the pens answer a drag and
-          // the bucket and the stamp answer a tap, and a detector that
-          // listened for both would make a slow tap with a pen into a dot of
-          // ink.
-          if (state.nib.taps) {
-            detectTapGestures { at -> onStroke(listOf(at.asDot(size.width.toFloat(), size.height.toFloat()))) }
-          } else {
-            detectDragGestures(
-              onDragStart = { at -> drawing = listOf(at.asDot(size.width.toFloat(), size.height.toFloat())) },
-              onDragEnd = {
-                onStroke(drawing)
-                drawing = emptyList()
-              },
-              onDragCancel = { drawing = emptyList() },
-            ) { change, _ ->
-              drawing = drawing + change.position.asDot(size.width.toFloat(), size.height.toFloat())
+    Canvas(
+        modifier =
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp)
+            .aspectRatio(1f)
+            // `outline:2px solid var(--color-divider)`. The system draws rules,
+            // not hairlines.
+            .border(Modernist.rule, edge)
+            .testTag(DesignerTestTags.CANVAS)
+            .pointerInput(state.cell, state.nib, state.colorArgb, state.stamping) {
+                // One gesture or the other, never both: the pens answer a drag and
+                // the bucket and the stamp answer a tap, and a detector that
+                // listened for both would make a slow tap with a pen into a dot of
+                // ink.
+                if (state.nib.taps) {
+                    detectTapGestures { at -> onStroke(listOf(at.asDot(size.width.toFloat(), size.height.toFloat()))) }
+                } else {
+                    detectDragGestures(
+                        onDragStart = { at -> drawing = listOf(at.asDot(size.width.toFloat(), size.height.toFloat())) },
+                        onDragEnd = {
+                            onStroke(drawing)
+                            drawing = emptyList()
+                        },
+                        onDragCancel = { drawing = emptyList() },
+                    ) { change, _ ->
+                        drawing = drawing + change.position.asDot(size.width.toFloat(), size.height.toFloat())
+                    }
+                }
+            },
+    ) {
+        val face = Path().apply { follow(outline, size.width, size.height) }
+        clipPath(face) {
+            drawRect(color = paper)
+            state.guide.forEach { mark -> drawGuide(mark, guideColour) }
+            state.face.marks.forEach { mark -> drawMark(mark, paper) }
+            if (drawing.size > 1) {
+                drawStroke(Stroke(drawing, state.colorArgb, state.nib.width, state.nib.erases), paper)
             }
-          }
-        },
-  ) {
-    val face = Path().apply { follow(outline, size.width, size.height) }
-    clipPath(face) {
-      drawRect(color = paper)
-      state.guide.forEach { mark -> drawGuide(mark, guideColour) }
-      state.face.marks.forEach { mark -> drawMark(mark, paper) }
-      if (drawing.size > 1) {
-        drawStroke(Stroke(drawing, state.colorArgb, state.nib.width, state.nib.erases), paper)
-      }
+        }
     }
-  }
 }
 
 @Composable
 private fun Warning(state: DesignerState) {
-  if (!state.nearlyFull) return
-  Text(
-    text = stringResource(if (state.full) R.string.designer_face_full else R.string.designer_face_nearly_full),
-    style = MaterialTheme.typography.labelSmall,
-    color = Ink.accent,
-    modifier = Modifier.padding(horizontal = 24.dp).testTag(DesignerTestTags.WARNING),
-  )
+    if (!state.nearlyFull) return
+    Text(
+        text = stringResource(if (state.full) R.string.designer_face_full else R.string.designer_face_nearly_full),
+        style = MaterialTheme.typography.labelSmall,
+        color = Ink.accent,
+        modifier = Modifier.padding(horizontal = 24.dp).testTag(DesignerTestTags.WARNING),
+    )
 }
 
 /**
@@ -695,42 +656,39 @@ private fun Warning(state: DesignerState) {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Tools(
-  state: DesignerState,
-  presenter: DesignerPresenter,
-) {
-  // Wrapping rather than scrolling sideways: a tool hidden off the edge of a
-  // row is a tool nobody finds, and there are seven of them.
-  FlowRow(
-    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-    horizontalArrangement = Arrangement.spacedBy(4.dp),
-    verticalArrangement = Arrangement.spacedBy(4.dp),
-  ) {
-    Nib.entries.forEach { nib ->
-      OptionBox(
-        contentDescription = stringResource(labelOf(nib)),
-        selected = state.nib == nib,
-        onClick = { presenter.use(nib) },
-        modifier = Modifier.testTag(DesignerTestTags.nibOf(nib)),
-      ) { tint ->
-        Glyph(glyphOf(nib), tint, ink = inkOf(nib))
-      }
+private fun Tools(state: DesignerState, presenter: DesignerPresenter) {
+    // Wrapping rather than scrolling sideways: a tool hidden off the edge of a
+    // row is a tool nobody finds, and there are seven of them.
+    FlowRow(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Nib.entries.forEach { nib ->
+            OptionBox(
+                contentDescription = stringResource(labelOf(nib)),
+                selected = state.nib == nib,
+                onClick = { presenter.use(nib) },
+                modifier = Modifier.testTag(DesignerTestTags.nibOf(nib)),
+            ) { tint ->
+                Glyph(glyphOf(nib), tint, ink = inkOf(nib))
+            }
+        }
+        OptionBox(
+            // **A word, not a picture.** It was the prototype's `#ic-image` — a
+            // framed landscape — which is what "add a picture" looks like, and it
+            // was read as exactly that: an image loader that loaded nothing. The
+            // prototype itself labels this "Guide" beside a checkbox.
+            text = stringResource(R.string.designer_guide),
+            selected = state.guideShown,
+            onClick = { presenter.showGuide(!state.guideShown) },
+            // A tap turns it back off again, so it is a checkbox rather than one
+            // option of a set: saying "radio button" would promise a choice that
+            // cannot be unmade.
+            role = Role.Checkbox,
+            modifier = Modifier.testTag(DesignerTestTags.GUIDE),
+        )
     }
-    OptionBox(
-      // **A word, not a picture.** It was the prototype's `#ic-image` — a
-      // framed landscape — which is what "add a picture" looks like, and it
-      // was read as exactly that: an image loader that loaded nothing. The
-      // prototype itself labels this "Guide" beside a checkbox.
-      text = stringResource(R.string.designer_guide),
-      selected = state.guideShown,
-      onClick = { presenter.showGuide(!state.guideShown) },
-      // A tap turns it back off again, so it is a checkbox rather than one
-      // option of a set: saying "radio button" would promise a choice that
-      // cannot be unmade.
-      role = Role.Checkbox,
-      modifier = Modifier.testTag(DesignerTestTags.GUIDE),
-    )
-  }
 }
 
 /**
@@ -751,57 +709,54 @@ private fun Tools(
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun StampBar(
-  state: DesignerState,
-  presenter: DesignerPresenter,
-) {
-  if (!state.nib.stamps) return
-  Column(
-    modifier =
-      Modifier
-        .fillMaxWidth()
-        .padding(horizontal = 16.dp)
-        .testTag(DesignerTestTags.STAMP_BAR),
-    verticalArrangement = Arrangement.spacedBy(4.dp),
-  ) {
-    val name = stringResource(R.string.designer_stamp_text)
-    OutlinedTextField(
-      value = state.stamping,
-      onValueChange = { presenter.stamp(text = it) },
-      label = { Text(name) },
-      singleLine = true,
-      isError = !state.canStamp,
-      modifier =
+private fun StampBar(state: DesignerState, presenter: DesignerPresenter) {
+    if (!state.nib.stamps) return
+    Column(
+        modifier =
         Modifier
-          .fillMaxWidth()
-          .semantics { contentDescription = name }
-          .testTag(DesignerTestTags.STAMP_TEXT),
-    )
-    FlowRow(
-      horizontalArrangement = Arrangement.spacedBy(4.dp),
-      verticalArrangement = Arrangement.spacedBy(4.dp),
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .testTag(DesignerTestTags.STAMP_BAR),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-      StampSize.entries.forEach { size ->
-        OptionBox(
-          text = stringResource(labelOf(size)),
-          selected = state.stampSize == size,
-          onClick = { presenter.stamp(size = size) },
-          modifier = Modifier.testTag(DesignerTestTags.stampSizeOf(size)),
+        val name = stringResource(R.string.designer_stamp_text)
+        OutlinedTextField(
+            value = state.stamping,
+            onValueChange = { presenter.stamp(text = it) },
+            label = { Text(name) },
+            singleLine = true,
+            isError = !state.canStamp,
+            modifier =
+            Modifier
+                .fillMaxWidth()
+                .semantics { contentDescription = name }
+                .testTag(DesignerTestTags.STAMP_TEXT),
         )
-      }
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            StampSize.entries.forEach { size ->
+                OptionBox(
+                    text = stringResource(labelOf(size)),
+                    selected = state.stampSize == size,
+                    onClick = { presenter.stamp(size = size) },
+                    modifier = Modifier.testTag(DesignerTestTags.stampSizeOf(size)),
+                )
+            }
+        }
+        // Said before the tap rather than after it: the font draws digits and a
+        // few signs, and a tap that quietly left nothing behind would read as a
+        // canvas that had stopped working.
+        if (!state.canStamp) {
+            Text(
+                text = stringResource(R.string.designer_stamp_refused),
+                style = MaterialTheme.typography.labelSmall,
+                color = Ink.accent,
+                modifier = Modifier.testTag(DesignerTestTags.STAMP_REFUSED),
+            )
+        }
     }
-    // Said before the tap rather than after it: the font draws digits and a
-    // few signs, and a tap that quietly left nothing behind would read as a
-    // canvas that had stopped working.
-    if (!state.canStamp) {
-      Text(
-        text = stringResource(R.string.designer_stamp_refused),
-        style = MaterialTheme.typography.labelSmall,
-        color = Ink.accent,
-        modifier = Modifier.testTag(DesignerTestTags.STAMP_REFUSED),
-      )
-    }
-  }
 }
 
 /**
@@ -823,56 +778,53 @@ private fun StampBar(
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Clipboard(
-  state: DesignerState,
-  presenter: DesignerPresenter,
-) {
-  var transform by remember { mutableStateOf(FaceTransform()) }
-  val steps = state.turnsOffered
-  val ink = MaterialTheme.colorScheme.onBackground
-  FlowRow(
-    modifier =
-      Modifier
-        .fillMaxWidth()
-        .padding(horizontal = 16.dp)
-        .testTag(DesignerTestTags.CLIPBOARD),
-    horizontalArrangement = Arrangement.spacedBy(4.dp),
-    verticalArrangement = Arrangement.spacedBy(4.dp),
-  ) {
-    ModernistIconButton(
-      contentDescription = stringResource(R.string.designer_copy),
-      onClick = presenter::copyFace,
-      enabled = state.canCopy,
-      modifier = Modifier.testTag(DesignerTestTags.COPY),
+private fun Clipboard(state: DesignerState, presenter: DesignerPresenter) {
+    var transform by remember { mutableStateOf(FaceTransform()) }
+    val steps = state.turnsOffered
+    val ink = MaterialTheme.colorScheme.onBackground
+    FlowRow(
+        modifier =
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .testTag(DesignerTestTags.CLIPBOARD),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-      Glyph(DesignerIcons.COPY, ink)
+        ModernistIconButton(
+            contentDescription = stringResource(R.string.designer_copy),
+            onClick = presenter::copyFace,
+            enabled = state.canCopy,
+            modifier = Modifier.testTag(DesignerTestTags.COPY),
+        ) {
+            Glyph(DesignerIcons.COPY, ink)
+        }
+        OptionBox(
+            text = stringResource(R.string.designer_turn, transform.turns + 1, steps),
+            selected = transform.turns != 0,
+            onClick = { transform = transform.copy(turns = (transform.turns + 1) % steps) },
+            enabled = steps > 1,
+            role = Role.Checkbox,
+            modifier = Modifier.testTag(DesignerTestTags.TURN),
+        )
+        OptionBox(
+            contentDescription = stringResource(R.string.designer_mirror),
+            selected = transform.mirrored,
+            onClick = { transform = transform.copy(mirrored = !transform.mirrored) },
+            role = Role.Checkbox,
+            modifier = Modifier.testTag(DesignerTestTags.MIRROR),
+        ) { tint ->
+            Glyph(DesignerIcons.MIRROR, tint)
+        }
+        ModernistIconButton(
+            contentDescription = stringResource(R.string.designer_paste),
+            onClick = { presenter.paste(transform) },
+            enabled = state.canPaste,
+            modifier = Modifier.testTag(DesignerTestTags.PASTE),
+        ) {
+            Glyph(DesignerIcons.PASTE, ink)
+        }
     }
-    OptionBox(
-      text = stringResource(R.string.designer_turn, transform.turns + 1, steps),
-      selected = transform.turns != 0,
-      onClick = { transform = transform.copy(turns = (transform.turns + 1) % steps) },
-      enabled = steps > 1,
-      role = Role.Checkbox,
-      modifier = Modifier.testTag(DesignerTestTags.TURN),
-    )
-    OptionBox(
-      contentDescription = stringResource(R.string.designer_mirror),
-      selected = transform.mirrored,
-      onClick = { transform = transform.copy(mirrored = !transform.mirrored) },
-      role = Role.Checkbox,
-      modifier = Modifier.testTag(DesignerTestTags.MIRROR),
-    ) { tint ->
-      Glyph(DesignerIcons.MIRROR, tint)
-    }
-    ModernistIconButton(
-      contentDescription = stringResource(R.string.designer_paste),
-      onClick = { presenter.paste(transform) },
-      enabled = state.canPaste,
-      modifier = Modifier.testTag(DesignerTestTags.PASTE),
-    ) {
-      Glyph(DesignerIcons.PASTE, ink)
-    }
-  }
 }
 
 /**
@@ -886,51 +838,48 @@ private fun Clipboard(
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Palette(
-  state: DesignerState,
-  presenter: DesignerPresenter,
-) {
-  var picking by remember { mutableStateOf(false) }
-  FlowRow(
-    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-    horizontalArrangement = Arrangement.spacedBy(4.dp),
-    verticalArrangement = Arrangement.spacedBy(4.dp),
-  ) {
-    PRESETS.forEach { argb ->
-      Swatch(
-        argb = argb,
-        chosen = state.colorArgb == argb && !state.nib.erases,
-        label = stringResource(R.string.designer_ink, Hex.of(argb)),
-        tag = DesignerTestTags.colourOf(argb),
-        onChoose = { presenter.ink(argb) },
-      )
+private fun Palette(state: DesignerState, presenter: DesignerPresenter) {
+    var picking by remember { mutableStateOf(false) }
+    FlowRow(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        PRESETS.forEach { argb ->
+            Swatch(
+                argb = argb,
+                chosen = state.colorArgb == argb && !state.nib.erases,
+                label = stringResource(R.string.designer_ink, Hex.of(argb)),
+                tag = DesignerTestTags.colourOf(argb),
+                onChoose = { presenter.ink(argb) },
+            )
+        }
+        Swatch(
+            argb = state.colorArgb,
+            chosen = state.colorArgb !in PRESETS && !state.nib.erases,
+            label = stringResource(R.string.designer_colour_more, Hex.of(state.colorArgb)),
+            tag = DesignerTestTags.MORE_COLOURS,
+            onChoose = { picking = true },
+        )
+        Text(
+            text = Hex.of(state.colorArgb),
+            style = MaterialTheme.typography.labelSmall,
+            color = Ink.muted,
+            modifier = Modifier.testTag(DesignerTestTags.INK_HEX),
+        )
     }
-    Swatch(
-      argb = state.colorArgb,
-      chosen = state.colorArgb !in PRESETS && !state.nib.erases,
-      label = stringResource(R.string.designer_colour_more, Hex.of(state.colorArgb)),
-      tag = DesignerTestTags.MORE_COLOURS,
-      onChoose = { picking = true },
-    )
-    Text(
-      text = Hex.of(state.colorArgb),
-      style = MaterialTheme.typography.labelSmall,
-      color = Ink.muted,
-      modifier = Modifier.testTag(DesignerTestTags.INK_HEX),
-    )
-  }
-  if (picking) {
-    ColourPicker(
-      start = state.colorArgb,
-      title = stringResource(R.string.designer_colour_title),
-      tags = DesignerTestTags.PICKER,
-      onDismiss = { picking = false },
-      onChosen = {
-        presenter.ink(it)
-        picking = false
-      },
-    )
-  }
+    if (picking) {
+        ColourPicker(
+            start = state.colorArgb,
+            title = stringResource(R.string.designer_colour_title),
+            tags = DesignerTestTags.PICKER,
+            onDismiss = { picking = false },
+            onChosen = {
+                presenter.ink(it)
+                picking = false
+            },
+        )
+    }
 }
 
 /**
@@ -951,38 +900,32 @@ private fun Palette(
  * spaced rather than crowded.
  */
 @Composable
-internal fun Swatch(
-  argb: Int,
-  chosen: Boolean,
-  label: String,
-  tag: String,
-  onChoose: () -> Unit,
-) {
-  Box(
-    modifier =
-      Modifier
-        .size(TOUCH_TARGET)
-        .clickable(onClick = onChoose)
-        .semantics { contentDescription = label }
-        .testTag(tag),
-    contentAlignment = Alignment.Center,
-  ) {
+internal fun Swatch(argb: Int, chosen: Boolean, label: String, tag: String, onChoose: () -> Unit) {
     Box(
-      modifier =
+        modifier =
         Modifier
-          .size(SWATCH)
-          .background(Color(argb))
-          .border(
-            width = Modernist.rule,
-            color =
-              if (chosen) {
-                MaterialTheme.colorScheme.onBackground
-              } else {
-                MaterialTheme.colorScheme.outline
-              },
-          ),
-    )
-  }
+            .size(TOUCH_TARGET)
+            .clickable(onClick = onChoose)
+            .semantics { contentDescription = label }
+            .testTag(tag),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier =
+            Modifier
+                .size(SWATCH)
+                .background(Color(argb))
+                .border(
+                    width = Modernist.rule,
+                    color =
+                    if (chosen) {
+                        MaterialTheme.colorScheme.onBackground
+                    } else {
+                        MaterialTheme.colorScheme.outline
+                    },
+                ),
+        )
+    }
 }
 
 /**
@@ -1019,53 +962,50 @@ internal fun Swatch(
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FaceStrip(
-  state: DesignerState,
-  presenter: DesignerPresenter,
-) {
-  Column(
-    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-    verticalArrangement = Arrangement.spacedBy(8.dp),
-  ) {
-    Row(
-      modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-      horizontalArrangement = Arrangement.spacedBy(6.dp),
+private fun FaceStrip(state: DesignerState, presenter: DesignerPresenter) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-      state.draft.die.faces.forEach { face ->
-        FaceThumbnail(
-          draft = state.draft,
-          cell = face.index,
-          label = face.label,
-          chosen = face.index == state.cell,
-          onChoose = { presenter.show(face.index) },
-        )
-      }
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            state.draft.die.faces.forEach { face ->
+                FaceThumbnail(
+                    draft = state.draft,
+                    cell = face.index,
+                    label = face.label,
+                    chosen = face.index == state.cell,
+                    onChoose = { presenter.show(face.index) },
+                )
+            }
+        }
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            ModernistButton(
+                text = stringResource(R.string.designer_fill_numbers),
+                onClick = presenter::fillNumbers,
+                modifier = Modifier.testTag(DesignerTestTags.FILL_NUMBERS),
+            )
+            if (state.canPip) {
+                ModernistButton(
+                    text = stringResource(R.string.designer_fill_eyes),
+                    onClick = presenter::fillEyes,
+                    modifier = Modifier.testTag(DesignerTestTags.FILL_EYES),
+                )
+            }
+            ModernistButton(
+                text = stringResource(R.string.designer_clear_face),
+                onClick = { presenter.take(Step.Clear) },
+                enabled = !state.face.blank,
+                modifier = Modifier.testTag(DesignerTestTags.CLEAR),
+            )
+        }
     }
-    FlowRow(
-      modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.spacedBy(4.dp),
-      verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-      ModernistButton(
-        text = stringResource(R.string.designer_fill_numbers),
-        onClick = presenter::fillNumbers,
-        modifier = Modifier.testTag(DesignerTestTags.FILL_NUMBERS),
-      )
-      if (state.canPip) {
-        ModernistButton(
-          text = stringResource(R.string.designer_fill_eyes),
-          onClick = presenter::fillEyes,
-          modifier = Modifier.testTag(DesignerTestTags.FILL_EYES),
-        )
-      }
-      ModernistButton(
-        text = stringResource(R.string.designer_clear_face),
-        onClick = { presenter.take(Step.Clear) },
-        enabled = !state.face.blank,
-        modifier = Modifier.testTag(DesignerTestTags.CLEAR),
-      )
-    }
-  }
 }
 
 /**
@@ -1081,74 +1021,63 @@ private fun FaceStrip(
  * and the label under it is part of the same control, not a caption beside it.
  */
 @Composable
-private fun FaceThumbnail(
-  draft: Draft,
-  cell: Int,
-  label: String,
-  chosen: Boolean,
-  onChoose: () -> Unit,
-) {
-  val name = stringResource(R.string.designer_face, label)
-  val edge = if (chosen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-  val marks = draft.face(cell).marks
-  val outline = draft.outline
-  val paper = Color(draft.shownFinish.colorArgb)
-  Column(
-    horizontalAlignment = Alignment.CenterHorizontally,
-    verticalArrangement = Arrangement.spacedBy(2.dp),
-    modifier =
-      Modifier
-        .selectable(selected = chosen, role = Role.RadioButton, onClick = onChoose)
-        .semantics(mergeDescendants = true) { contentDescription = name }
-        .testTag(DesignerTestTags.faceOf(cell)),
-  ) {
-    Canvas(modifier = Modifier.size(THUMBNAIL).border(Modernist.rule, edge)) { drawFace(outline, marks, paper) }
-    Text(
-      text = label,
-      style = MaterialTheme.typography.labelSmall,
-      color = if (chosen) MaterialTheme.colorScheme.primary else Ink.muted,
-    )
-  }
+private fun FaceThumbnail(draft: Draft, cell: Int, label: String, chosen: Boolean, onChoose: () -> Unit) {
+    val name = stringResource(R.string.designer_face, label)
+    val edge = if (chosen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+    val marks = draft.face(cell).marks
+    val outline = draft.outline
+    val paper = Color(draft.shownFinish.colorArgb)
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+        modifier =
+        Modifier
+            .selectable(selected = chosen, role = Role.RadioButton, onClick = onChoose)
+            .semantics(mergeDescendants = true) { contentDescription = name }
+            .testTag(DesignerTestTags.faceOf(cell)),
+    ) {
+        Canvas(modifier = Modifier.size(THUMBNAIL).border(Modernist.rule, edge)) { drawFace(outline, marks, paper) }
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = if (chosen) MaterialTheme.colorScheme.primary else Ink.muted,
+        )
+    }
 }
 
-private fun labelOf(step: DesignerStep): Int =
-  when (step) {
+private fun labelOf(step: DesignerStep): Int = when (step) {
     DesignerStep.Shape -> R.string.designer_step_shape
     DesignerStep.Material -> R.string.designer_step_material
     DesignerStep.Faces -> R.string.designer_step_faces
-  }
+}
 
-private fun labelOf(view: DesignerView): Int =
-  when (view) {
+private fun labelOf(view: DesignerView): Int = when (view) {
     DesignerView.Face -> R.string.designer_view_face
     DesignerView.Solid -> R.string.designer_view_solid
-  }
+}
 
-private fun labelOf(nib: Nib): Int =
-  when (nib) {
+private fun labelOf(nib: Nib): Int = when (nib) {
     Nib.Fine -> R.string.designer_nib_fine
     Nib.Medium -> R.string.designer_nib_medium
     Nib.Broad -> R.string.designer_nib_broad
     Nib.Eraser -> R.string.designer_eraser
     Nib.Bucket -> R.string.designer_bucket
     Nib.Stamp -> R.string.designer_stamp
-  }
+}
 
-private fun labelOf(size: StampSize): Int =
-  when (size) {
+private fun labelOf(size: StampSize): Int = when (size) {
     StampSize.Small -> R.string.designer_stamp_small
     StampSize.Medium -> R.string.designer_stamp_medium
     StampSize.Large -> R.string.designer_stamp_large
-  }
+}
 
 /** Which of the prototype's glyphs stands for a tool (`DesignerIcons`). */
-private fun glyphOf(nib: Nib): String =
-  when (nib) {
+private fun glyphOf(nib: Nib): String = when (nib) {
     Nib.Fine, Nib.Medium, Nib.Broad -> DesignerIcons.PENCIL
     Nib.Eraser -> DesignerIcons.ERASER
     Nib.Bucket -> DesignerIcons.BUCKET
     Nib.Stamp -> DesignerIcons.TYPE
-  }
+}
 
 /**
  * How wide a pen's own glyph is drawn, in the sprite's 24-unit box.
@@ -1158,12 +1087,11 @@ private fun glyphOf(nib: Nib): String =
  * prototype's own width and belongs to the medium pen; everything that is not
  * a pen keeps it too.
  */
-private fun inkOf(nib: Nib): Float =
-  when (nib) {
+private fun inkOf(nib: Nib): Float = when (nib) {
     Nib.Fine -> FINE_INK
     Nib.Broad -> BROAD_INK
     else -> DesignerIcons.INK
-  }
+}
 
 private const val GUIDE_ALPHA = 0.35f
 
@@ -1203,100 +1131,100 @@ private val THUMBNAIL = 52.dp
 
 /** The twelve the design shows (`design/dInfinity.dc.html`, option `4c`). */
 internal val PRESETS =
-  listOf(
-    0xFF000000,
-    0xFFFFFFFF,
-    0xFFEC3013,
-    0xFFE15B47,
-    0xFFF5A623,
-    0xFFF8E71C,
-    0xFF7ED321,
-    0xFF1F5E3A,
-    0xFF50E3C2,
-    0xFF4A90D9,
-    0xFF9013FE,
-    0xFF8B572A,
-  ).map { it.toInt() }
+    listOf(
+        0xFF000000,
+        0xFFFFFFFF,
+        0xFFEC3013,
+        0xFFE15B47,
+        0xFFF5A623,
+        0xFFF8E71C,
+        0xFF7ED321,
+        0xFF1F5E3A,
+        0xFF50E3C2,
+        0xFF4A90D9,
+        0xFF9013FE,
+        0xFF8B572A,
+    ).map { it.toInt() }
 
 /** What the tests reach for. */
 object DesignerTestTags {
-  const val SCREEN: String = "designer:screen"
-  const val CANVAS: String = "designer:canvas"
-  const val SOLID: String = "designer:solid"
-  const val SOLID_NOTE: String = "designer:solid:note"
-  const val SPIN: String = "designer:solid:spin"
-  const val WHICH_FACE: String = "designer:which-face"
-  const val WHICH_STEP: String = "designer:which-step"
-  const val STEPS: String = "designer:steps"
-  const val NEXT: String = "designer:next"
-  const val BACK: String = "designer:back"
-  const val UNDO: String = "designer:undo"
-  const val REDO: String = "designer:redo"
-  const val CLEAR: String = "designer:clear"
-  const val GUIDE: String = "designer:guide"
-  const val WARNING: String = "designer:warning"
-  const val BASES: String = "designer:bases"
-  const val ROLL: String = "designer:roll"
-  const val SAVE: String = "designer:save"
-  const val SAVE_SHEET: String = "designer:save:sheet"
-  const val SAVE_DO: String = "designer:save:do"
-  const val SAVE_CLOSE: String = "designer:save:close"
-  const val SAVE_BUSY: String = "designer:save:busy"
-  const val SAVE_SAID: String = "designer:save:said"
-  const val SAVE_NEW: String = "designer:save:new"
-  const val SAVE_NEW_NAME: String = "designer:save:new:name"
-  const val SAVE_NEW_ID: String = "designer:save:new:id"
-  const val CLIPBOARD: String = "designer:clipboard"
-  const val COPY: String = "designer:copy"
-  const val PASTE: String = "designer:paste"
-  const val TURN: String = "designer:turn"
-  const val MIRROR: String = "designer:mirror"
-  const val STAMP_BAR: String = "designer:stamp"
-  const val STAMP_TEXT: String = "designer:stamp:text"
-  const val STAMP_REFUSED: String = "designer:stamp:refused"
-  const val FILL_EYES: String = "designer:eyes"
-  const val FILL_NUMBERS: String = "designer:stamp:fill"
-  const val MORE_COLOURS: String = "designer:colour:more"
-  const val INK_HEX: String = "designer:colour:hex"
-  const val MATERIAL: String = "designer:material"
-  const val SWATCH: String = "designer:material:swatch"
-  const val FINISH_NOTE: String = "designer:finish:note"
-  const val OPACITY: String = "designer:opacity"
-  const val OPACITY_SAID: String = "designer:opacity:said"
-  const val EDGES: String = "designer:edges"
-  const val EDGES_SAID: String = "designer:edges:said"
-  const val MORE_BODY_COLOURS: String = "designer:body:more"
-  const val BODY_HEX: String = "designer:body:hex"
+    const val SCREEN: String = "designer:screen"
+    const val CANVAS: String = "designer:canvas"
+    const val SOLID: String = "designer:solid"
+    const val SOLID_NOTE: String = "designer:solid:note"
+    const val SPIN: String = "designer:solid:spin"
+    const val WHICH_FACE: String = "designer:which-face"
+    const val WHICH_STEP: String = "designer:which-step"
+    const val STEPS: String = "designer:steps"
+    const val NEXT: String = "designer:next"
+    const val BACK: String = "designer:back"
+    const val UNDO: String = "designer:undo"
+    const val REDO: String = "designer:redo"
+    const val CLEAR: String = "designer:clear"
+    const val GUIDE: String = "designer:guide"
+    const val WARNING: String = "designer:warning"
+    const val BASES: String = "designer:bases"
+    const val ROLL: String = "designer:roll"
+    const val SAVE: String = "designer:save"
+    const val SAVE_SHEET: String = "designer:save:sheet"
+    const val SAVE_DO: String = "designer:save:do"
+    const val SAVE_CLOSE: String = "designer:save:close"
+    const val SAVE_BUSY: String = "designer:save:busy"
+    const val SAVE_SAID: String = "designer:save:said"
+    const val SAVE_NEW: String = "designer:save:new"
+    const val SAVE_NEW_NAME: String = "designer:save:new:name"
+    const val SAVE_NEW_ID: String = "designer:save:new:id"
+    const val CLIPBOARD: String = "designer:clipboard"
+    const val COPY: String = "designer:copy"
+    const val PASTE: String = "designer:paste"
+    const val TURN: String = "designer:turn"
+    const val MIRROR: String = "designer:mirror"
+    const val STAMP_BAR: String = "designer:stamp"
+    const val STAMP_TEXT: String = "designer:stamp:text"
+    const val STAMP_REFUSED: String = "designer:stamp:refused"
+    const val FILL_EYES: String = "designer:eyes"
+    const val FILL_NUMBERS: String = "designer:stamp:fill"
+    const val MORE_COLOURS: String = "designer:colour:more"
+    const val INK_HEX: String = "designer:colour:hex"
+    const val MATERIAL: String = "designer:material"
+    const val SWATCH: String = "designer:material:swatch"
+    const val FINISH_NOTE: String = "designer:finish:note"
+    const val OPACITY: String = "designer:opacity"
+    const val OPACITY_SAID: String = "designer:opacity:said"
+    const val EDGES: String = "designer:edges"
+    const val EDGES_SAID: String = "designer:edges:said"
+    const val MORE_BODY_COLOURS: String = "designer:body:more"
+    const val BODY_HEX: String = "designer:body:hex"
 
-  /** The colour picker the die's body colour is chosen in, apart from the ink's. */
-  val BODY_PICKER: ColourPickerTags = ColourPickerTags("designer:body:picker")
+    /** The colour picker the die's body colour is chosen in, apart from the ink's. */
+    val BODY_PICKER: ColourPickerTags = ColourPickerTags("designer:body:picker")
 
-  /**
-   * The shared colour picker, and the six controls in it.
-   *
-   * One tag rather than seven: the sheet is `ui/common`'s now and derives its
-   * own children's tags from this one, so there is nowhere for a suffix to be
-   * spelled two ways (`ColourPickerTags`).
-   */
-  val PICKER: ColourPickerTags = ColourPickerTags("designer:picker")
+    /**
+     * The shared colour picker, and the six controls in it.
+     *
+     * One tag rather than seven: the sheet is `ui/common`'s now and derives its
+     * own children's tags from this one, so there is nowhere for a suffix to be
+     * spelled two ways (`ColourPickerTags`).
+     */
+    val PICKER: ColourPickerTags = ColourPickerTags("designer:picker")
 
-  fun viewOf(view: DesignerView): String = "designer:view:${view.name.lowercase()}"
+    fun viewOf(view: DesignerView): String = "designer:view:${view.name.lowercase()}"
 
-  fun stepOf(step: DesignerStep): String = "designer:step:${step.name.lowercase()}"
+    fun stepOf(step: DesignerStep): String = "designer:step:${step.name.lowercase()}"
 
-  fun baseOf(dieId: String): String = "designer:base:$dieId"
+    fun baseOf(dieId: String): String = "designer:base:$dieId"
 
-  fun nibOf(nib: Nib): String = "designer:nib:${nib.name.lowercase()}"
+    fun nibOf(nib: Nib): String = "designer:nib:${nib.name.lowercase()}"
 
-  fun stampSizeOf(size: StampSize): String = "designer:stamp:${size.name.lowercase()}"
+    fun stampSizeOf(size: StampSize): String = "designer:stamp:${size.name.lowercase()}"
 
-  fun colourOf(argb: Int): String = "designer:colour:$argb"
+    fun colourOf(argb: Int): String = "designer:colour:$argb"
 
-  fun bodyOf(argb: Int): String = "designer:body:$argb"
+    fun bodyOf(argb: Int): String = "designer:body:$argb"
 
-  fun faceOf(cell: Int): String = "designer:face:$cell"
+    fun faceOf(cell: Int): String = "designer:face:$cell"
 
-  fun saveInto(setId: String): String = "designer:save:into:$setId"
+    fun saveInto(setId: String): String = "designer:save:into:$setId"
 
-  fun materialOf(preset: MaterialPreset): String = "designer:material:${preset.name.lowercase()}"
+    fun materialOf(preset: MaterialPreset): String = "designer:material:${preset.name.lowercase()}"
 }

@@ -42,78 +42,74 @@ import de.drehtuer.dinfinity.core.model.Ground
  * changes nothing: a colour that clears the bar is returned untouched.
  */
 @Composable
-fun Tag(
-  text: String,
-  modifier: Modifier = Modifier,
-  kind: TagKind = TagKind.Neutral,
-) {
-  val dark = MaterialTheme.colorScheme.background.luminance() < HALF
-  val accent = MaterialTheme.colorScheme.primary
-  val ramp = remember(accent, dark) { AccentRamp.of(accent.toArgb(), if (dark) Ground.Dark else Ground.Light) }
-  Box(
-    modifier =
-      modifier
-        .then(
-          when (kind) {
-            TagKind.Neutral -> Modifier.background(if (dark) Modernist.Neutral.v900 else Modernist.Neutral.v100)
-            TagKind.Outline -> Modifier.border(Modernist.hairline, accent)
-            TagKind.Accent -> Modifier.background(Color(ramp.v100))
-          },
-        ).padding(horizontal = HORIZONTAL, vertical = VERTICAL),
-  ) {
-    Text(
-      text = text,
-      style = MaterialTheme.typography.bodySmall,
-      letterSpacing = TRACKING,
-      color =
-        when (kind) {
-          TagKind.Neutral -> if (dark) Modernist.Neutral.v200 else Modernist.Neutral.v800
-          TagKind.Outline -> accent
-          TagKind.Accent -> Color(ramp.v800)
-        },
-    )
-  }
+fun Tag(text: String, modifier: Modifier = Modifier, kind: TagKind = TagKind.Neutral) {
+    val dark = MaterialTheme.colorScheme.background.luminance() < HALF
+    val accent = MaterialTheme.colorScheme.primary
+    val ramp = remember(accent, dark) { AccentRamp.of(accent.toArgb(), if (dark) Ground.Dark else Ground.Light) }
+    Box(
+        modifier =
+        modifier
+            .then(
+                when (kind) {
+                    TagKind.Neutral -> Modifier.background(if (dark) Modernist.Neutral.v900 else Modernist.Neutral.v100)
+                    TagKind.Outline -> Modifier.border(Modernist.hairline, accent)
+                    TagKind.Accent -> Modifier.background(Color(ramp.v100))
+                },
+            ).padding(horizontal = HORIZONTAL, vertical = VERTICAL),
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodySmall,
+            letterSpacing = TRACKING,
+            color =
+            when (kind) {
+                TagKind.Neutral -> if (dark) Modernist.Neutral.v200 else Modernist.Neutral.v800
+                TagKind.Outline -> accent
+                TagKind.Accent -> Color(ramp.v800)
+            },
+        )
+    }
 }
 
 /** The tag styles the design system defines that the app can draw. */
 enum class TagKind {
-  /**
-   * `.tag-neutral`: filled with the grey ramp's pale end, lettered in its deep
-   * one. What a state that is simply *true* looks like — "default".
-   *
-   * **On a dark ground the app mirrors both steps, and that is an inference.**
-   * `.dz-dark` in the phone prototype reflects eight ramp steps about the
-   * middle one, but `--color-neutral-100` and `-800` — the two this is made of
-   * — are not among them. Following the rule the other eight follow gives a
-   * dark chip with pale letters; taking the override list literally would give
-   * a near-white chip on a dark page. The first is almost certainly meant, and
-   * it is written down as a question rather than assumed silently
-   * (`docs/design-handover.adoc`).
-   */
-  Neutral,
+    /**
+     * `.tag-neutral`: filled with the grey ramp's pale end, lettered in its deep
+     * one. What a state that is simply *true* looks like — "default".
+     *
+     * **On a dark ground the app mirrors both steps, and that is an inference.**
+     * `.dz-dark` in the phone prototype reflects eight ramp steps about the
+     * middle one, but `--color-neutral-100` and `-800` — the two this is made of
+     * — are not among them. Following the rule the other eight follow gives a
+     * dark chip with pale letters; taking the override list literally would give
+     * a near-white chip on a dark page. The first is almost certainly meant, and
+     * it is written down as a question rather than assumed silently
+     * (`docs/design-handover.adoc`).
+     */
+    Neutral,
 
-  /**
-   * `.tag-outline`: a hairline of the accent with its letters in the same.
-   * What a state somebody has *chosen* looks like — "disabled".
-   *
-   * The one tag style that needs no ramp at all: it is the accent itself,
-   * which every accent has.
-   */
-  Outline,
+    /**
+     * `.tag-outline`: a hairline of the accent with its letters in the same.
+     * What a state somebody has *chosen* looks like — "disabled".
+     *
+     * The one tag style that needs no ramp at all: it is the accent itself,
+     * which every accent has.
+     */
+    Outline,
 
-  /**
-   * `.tag-accent`: the pale end of the accent's ramp filled, lettered in the
-   * deep one. What a state that wants *doing something about* looks like —
-   * "Update available" on a dice-set row.
-   *
-   * Both ends follow the accent the player chose, mixed by [AccentRamp]
-   * against the ground the tag is drawn on, so it is a pale chip with deep
-   * letters on paper and a deep chip with pale letters on a dark page. The
-   * pairing clears 7:1 for every preset on both grounds and 4.5:1 for any
-   * colour at all — `TagTest` and `core/model`'s `AccentRampTest` measure
-   * both rather than assuming them.
-   */
-  Accent,
+    /**
+     * `.tag-accent`: the pale end of the accent's ramp filled, lettered in the
+     * deep one. What a state that wants *doing something about* looks like —
+     * "Update available" on a dice-set row.
+     *
+     * Both ends follow the accent the player chose, mixed by [AccentRamp]
+     * against the ground the tag is drawn on, so it is a pale chip with deep
+     * letters on paper and a deep chip with pale letters on a dark page. The
+     * pairing clears 7:1 for every preset on both grounds and 4.5:1 for any
+     * colour at all — `TagTest` and `core/model`'s `AccentRampTest` measure
+     * both rather than assuming them.
+     */
+    Accent,
 }
 
 /** `.tag`'s `padding: 3px 10px`, neither of which is on the spacing scale. */

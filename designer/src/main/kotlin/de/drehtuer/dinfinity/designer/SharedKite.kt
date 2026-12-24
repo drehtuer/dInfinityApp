@@ -27,54 +27,48 @@ import de.drehtuer.dinfinity.simulation.api.SolidFaces
  * stamped, a fill stays a fill, and a stroke's nib grows with the rest of it.
  */
 object SharedKite {
-  /** The shared kite's corners, top, right, bottom, left — as the canvas drew them up to format 1. */
-  val CORNERS: List<Dot> =
-    listOf(Dot(0.5f, 0.04f), Dot(0.84f, 0.38f), Dot(0.5f, 0.96f), Dot(0.16f, 0.38f))
+    /** The shared kite's corners, top, right, bottom, left — as the canvas drew them up to format 1. */
+    val CORNERS: List<Dot> =
+        listOf(Dot(0.5f, 0.04f), Dot(0.84f, 0.38f), Dot(0.5f, 0.96f), Dot(0.16f, 0.38f))
 
-  /** True when a drawing on a [shape] die was masked into the shared kite in format 1. */
-  fun wasDrawnOn(shape: DieShape): Boolean =
-    shape == DieShape.PentagonalTrapezohedron || shape == DieShape.EnneagonalTrapezohedron
+    /** True when a drawing on a [shape] die was masked into the shared kite in format 1. */
+    fun wasDrawnOn(shape: DieShape): Boolean =
+        shape == DieShape.PentagonalTrapezohedron || shape == DieShape.EnneagonalTrapezohedron
 
-  /**
-   * How much bigger a drawing on [shape] has to be on today's canvas to land
-   * on the die where the shared kite's exporter put it — the old fit's size
-   * against the new one's.
-   */
-  fun growthOn(shape: DieShape): Double = MOVES.getValue(shape).growth
+    /**
+     * How much bigger a drawing on [shape] has to be on today's canvas to land
+     * on the die where the shared kite's exporter put it — the old fit's size
+     * against the new one's.
+     */
+    fun growthOn(shape: DieShape): Double = MOVES.getValue(shape).growth
 
-  /**
-   * [marks], drawn on a [shape] die against the shared kite, where they land
-   * on that die's own kite.
-   *
-   * Marks on any other die are given back as they are: only the two
-   * trapezohedra ever drew in the shared kite.
-   */
-  fun carried(
-    marks: List<Mark>,
-    shape: DieShape,
-  ): List<Mark> {
-    val move = MOVES[shape] ?: return marks
-    return marks.map { mark ->
-      val moved = mark.at(mark.dots.map(move::of))
-      if (moved is Stroke) moved.copy(width = (moved.width * move.growth).toFloat()) else moved
+    /**
+     * [marks], drawn on a [shape] die against the shared kite, where they land
+     * on that die's own kite.
+     *
+     * Marks on any other die are given back as they are: only the two
+     * trapezohedra ever drew in the shared kite.
+     */
+    fun carried(marks: List<Mark>, shape: DieShape): List<Mark> {
+        val move = MOVES[shape] ?: return marks
+        return marks.map { mark ->
+            val moved = mark.at(mark.dots.map(move::of))
+            if (moved is Stroke) moved.copy(width = (moved.width * move.growth).toFloat()) else moved
+        }
     }
-  }
 
-  /** One die's move off the shared kite: the old fit into the cell, and today's back out of it. */
-  private class Move(
-    private val old: CellFit,
-    private val new: CellFit,
-  ) {
-    val growth: Double = old.scale / new.scale
+    /** One die's move off the shared kite: the old fit into the cell, and today's back out of it. */
+    private class Move(private val old: CellFit, private val new: CellFit) {
+        val growth: Double = old.scale / new.scale
 
-    fun of(dot: Dot): Dot = new.canvasOf(old.of(dot))
-  }
-
-  private val MOVES: Map<DieShape, Move> =
-    DieShape.entries.filter(::wasDrawnOn).associateWith { shape ->
-      // The first face stands for every one: a trapezohedron's faces are all
-      // the same kite, so the move is the same on each (`SharedKiteTest`).
-      val face = SolidFaces.of(shape).first()
-      Move(old = FaceOnSolid.cellFitOf(face, CORNERS), new = FaceOnSolid.cellFitOf(face, FaceOutline.of(shape)))
+        fun of(dot: Dot): Dot = new.canvasOf(old.of(dot))
     }
+
+    private val MOVES: Map<DieShape, Move> =
+        DieShape.entries.filter(::wasDrawnOn).associateWith { shape ->
+            // The first face stands for every one: a trapezohedron's faces are all
+            // the same kite, so the move is the same on each (`SharedKiteTest`).
+            val face = SolidFaces.of(shape).first()
+            Move(old = FaceOnSolid.cellFitOf(face, CORNERS), new = FaceOnSolid.cellFitOf(face, FaceOutline.of(shape)))
+        }
 }
