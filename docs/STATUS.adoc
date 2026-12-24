@@ -121,7 +121,11 @@ friction cannot reach — a question for the owner (change `pinched-die-spin`).
 
 == Blocked / waiting on
 
-*Nothing is blocked.* What needs a person with the phone is judgement, all
+*The next release is blocked* until `tools/fairness.sh` has run again on the
+Pixel 10a (about 25 minutes) and its `fairness/record.txt` is committed: the
+record is stale, and `verifyFairnessRecord` refuses the tag.
+
+Nothing else is blocked. What needs a person with the phone is judgement, all
 of it in the `review-…` changes (`review-roll-screen-on-phone`,
 `review-feel-on-phone` and the rest; `openspec list`). The most useful three:
 
