@@ -25,8 +25,8 @@ import de.drehtuer.dinfinity.core.model.TableLook
  * a board thread of its own (`docs/architecture.adoc`, "Threading").
  */
 fun interface BoardSettler {
-  /** Every die of [request], step by step, until they have all stopped. */
-  fun settle(request: BoardRequest): BoardTrack
+    /** Every die of [request], step by step, until they have all stopped. */
+    fun settle(request: BoardRequest): BoardTrack
 }
 
 /**
@@ -45,16 +45,12 @@ fun interface BoardSettler {
  * one to draw some dice would only hide it.
  */
 @Suppress("TooGenericExceptionCaught") // Any failure of a picture falls back to a still one; see above.
-fun BoardSettler.settleOrStand(
-  request: BoardRequest,
-  failed: (Exception) -> Unit = {},
-): BoardTrack =
-  try {
+fun BoardSettler.settleOrStand(request: BoardRequest, failed: (Exception) -> Unit = {}): BoardTrack = try {
     settle(request)
-  } catch (failure: Exception) {
+} catch (failure: Exception) {
     failed(failure)
     BoardTrack.standing(request)
-  }
+}
 
 /**
  * One board to let fall: the dice on it, each where it is now and how it is
@@ -70,10 +66,10 @@ fun BoardSettler.settleOrStand(
  * @param bodies every die of the board, in index order.
  */
 data class BoardRequest(
-  val number: Int,
-  val geometry: TableGeometry,
-  val table: TableLook,
-  val bodies: List<BoardBody>,
+    val number: Int,
+    val geometry: TableGeometry,
+    val table: TableLook,
+    val bodies: List<BoardBody>,
 )
 
 /**
@@ -95,16 +91,16 @@ data class BoardRequest(
  *   one spot one after another ([BoardDrops.DROP_INTERVAL_STEPS]).
  */
 data class BoardBody(
-  val index: Int,
-  val die: Die,
-  val dieScale: Double,
-  val placement: Placement,
-  val dropStep: Int? = null,
+    val index: Int,
+    val die: Die,
+    val dieScale: Double,
+    val placement: Placement,
+    val dropStep: Int? = null,
 ) {
-  init {
-    require(dropStep == null || dropStep >= 0) { "a die cannot be let go at step $dropStep" }
-  }
+    init {
+        require(dropStep == null || dropStep >= 0) { "a die cannot be let go at step $dropStep" }
+    }
 
-  /** The first step at which this die is on the table: nought for one already there. */
-  val firstStep: Int get() = dropStep ?: 0
+    /** The first step at which this die is on the table: nought for one already there. */
+    val firstStep: Int get() = dropStep ?: 0
 }

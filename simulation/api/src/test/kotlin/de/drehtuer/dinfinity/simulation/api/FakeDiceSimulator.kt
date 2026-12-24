@@ -21,25 +21,23 @@ import kotlin.random.Random
  * the layers above are entitled to assume determinism and this has to keep
  * that promise even while being a fake.
  */
-class FakeDiceSimulator(
-  private val steps: Int = DEFAULT_STEPS,
-  private val cocked: Set<Int> = emptySet(),
-) : DiceSimulator {
-  override fun run(spec: ThrowSpec): SimulationOutcome {
-    val random = Random(spec.seed)
-    val faces =
-      spec.dice.associate { instance ->
-        instance.index to random.nextInt(instance.die.faces.size)
-      }
-    return SimulationOutcome(
-      faces = faces,
-      steps = steps,
-      rethrows = cocked.count { it in faces.keys },
-    )
-  }
+class FakeDiceSimulator(private val steps: Int = DEFAULT_STEPS, private val cocked: Set<Int> = emptySet()) :
+    DiceSimulator {
+    override fun run(spec: ThrowSpec): SimulationOutcome {
+        val random = Random(spec.seed)
+        val faces =
+            spec.dice.associate { instance ->
+                instance.index to random.nextInt(instance.die.faces.size)
+            }
+        return SimulationOutcome(
+            faces = faces,
+            steps = steps,
+            rethrows = cocked.count { it in faces.keys },
+        )
+    }
 
-  private companion object {
-    /** About a second and a half of simulated time, which is a typical roll. */
-    const val DEFAULT_STEPS = 180
-  }
+    private companion object {
+        /** About a second and a half of simulated time, which is a typical roll. */
+        const val DEFAULT_STEPS = 180
+    }
 }

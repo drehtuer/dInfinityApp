@@ -20,16 +20,12 @@ import de.drehtuer.dinfinity.simulation.api.HullMargin
  *   At the default rounding it is exactly Jolt's own default, `0.05f`, so a
  *   die whose set says nothing is the body it always was.
  */
-internal data class HullRounding(
-  val convexRadius: Float,
-  val maxError: Float,
-) {
-  companion object {
-    /** What a die of [material] is rounded with, clamped as the solver clamps it. */
-    fun of(material: DieMaterial): HullRounding =
-      HullRounding(
-        convexRadius = Units.mmToUnits(HullMargin.requestedMm(material)),
-        maxError = Units.mmToUnits(HullMargin.maxErrorMm(material)),
-      )
-  }
+internal data class HullRounding(val convexRadius: Float, val maxError: Float) {
+    companion object {
+        /** What a die of [material] is rounded with, clamped as the solver clamps it. */
+        fun of(material: DieMaterial): HullRounding = HullRounding(
+            convexRadius = Units.mmToUnits(HullMargin.requestedMm(material)),
+            maxError = Units.mmToUnits(HullMargin.maxErrorMm(material)),
+        )
+    }
 }

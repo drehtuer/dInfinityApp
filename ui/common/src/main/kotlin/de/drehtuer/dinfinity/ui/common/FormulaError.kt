@@ -57,51 +57,47 @@ import de.drehtuer.dinfinity.core.notation.NotationError
  */
 @Composable
 fun FormulaError(
-  formula: String,
-  error: NotationError,
-  modifier: Modifier = Modifier,
-  onSuggestion: (String) -> Unit = {},
+    formula: String,
+    error: NotationError,
+    modifier: Modifier = Modifier,
+    onSuggestion: (String) -> Unit = {},
 ) {
-  Column(
-    modifier =
-      modifier
-        .fillMaxWidth()
-        // `--color-accent-100`: the accent laid thinly over whichever ground
-        // is underneath, so the badge tints in both themes without needing a
-        // ramp step the theme does not publish.
-        .background(MaterialTheme.colorScheme.primary.copy(alpha = WASH))
-        .padding(horizontal = 8.dp, vertical = 4.dp),
-    verticalArrangement = Arrangement.spacedBy(2.dp),
-  ) {
-    Squiggled(
-      text = said(formula, error.message),
-      under = squiggleOver(formula, error.range),
-      colour = MaterialTheme.colorScheme.primary,
-      modifier = Modifier.testTag(FormulaTestTags.ERROR),
-    )
+    Column(
+        modifier =
+        modifier
+            .fillMaxWidth()
+            // `--color-accent-100`: the accent laid thinly over whichever ground
+            // is underneath, so the badge tints in both themes without needing a
+            // ramp step the theme does not publish.
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = WASH))
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Squiggled(
+            text = said(formula, error.message),
+            under = squiggleOver(formula, error.range),
+            colour = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.testTag(FormulaTestTags.ERROR),
+        )
 
-    val suggestion = error.suggestion
-    if (suggestion != null) {
-      ModernistButton(
-        text = stringResource(R.string.formula_suggestion, suggestion),
-        onClick = { onSuggestion(suggestion) },
-        kind = ModernistButtonKind.Ghost,
-        modifier = Modifier.testTag(FormulaTestTags.SUGGESTION),
-      )
+        val suggestion = error.suggestion
+        if (suggestion != null) {
+            ModernistButton(
+                text = stringResource(R.string.formula_suggestion, suggestion),
+                onClick = { onSuggestion(suggestion) },
+                kind = ModernistButtonKind.Ghost,
+                modifier = Modifier.testTag(FormulaTestTags.SUGGESTION),
+            )
+        }
     }
-  }
 }
 
 /** The formula, then the complaint: `2d6 + 1d7 - 4 — this set has no d7`. */
 @Composable
-private fun said(
-  formula: String,
-  message: String,
-): AnnotatedString =
-  buildAnnotatedString {
+private fun said(formula: String, message: String): AnnotatedString = buildAnnotatedString {
     withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(formula) }
     withStyle(SpanStyle(color = MaterialTheme.colorScheme.onBackground)) { append(" — $message") }
-  }
+}
 
 /**
  * [text] with a wave drawn under the characters in [under].
@@ -110,28 +106,23 @@ private fun said(
  * under the right glyphs at any font size and follows them if the line wraps.
  */
 @Composable
-private fun Squiggled(
-  text: AnnotatedString,
-  under: IntRange?,
-  colour: Color,
-  modifier: Modifier = Modifier,
-) {
-  var laidOut by remember { mutableStateOf<TextLayoutResult?>(null) }
-  Text(
-    text = text,
-    style = MaterialTheme.typography.labelMedium,
-    color = MaterialTheme.colorScheme.onBackground,
-    onTextLayout = { laidOut = it },
-    modifier =
-      modifier.drawBehind {
-        val layout = laidOut
-        if (layout == null || under == null) return@drawBehind
-        val ink = Stroke(width = INK.toPx(), cap = StrokeCap.Round)
-        underlinesOf(layout, under, CLEARANCE.toPx()).forEach { run ->
-          drawPath(crestPath(run, WAVELENGTH.toPx(), AMPLITUDE.toPx()), colour, style = ink)
-        }
-      },
-  )
+private fun Squiggled(text: AnnotatedString, under: IntRange?, colour: Color, modifier: Modifier = Modifier) {
+    var laidOut by remember { mutableStateOf<TextLayoutResult?>(null) }
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onBackground,
+        onTextLayout = { laidOut = it },
+        modifier =
+        modifier.drawBehind {
+            val layout = laidOut
+            if (layout == null || under == null) return@drawBehind
+            val ink = Stroke(width = INK.toPx(), cap = StrokeCap.Round)
+            underlinesOf(layout, under, CLEARANCE.toPx()).forEach { run ->
+                drawPath(crestPath(run, WAVELENGTH.toPx(), AMPLITUDE.toPx()), colour, style = ink)
+            }
+        },
+    )
 }
 
 /**
@@ -144,28 +135,20 @@ private fun Squiggled(
  * Separate from the drawing so the part that can be wrong can be asserted.
  * Whether a wave *looks* like a wave is the device suite's to say.
  */
-internal fun underlinesOf(
-  layout: TextLayoutResult,
-  under: IntRange,
-  clearance: Float,
-): List<Underline> {
-  val first = layout.getLineForOffset(under.first)
-  val last = layout.getLineForOffset(under.last)
-  val runs = mutableListOf<Underline>()
-  for (line in first..last) {
-    val left = if (line == first) layout.getHorizontalPosition(under.first, true) else layout.getLineLeft(line)
-    val right = if (line == last) layout.getHorizontalPosition(under.last + 1, true) else layout.getLineRight(line)
-    runs += Underline(left = left, right = right, bottom = layout.getLineBottom(line) - clearance)
-  }
-  return runs
+internal fun underlinesOf(layout: TextLayoutResult, under: IntRange, clearance: Float): List<Underline> {
+    val first = layout.getLineForOffset(under.first)
+    val last = layout.getLineForOffset(under.last)
+    val runs = mutableListOf<Underline>()
+    for (line in first..last) {
+        val left = if (line == first) layout.getHorizontalPosition(under.first, true) else layout.getLineLeft(line)
+        val right = if (line == last) layout.getHorizontalPosition(under.last + 1, true) else layout.getLineRight(line)
+        runs += Underline(left = left, right = right, bottom = layout.getLineBottom(line) - clearance)
+    }
+    return runs
 }
 
 /** One run of squiggle, in pixels. */
-internal data class Underline(
-  val left: Float,
-  val right: Float,
-  val bottom: Float,
-)
+internal data class Underline(val left: Float, val right: Float, val bottom: Float)
 
 /**
  * A wave along [run]: half a period up, half a period down, repeating.
@@ -173,21 +156,17 @@ internal data class Underline(
  * The last period is cut short rather than overrun, so the squiggle stops
  * where the offending characters do and not a few pixels into the next one.
  */
-internal fun crestPath(
-  run: Underline,
-  wavelength: Float,
-  amplitude: Float,
-): Path {
-  val path = Path().apply { moveTo(run.left, run.bottom) }
-  var at = run.left
-  var up = true
-  while (at < run.right) {
-    val next = minOf(at + wavelength, run.right)
-    path.quadraticTo((at + next) / 2f, run.bottom + if (up) -amplitude else amplitude, next, run.bottom)
-    up = !up
-    at = next
-  }
-  return path
+internal fun crestPath(run: Underline, wavelength: Float, amplitude: Float): Path {
+    val path = Path().apply { moveTo(run.left, run.bottom) }
+    var at = run.left
+    var up = true
+    while (at < run.right) {
+        val next = minOf(at + wavelength, run.right)
+        path.quadraticTo((at + next) / 2f, run.bottom + if (up) -amplitude else amplitude, next, run.bottom)
+        up = !up
+        at = next
+    }
+    return path
 }
 
 /**
@@ -200,15 +179,12 @@ internal fun crestPath(
  * middle of something is blamed on a position one past its end, and a squiggle
  * has to be drawn under a character that exists.
  */
-internal fun squiggleOver(
-  formula: String,
-  range: IntRange,
-): IntRange? {
-  if (formula.isEmpty()) return null
-  val last = formula.length - 1
-  val from = range.first.coerceIn(0, last)
-  val to = range.last.coerceIn(from, last)
-  return from..to
+internal fun squiggleOver(formula: String, range: IntRange): IntRange? {
+    if (formula.isEmpty()) return null
+    val last = formula.length - 1
+    val from = range.first.coerceIn(0, last)
+    val to = range.last.coerceIn(from, last)
+    return from..to
 }
 
 /** How thinly the accent is laid on to make the badge's ground. */

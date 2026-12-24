@@ -28,73 +28,73 @@ import org.robolectric.RobolectricTestRunner
  */
 @RunWith(RobolectricTestRunner::class)
 class CutTest {
-  @get:Rule
-  val compose = createComposeRule()
+    @get:Rule
+    val compose = createComposeRule()
 
-  @Test
-  fun `the chosen cut says so in the semantics tree, not only in the accent`() {
-    compose.setContent {
-      Row {
-        Cut(label = "All sets", chosen = true, tag = "all", onChoose = {})
-        Cut(label = "brass", chosen = false, tag = "brass", onChoose = {})
-      }
-    }
-
-    compose.onNodeWithTag("all").assertIsSelected()
-    compose.onNodeWithTag("brass").assertIsNotSelected()
-  }
-
-  @Test
-  fun `choosing a cut reports which one`() {
-    var chose: String? = null
-    compose.setContent {
-      Row {
-        Cut(label = "brass", chosen = false, tag = "brass", onChoose = { chose = "brass" })
-      }
-    }
-
-    compose.onNodeWithTag("brass").performClick()
-
-    compose.runOnIdle { assertEquals("brass", chose) }
-  }
-
-  @Test
-  fun `a cut follows the choice as it moves along the row`() {
-    // The row is one control: choosing a cut unchooses the one before it, and
-    // both have to redraw. This is also what exercises the skip path a
-    // `@Composable` is compiled with — a cut that held its first state would
-    // leave two of them looking chosen.
-    val chosen = mutableStateOf("all")
-    compose.setContent {
-      Row {
-        listOf("all", "brass").forEach { id ->
-          Cut(label = id, chosen = chosen.value == id, tag = id, onChoose = { chosen.value = id })
+    @Test
+    fun `the chosen cut says so in the semantics tree, not only in the accent`() {
+        compose.setContent {
+            Row {
+                Cut(label = "All sets", chosen = true, tag = "all", onChoose = {})
+                Cut(label = "brass", chosen = false, tag = "brass", onChoose = {})
+            }
         }
-      }
+
+        compose.onNodeWithTag("all").assertIsSelected()
+        compose.onNodeWithTag("brass").assertIsNotSelected()
     }
 
-    compose.onNodeWithTag("all").assertIsSelected()
+    @Test
+    fun `choosing a cut reports which one`() {
+        var chose: String? = null
+        compose.setContent {
+            Row {
+                Cut(label = "brass", chosen = false, tag = "brass", onChoose = { chose = "brass" })
+            }
+        }
 
-    compose.onNodeWithTag("brass").performClick()
+        compose.onNodeWithTag("brass").performClick()
 
-    compose.onNodeWithTag("brass").assertIsSelected()
-    compose.onNodeWithTag("all").assertIsNotSelected()
-  }
+        compose.runOnIdle { assertEquals("brass", chose) }
+    }
 
-  @Test
-  fun `a cut is pressable, however short its name`() {
-    // A set's id can be three characters. Without the minimum, the target
-    // would be the width of the word.
-    compose.setContent { Cut(label = "d6", chosen = false, tag = "d6", onChoose = {}) }
+    @Test
+    fun `a cut follows the choice as it moves along the row`() {
+        // The row is one control: choosing a cut unchooses the one before it, and
+        // both have to redraw. This is also what exercises the skip path a
+        // `@Composable` is compiled with — a cut that held its first state would
+        // leave two of them looking chosen.
+        val chosen = mutableStateOf("all")
+        compose.setContent {
+            Row {
+                listOf("all", "brass").forEach { id ->
+                    Cut(label = id, chosen = chosen.value == id, tag = id, onChoose = { chosen.value = id })
+                }
+            }
+        }
 
-    compose.onNodeWithTag("d6").assertWidthIsAtLeast(TOUCH_TARGET)
-    compose.onNodeWithTag("d6").assertHeightIsAtLeast(TOUCH_TARGET)
-  }
+        compose.onNodeWithTag("all").assertIsSelected()
 
-  @Test
-  fun `a cut prints the name it was given`() {
-    compose.setContent { Cut(label = "Curse of Strahd", chosen = false, tag = "s", onChoose = {}) }
+        compose.onNodeWithTag("brass").performClick()
 
-    compose.onNodeWithText("Curse of Strahd").assertExists()
-  }
+        compose.onNodeWithTag("brass").assertIsSelected()
+        compose.onNodeWithTag("all").assertIsNotSelected()
+    }
+
+    @Test
+    fun `a cut is pressable, however short its name`() {
+        // A set's id can be three characters. Without the minimum, the target
+        // would be the width of the word.
+        compose.setContent { Cut(label = "d6", chosen = false, tag = "d6", onChoose = {}) }
+
+        compose.onNodeWithTag("d6").assertWidthIsAtLeast(TOUCH_TARGET)
+        compose.onNodeWithTag("d6").assertHeightIsAtLeast(TOUCH_TARGET)
+    }
+
+    @Test
+    fun `a cut prints the name it was given`() {
+        compose.setContent { Cut(label = "Curse of Strahd", chosen = false, tag = "s", onChoose = {}) }
+
+        compose.onNodeWithText("Curse of Strahd").assertExists()
+    }
 }

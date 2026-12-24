@@ -16,35 +16,33 @@ import de.drehtuer.dinfinity.simulation.api.Quaternion
  * how far into it a frame is — and nothing of the real drop, which is the
  * device suite's (`BoardSettlerTest` in `simulation/jolt`).
  */
-class FakeBoards(
-  private val steps: Int = STEPS,
-) : BoardSettler {
-  /** Every board asked for, in order. */
-  val asked: MutableList<BoardRequest> = mutableListOf()
+class FakeBoards(private val steps: Int = STEPS) : BoardSettler {
+    /** Every board asked for, in order. */
+    val asked: MutableList<BoardRequest> = mutableListOf()
 
-  override fun settle(request: BoardRequest): BoardTrack {
-    asked += request
-    val recorder = BoardTrack.Recorder(request.bodies)
-    val lastDrop = request.bodies.maxOfOrNull { it.firstStep } ?: 0
-    for (step in 1..lastDrop + steps) {
-      recorder.record(
-        request.bodies.map { body ->
-          // Each die falls for [steps] steps from the moment it is let go.
-          val share = ((step - body.firstStep).toDouble() / steps).coerceIn(0.0, 1.0)
-          val from = body.placement.position
-          val floor = ClearSpace.radiusOf(body.die, body.dieScale)
-          BoardPose(
-            position = from.copy(z = from.z + (floor - from.z) * share),
-            orientation = body.placement.rotation.slerp(Quaternion.Identity, share),
-          )
-        },
-      )
+    override fun settle(request: BoardRequest): BoardTrack {
+        asked += request
+        val recorder = BoardTrack.Recorder(request.bodies)
+        val lastDrop = request.bodies.maxOfOrNull { it.firstStep } ?: 0
+        for (step in 1..lastDrop + steps) {
+            recorder.record(
+                request.bodies.map { body ->
+                    // Each die falls for [steps] steps from the moment it is let go.
+                    val share = ((step - body.firstStep).toDouble() / steps).coerceIn(0.0, 1.0)
+                    val from = body.placement.position
+                    val floor = ClearSpace.radiusOf(body.die, body.dieScale)
+                    BoardPose(
+                        position = from.copy(z = from.z + (floor - from.z) * share),
+                        orientation = body.placement.rotation.slerp(Quaternion.Identity, share),
+                    )
+                },
+            )
+        }
+        return recorder.finish()
     }
-    return recorder.finish()
-  }
 
-  companion object {
-    /** A fifth of a second of steps. */
-    const val STEPS: Int = 24
-  }
+    companion object {
+        /** A fifth of a second of steps. */
+        const val STEPS: Int = 24
+    }
 }

@@ -45,27 +45,22 @@ import de.drehtuer.dinfinity.ui.common.TOUCH_TARGET
  * (`docs/architecture.adoc`, "Accessibility").
  */
 @Composable
-internal fun Cut(
-  label: String,
-  chosen: Boolean,
-  tag: String,
-  onChoose: () -> Unit,
-) {
-  Box(
-    contentAlignment = Alignment.Center,
-    modifier =
-      Modifier
-        .clickable(role = Role.Button, onClick = onChoose)
-        .sizeIn(minWidth = TOUCH_TARGET, minHeight = TOUCH_TARGET)
-        .semantics { selected = chosen }
-        .testTag(tag)
-        .padding(Modernist.x2),
-  ) {
-    Text(
-      text = label,
-      style = MaterialTheme.typography.labelLarge,
-      color = if (chosen) MaterialTheme.colorScheme.primary else Ink.muted,
-      fontWeight = if (chosen) FontWeight.Bold else FontWeight.Normal,
-    )
-  }
+internal fun Cut(label: String, chosen: Boolean, tag: String, onChoose: () -> Unit) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier =
+        Modifier
+            .clickable(role = Role.Button, onClick = onChoose)
+            .sizeIn(minWidth = TOUCH_TARGET, minHeight = TOUCH_TARGET)
+            .semantics { selected = chosen }
+            .testTag(tag)
+            .padding(Modernist.x2),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            color = if (chosen) MaterialTheme.colorScheme.primary else Ink.muted,
+            fontWeight = if (chosen) FontWeight.Bold else FontWeight.Normal,
+        )
+    }
 }

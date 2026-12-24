@@ -34,67 +34,72 @@ import org.robolectric.annotation.GraphicsMode
  */
 @RunWith(RobolectricTestRunner::class)
 class PlateTest {
-  @get:Rule
-  val compose = createComposeRule()
+    @get:Rule
+    val compose = createComposeRule()
 
-  @Test
-  fun `a plate is no wider than the words on it need`() {
-    compose.setContent {
-      Box(modifier = Modifier.fillMaxSize()) {
-        Plate(modifier = Modifier.testTag(PLATE)) { Text("3d6", modifier = Modifier.testTag(WORDS)) }
-      }
+    @Test
+    fun `a plate is no wider than the words on it need`() {
+        compose.setContent {
+            Box(modifier = Modifier.fillMaxSize()) {
+                Plate(modifier = Modifier.testTag(PLATE)) { Text("3d6", modifier = Modifier.testTag(WORDS)) }
+            }
+        }
+
+        val plate = compose.onNodeWithTag(PLATE).getUnclippedBoundsInRoot()
+        val words = compose.onNodeWithTag(WORDS).getUnclippedBoundsInRoot()
+
+        // The padding either side and nothing else. A plate that filled the width
+        // would be tens of dp wider than this.
+        assertEquals(
+            "a plate is not hugging its content",
+            (words.right - words.left + SIDES).value.toDouble(),
+            (plate.right - plate.left).value.toDouble(),
+            HALF_A_PIXEL,
+        )
     }
 
-    val plate = compose.onNodeWithTag(PLATE).getUnclippedBoundsInRoot()
-    val words = compose.onNodeWithTag(WORDS).getUnclippedBoundsInRoot()
+    @Test
+    fun `a plate is padded 7 over 11 and 8 under`() {
+        compose.setContent {
+            Plate(modifier = Modifier.testTag(PLATE)) { Text("3d6", modifier = Modifier.testTag(WORDS)) }
+        }
 
-    // The padding either side and nothing else. A plate that filled the width
-    // would be tens of dp wider than this.
-    assertEquals(
-      "a plate is not hugging its content",
-      (words.right - words.left + SIDES).value.toDouble(),
-      (plate.right - plate.left).value.toDouble(),
-      HALF_A_PIXEL,
-    )
-  }
+        val plate = compose.onNodeWithTag(PLATE).getUnclippedBoundsInRoot()
+        val words = compose.onNodeWithTag(WORDS).getUnclippedBoundsInRoot()
 
-  @Test
-  fun `a plate is padded 7 over 11 and 8 under`() {
-    compose.setContent {
-      Plate(modifier = Modifier.testTag(PLATE)) { Text("3d6", modifier = Modifier.testTag(WORDS)) }
+        assertEquals("the top padding is not 7 dp", 7.0, (words.top - plate.top).value.toDouble(), HALF_A_PIXEL)
+        assertEquals("the left padding is not 11 dp", 11.0, (words.left - plate.left).value.toDouble(), HALF_A_PIXEL)
+        assertEquals(
+            "the bottom padding is not 8 dp",
+            8.0,
+            (plate.bottom - words.bottom).value.toDouble(),
+            HALF_A_PIXEL,
+        )
     }
 
-    val plate = compose.onNodeWithTag(PLATE).getUnclippedBoundsInRoot()
-    val words = compose.onNodeWithTag(WORDS).getUnclippedBoundsInRoot()
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `a plate is opaque in the ground colour, with a square corner`() {
+        var ground: Color? = null
+        compose.setContent {
+            ground = MaterialTheme.colorScheme.background
+            Plate(modifier = Modifier.testTag(PLATE)) { Text("3d6") }
+        }
 
-    assertEquals("the top padding is not 7 dp", 7.0, (words.top - plate.top).value.toDouble(), HALF_A_PIXEL)
-    assertEquals("the left padding is not 11 dp", 11.0, (words.left - plate.left).value.toDouble(), HALF_A_PIXEL)
-    assertEquals("the bottom padding is not 8 dp", 8.0, (plate.bottom - words.bottom).value.toDouble(), HALF_A_PIXEL)
-  }
-
-  @Test
-  @GraphicsMode(GraphicsMode.Mode.NATIVE)
-  fun `a plate is opaque in the ground colour, with a square corner`() {
-    var ground: Color? = null
-    compose.setContent {
-      ground = MaterialTheme.colorScheme.background
-      Plate(modifier = Modifier.testTag(PLATE)) { Text("3d6") }
+        // The top-left pixel: painted, in the ground colour. A rounded corner
+        // would show whatever is behind the plate through it, and a translucent
+        // one would show the table's colour mixed into it.
+        val corner = compose.onNodeWithTag(PLATE).captureToImage().toPixelMap()[1, 1]
+        assertEquals("a plate is not an opaque --color-bg ground", ground, corner)
     }
 
-    // The top-left pixel: painted, in the ground colour. A rounded corner
-    // would show whatever is behind the plate through it, and a translucent
-    // one would show the table's colour mixed into it.
-    val corner = compose.onNodeWithTag(PLATE).captureToImage().toPixelMap()[1, 1]
-    assertEquals("a plate is not an opaque --color-bg ground", ground, corner)
-  }
+    private companion object {
+        const val PLATE = "plate"
+        const val WORDS = "plate:words"
 
-  private companion object {
-    const val PLATE = "plate"
-    const val WORDS = "plate:words"
+        /** `padding: 7px 11px 8px` — the two sides added together. */
+        val SIDES = 22.dp
 
-    /** `padding: 7px 11px 8px` — the two sides added together. */
-    val SIDES = 22.dp
-
-    const val HALF_A_PIXEL = 0.5
-  }
+        const val HALF_A_PIXEL = 0.5
+    }
 }

@@ -30,42 +30,39 @@ import androidx.compose.ui.unit.dp
  * because a drawing is not a word.
  */
 @Composable
-fun UpButton(
-  onUp: () -> Unit,
-  modifier: Modifier = Modifier,
-) {
-  val ink = MaterialTheme.colorScheme.onBackground
-  ModernistIconButton(
-    contentDescription = stringResource(R.string.up),
-    onClick = onUp,
-    modifier = modifier.testTag(UpTestTags.UP),
-  ) {
-    Canvas(modifier = Modifier.size(GLYPH)) {
-      // The prototype's `m12 19-7-7 7-7M19 12H5`, as a share of the box rather
-      // than as the 24-unit viewBox it is written in: the same drawing at any
-      // size, and no number here that is a pixel.
-      val x = { share: Float -> size.width * share }
-      val y = { share: Float -> size.height * share }
-      val arrow =
-        Path().apply {
-          moveTo(x(POINT), y(BOTTOM))
-          lineTo(x(TIP), y(MIDDLE))
-          lineTo(x(POINT), y(TOP))
-          moveTo(x(TAIL), y(MIDDLE))
-          lineTo(x(TIP), y(MIDDLE))
+fun UpButton(onUp: () -> Unit, modifier: Modifier = Modifier) {
+    val ink = MaterialTheme.colorScheme.onBackground
+    ModernistIconButton(
+        contentDescription = stringResource(R.string.up),
+        onClick = onUp,
+        modifier = modifier.testTag(UpTestTags.UP),
+    ) {
+        Canvas(modifier = Modifier.size(GLYPH)) {
+            // The prototype's `m12 19-7-7 7-7M19 12H5`, as a share of the box rather
+            // than as the 24-unit viewBox it is written in: the same drawing at any
+            // size, and no number here that is a pixel.
+            val x = { share: Float -> size.width * share }
+            val y = { share: Float -> size.height * share }
+            val arrow =
+                Path().apply {
+                    moveTo(x(POINT), y(BOTTOM))
+                    lineTo(x(TIP), y(MIDDLE))
+                    lineTo(x(POINT), y(TOP))
+                    moveTo(x(TAIL), y(MIDDLE))
+                    lineTo(x(TIP), y(MIDDLE))
+                }
+            drawPath(
+                path = arrow,
+                color = ink,
+                style = Stroke(width = INK.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+            )
         }
-      drawPath(
-        path = arrow,
-        color = ink,
-        style = Stroke(width = INK.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
-      )
     }
-  }
 }
 
 /** How a test finds the way up without knowing what it is drawn with. */
 object UpTestTags {
-  const val UP: String = "up"
+    const val UP: String = "up"
 }
 
 /** The prototype draws it at 20 px in a 36 px button. */

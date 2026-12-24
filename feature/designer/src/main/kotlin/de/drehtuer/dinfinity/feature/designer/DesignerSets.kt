@@ -12,10 +12,7 @@ import de.drehtuer.dinfinity.designer.NewSet
  * is a set this phone built — "My dice", and every personal set somebody
  * named in the sheet (`docs/architecture.adoc`, decision 79).
  */
-data class WritableSet(
-  val id: String,
-  val name: String,
-)
+data class WritableSet(val id: String, val name: String)
 
 /**
  * What came of saving (`openspec/specs/face-designer/design.adoc`, "Save to set").
@@ -25,31 +22,26 @@ data class WritableSet(
  * person is owed an answer.
  */
 sealed interface SaveResult {
-  /**
-   * The drawings are in [set], and the die that was on the canvas is now
-   * [rollable] — the set-qualified formula that throws **the drawing** rather
-   * than the plain die of that shape, or null for a die notation cannot name
-   * (`openspec/specs/dice-notation/design.adoc`).
-   */
-  data class Saved(
-    val set: WritableSet,
-    val rollable: String?,
-  ) : SaveResult
+    /**
+     * The drawings are in [set], and the die that was on the canvas is now
+     * [rollable] — the set-qualified formula that throws **the drawing** rather
+     * than the plain die of that shape, or null for a die notation cannot name
+     * (`openspec/specs/dice-notation/design.adoc`).
+     */
+    data class Saved(val set: WritableSet, val rollable: String?) : SaveResult
 
-  /** Nothing has been drawn, so there is no set to write. */
-  data object Blank : SaveResult
+    /** Nothing has been drawn, so there is no set to write. */
+    data object Blank : SaveResult
 
-  /** The package could not be written, or did not validate. Nothing was left half-done. */
-  data object Refused : SaveResult
+    /** The package could not be written, or did not validate. Nothing was left half-done. */
+    data object Refused : SaveResult
 
-  /**
-   * No new set was made, and [why] says what was wrong with the name — or
-   * with the disk. Nothing was written: the drawing is still only on the
-   * canvas and in the drafts it was already in.
-   */
-  data class NotMade(
-    val why: NewSet,
-  ) : SaveResult
+    /**
+     * No new set was made, and [why] says what was wrong with the name — or
+     * with the disk. Nothing was written: the drawing is still only on the
+     * canvas and in the drafts it was already in.
+     */
+    data class NotMade(val why: NewSet) : SaveResult
 }
 
 /**
@@ -68,48 +60,37 @@ sealed interface SaveResult {
  * ordered thing instead of a race with the last stroke's write.
  */
 interface DesignerSets {
-  /**
-   * The sets a drawing may be saved into, the first of them the one the sheet
-   * opens on. Empty means there is nowhere to save and no Save is offered —
-   * which is what a designer with nothing wired behind it is.
-   */
-  val writable: List<WritableSet>
+    /**
+     * The sets a drawing may be saved into, the first of them the one the sheet
+     * opens on. Empty means there is nowhere to save and no Save is offered —
+     * which is what a designer with nothing wired behind it is.
+     */
+    val writable: List<WritableSet>
 
-  /** Writes [draft] down and builds [setId] out of every drawing, or says why not. */
-  suspend fun save(
-    setId: String,
-    draft: Draft,
-  ): SaveResult
+    /** Writes [draft] down and builds [setId] out of every drawing, or says why not. */
+    suspend fun save(setId: String, draft: Draft): SaveResult
 
-  /**
-   * Makes a new personal set called [name] and writes [draft] into it, or
-   * says why not (`openspec/specs/face-designer/design.adoc`, "Save to set").
-   *
-   * One call rather than a create and a save, because the sheet asks one
-   * question — "put this drawing into a new set called this" — and two calls
-   * would leave a moment in which the set existed and the drawing was not in
-   * it for no reason the person could see.
-   */
-  suspend fun create(
-    name: String,
-    draft: Draft,
-  ): SaveResult
+    /**
+     * Makes a new personal set called [name] and writes [draft] into it, or
+     * says why not (`openspec/specs/face-designer/design.adoc`, "Save to set").
+     *
+     * One call rather than a create and a save, because the sheet asks one
+     * question — "put this drawing into a new set called this" — and two calls
+     * would leave a moment in which the set existed and the drawing was not in
+     * it for no reason the person could see.
+     */
+    suspend fun create(name: String, draft: Draft): SaveResult
 
-  companion object {
-    /** Nowhere to save. What a test uses, and what a screen with no library behind it gets. */
-    val NONE: DesignerSets =
-      object : DesignerSets {
-        override val writable: List<WritableSet> = emptyList()
+    companion object {
+        /** Nowhere to save. What a test uses, and what a screen with no library behind it gets. */
+        val NONE: DesignerSets =
+            object : DesignerSets {
+                override val writable: List<WritableSet> = emptyList()
 
-        override suspend fun save(
-          setId: String,
-          draft: Draft,
-        ): SaveResult = SaveResult.Blank
+                override suspend fun save(setId: String, draft: Draft): SaveResult = SaveResult.Blank
 
-        override suspend fun create(
-          name: String,
-          draft: Draft,
-        ): SaveResult = SaveResult.NotMade(NewSet.NotWritten)
-      }
-  }
+                override suspend fun create(name: String, draft: Draft): SaveResult =
+                    SaveResult.NotMade(NewSet.NotWritten)
+            }
+    }
 }

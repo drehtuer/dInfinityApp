@@ -17,77 +17,71 @@ import kotlinx.coroutines.flow.map
  * the seed is never shown, and the way to be sure of that is for the type the
  * screens see not to have one (`docs/architecture.adoc`, decision 13).
  */
-class HistoryRepository(
-  private val database: DInfinityDatabase,
-) {
-  /** The most recent rolls, newest first. */
-  fun recent(limit: Int = PAGE): Flow<List<HistoryEntry>> =
-    database.rollHistory().recent(limit).map { rows -> rows.map(RollHistoryRow::asEntry) }
+class HistoryRepository(private val database: DInfinityDatabase) {
+    /** The most recent rolls, newest first. */
+    fun recent(limit: Int = PAGE): Flow<List<HistoryEntry>> =
+        database.rollHistory().recent(limit).map { rows -> rows.map(RollHistoryRow::asEntry) }
 
-  /** One session's rolls, newest first. */
-  fun inSession(
-    sessionId: String,
-    limit: Int = PAGE,
-  ): Flow<List<HistoryEntry>> =
-    database.rollHistory().inSession(sessionId, limit).map { rows -> rows.map(RollHistoryRow::asEntry) }
+    /** One session's rolls, newest first. */
+    fun inSession(sessionId: String, limit: Int = PAGE): Flow<List<HistoryEntry>> =
+        database.rollHistory().inSession(sessionId, limit).map { rows -> rows.map(RollHistoryRow::asEntry) }
 
-  /** Every roll of one saved roll, which is what its own statistics are made of. */
-  fun forSavedRoll(savedRollId: String): Flow<List<HistoryEntry>> =
-    database.rollHistory().forSavedRoll(savedRollId).map { rows -> rows.map(RollHistoryRow::asEntry) }
+    /** Every roll of one saved roll, which is what its own statistics are made of. */
+    fun forSavedRoll(savedRollId: String): Flow<List<HistoryEntry>> =
+        database.rollHistory().forSavedRoll(savedRollId).map { rows -> rows.map(RollHistoryRow::asEntry) }
 
-  /**
-   * A copy of the history, taken now (`openspec/specs/statistics/design.adoc`, "Export and reset").
-   *
-   * @param sessionId only this session's rolls, or null for every session.
-   * @param savedRollId only this saved roll's throws, or null for all of them.
-   * @param limit how many at most. The table is pruned to
-   *   `StatisticsRepository.MAX_HISTORY_ROWS`, so asking for that many is
-   *   asking for everything there can be.
-   */
-  suspend fun snapshot(
-    sessionId: String? = null,
-    savedRollId: String? = null,
-    limit: Int = StatisticsRepository.MAX_HISTORY_ROWS,
-  ): List<HistoryEntry> =
-    database
-      .rollHistory()
-      .snapshot(sessionId = sessionId, savedRollId = savedRollId, limit = limit)
-      .map(RollHistoryRow::asEntry)
-
-  /**
-   * Forgets every roll made in one session (`openspec/specs/statistics/design.adoc`, "Export and
-   * reset").
-   *
-   * **The session itself stays**, and so does every per-die record. This
-   * forgets the *history*, which is one of the two records the app keeps and
-   * not the other — the same line `StatisticsRepository.resetDie` draws from
-   * the other side, where forgetting a die's aggregate leaves its rolls in the
-   * history. A screen that offers this has to say so.
-   *
-   * @return how many rolls were forgotten.
-   */
-  suspend fun forgetSession(sessionId: String): Int = database.rollHistoryWriting().forgetSession(sessionId)
-
-  /**
-   * Forgets every throw made through one saved roll.
-   *
-   * The saved roll itself stays; it is a formula somebody wrote down, and this
-   * is its record rather than the thing.
-   *
-   * @return how many throws were forgotten.
-   */
-  suspend fun forgetSavedRoll(savedRollId: String): Int = database.rollHistoryWriting().forgetSavedRoll(savedRollId)
-
-  companion object {
     /**
-     * How many rolls a history screen asks for.
+     * A copy of the history, taken now (`openspec/specs/statistics/design.adoc`, "Export and reset").
      *
-     * A limit rather than everything, because the cap on the table is fifty
-     * thousand and nobody scrolls that far. The screens that need more than
-     * this are the aggregates, and they are counted in SQL rather than read.
+     * @param sessionId only this session's rolls, or null for every session.
+     * @param savedRollId only this saved roll's throws, or null for all of them.
+     * @param limit how many at most. The table is pruned to
+     *   `StatisticsRepository.MAX_HISTORY_ROWS`, so asking for that many is
+     *   asking for everything there can be.
      */
-    const val PAGE: Int = 200
-  }
+    suspend fun snapshot(
+        sessionId: String? = null,
+        savedRollId: String? = null,
+        limit: Int = StatisticsRepository.MAX_HISTORY_ROWS,
+    ): List<HistoryEntry> = database
+        .rollHistory()
+        .snapshot(sessionId = sessionId, savedRollId = savedRollId, limit = limit)
+        .map(RollHistoryRow::asEntry)
+
+    /**
+     * Forgets every roll made in one session (`openspec/specs/statistics/design.adoc`, "Export and
+     * reset").
+     *
+     * **The session itself stays**, and so does every per-die record. This
+     * forgets the *history*, which is one of the two records the app keeps and
+     * not the other — the same line `StatisticsRepository.resetDie` draws from
+     * the other side, where forgetting a die's aggregate leaves its rolls in the
+     * history. A screen that offers this has to say so.
+     *
+     * @return how many rolls were forgotten.
+     */
+    suspend fun forgetSession(sessionId: String): Int = database.rollHistoryWriting().forgetSession(sessionId)
+
+    /**
+     * Forgets every throw made through one saved roll.
+     *
+     * The saved roll itself stays; it is a formula somebody wrote down, and this
+     * is its record rather than the thing.
+     *
+     * @return how many throws were forgotten.
+     */
+    suspend fun forgetSavedRoll(savedRollId: String): Int = database.rollHistoryWriting().forgetSavedRoll(savedRollId)
+
+    companion object {
+        /**
+         * How many rolls a history screen asks for.
+         *
+         * A limit rather than everything, because the cap on the table is fifty
+         * thousand and nobody scrolls that far. The screens that need more than
+         * this are the aggregates, and they are counted in SQL rather than read.
+         */
+        const val PAGE: Int = 200
+    }
 }
 
 /**
@@ -107,50 +101,50 @@ class HistoryRepository(
  *   (`openspec/specs/roll-physics/design.adoc`).
  */
 data class HistoryEntry(
-  val id: Long,
-  val atEpochMs: Long,
-  val sessionId: String,
-  val savedRollId: String?,
-  val groupId: String?,
-  val formula: String,
-  val total: Long,
-  val groups: List<StoredGroup>,
-  /**
-   * The numbers the formula added or took away, signed, as they were written
-   * down (`openspec/specs/dice-notation/design.adoc`, "Evaluation", step 7).
-   *
-   * Empty both for a formula that added nothing and for a roll recorded before
-   * these were stored. Nothing tells those apart, and nothing should: the
-   * second is a roll whose modifiers nobody knows.
-   */
-  val adjustments: List<Long> = emptyList(),
-  val anomalies: Int = 0,
+    val id: Long,
+    val atEpochMs: Long,
+    val sessionId: String,
+    val savedRollId: String?,
+    val groupId: String?,
+    val formula: String,
+    val total: Long,
+    val groups: List<StoredGroup>,
+    /**
+     * The numbers the formula added or took away, signed, as they were written
+     * down (`openspec/specs/dice-notation/design.adoc`, "Evaluation", step 7).
+     *
+     * Empty both for a formula that added nothing and for a roll recorded before
+     * these were stored. Nothing tells those apart, and nothing should: the
+     * second is a roll whose modifiers nobody knows.
+     */
+    val adjustments: List<Long> = emptyList(),
+    val anomalies: Int = 0,
 ) {
-  /** True when some die that counted showed its highest face — painted in the accent. */
-  val hasNaturalMax: Boolean get() = groups.any { group -> group.kept.any(StoredDie::naturalMax) }
+    /** True when some die that counted showed its highest face — painted in the accent. */
+    val hasNaturalMax: Boolean get() = groups.any { group -> group.kept.any(StoredDie::naturalMax) }
 
-  /**
-   * True when there is a breakdown to open at all: `4 + 4` has none.
-   *
-   * The dice decide it, not the modifiers. A roll with no dice in it has
-   * nothing to break down, and listing the two numbers somebody typed is not
-   * a breakdown of anything.
-   */
-  val hasBreakdown: Boolean get() = groups.isNotEmpty()
+    /**
+     * True when there is a breakdown to open at all: `4 + 4` has none.
+     *
+     * The dice decide it, not the modifiers. A roll with no dice in it has
+     * nothing to break down, and listing the two numbers somebody typed is not
+     * a breakdown of anything.
+     */
+    val hasBreakdown: Boolean get() = groups.isNotEmpty()
 }
 
 private fun RollHistoryRow.asEntry(): HistoryEntry {
-  val breakdown = Breakdown.read(breakdownJson)
-  return HistoryEntry(
-    id = id,
-    atEpochMs = timestamp,
-    sessionId = sessionId,
-    savedRollId = savedRollId,
-    groupId = groupId,
-    formula = formula,
-    total = total,
-    groups = breakdown.groups,
-    adjustments = breakdown.adjustments,
-    anomalies = anomalies,
-  )
+    val breakdown = Breakdown.read(breakdownJson)
+    return HistoryEntry(
+        id = id,
+        atEpochMs = timestamp,
+        sessionId = sessionId,
+        savedRollId = savedRollId,
+        groupId = groupId,
+        formula = formula,
+        total = total,
+        groups = breakdown.groups,
+        adjustments = breakdown.adjustments,
+        anomalies = anomalies,
+    )
 }

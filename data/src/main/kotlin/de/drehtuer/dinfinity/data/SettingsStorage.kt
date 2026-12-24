@@ -13,6 +13,6 @@ private val Context.settingsDataStore by preferencesDataStore(name = DataStoreSe
 
 /** Builds the app's real [SettingsRepository]. Tests build their own. */
 object SettingsStorage {
-  fun create(context: Context): SettingsRepository =
-    DataStoreSettingsRepository(context.applicationContext.settingsDataStore)
+    fun create(context: Context): SettingsRepository =
+        DataStoreSettingsRepository(context.applicationContext.settingsDataStore)
 }

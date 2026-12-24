@@ -7,40 +7,34 @@ import de.drehtuer.dinfinity.simulation.api.Struck
 
 /** Something that can make the phone tick. */
 fun interface Buzzer {
-  /** One tick, now. */
-  fun tick(tick: Tick)
+    /** One tick, now. */
+    fun tick(tick: Tick)
 
-  companion object {
-    /** A phone with no actuator, or a player who turned haptics off. */
-    val NONE: Buzzer = Buzzer { }
-  }
+    companion object {
+        /** A phone with no actuator, or a player who turned haptics off. */
+        val NONE: Buzzer = Buzzer { }
+    }
 }
 
 /** Something that can make an impact sound. */
 interface Speaker : AutoCloseable {
-  /** Get ready to play this table's impacts, before the first one arrives. */
-  fun prepare(sound: TableSound)
+    /** Get ready to play this table's impacts, before the first one arrives. */
+    fun prepare(sound: TableSound)
 
-  /** One impact on [sound], played [voice]'s way, now. */
-  fun play(
-    sound: TableSound,
-    voice: Voice,
-  )
+    /** One impact on [sound], played [voice]'s way, now. */
+    fun play(sound: TableSound, voice: Voice)
 
-  companion object {
-    /** Says nothing, which is what sound being off means. */
-    val NONE: Speaker =
-      object : Speaker {
-        override fun prepare(sound: TableSound) = Unit
+    companion object {
+        /** Says nothing, which is what sound being off means. */
+        val NONE: Speaker =
+            object : Speaker {
+                override fun prepare(sound: TableSound) = Unit
 
-        override fun play(
-          sound: TableSound,
-          voice: Voice,
-        ) = Unit
+                override fun play(sound: TableSound, voice: Voice) = Unit
 
-        override fun close() = Unit
-      }
-  }
+                override fun close() = Unit
+            }
+    }
 }
 
 /**
@@ -71,54 +65,51 @@ interface Speaker : AutoCloseable {
  *   is the thread cues wait on.
  */
 class ImpactFeedback(
-  private val buzzer: Buzzer = Buzzer.NONE,
-  private val speaker: Speaker = Speaker.NONE,
-  private val haptics: Boolean = true,
-  private val sound: Boolean = true,
-  private val later: (Long, () -> Unit) -> Unit = { _, work -> work() },
-  private val stop: () -> Unit = {},
+    private val buzzer: Buzzer = Buzzer.NONE,
+    private val speaker: Speaker = Speaker.NONE,
+    private val haptics: Boolean = true,
+    private val sound: Boolean = true,
+    private val later: (Long, () -> Unit) -> Unit = { _, work -> work() },
+    private val stop: () -> Unit = {},
 ) : Impacts,
-  AutoCloseable {
-  /** Which table's impacts these are, as the tray last said. */
-  private var table: TableSound = TableSound.Felt
+    AutoCloseable {
+    /** Which table's impacts these are, as the tray last said. */
+    private var table: TableSound = TableSound.Felt
 
-  /** True when this is going to play anything at all. */
-  val plays: Boolean get() = haptics || sound
+    /** True when this is going to play anything at all. */
+    val plays: Boolean get() = haptics || sound
 
-  override fun on(sound: TableSound) {
-    table = sound
-    if (this.sound) speaker.prepare(sound)
-  }
-
-  override fun play(
-    impacts: List<Impact>,
-    overSeconds: Double,
-  ) {
-    if (!plays) return
-    ImpactTrack.cues(impacts, overSeconds).forEach { cue ->
-      // A cue at zero still goes through the scheduler rather than round it:
-      // one path, so a bug in the holding cannot be a bug in only one mode.
-      later(cue.atMillis) { fire(cue.impact) }
+    override fun on(sound: TableSound) {
+        table = sound
+        if (this.sound) speaker.prepare(sound)
     }
-  }
 
-  override fun close() {
-    speaker.close()
-    stop()
-  }
+    override fun play(impacts: List<Impact>, overSeconds: Double) {
+        if (!plays) return
+        ImpactTrack.cues(impacts, overSeconds).forEach { cue ->
+            // A cue at zero still goes through the scheduler rather than round it:
+            // one path, so a bug in the holding cannot be a bug in only one mode.
+            later(cue.atMillis) { fire(cue.impact) }
+        }
+    }
 
-  private fun fire(impact: Impact) {
-    if (haptics) buzzer.tick(HapticTick.of(impact))
-    if (sound) speaker.play(soundOf(impact), ImpactVoice.of(impact))
-  }
+    override fun close() {
+        speaker.close()
+        stop()
+    }
 
-  /**
-   * Which sound set an impact belongs to.
-   *
-   * Dice hitting each other sound like dice rather than like the table they
-   * are on, whatever the table is made of — so they take the plastic preset,
-   * which is what a set of acrylic dice is. The table decides everything else,
-   * which is what a `sound` preset means (`openspec/specs/tables/design.adoc`).
-   */
-  private fun soundOf(impact: Impact): TableSound = if (impact.struck == Struck.Die) TableSound.Plastic else table
+    private fun fire(impact: Impact) {
+        if (haptics) buzzer.tick(HapticTick.of(impact))
+        if (sound) speaker.play(soundOf(impact), ImpactVoice.of(impact))
+    }
+
+    /**
+     * Which sound set an impact belongs to.
+     *
+     * Dice hitting each other sound like dice rather than like the table they
+     * are on, whatever the table is made of — so they take the plastic preset,
+     * which is what a set of acrylic dice is. The table decides everything else,
+     * which is what a `sound` preset means (`openspec/specs/tables/design.adoc`).
+     */
+    private fun soundOf(impact: Impact): TableSound = if (impact.struck == Struck.Die) TableSound.Plastic else table
 }

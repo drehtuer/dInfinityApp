@@ -60,12 +60,12 @@ import de.drehtuer.dinfinity.simulation.api.SimulationOutcome
 import de.drehtuer.dinfinity.simulation.api.TableGeometry
 import de.drehtuer.dinfinity.simulation.api.ThrowSpec
 import de.drehtuer.dinfinity.simulation.api.Vector3
+import java.io.File
+import java.nio.file.Files
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.combine
-import java.io.File
-import java.nio.file.Files
 
 /**
  * Every screen, built over a real database, for a test that wants the whole
@@ -84,67 +84,67 @@ import java.nio.file.Files
  * means, and not a pretence that dice were rolled.
  */
 internal fun testPresenters(
-  database: DInfinityDatabase,
-  scope: CoroutineScope,
-  library: SetLibrary,
-  catalog: DiceCatalog = DiceCatalog.of(listOf(BuiltinDiceSet.set)),
-  recorder: ThrowRecorder = ThrowRecorder.NONE,
+    database: DInfinityDatabase,
+    scope: CoroutineScope,
+    library: SetLibrary,
+    catalog: DiceCatalog = DiceCatalog.of(listOf(BuiltinDiceSet.set)),
+    recorder: ThrowRecorder = ThrowRecorder.NONE,
 ): Presenters {
-  val saved = SavedRollLibrary(SavedRollRepository(database), SavedRollGroupRepository(database))
-  return Presenters(
-    roll = { rollPresenter(catalog, recorder) },
-    graph = { GraphMachine(catalog) },
-    savedRolls = { SavedPresenter(library = saved, catalog = catalog, scope = scope, unfiledName = UNFILED) },
-    savedRollEditor = { opening ->
-      EditorPresenter(library = saved, catalog = catalog, scope = scope, opening = opening)
-    },
-    savedGroups = { GroupPresenter(saved, catalog, scope, UNFILED) },
-    collectionImport = {
-      ImportPresenter(
-        importer = CollectionImporter(database),
-        catalog = catalog,
-        scope = scope,
-        unfiledName = UNFILED,
-      )
-    },
-    history = { HistoryPresenter(history = HistoryRepository(database), scope = scope) },
-    statistics = { statsPresenter(database, catalog, scope) },
-    sessions = {
-      SessionsPresenter(repository = SessionRepository(database), scope = scope, defaultName = "First rolls")
-    },
-    savedStatistics = {
-      SavedStatsPresenter(
-        saved = saved.rolls,
-        history = HistoryRepository(database),
-        catalog = catalog,
-        scope = scope,
-        groupId = SavedRollGroup.UNFILED_ID,
-      )
-    },
-    diceSets = { SetsPresenter(library, scope) },
-    // No photo library: a navigation test has no decoder and no personal
-    // package, and "use a photo" is then absent rather than present and dead.
-    tables = { TablesPresenter(sets = { catalog.installed }, chosen = null, onChosen = {}, scope = scope) },
-    faceDesigner = { die -> designerPresenter(catalog, die) },
-    developer = { developerPresenter(scope) },
-    // Nothing is saved and no session exists in a test until one is made, and
-    // the welcome's line is the one place that shows. Watched the same way the
-    // activity watches it, so a test that imports something sees it change.
-    whatIsThere =
-      combine(saved.rolls.all, SessionRepository(database).sessions) { rolls, sessions ->
-        WhatIsThere(savedRolls = rolls.size, sessions = sessions.size)
-      },
-    diceSet = { id, onGone ->
-      SetDetailPresenter(
-        id = id.ifEmpty { BuiltinDiceSet.set.id },
-        library = library,
-        scope = scope,
-        onGone = onGone,
-        defaultSetId = { BuiltinDiceSet.set.id },
-        onDefault = {},
-      )
-    },
-  )
+    val saved = SavedRollLibrary(SavedRollRepository(database), SavedRollGroupRepository(database))
+    return Presenters(
+        roll = { rollPresenter(catalog, recorder) },
+        graph = { GraphMachine(catalog) },
+        savedRolls = { SavedPresenter(library = saved, catalog = catalog, scope = scope, unfiledName = UNFILED) },
+        savedRollEditor = { opening ->
+            EditorPresenter(library = saved, catalog = catalog, scope = scope, opening = opening)
+        },
+        savedGroups = { GroupPresenter(saved, catalog, scope, UNFILED) },
+        collectionImport = {
+            ImportPresenter(
+                importer = CollectionImporter(database),
+                catalog = catalog,
+                scope = scope,
+                unfiledName = UNFILED,
+            )
+        },
+        history = { HistoryPresenter(history = HistoryRepository(database), scope = scope) },
+        statistics = { statsPresenter(database, catalog, scope) },
+        sessions = {
+            SessionsPresenter(repository = SessionRepository(database), scope = scope, defaultName = "First rolls")
+        },
+        savedStatistics = {
+            SavedStatsPresenter(
+                saved = saved.rolls,
+                history = HistoryRepository(database),
+                catalog = catalog,
+                scope = scope,
+                groupId = SavedRollGroup.UNFILED_ID,
+            )
+        },
+        diceSets = { SetsPresenter(library, scope) },
+        // No photo library: a navigation test has no decoder and no personal
+        // package, and "use a photo" is then absent rather than present and dead.
+        tables = { TablesPresenter(sets = { catalog.installed }, chosen = null, onChosen = {}, scope = scope) },
+        faceDesigner = { die -> designerPresenter(catalog, die) },
+        developer = { developerPresenter(scope) },
+        // Nothing is saved and no session exists in a test until one is made, and
+        // the welcome's line is the one place that shows. Watched the same way the
+        // activity watches it, so a test that imports something sees it change.
+        whatIsThere =
+        combine(saved.rolls.all, SessionRepository(database).sessions) { rolls, sessions ->
+            WhatIsThere(savedRolls = rolls.size, sessions = sessions.size)
+        },
+        diceSet = { id, onGone ->
+            SetDetailPresenter(
+                id = id.ifEmpty { BuiltinDiceSet.set.id },
+                library = library,
+                scope = scope,
+                onGone = onGone,
+                defaultSetId = { BuiltinDiceSet.set.id },
+                onDefault = {},
+            )
+        },
+    )
 }
 
 private const val UNFILED = "Unfiled"
@@ -157,65 +157,55 @@ private const val UNFILED = "Unfiled"
  * screen to *draw*, which is all a test about wiring needs, and it is not a
  * pretence that any dice were rolled.
  */
-private fun rollPresenter(
-  catalog: DiceCatalog,
-  recorder: ThrowRecorder = ThrowRecorder.NONE,
-) = RollPresenter(
-  machine =
+private fun rollPresenter(catalog: DiceCatalog, recorder: ThrowRecorder = ThrowRecorder.NONE) = RollPresenter(
+    machine =
     RollMachine(
-      catalog = catalog,
-      geometry = TableGeometry.referenceDevice(),
-      look = { TableLook(id = "plain", name = "Plain") },
-      outside = Outside(seeds = { 1L }, clock = { 0L }),
+        catalog = catalog,
+        geometry = TableGeometry.referenceDevice(),
+        look = { TableLook(id = "plain", name = "Plain") },
+        outside = Outside(seeds = { 1L }, clock = { 0L }),
     ),
-  driver = SilentTray(),
-  rolls = LandingRolls,
-  toTheScreen = { it() },
-  recorder = recorder,
+    driver = SilentTray(),
+    rolls = LandingRolls,
+    toTheScreen = { it() },
+    recorder = recorder,
 )
 
 /** A tray that is asked for nothing and answers nothing. */
 private class SilentTray : Tray {
-  override fun surfaceAvailable(
-    surface: Surface,
-    width: Int,
-    height: Int,
-  ) = Unit
+    override fun surfaceAvailable(surface: Surface, width: Int, height: Int) = Unit
 
-  override fun surfaceLost() = Unit
+    override fun surfaceLost() = Unit
 
-  /**
-   * Runs the roll to its end where it stands.
-   *
-   * The app's own tests have no frame clock, so a tray that only accepted a
-   * roll would never finish one — and a throw that cannot finish is a throw
-   * whose *recording* cannot be tested, which is exactly the thing that was
-   * broken between two modules (`openspec/specs/statistics/design.adoc`).
-   */
-  override fun roll(
-    start: (Renderer) -> WatchedRoll,
-    onCounted: (Map<Int, Int>) -> Unit,
-    onStalled: (List<Int>) -> Unit,
-    onSettled: (SimulationOutcome, List<ShakeSample>) -> Unit,
-  ) {
-    val live = start(HeadlessRenderer())
-    while (live.running) live.advance(SettleRule.TIMESTEP_SECONDS)
-    live.outcome?.let { onSettled(it, live.drivenBy) }
-    live.close()
-  }
+    /**
+     * Runs the roll to its end where it stands.
+     *
+     * The app's own tests have no frame clock, so a tray that only accepted a
+     * roll would never finish one — and a throw that cannot finish is a throw
+     * whose *recording* cannot be tested, which is exactly the thing that was
+     * broken between two modules (`openspec/specs/statistics/design.adoc`).
+     */
+    override fun roll(
+        start: (Renderer) -> WatchedRoll,
+        onCounted: (Map<Int, Int>) -> Unit,
+        onStalled: (List<Int>) -> Unit,
+        onSettled: (SimulationOutcome, List<ShakeSample>) -> Unit,
+    ) {
+        val live = start(HeadlessRenderer())
+        while (live.running) live.advance(SettleRule.TIMESTEP_SECONDS)
+        live.outcome?.let { onSettled(it, live.drivenBy) }
+        live.close()
+    }
 
-  override fun table(
-    geometry: TableGeometry,
-    look: TableLook,
-  ) = Unit
+    override fun table(geometry: TableGeometry, look: TableLook) = Unit
 
-  override fun shake(sample: ShakeSample) = Unit
+    override fun shake(sample: ShakeSample) = Unit
 
-  override fun look(view: TrayView) = Unit
+    override fun look(view: TrayView) = Unit
 
-  override fun clear() = Unit
+    override fun clear() = Unit
 
-  override fun close() = Unit
+    override fun close() = Unit
 }
 
 /**
@@ -227,42 +217,42 @@ private class SilentTray : Tray {
  * which is the shape of the bug the container exists to stop.
  */
 internal class TestApp : AutoCloseable {
-  val database: DInfinityDatabase =
-    Room
-      .inMemoryDatabaseBuilder(
-        ApplicationProvider.getApplicationContext<Context>(),
-        DInfinityDatabase::class.java,
-      ).allowMainThreadQueries()
-      // Queries and invalidation on the calling thread, so a `Flow` from a
-      // `@Query` emits when the write happens rather than when a pool thread
-      // gets to it. Without it the first wait in a class races Room's own
-      // executors, which surfaces as an unrelated test failing now and then.
-      .setQueryExecutor(Runnable::run)
-      .setTransactionExecutor(Runnable::run)
-      .build()
+    val database: DInfinityDatabase =
+        Room
+            .inMemoryDatabaseBuilder(
+                ApplicationProvider.getApplicationContext<Context>(),
+                DInfinityDatabase::class.java,
+            ).allowMainThreadQueries()
+            // Queries and invalidation on the calling thread, so a `Flow` from a
+            // `@Query` emits when the write happens rather than when a pool thread
+            // gets to it. Without it the first wait in a class races Room's own
+            // executors, which surfaces as an unrelated test failing now and then.
+            .setQueryExecutor(Runnable::run)
+            .setTransactionExecutor(Runnable::run)
+            .build()
 
-  val scope: CoroutineScope = CoroutineScope(Dispatchers.Unconfined)
+    val scope: CoroutineScope = CoroutineScope(Dispatchers.Unconfined)
 
-  private val folder: File = Files.createTempDirectory("dinfinity-test").toFile()
+    private val folder: File = Files.createTempDirectory("dinfinity-test").toFile()
 
-  val library: SetLibrary =
-    SetLibrary(
-      bundled = BuiltinDiceSet.set,
-      installed = InstalledSets(File(folder, "dicesets")),
-      registry = InstalledSetRepository(database),
-      io = Dispatchers.Unconfined,
-      installer = PackageInstaller(File(folder, "dicesets")),
-      defaultSetId = { BuiltinDiceSet.set.id },
-    )
+    val library: SetLibrary =
+        SetLibrary(
+            bundled = BuiltinDiceSet.set,
+            installed = InstalledSets(File(folder, "dicesets")),
+            registry = InstalledSetRepository(database),
+            io = Dispatchers.Unconfined,
+            installer = PackageInstaller(File(folder, "dicesets")),
+            defaultSetId = { BuiltinDiceSet.set.id },
+        )
 
-  /** Every screen, all of them. */
-  fun presenters(): Presenters = testPresenters(database, scope, library)
+    /** Every screen, all of them. */
+    fun presenters(): Presenters = testPresenters(database, scope, library)
 
-  override fun close() {
-    scope.cancel()
-    database.close()
-    folder.deleteRecursively()
-  }
+    override fun close() {
+        scope.cancel()
+        database.close()
+        folder.deleteRecursively()
+    }
 }
 
 /**
@@ -275,32 +265,28 @@ internal class TestApp : AutoCloseable {
  * (`openspec/specs/statistics/design.adoc`).
  */
 private object LandingRolls : Rolls {
-  override fun start(
-    spec: ThrowSpec,
-    watcher: Renderer,
-  ): WatchedRoll =
-    object : WatchedRoll {
-      private var landed = false
+    override fun start(spec: ThrowSpec, watcher: Renderer): WatchedRoll = object : WatchedRoll {
+        private var landed = false
 
-      override val running: Boolean get() = !landed
+        override val running: Boolean get() = !landed
 
-      override val outcome: SimulationOutcome? get() =
-        if (landed) SimulationOutcome(faces = spec.dice.indices.associateWith { 0 }) else null
+        override val outcome: SimulationOutcome? get() =
+            if (landed) SimulationOutcome(faces = spec.dice.indices.associateWith { 0 }) else null
 
-      override val drivenBy: List<ShakeSample> = emptyList()
+        override val drivenBy: List<ShakeSample> = emptyList()
 
-      override val impacts: List<Impact> = emptyList()
+        override val impacts: List<Impact> = emptyList()
 
-      override fun advance(elapsedSeconds: Double): RenderFrame {
-        landed = true
-        return RenderFrame.still(
-          spec.dice.indices.map { BodyTransform(it, Vector3(0.0, 0.0, 8.0), Quaternion.Identity) },
-        )
-      }
+        override fun advance(elapsedSeconds: Double): RenderFrame {
+            landed = true
+            return RenderFrame.still(
+                spec.dice.indices.map { BodyTransform(it, Vector3(0.0, 0.0, 8.0), Quaternion.Identity) },
+            )
+        }
 
-      override fun shake(sample: ShakeSample) = Unit
+        override fun shake(sample: ShakeSample) = Unit
 
-      override fun close() = Unit
+        override fun close() = Unit
     }
 }
 
@@ -312,18 +298,15 @@ private object LandingRolls : Rolls {
  * `spellingOf`, so a test that walks the graph to **Roll it** walks the answer
  * the app gives rather than a stand-in that agrees with it by luck.
  */
-private fun designerPresenter(
-  catalog: DiceCatalog,
-  wanted: String = "",
-) = DesignerPresenter(
-  // The same rule the application's wiring follows, so a navigation test asks
-  // the question the app asks (`designer`'s `OpeningDie`).
-  die =
+private fun designerPresenter(catalog: DiceCatalog, wanted: String = "") = DesignerPresenter(
+    // The same rule the application's wiring follows, so a navigation test asks
+    // the question the app asks (`designer`'s `OpeningDie`).
+    die =
     OpeningDie.of(choosable = BuiltinDiceSet.set.dice, fromDefaultSet = BuiltinDiceSet.set.dice, wanted = wanted)
-      ?: BuiltinDiceSet.set.dice.first { it.shape == DieShape.Cube },
-  choosable = BuiltinDiceSet.set.dice,
-  notationOf = { die -> spellingOf(die, catalog) },
-  step = DesignerStep.openingFor(wanted),
+        ?: BuiltinDiceSet.set.dice.first { it.shape == DieShape.Cube },
+    choosable = BuiltinDiceSet.set.dice,
+    notationOf = { die -> spellingOf(die, catalog) },
+    step = DesignerStep.openingFor(wanted),
 )
 
 /**
@@ -332,22 +315,17 @@ private fun designerPresenter(
  * A log of its own per set of presenters, so a test that turns the toggle on
  * gets an empty one rather than whatever the application has collected.
  */
-private fun developerPresenter(scope: CoroutineScope) =
-  DeveloperPresenter(
+private fun developerPresenter(scope: CoroutineScope) = DeveloperPresenter(
     log = DeveloperNotes(),
     throwAgain = { spec -> SimulationOutcome(faces = spec.dice.indices.associateWith { 0 }) },
     scope = scope,
-  )
+)
 
 /** What every die has done, over an in-memory database. */
-private fun statsPresenter(
-  database: DInfinityDatabase,
-  catalog: DiceCatalog,
-  scope: CoroutineScope,
-) = StatsPresenter(
-  statistics = DieStatisticsRepository(database),
-  writer = StatisticsRepository(database),
-  catalog = catalog,
-  scope = scope,
-  sessions = SessionRepository(database),
+private fun statsPresenter(database: DInfinityDatabase, catalog: DiceCatalog, scope: CoroutineScope) = StatsPresenter(
+    statistics = DieStatisticsRepository(database),
+    writer = StatisticsRepository(database),
+    catalog = catalog,
+    scope = scope,
+    sessions = SessionRepository(database),
 )

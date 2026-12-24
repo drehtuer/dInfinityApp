@@ -12,55 +12,46 @@ import de.drehtuer.dinfinity.core.model.RolledDie
  * database to find out about (`openspec/specs/statistics/design.adoc`).
  */
 object DieStatistics {
-  /**
-   * [summary] with [rolled] added, or a fresh summary when this die has never
-   * been thrown before.
-   *
-   * A die that is neither its highest nor its lowest breaks both streaks. A
-   * die that is both — a one-faced die, or a coin whose faces read the same —
-   * counts as its highest only, so the two streaks can never run together and
-   * "natural highs" and "natural lows" cannot both be every throw.
-   */
-  fun record(
-    summary: DieSummary?,
-    die: Die,
-    rolled: RolledDie,
-    atEpochMs: Long,
-  ): DieSummary {
-    val previous = summary ?: DieSummary(setId = "", dieId = die.id, sides = die.shape.faceCount)
-    val highest = rolled.value == die.maxValue
-    val lowest = !highest && rolled.value == die.minValue
-    val highStreak = if (highest) previous.highestStreak + 1 else 0
-    val lowStreak = if (lowest) previous.lowestStreak + 1 else 0
-    return previous.copy(
-      throws = previous.throws + 1,
-      sum = previous.sum + rolled.value,
-      sumOfSquares = previous.sumOfSquares + rolled.value.toLong() * rolled.value,
-      highestStreak = highStreak,
-      highestStreakMax = maxOf(previous.highestStreakMax, highStreak),
-      lowestStreak = lowStreak,
-      lowestStreakMax = maxOf(previous.lowestStreakMax, lowStreak),
-      lastRolledAtEpochMs = atEpochMs,
-    )
-  }
+    /**
+     * [summary] with [rolled] added, or a fresh summary when this die has never
+     * been thrown before.
+     *
+     * A die that is neither its highest nor its lowest breaks both streaks. A
+     * die that is both — a one-faced die, or a coin whose faces read the same —
+     * counts as its highest only, so the two streaks can never run together and
+     * "natural highs" and "natural lows" cannot both be every throw.
+     */
+    fun record(summary: DieSummary?, die: Die, rolled: RolledDie, atEpochMs: Long): DieSummary {
+        val previous = summary ?: DieSummary(setId = "", dieId = die.id, sides = die.shape.faceCount)
+        val highest = rolled.value == die.maxValue
+        val lowest = !highest && rolled.value == die.minValue
+        val highStreak = if (highest) previous.highestStreak + 1 else 0
+        val lowStreak = if (lowest) previous.lowestStreak + 1 else 0
+        return previous.copy(
+            throws = previous.throws + 1,
+            sum = previous.sum + rolled.value,
+            sumOfSquares = previous.sumOfSquares + rolled.value.toLong() * rolled.value,
+            highestStreak = highStreak,
+            highestStreakMax = maxOf(previous.highestStreakMax, highStreak),
+            lowestStreak = lowStreak,
+            lowestStreakMax = maxOf(previous.lowestStreakMax, lowStreak),
+            lastRolledAtEpochMs = atEpochMs,
+        )
+    }
 
-  /**
-   * [tally] with one more throw of this face on it.
-   *
-   * A dropped die still counts. It was thrown, it landed on that face, and
-   * pretending otherwise would make `4d6dl1` look like a d6 that never rolls
-   * ones (`openspec/specs/statistics/design.adoc`).
-   */
-  fun record(
-    tally: FaceTally?,
-    die: Die,
-    rolled: RolledDie,
-  ): FaceTally {
-    val previous =
-      tally ?: FaceTally(setId = "", dieId = die.id, sides = die.shape.faceCount, faceValue = rolled.value)
-    return previous.copy(
-      count = previous.count + 1,
-      droppedCount = previous.droppedCount + if (rolled.kept) 0 else 1,
-    )
-  }
+    /**
+     * [tally] with one more throw of this face on it.
+     *
+     * A dropped die still counts. It was thrown, it landed on that face, and
+     * pretending otherwise would make `4d6dl1` look like a d6 that never rolls
+     * ones (`openspec/specs/statistics/design.adoc`).
+     */
+    fun record(tally: FaceTally?, die: Die, rolled: RolledDie): FaceTally {
+        val previous =
+            tally ?: FaceTally(setId = "", dieId = die.id, sides = die.shape.faceCount, faceValue = rolled.value)
+        return previous.copy(
+            count = previous.count + 1,
+            droppedCount = previous.droppedCount + if (rolled.kept) 0 else 1,
+        )
+    }
 }

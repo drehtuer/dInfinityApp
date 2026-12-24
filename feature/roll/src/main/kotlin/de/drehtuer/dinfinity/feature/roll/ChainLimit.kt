@@ -25,45 +25,45 @@ import de.drehtuer.dinfinity.core.model.RolledGroup
  * what a group has to say is arithmetic over its notes and is tested as such.
  */
 internal enum class ChainLimit {
-  /**
-   * A die went on exploding until the chain reached
-   * [de.drehtuer.dinfinity.core.notation.NotationLimits.MAX_EXPLOSION_DEPTH].
-   */
-  ExplosionDepth,
-
-  /**
-   * The tray had no clear floor left, so the die this one called for was never
-   * thrown.
-   *
-   * Both an explosion and a reroll end this way, and the sheet says the same
-   * thing about either: an added die is dropped into the floor the settled
-   * dice leave clear, and a tray with none left cannot take one
-   * (`openspec/specs/roll-physics/design.adoc`, "The dice an explosion or a reroll
-   * adds").
-   */
-  TrayFull,
-  ;
-
-  companion object {
     /**
-     * What [group] has to say, in enum order, each reason at most once.
-     *
-     * Order is the enum's rather than the dice's so that two throws which hit
-     * the same two limits in a different order read the same way. At most one
-     * line of each: twelve dice that each ran out of table is one fact about
-     * the tray, not twelve.
+     * A die went on exploding until the chain reached
+     * [de.drehtuer.dinfinity.core.notation.NotationLimits.MAX_EXPLOSION_DEPTH].
      */
-    fun of(group: RolledGroup): List<ChainLimit> {
-      val notes = group.dice.flatMapTo(mutableSetOf()) { die -> die.notes }
-      return entries.filter { it.note in notes }
-    }
-  }
+    ExplosionDepth,
 
-  /** The note in the model this reason reads. */
-  internal val note: DieNote
-    get() =
-      when (this) {
-        ExplosionDepth -> DieNote.ExplosionLimitReached
-        TrayFull -> DieNote.TrayFull
-      }
+    /**
+     * The tray had no clear floor left, so the die this one called for was never
+     * thrown.
+     *
+     * Both an explosion and a reroll end this way, and the sheet says the same
+     * thing about either: an added die is dropped into the floor the settled
+     * dice leave clear, and a tray with none left cannot take one
+     * (`openspec/specs/roll-physics/design.adoc`, "The dice an explosion or a reroll
+     * adds").
+     */
+    TrayFull,
+    ;
+
+    companion object {
+        /**
+         * What [group] has to say, in enum order, each reason at most once.
+         *
+         * Order is the enum's rather than the dice's so that two throws which hit
+         * the same two limits in a different order read the same way. At most one
+         * line of each: twelve dice that each ran out of table is one fact about
+         * the tray, not twelve.
+         */
+        fun of(group: RolledGroup): List<ChainLimit> {
+            val notes = group.dice.flatMapTo(mutableSetOf()) { die -> die.notes }
+            return entries.filter { it.note in notes }
+        }
+    }
+
+    /** The note in the model this reason reads. */
+    internal val note: DieNote
+        get() =
+            when (this) {
+                ExplosionDepth -> DieNote.ExplosionLimitReached
+                TrayFull -> DieNote.TrayFull
+            }
 }

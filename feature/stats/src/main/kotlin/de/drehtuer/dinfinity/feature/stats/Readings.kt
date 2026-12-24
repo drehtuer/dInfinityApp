@@ -12,12 +12,12 @@ import de.drehtuer.dinfinity.core.stats.TotalBar
  * follows, because it is the same claim.
  */
 internal fun percent(share: Double): String {
-  val shown = share * PER_CENT
-  return when {
-    share <= 0.0 -> "0 %"
-    shown < SMALLEST -> "< $SMALLEST %"
-    else -> "%.1f %%".format(shown)
-  }
+    val shown = share * PER_CENT
+    return when {
+        share <= 0.0 -> "0 %"
+        shown < SMALLEST -> "< $SMALLEST %"
+        else -> "%.1f %%".format(shown)
+    }
 }
 
 private const val PER_CENT = 100.0
@@ -39,24 +39,19 @@ private const val SMALLEST = 0.1
  * @param above how many totals came up more often than the distribution
  *   expects. [TotalBar.over] decides it, and is `core/stats`' to decide.
  */
-internal data class TotalsReading(
-  val bars: Int,
-  val lowest: Int,
-  val highest: Int,
-  val above: Int,
-) {
-  companion object {
-    /** The reading of [bars], or `null` when there is nothing drawn. */
-    fun of(bars: List<TotalBar>): TotalsReading? {
-      if (bars.isEmpty()) return null
-      return TotalsReading(
-        bars = bars.size,
-        lowest = bars.minOf { it.total },
-        highest = bars.maxOf { it.total },
-        above = bars.count { it.over },
-      )
+internal data class TotalsReading(val bars: Int, val lowest: Int, val highest: Int, val above: Int) {
+    companion object {
+        /** The reading of [bars], or `null` when there is nothing drawn. */
+        fun of(bars: List<TotalBar>): TotalsReading? {
+            if (bars.isEmpty()) return null
+            return TotalsReading(
+                bars = bars.size,
+                lowest = bars.minOf { it.total },
+                highest = bars.maxOf { it.total },
+                above = bars.count { it.over },
+            )
+        }
     }
-  }
 }
 
 /**
@@ -67,7 +62,4 @@ internal data class TotalsReading(
  * word, from the resources — and every other label as itself: TalkBack already
  * says `−` as "minus" and `💀` as "skull".
  */
-internal fun spokenFace(
-  label: String,
-  blank: String,
-): String = label.ifBlank { blank }
+internal fun spokenFace(label: String, blank: String): String = label.ifBlank { blank }

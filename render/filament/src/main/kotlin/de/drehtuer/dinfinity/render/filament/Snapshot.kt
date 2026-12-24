@@ -23,67 +23,62 @@ package de.drehtuer.dinfinity.render.filament
  *   now pins it with geometry alone — a die set off towards the camera's up
  *   comes back in the top rows (`PrintedNumbersDeviceTest`).
  */
-class Snapshot(
-  val width: Int,
-  val height: Int,
-  val pixels: ByteArray,
-) {
-  init {
-    require(width > 0 && height > 0) { "a frame of $width by $height has no pixels" }
-    require(pixels.size == width * height * CHANNELS) {
-      "a frame of $width by $height is ${width * height * CHANNELS} bytes, not ${pixels.size}"
-    }
-  }
-
-  /**
-   * True when every pixel of this frame is the same colour.
-   *
-   * The cheapest thing that notices a frame nothing arrived in — a camera
-   * pointing at nothing, a material that compiled to black, or a driver that
-   * renders correctly to a screen and hands back an empty buffer when asked
-   * to read one. It is the same question the device suite asks, asked by the
-   * code that ships, so a phone whose driver will not read a frame back shows
-   * the swatch rather than a black rectangle (`openspec/specs/tables/design.adoc`).
-   */
-  val uniform: Boolean
-    get() {
-      for (byte in CHANNELS until pixels.size) {
-        if (pixels[byte] != pixels[byte % CHANNELS]) return false
-      }
-      return true
+class Snapshot(val width: Int, val height: Int, val pixels: ByteArray) {
+    init {
+        require(width > 0 && height > 0) { "a frame of $width by $height has no pixels" }
+        require(pixels.size == width * height * CHANNELS) {
+            "a frame of $width by $height is ${width * height * CHANNELS} bytes, not ${pixels.size}"
+        }
     }
 
-  /**
-   * The same pixels, packed one to an `Int` as alpha, red, green and blue.
-   *
-   * Which is what an Android bitmap is made from, and the one unambiguous way
-   * to hand it these bytes: a bitmap's own channel order is a property of the
-   * platform and of the machine's endianness, and copying a buffer into one
-   * relies on both being what this file assumed. The packing is arithmetic, so
-   * it is here and has a test, rather than being a channel order somebody
-   * notices because a green table came out purple.
-   */
-  fun argb(): IntArray =
-    IntArray(width * height) { pixel ->
-      val at = pixel * CHANNELS
-      (byteAt(at + ALPHA) shl ALPHA_SHIFT) or
-        (byteAt(at) shl RED_SHIFT) or
-        (byteAt(at + GREEN) shl GREEN_SHIFT) or
-        byteAt(at + BLUE)
+    /**
+     * True when every pixel of this frame is the same colour.
+     *
+     * The cheapest thing that notices a frame nothing arrived in — a camera
+     * pointing at nothing, a material that compiled to black, or a driver that
+     * renders correctly to a screen and hands back an empty buffer when asked
+     * to read one. It is the same question the device suite asks, asked by the
+     * code that ships, so a phone whose driver will not read a frame back shows
+     * the swatch rather than a black rectangle (`openspec/specs/tables/design.adoc`).
+     */
+    val uniform: Boolean
+        get() {
+            for (byte in CHANNELS until pixels.size) {
+                if (pixels[byte] != pixels[byte % CHANNELS]) return false
+            }
+            return true
+        }
+
+    /**
+     * The same pixels, packed one to an `Int` as alpha, red, green and blue.
+     *
+     * Which is what an Android bitmap is made from, and the one unambiguous way
+     * to hand it these bytes: a bitmap's own channel order is a property of the
+     * platform and of the machine's endianness, and copying a buffer into one
+     * relies on both being what this file assumed. The packing is arithmetic, so
+     * it is here and has a test, rather than being a channel order somebody
+     * notices because a green table came out purple.
+     */
+    fun argb(): IntArray = IntArray(width * height) { pixel ->
+        val at = pixel * CHANNELS
+        (byteAt(at + ALPHA) shl ALPHA_SHIFT) or
+            (byteAt(at) shl RED_SHIFT) or
+            (byteAt(at + GREEN) shl GREEN_SHIFT) or
+            byteAt(at + BLUE)
     }
 
-  private fun byteAt(index: Int): Int = pixels[index].toInt() and BYTE
+    private fun byteAt(index: Int): Int = pixels[index].toInt() and BYTE
 
-  companion object {
-    /** Red, green, blue and alpha, a byte each. */
-    const val CHANNELS: Int = 4
+    companion object {
+        /** Red, green, blue and alpha, a byte each. */
+        const val CHANNELS: Int = 4
 
-    private const val BYTE = 0xFF
-    private const val GREEN = 1
-    private const val BLUE = 2
-    private const val ALPHA = 3
-    private const val ALPHA_SHIFT = 24
-    private const val RED_SHIFT = 16
-    private const val GREEN_SHIFT = 8
-  }
+        private const val BYTE = 0xFF
+        private const val GREEN = 1
+        private const val BLUE = 2
+        private const val ALPHA = 3
+        private const val ALPHA_SHIFT = 24
+        private const val RED_SHIFT = 16
+        private const val GREEN_SHIFT = 8
+    }
 }

@@ -20,33 +20,33 @@ import java.util.zip.ZipOutputStream
  * archive, and a wrapper directory is one more name to get wrong.
  */
 object PackageZip {
-  /**
-   * [files] as the bytes of a zip.
-   *
-   * Entries go in by name, and every one of them is stamped with the same
-   * fixed time. Two exports of a drawing nobody has touched are then the same
-   * file, which is what makes "has this changed since I uploaded it" a
-   * question somebody can answer by looking — a clock in the archive would
-   * make every export differ from the last for no reason anybody cares about.
-   */
-  fun of(files: Map<String, ByteArray>): ByteArray {
-    val bytes = ByteArrayOutputStream()
-    ZipOutputStream(bytes).use { zip ->
-      files.entries.sortedBy { it.key }.forEach { (path, contents) ->
-        zip.putNextEntry(ZipEntry(path).apply { time = STAMP })
-        zip.write(contents)
-        zip.closeEntry()
-      }
+    /**
+     * [files] as the bytes of a zip.
+     *
+     * Entries go in by name, and every one of them is stamped with the same
+     * fixed time. Two exports of a drawing nobody has touched are then the same
+     * file, which is what makes "has this changed since I uploaded it" a
+     * question somebody can answer by looking — a clock in the archive would
+     * make every export differ from the last for no reason anybody cares about.
+     */
+    fun of(files: Map<String, ByteArray>): ByteArray {
+        val bytes = ByteArrayOutputStream()
+        ZipOutputStream(bytes).use { zip ->
+            files.entries.sortedBy { it.key }.forEach { (path, contents) ->
+                zip.putNextEntry(ZipEntry(path).apply { time = STAMP })
+                zip.write(contents)
+                zip.closeEntry()
+            }
+        }
+        return bytes.toByteArray()
     }
-    return bytes.toByteArray()
-  }
 
-  /**
-   * The moment every entry claims to have been written.
-   *
-   * 1980-01-01, which is the earliest a zip can express: the format keeps its
-   * times in the DOS encoding, and a zero would be written out as something
-   * else and read back as something else again.
-   */
-  private const val STAMP: Long = 315_532_800_000L
+    /**
+     * The moment every entry claims to have been written.
+     *
+     * 1980-01-01, which is the earliest a zip can express: the format keeps its
+     * times in the DOS encoding, and a zero would be written out as something
+     * else and read back as something else again.
+     */
+    private const val STAMP: Long = 315_532_800_000L
 }

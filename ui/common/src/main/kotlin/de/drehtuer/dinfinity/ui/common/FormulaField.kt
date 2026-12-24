@@ -65,61 +65,61 @@ import de.drehtuer.dinfinity.core.notation.NotationError
  */
 @Composable
 fun FormulaField(
-  text: String,
-  onChange: (String) -> Unit,
-  modifier: Modifier = Modifier,
-  label: String? = null,
-  hint: String? = null,
-  error: NotationError? = null,
-  wrong: Boolean = error != null,
-  onSuggestion: (String) -> Unit = onChange,
-  onDone: () -> Unit = {},
-  takeFocus: Boolean = false,
+    text: String,
+    onChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    label: String? = null,
+    hint: String? = null,
+    error: NotationError? = null,
+    wrong: Boolean = error != null,
+    onSuggestion: (String) -> Unit = onChange,
+    onDone: () -> Unit = {},
+    takeFocus: Boolean = false,
 ) {
-  val focus = remember { FocusRequester() }
-  // Once, when it appears. A field that grabbed the focus on every
-  // recomposition would take it back from whatever the player moved to.
-  LaunchedEffect(takeFocus) { if (takeFocus) focus.requestFocus() }
-  Column(
-    modifier = modifier.fillMaxWidth(),
-    verticalArrangement = Arrangement.spacedBy(4.dp),
-  ) {
-    OutlinedTextField(
-      value = text,
-      onValueChange = onChange,
-      isError = wrong,
-      singleLine = true,
-      label = label?.let { { Text(it) } },
-      placeholder = hint?.let { { Text(it) } },
-      trailingIcon =
-        if (text.isEmpty()) {
-          null
-        } else {
-          {
-            ClearButton(
-              onClear = {
-                onChange("")
-                // The point of emptying it is to type something else, so the
-                // keyboard stays — or comes up, on a field nobody had tapped.
-                focus.requestFocus()
-              },
-            )
-          }
-        },
-      keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-      // The default first — the keyboard goes away whatever the caller does
-      // — and then whatever the caller does.
-      keyboardActions =
-        KeyboardActions(
-          onDone = {
-            defaultKeyboardAction(ImeAction.Done)
-            onDone()
-          },
-        ),
-      modifier = Modifier.fillMaxWidth().focusRequester(focus).testTag(FormulaTestTags.FIELD),
-    )
-    if (error != null) FormulaError(formula = text, error = error, onSuggestion = onSuggestion)
-  }
+    val focus = remember { FocusRequester() }
+    // Once, when it appears. A field that grabbed the focus on every
+    // recomposition would take it back from whatever the player moved to.
+    LaunchedEffect(takeFocus) { if (takeFocus) focus.requestFocus() }
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        OutlinedTextField(
+            value = text,
+            onValueChange = onChange,
+            isError = wrong,
+            singleLine = true,
+            label = label?.let { { Text(it) } },
+            placeholder = hint?.let { { Text(it) } },
+            trailingIcon =
+            if (text.isEmpty()) {
+                null
+            } else {
+                {
+                    ClearButton(
+                        onClear = {
+                            onChange("")
+                            // The point of emptying it is to type something else, so the
+                            // keyboard stays — or comes up, on a field nobody had tapped.
+                            focus.requestFocus()
+                        },
+                    )
+                }
+            },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            // The default first — the keyboard goes away whatever the caller does
+            // — and then whatever the caller does.
+            keyboardActions =
+            KeyboardActions(
+                onDone = {
+                    defaultKeyboardAction(ImeAction.Done)
+                    onDone()
+                },
+            ),
+            modifier = Modifier.fillMaxWidth().focusRequester(focus).testTag(FormulaTestTags.FIELD),
+        )
+        if (error != null) FormulaError(formula = text, error = error, onSuggestion = onSuggestion)
+    }
 }
 
 /**
@@ -132,28 +132,28 @@ fun FormulaField(
  */
 @Composable
 private fun ClearButton(onClear: () -> Unit) {
-  val ink = LocalContentColor.current
-  ModernistIconButton(
-    contentDescription = stringResource(R.string.formula_clear),
-    onClick = onClear,
-    modifier = Modifier.testTag(FormulaTestTags.CLEAR),
-  ) {
-    Canvas(modifier = Modifier.size(CROSS)) { cross(ink) }
-  }
+    val ink = LocalContentColor.current
+    ModernistIconButton(
+        contentDescription = stringResource(R.string.formula_clear),
+        onClick = onClear,
+        modifier = Modifier.testTag(FormulaTestTags.CLEAR),
+    ) {
+        Canvas(modifier = Modifier.size(CROSS)) { cross(ink) }
+    }
 }
 
 /** `M18 6 6 18M6 6l12 12`, as shares of its 24-unit box. */
 private fun DrawScope.cross(ink: Color) {
-  val near = size.width * NEAR
-  val far = size.width * FAR
-  val path =
-    Path().apply {
-      moveTo(far, near)
-      lineTo(near, far)
-      moveTo(near, near)
-      lineTo(far, far)
-    }
-  drawPath(path = path, color = ink, style = Stroke(width = Modernist.rule.toPx(), cap = StrokeCap.Round))
+    val near = size.width * NEAR
+    val far = size.width * FAR
+    val path =
+        Path().apply {
+            moveTo(far, near)
+            lineTo(near, far)
+            moveTo(near, near)
+            lineTo(far, far)
+        }
+    drawPath(path = path, color = ink, style = Stroke(width = Modernist.rule.toPx(), cap = StrokeCap.Round))
 }
 
 /** The prototype draws its × at 18 px. */
@@ -163,8 +163,8 @@ private const val FAR = 18f / 24f
 
 /** What tests reach the shared formula field by. */
 object FormulaTestTags {
-  const val FIELD: String = "formula:field"
-  const val ERROR: String = "formula:error"
-  const val SUGGESTION: String = "formula:error:suggestion"
-  const val CLEAR: String = "formula:clear"
+    const val FIELD: String = "formula:field"
+    const val ERROR: String = "formula:error"
+    const val SUGGESTION: String = "formula:error:suggestion"
+    const val CLEAR: String = "formula:clear"
 }

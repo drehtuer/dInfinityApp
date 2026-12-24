@@ -24,17 +24,17 @@ package de.drehtuer.dinfinity.core.model
  *   statistics and nothing else — ordering is [sortOrder]'s alone.
  */
 data class SavedRoll(
-  val id: String,
-  val groupId: String,
-  val name: String,
-  val formula: String,
-  val icon: String = "",
-  val colorArgb: Int? = null,
-  val sortOrder: Int = 0,
-  val tablePin: TablePin? = null,
-  val createdAtEpochMs: Long = 0L,
-  val lastUsedAtEpochMs: Long? = null,
-  val useCount: Int = 0,
+    val id: String,
+    val groupId: String,
+    val name: String,
+    val formula: String,
+    val icon: String = "",
+    val colorArgb: Int? = null,
+    val sortOrder: Int = 0,
+    val tablePin: TablePin? = null,
+    val createdAtEpochMs: Long = 0L,
+    val lastUsedAtEpochMs: Long? = null,
+    val useCount: Int = 0,
 )
 
 /**
@@ -53,20 +53,20 @@ data class SavedRoll(
  *   roll pins its own (`openspec/specs/tables/design.adoc`).
  */
 data class SavedRollGroup(
-  val id: String,
-  val name: String,
-  val icon: String = "",
-  val parentId: String? = null,
-  val sortOrder: Int = 0,
-  val tablePin: TablePin? = null,
+    val id: String,
+    val name: String,
+    val icon: String = "",
+    val parentId: String? = null,
+    val sortOrder: Int = 0,
+    val tablePin: TablePin? = null,
 ) {
-  companion object {
-    /** Groups nest one level deep: a game, and a character inside it. */
-    const val MAX_DEPTH: Int = 2
+    companion object {
+        /** Groups nest one level deep: a game, and a character inside it. */
+        const val MAX_DEPTH: Int = 2
 
-    /** Where a roll with no group of its own lives, on a fresh install. */
-    const val UNFILED_ID: String = "unfiled"
-  }
+        /** Where a roll with no group of its own lives, on a fresh install. */
+        const val UNFILED_ID: String = "unfiled"
+    }
 }
 
 /**
@@ -76,10 +76,7 @@ data class SavedRollGroup(
  * It is a pair rather than a single string because table ids are unique only
  * within their package, and two packages may both ship a `green-felt`.
  */
-data class TablePin(
-  val setId: String,
-  val tableId: String,
-)
+data class TablePin(val setId: String, val tableId: String)
 
 /**
  * Which saved roll a throw came from, and the table it lands on
@@ -97,11 +94,7 @@ data class TablePin(
  * whether that is because nothing was pinned or because the default *is* the
  * pin.
  */
-data class SavedRollSource(
-  val rollId: String,
-  val groupId: String,
-  val tablePin: TablePin? = null,
-)
+data class SavedRollSource(val rollId: String, val groupId: String, val tablePin: TablePin? = null)
 
 /**
  * The table a throw of [roll] lands on, most specific pin first
@@ -116,7 +109,4 @@ data class SavedRollSource(
  * another screen was in front — is `null` and simply does not get a say, which
  * is the same fallback the default set and the default table already follow.
  */
-fun tablePinFor(
-  roll: SavedRoll,
-  group: SavedRollGroup?,
-): TablePin? = roll.tablePin ?: group?.tablePin
+fun tablePinFor(roll: SavedRoll, group: SavedRollGroup?): TablePin? = roll.tablePin ?: group?.tablePin

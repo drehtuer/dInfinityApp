@@ -51,25 +51,25 @@ import de.drehtuer.dinfinity.ui.common.Plate
  */
 @Composable
 internal fun BackToDesigner(onBack: () -> Unit) {
-  val said = stringResource(R.string.roll_back_to_designer)
-  Plate(
-    modifier =
-      Modifier
-        .clickable(onClick = onBack)
-        .semantics { contentDescription = said }
-        .testTag(RollTestTags.BACK_TO_DESIGNER),
-  ) {
-    Column {
-      Text(
-        text = stringResource(R.string.roll_testing_your_die),
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.onBackground,
-      )
-      Text(
-        text = stringResource(R.string.roll_back_to_designer),
-        style = MaterialTheme.typography.bodySmall,
-        color = Ink.muted,
-      )
+    val said = stringResource(R.string.roll_back_to_designer)
+    Plate(
+        modifier =
+        Modifier
+            .clickable(onClick = onBack)
+            .semantics { contentDescription = said }
+            .testTag(RollTestTags.BACK_TO_DESIGNER),
+    ) {
+        Column {
+            Text(
+                text = stringResource(R.string.roll_testing_your_die),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onBackground,
+            )
+            Text(
+                text = stringResource(R.string.roll_back_to_designer),
+                style = MaterialTheme.typography.bodySmall,
+                color = Ink.muted,
+            )
+        }
     }
-  }
 }

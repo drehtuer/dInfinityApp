@@ -25,32 +25,32 @@ import java.io.File
  * [Drafts] draws for the same reason.
  */
 interface Physicals {
-  /** The three numbers the package declares, or the defaults until somebody moves one. */
-  fun material(): DieMaterial
+    /** The three numbers the package declares, or the defaults until somebody moves one. */
+    fun material(): DieMaterial
 
-  /** Writes them down. */
-  fun set(material: DieMaterial)
+    /** Writes them down. */
+    fun set(material: DieMaterial)
 
-  /**
-   * A number that changes when they do, so the package is rebuilt.
-   *
-   * The same trick as [DraftStore.stamp] and [PhotoStore.stamp], and for the
-   * same reason: [MineSets] rebuilds when its records have moved on, and a
-   * weight somebody changed is a record that moved on.
-   */
-  fun stamp(): Long
+    /**
+     * A number that changes when they do, so the package is rebuilt.
+     *
+     * The same trick as [DraftStore.stamp] and [PhotoStore.stamp], and for the
+     * same reason: [MineSets] rebuilds when its records have moved on, and a
+     * weight somebody changed is a record that moved on.
+     */
+    fun stamp(): Long
 
-  companion object {
-    /** The defaults, which nothing can change. What a test uses, and the fallback. */
-    val NONE: Physicals =
-      object : Physicals {
-        override fun material(): DieMaterial = DieMaterial()
+    companion object {
+        /** The defaults, which nothing can change. What a test uses, and the fallback. */
+        val NONE: Physicals =
+            object : Physicals {
+                override fun material(): DieMaterial = DieMaterial()
 
-        override fun set(material: DieMaterial) = Unit
+                override fun set(material: DieMaterial) = Unit
 
-        override fun stamp(): Long = 0
-      }
-  }
+                override fun stamp(): Long = 0
+            }
+    }
 }
 
 /**
@@ -67,74 +67,72 @@ interface Physicals {
  * Written to a neighbouring file and renamed over the real one, so a process
  * that dies halfway leaves the old numbers rather than half of the new ones.
  */
-class PhysicalStore(
-  private val file: File,
-) : Physicals {
-  override fun material(): DieMaterial {
-    val text = runCatching { file.readText() }.getOrNull() ?: return DieMaterial()
-    val values =
-      text
-        .lineSequence()
-        .mapNotNull { line ->
-          val key = line.substringBefore(SEPARATOR, missingDelimiterValue = "").trim()
-          val value = line.substringAfter(SEPARATOR, missingDelimiterValue = "").trim().toDoubleOrNull()
-          if (key.isEmpty() || value == null) null else key to value
-        }.toMap()
-    return DieMaterial(
-      sizeMm = values[SIZE_MM] ?: DieMaterial().sizeMm,
-      density = values[DENSITY] ?: DieMaterial().density,
-      translucency = values[TRANSLUCENCY] ?: DieMaterial().translucency,
-    ).clampedToLimits()
-  }
+class PhysicalStore(private val file: File) : Physicals {
+    override fun material(): DieMaterial {
+        val text = runCatching { file.readText() }.getOrNull() ?: return DieMaterial()
+        val values =
+            text
+                .lineSequence()
+                .mapNotNull { line ->
+                    val key = line.substringBefore(SEPARATOR, missingDelimiterValue = "").trim()
+                    val value = line.substringAfter(SEPARATOR, missingDelimiterValue = "").trim().toDoubleOrNull()
+                    if (key.isEmpty() || value == null) null else key to value
+                }.toMap()
+        return DieMaterial(
+            sizeMm = values[SIZE_MM] ?: DieMaterial().sizeMm,
+            density = values[DENSITY] ?: DieMaterial().density,
+            translucency = values[TRANSLUCENCY] ?: DieMaterial().translucency,
+        ).clampedToLimits()
+    }
 
-  override fun set(material: DieMaterial) {
-    val clamped = material.clampedToLimits()
-    val text =
-      buildString {
-        appendLine("$SIZE_MM $SEPARATOR ${clamped.sizeMm}")
-        appendLine("$DENSITY $SEPARATOR ${clamped.density}")
-        appendLine("$TRANSLUCENCY $SEPARATOR ${clamped.translucency}")
-      }
-    file.parentFile?.mkdirs()
-    val partial = File(file.parentFile, file.name + PARTIAL)
-    runCatching {
-      partial.writeText(text)
-      if (!partial.renameTo(file)) tidy(partial)
-    }.onFailure { tidy(partial) }
-  }
+    override fun set(material: DieMaterial) {
+        val clamped = material.clampedToLimits()
+        val text =
+            buildString {
+                appendLine("$SIZE_MM $SEPARATOR ${clamped.sizeMm}")
+                appendLine("$DENSITY $SEPARATOR ${clamped.density}")
+                appendLine("$TRANSLUCENCY $SEPARATOR ${clamped.translucency}")
+            }
+        file.parentFile?.mkdirs()
+        val partial = File(file.parentFile, file.name + PARTIAL)
+        runCatching {
+            partial.writeText(text)
+            if (!partial.renameTo(file)) tidy(partial)
+        }.onFailure { tidy(partial) }
+    }
 
-  /**
-   * Takes the half-written file away, and says nothing when it cannot.
-   *
-   * There is nowhere for a failure here to go. The write has already failed or
-   * the rename has, the player has been told nothing either way, and a file
-   * left behind is picked up by the next write — which starts by overwriting
-   * it. So the boolean is read and dropped deliberately rather than by
-   * oversight, which is the difference a static analyser cannot see and this
-   * comment is for.
-   */
-  private fun tidy(partial: File) {
-    @Suppress("UNUSED_VARIABLE")
-    val gone = partial.delete()
-  }
+    /**
+     * Takes the half-written file away, and says nothing when it cannot.
+     *
+     * There is nowhere for a failure here to go. The write has already failed or
+     * the rename has, the player has been told nothing either way, and a file
+     * left behind is picked up by the next write — which starts by overwriting
+     * it. So the boolean is read and dropped deliberately rather than by
+     * oversight, which is the difference a static analyser cannot see and this
+     * comment is for.
+     */
+    private fun tidy(partial: File) {
+        @Suppress("UNUSED_VARIABLE")
+        val gone = partial.delete()
+    }
 
-  /**
-   * The contents, not the timestamp.
-   *
-   * A modification time is a second wide on some filesystems and a length does
-   * not move when `1.2` becomes `1.3`, so the obvious stamp would miss exactly
-   * the change this is here to catch: one tap, immediately after another.
-   */
-  override fun stamp(): Long = runCatching { file.readText() }.getOrNull()?.hashCode()?.toLong() ?: 0
+    /**
+     * The contents, not the timestamp.
+     *
+     * A modification time is a second wide on some filesystems and a length does
+     * not move when `1.2` becomes `1.3`, so the obvious stamp would miss exactly
+     * the change this is here to catch: one tap, immediately after another.
+     */
+    override fun stamp(): Long = runCatching { file.readText() }.getOrNull()?.hashCode()?.toLong() ?: 0
 
-  companion object {
-    /** What the file is called, under the app's own files beside the drafts. */
-    const val FILE_NAME: String = "mine-physical.txt"
+    companion object {
+        /** What the file is called, under the app's own files beside the drafts. */
+        const val FILE_NAME: String = "mine-physical.txt"
 
-    private const val SEPARATOR = "="
-    private const val SIZE_MM = "size_mm"
-    private const val DENSITY = "density"
-    private const val TRANSLUCENCY = "translucency"
-    private const val PARTIAL = ".part"
-  }
+        private const val SEPARATOR = "="
+        private const val SIZE_MM = "size_mm"
+        private const val DENSITY = "density"
+        private const val TRANSLUCENCY = "translucency"
+        private const val PARTIAL = ".part"
+    }
 }

@@ -14,94 +14,78 @@ import kotlin.math.sqrt
  * would be one more thing that could be a hundredth of a degree out.
  */
 internal object Solids {
-  private const val TURN = 2 * PI
+    private const val TURN = 2 * PI
 
-  /** The golden ratio, which is most of the geometry of a d12 and a d20. */
-  val PHI: Double = (1 + sqrt(FIVE)) / 2
+    /** The golden ratio, which is most of the geometry of a d12 and a d20. */
+    val PHI: Double = (1 + sqrt(FIVE)) / 2
 
-  /** Every sign combination of three magnitudes. */
-  fun signs(
-    x: Double,
-    y: Double,
-    z: Double,
-  ): List<Vector3> =
-    listOf(-1.0, 1.0).flatMap { sx ->
-      listOf(-1.0, 1.0).flatMap { sy ->
-        listOf(-1.0, 1.0).map { sz -> Vector3(sx * x, sy * y, sz * z) }
-      }
+    /** Every sign combination of three magnitudes. */
+    fun signs(x: Double, y: Double, z: Double): List<Vector3> = listOf(-1.0, 1.0).flatMap { sx ->
+        listOf(-1.0, 1.0).flatMap { sy ->
+            listOf(-1.0, 1.0).map { sz -> Vector3(sx * x, sy * y, sz * z) }
+        }
     }
 
-  /** The three cyclic permutations of a coordinate triple, in every sign. */
-  fun cycled(
-    a: Double,
-    b: Double,
-    c: Double,
-  ): List<Vector3> = signs(a, b, c) + signs(b, c, a) + signs(c, a, b)
+    /** The three cyclic permutations of a coordinate triple, in every sign. */
+    fun cycled(a: Double, b: Double, c: Double): List<Vector3> = signs(a, b, c) + signs(b, c, a) + signs(c, a, b)
 
-  /** A dodecahedron's twelve faces point at an icosahedron's twelve vertices. */
-  fun icosahedronVertices(): List<Vector3> = cycled(0.0, 1.0, PHI).distinctDirections()
+    /** A dodecahedron's twelve faces point at an icosahedron's twelve vertices. */
+    fun icosahedronVertices(): List<Vector3> = cycled(0.0, 1.0, PHI).distinctDirections()
 
-  /** An icosahedron's twenty faces point at a dodecahedron's twenty vertices. */
-  fun dodecahedronVertices(): List<Vector3> = (signs(1.0, 1.0, 1.0) + cycled(0.0, PHI, 1 / PHI)).distinctDirections()
+    /** An icosahedron's twenty faces point at a dodecahedron's twenty vertices. */
+    fun dodecahedronVertices(): List<Vector3> = (signs(1.0, 1.0, 1.0) + cycled(0.0, PHI, 1 / PHI)).distinctDirections()
 
-  /**
-   * The corners of an n-gonal trapezohedron: two apexes and two staggered
-   * rings, all of them on one sphere.
-   *
-   * These are the points the physics collides, and they and the face normals
-   * below come out of the same two numbers — see [ringHeight] for what those
-   * two numbers have to satisfy.
-   */
-  fun trapezohedronVertices(n: Int): List<Vector3> {
-    val ring = ringHeight(n)
-    val apex = apexHeight(n)
-    return listOf(Vector3(0.0, 0.0, apex), Vector3(0.0, 0.0, -apex)) +
-      (0 until n).flatMap { k ->
-        listOf(ringVertex(k.toDouble() / n, ring), ringVertex((k + HALF) / n, -ring))
-      }
-  }
-
-  /**
-   * The outward normals of the 2n kite faces of an n-gonal trapezohedron.
-   *
-   * A kite is four points, and a normal taken from three of them is the
-   * *face's* normal only if the fourth lies on the same plane. That planarity
-   * is not free: it is the condition [ringHeight] solves, and it is what makes
-   * this a trapezohedron rather than a bag of triangles with a die's outline.
-   */
-  fun trapezohedron(n: Int): List<Vector3> {
-    val ring = ringHeight(n)
-    val apex = Vector3(0.0, 0.0, apexHeight(n))
-    val upper = (0 until n).map { ringVertex(it.toDouble() / n, ring) }
-    val lower = (0 until n).map { ringVertex((it + HALF) / n, -ring) }
-    return (0 until n).flatMap { k ->
-      listOf(
-        outward(apex, upper[k], lower[k], upper[(k + 1) % n]),
-        outward(-apex, lower[k], upper[(k + 1) % n], lower[(k + 1) % n]),
-      )
+    /**
+     * The corners of an n-gonal trapezohedron: two apexes and two staggered
+     * rings, all of them on one sphere.
+     *
+     * These are the points the physics collides, and they and the face normals
+     * below come out of the same two numbers — see [ringHeight] for what those
+     * two numbers have to satisfy.
+     */
+    fun trapezohedronVertices(n: Int): List<Vector3> {
+        val ring = ringHeight(n)
+        val apex = apexHeight(n)
+        return listOf(Vector3(0.0, 0.0, apex), Vector3(0.0, 0.0, -apex)) +
+            (0 until n).flatMap { k ->
+                listOf(ringVertex(k.toDouble() / n, ring), ringVertex((k + HALF) / n, -ring))
+            }
     }
-  }
 
-  /** The outward normal of the plane through a kite's four corners. */
-  private fun outward(
-    tip: Vector3,
-    left: Vector3,
-    far: Vector3,
-    right: Vector3,
-  ): Vector3 {
-    val normal = cross(left - tip, far - tip).normalised()
-    val centre = (tip + left + far + right) * QUARTER
-    return if (normal dot centre < 0) -normal else normal
-  }
+    /**
+     * The outward normals of the 2n kite faces of an n-gonal trapezohedron.
+     *
+     * A kite is four points, and a normal taken from three of them is the
+     * *face's* normal only if the fourth lies on the same plane. That planarity
+     * is not free: it is the condition [ringHeight] solves, and it is what makes
+     * this a trapezohedron rather than a bag of triangles with a die's outline.
+     */
+    fun trapezohedron(n: Int): List<Vector3> {
+        val ring = ringHeight(n)
+        val apex = Vector3(0.0, 0.0, apexHeight(n))
+        val upper = (0 until n).map { ringVertex(it.toDouble() / n, ring) }
+        val lower = (0 until n).map { ringVertex((it + HALF) / n, -ring) }
+        return (0 until n).flatMap { k ->
+            listOf(
+                outward(apex, upper[k], lower[k], upper[(k + 1) % n]),
+                outward(-apex, lower[k], upper[(k + 1) % n], lower[(k + 1) % n]),
+            )
+        }
+    }
 
-  private fun ringVertex(
-    turns: Double,
-    height: Double,
-  ): Vector3 = Vector3(Exact.cos(TURN * turns), Exact.sin(TURN * turns), height)
+    /** The outward normal of the plane through a kite's four corners. */
+    private fun outward(tip: Vector3, left: Vector3, far: Vector3, right: Vector3): Vector3 {
+        val normal = cross(left - tip, far - tip).normalised()
+        val centre = (tip + left + far + right) * QUARTER
+        return if (normal dot centre < 0) -normal else normal
+    }
 
-  private const val HALF = 0.5
-  private const val QUARTER = 0.25
-  private const val FIVE = 5.0
+    private fun ringVertex(turns: Double, height: Double): Vector3 =
+        Vector3(Exact.cos(TURN * turns), Exact.sin(TURN * turns), height)
+
+    private const val HALF = 0.5
+    private const val QUARTER = 0.25
+    private const val FIVE = 5.0
 }
 
 private const val TURN = 2 * PI
@@ -149,23 +133,22 @@ private const val COIN_SEGMENTS = CoinShape.RIM_SEGMENTS
  * describe the same solid in the same orientation.
  */
 internal fun uprightRotation(directions: List<Vector3>): Quaternion {
-  val unit = directions.map(Vector3::normalised)
-  val highest = unit.maxWith(compareBy<Vector3> { rounded(it.z) }.thenByDescending(::azimuth))
-  return Quaternion.taking(highest, Vector3.Up)
+    val unit = directions.map(Vector3::normalised)
+    val highest = unit.maxWith(compareBy<Vector3> { rounded(it.z) }.thenByDescending(::azimuth))
+    return Quaternion.taking(highest, Vector3.Up)
 }
 
 /** These directions, turned by [rotation] and put in the catalogue's order. */
-internal fun List<Vector3>.turnedAndOrdered(rotation: Quaternion): List<Vector3> =
-  map(Vector3::normalised)
+internal fun List<Vector3>.turnedAndOrdered(rotation: Quaternion): List<Vector3> = map(Vector3::normalised)
     .map { rotation.rotate(it).normalised() }
     .sortedWith(compareByDescending<Vector3> { rounded(it.z) }.thenBy(::azimuth))
 
 internal fun List<Vector3>.distinctDirections(): List<Vector3> =
-  map(Vector3::normalised).distinctBy { Triple(rounded(it.x), rounded(it.y), rounded(it.z)) }
+    map(Vector3::normalised).distinctBy { Triple(rounded(it.x), rounded(it.y), rounded(it.z)) }
 
 private fun azimuth(direction: Vector3): Double {
-  val angle = Exact.atan2(direction.y, direction.x)
-  return if (angle < 0) angle + TURN else angle
+    val angle = Exact.atan2(direction.y, direction.x)
+    return if (angle < 0) angle + TURN else angle
 }
 
 /** Rounds away the last few bits, so two directions that are the same sort as the same. */
@@ -180,14 +163,11 @@ private fun rounded(value: Double): Long = Math.round(value * ROUNDING)
  * corners of the rim are exactly the furthest points from the middle, which
  * is what the bounding radius is computed from.
  */
-fun coinVertices(
-  thicknessRatio: Double,
-  segments: Int = COIN_SEGMENTS,
-): List<Vector3> =
-  (0 until segments).flatMap { k ->
-    val turns = k.toDouble() / segments
-    listOf(
-      Vector3(Exact.cos(TURN * turns) / 2, Exact.sin(TURN * turns) / 2, thicknessRatio / 2),
-      Vector3(Exact.cos(TURN * turns) / 2, Exact.sin(TURN * turns) / 2, -thicknessRatio / 2),
-    )
-  }
+fun coinVertices(thicknessRatio: Double, segments: Int = COIN_SEGMENTS): List<Vector3> =
+    (0 until segments).flatMap { k ->
+        val turns = k.toDouble() / segments
+        listOf(
+            Vector3(Exact.cos(TURN * turns) / 2, Exact.sin(TURN * turns) / 2, thicknessRatio / 2),
+            Vector3(Exact.cos(TURN * turns) / 2, Exact.sin(TURN * turns) / 2, -thicknessRatio / 2),
+        )
+    }

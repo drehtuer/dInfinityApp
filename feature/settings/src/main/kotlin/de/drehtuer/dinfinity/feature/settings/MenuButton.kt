@@ -24,33 +24,30 @@ import androidx.compose.ui.unit.dp
  * drawing is not a word.
  */
 @Composable
-fun MenuButton(
-  onOpen: () -> Unit,
-  modifier: Modifier = Modifier,
-) {
-  val label = stringResource(R.string.menu_open)
-  val ink = MaterialTheme.colorScheme.onBackground
-  IconButton(
-    onClick = onOpen,
-    modifier =
-      modifier
-        .semantics { contentDescription = label }
-        .testTag(MenuTestTags.BUTTON),
-  ) {
-    Canvas(modifier = Modifier.size(BARS_SIZE)) {
-      val gap = size.height / (BARS + 1)
-      repeat(BARS) { bar ->
-        val y = gap * (bar + 1)
-        drawLine(
-          color = ink,
-          start = Offset(0f, y),
-          end = Offset(size.width, y),
-          strokeWidth = INK.toPx(),
-          cap = StrokeCap.Round,
-        )
-      }
+fun MenuButton(onOpen: () -> Unit, modifier: Modifier = Modifier) {
+    val label = stringResource(R.string.menu_open)
+    val ink = MaterialTheme.colorScheme.onBackground
+    IconButton(
+        onClick = onOpen,
+        modifier =
+        modifier
+            .semantics { contentDescription = label }
+            .testTag(MenuTestTags.BUTTON),
+    ) {
+        Canvas(modifier = Modifier.size(BARS_SIZE)) {
+            val gap = size.height / (BARS + 1)
+            repeat(BARS) { bar ->
+                val y = gap * (bar + 1)
+                drawLine(
+                    color = ink,
+                    start = Offset(0f, y),
+                    end = Offset(size.width, y),
+                    strokeWidth = INK.toPx(),
+                    cap = StrokeCap.Round,
+                )
+            }
+        }
     }
-  }
 }
 
 private const val BARS = 3

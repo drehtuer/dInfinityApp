@@ -62,35 +62,32 @@ import de.drehtuer.dinfinity.ui.common.TOUCH_TARGET
  * shows. The note under the controls says so.
  */
 @Composable
-internal fun FinishPane(
-  state: DesignerState,
-  presenter: DesignerPresenter,
-) {
-  Column(
-    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-    verticalArrangement = Arrangement.spacedBy(Modernist.x2),
-  ) {
-    SectionKicker(text = stringResource(R.string.designer_material))
-    Row(
-      horizontalArrangement = Arrangement.spacedBy(Modernist.x2),
-      verticalAlignment = Alignment.CenterVertically,
+internal fun FinishPane(state: DesignerState, presenter: DesignerPresenter) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(Modernist.x2),
     ) {
-      Swatch(state.draft.shownFinish)
-      MaterialMenu(state.preset, presenter::madeOf, Modifier.weight(1f))
+        SectionKicker(text = stringResource(R.string.designer_material))
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(Modernist.x2),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Swatch(state.draft.shownFinish)
+            MaterialMenu(state.preset, presenter::madeOf, Modifier.weight(1f))
+        }
+        SectionKicker(text = stringResource(R.string.designer_body))
+        BodyColours(state, presenter)
+        SectionKicker(text = stringResource(R.string.designer_opacity))
+        OpacitySlider(state, presenter)
+        SectionKicker(text = stringResource(R.string.designer_edges))
+        Edges(state, presenter)
+        Text(
+            text = stringResource(R.string.designer_finish_note),
+            style = MaterialTheme.typography.labelSmall,
+            color = Ink.muted,
+            modifier = Modifier.testTag(DesignerTestTags.FINISH_NOTE),
+        )
     }
-    SectionKicker(text = stringResource(R.string.designer_body))
-    BodyColours(state, presenter)
-    SectionKicker(text = stringResource(R.string.designer_opacity))
-    OpacitySlider(state, presenter)
-    SectionKicker(text = stringResource(R.string.designer_edges))
-    Edges(state, presenter)
-    Text(
-      text = stringResource(R.string.designer_finish_note),
-      style = MaterialTheme.typography.labelSmall,
-      color = Ink.muted,
-      modifier = Modifier.testTag(DesignerTestTags.FINISH_NOTE),
-    )
-  }
 }
 
 /**
@@ -106,32 +103,29 @@ internal fun FinishPane(
  */
 @Composable
 @NonRestartableComposable
-private fun OpacitySlider(
-  state: DesignerState,
-  presenter: DesignerPresenter,
-) {
-  val opaque = Math.round(state.opacity * PERCENT).toInt()
-  val said = stringResource(R.string.designer_opacity_value, opaque, WHOLE - opaque)
-  val name = stringResource(R.string.designer_opacity)
-  Slider(
-    value = state.opacity.toFloat(),
-    onValueChange = { presenter.opaque(it.toDouble()) },
-    valueRange = Opacity.RANGE.start.toFloat()..Opacity.RANGE.endInclusive.toFloat(),
-    steps = Opacity.BETWEEN,
-    modifier =
-      Modifier
-        .fillMaxWidth()
-        .semantics {
-          contentDescription = name
-          stateDescription = said
-        }.testTag(DesignerTestTags.OPACITY),
-  )
-  Text(
-    text = said,
-    style = MaterialTheme.typography.labelSmall,
-    color = MaterialTheme.colorScheme.onBackground,
-    modifier = Modifier.testTag(DesignerTestTags.OPACITY_SAID),
-  )
+private fun OpacitySlider(state: DesignerState, presenter: DesignerPresenter) {
+    val opaque = Math.round(state.opacity * PERCENT).toInt()
+    val said = stringResource(R.string.designer_opacity_value, opaque, WHOLE - opaque)
+    val name = stringResource(R.string.designer_opacity)
+    Slider(
+        value = state.opacity.toFloat(),
+        onValueChange = { presenter.opaque(it.toDouble()) },
+        valueRange = Opacity.RANGE.start.toFloat()..Opacity.RANGE.endInclusive.toFloat(),
+        steps = Opacity.BETWEEN,
+        modifier =
+        Modifier
+            .fillMaxWidth()
+            .semantics {
+                contentDescription = name
+                stateDescription = said
+            }.testTag(DesignerTestTags.OPACITY),
+    )
+    Text(
+        text = said,
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onBackground,
+        modifier = Modifier.testTag(DesignerTestTags.OPACITY_SAID),
+    )
 }
 
 /**
@@ -148,37 +142,34 @@ private fun OpacitySlider(
  */
 @Composable
 @NonRestartableComposable
-private fun Edges(
-  state: DesignerState,
-  presenter: DesignerPresenter,
-) {
-  val share = state.edgeRounding
-  val said =
-    stringResource(
-      R.string.designer_edges_value,
-      (share * PERCENT).toFloat(),
-      state.roundedMm.toFloat(),
+private fun Edges(state: DesignerState, presenter: DesignerPresenter) {
+    val share = state.edgeRounding
+    val said =
+        stringResource(
+            R.string.designer_edges_value,
+            (share * PERCENT).toFloat(),
+            state.roundedMm.toFloat(),
+        )
+    val name = stringResource(R.string.designer_edges)
+    Slider(
+        value = share.toFloat(),
+        onValueChange = { presenter.rounded(it.toDouble()) },
+        valueRange = EdgeRounding.RANGE.start.toFloat()..EdgeRounding.RANGE.endInclusive.toFloat(),
+        steps = EdgeRounding.BETWEEN,
+        modifier =
+        Modifier
+            .fillMaxWidth()
+            .semantics {
+                contentDescription = name
+                stateDescription = said
+            }.testTag(DesignerTestTags.EDGES),
     )
-  val name = stringResource(R.string.designer_edges)
-  Slider(
-    value = share.toFloat(),
-    onValueChange = { presenter.rounded(it.toDouble()) },
-    valueRange = EdgeRounding.RANGE.start.toFloat()..EdgeRounding.RANGE.endInclusive.toFloat(),
-    steps = EdgeRounding.BETWEEN,
-    modifier =
-      Modifier
-        .fillMaxWidth()
-        .semantics {
-          contentDescription = name
-          stateDescription = said
-        }.testTag(DesignerTestTags.EDGES),
-  )
-  Text(
-    text = said,
-    style = MaterialTheme.typography.labelSmall,
-    color = MaterialTheme.colorScheme.onBackground,
-    modifier = Modifier.testTag(DesignerTestTags.EDGES_SAID),
-  )
+    Text(
+        text = said,
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onBackground,
+        modifier = Modifier.testTag(DesignerTestTags.EDGES_SAID),
+    )
 }
 
 /**
@@ -193,50 +184,47 @@ private fun Edges(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 @NonRestartableComposable
-private fun BodyColours(
-  state: DesignerState,
-  presenter: DesignerPresenter,
-) {
-  var picking by remember { mutableStateOf(false) }
-  FlowRow(
-    horizontalArrangement = Arrangement.spacedBy(Modernist.x1),
-    verticalArrangement = Arrangement.spacedBy(Modernist.x1),
-  ) {
-    PRESETS.forEach { argb ->
-      Swatch(
-        argb = argb,
-        chosen = state.bodyArgb == argb,
-        label = stringResource(R.string.designer_body_colour, Hex.of(argb)),
-        tag = DesignerTestTags.bodyOf(argb),
-        onChoose = { presenter.coloured(argb) },
-      )
+private fun BodyColours(state: DesignerState, presenter: DesignerPresenter) {
+    var picking by remember { mutableStateOf(false) }
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(Modernist.x1),
+        verticalArrangement = Arrangement.spacedBy(Modernist.x1),
+    ) {
+        PRESETS.forEach { argb ->
+            Swatch(
+                argb = argb,
+                chosen = state.bodyArgb == argb,
+                label = stringResource(R.string.designer_body_colour, Hex.of(argb)),
+                tag = DesignerTestTags.bodyOf(argb),
+                onChoose = { presenter.coloured(argb) },
+            )
+        }
+        Swatch(
+            argb = state.bodyArgb,
+            chosen = state.bodyArgb !in PRESETS,
+            label = stringResource(R.string.designer_body_more, Hex.of(state.bodyArgb)),
+            tag = DesignerTestTags.MORE_BODY_COLOURS,
+            onChoose = { picking = true },
+        )
+        Text(
+            text = Hex.of(state.bodyArgb),
+            style = MaterialTheme.typography.labelSmall,
+            color = Ink.muted,
+            modifier = Modifier.testTag(DesignerTestTags.BODY_HEX),
+        )
     }
-    Swatch(
-      argb = state.bodyArgb,
-      chosen = state.bodyArgb !in PRESETS,
-      label = stringResource(R.string.designer_body_more, Hex.of(state.bodyArgb)),
-      tag = DesignerTestTags.MORE_BODY_COLOURS,
-      onChoose = { picking = true },
-    )
-    Text(
-      text = Hex.of(state.bodyArgb),
-      style = MaterialTheme.typography.labelSmall,
-      color = Ink.muted,
-      modifier = Modifier.testTag(DesignerTestTags.BODY_HEX),
-    )
-  }
-  if (picking) {
-    ColourPicker(
-      start = state.bodyArgb,
-      title = stringResource(R.string.designer_body_title),
-      tags = DesignerTestTags.BODY_PICKER,
-      onDismiss = { picking = false },
-      onChosen = {
-        presenter.coloured(it)
-        picking = false
-      },
-    )
-  }
+    if (picking) {
+        ColourPicker(
+            start = state.bodyArgb,
+            title = stringResource(R.string.designer_body_title),
+            tags = DesignerTestTags.BODY_PICKER,
+            onDismiss = { picking = false },
+            onChosen = {
+                presenter.coloured(it)
+                picking = false
+            },
+        )
+    }
 }
 
 /**
@@ -248,45 +236,41 @@ private fun BodyColours(
  * its exposed dropdown, which is a rounded, floating-label text field.
  */
 @Composable
-private fun MaterialMenu(
-  chosen: MaterialPreset?,
-  onChoose: (MaterialPreset) -> Unit,
-  modifier: Modifier = Modifier,
-) {
-  var open by remember { mutableStateOf(false) }
-  val name = chosen?.let { stringResource(labelOf(it)) } ?: stringResource(R.string.designer_material_custom)
-  val described = stringResource(R.string.designer_material_described, name)
-  Box(modifier = modifier) {
-    Box(
-      contentAlignment = Alignment.CenterStart,
-      modifier =
-        Modifier
-          .fillMaxWidth()
-          .defaultMinSize(minHeight = TOUCH_TARGET)
-          .border(Modernist.hairline, MaterialTheme.colorScheme.outline)
-          .background(MaterialTheme.colorScheme.surface)
-          .clickable(role = Role.DropdownList) { open = true }
-          .semantics { contentDescription = described }
-          .padding(horizontal = Modernist.x3)
-          .testTag(DesignerTestTags.MATERIAL),
-    ) {
-      // The box says it, once, as "Material: Glass"; the word on it is for
-      // the eye.
-      Text(text = name, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.clearAndSetSemantics { })
+private fun MaterialMenu(chosen: MaterialPreset?, onChoose: (MaterialPreset) -> Unit, modifier: Modifier = Modifier) {
+    var open by remember { mutableStateOf(false) }
+    val name = chosen?.let { stringResource(labelOf(it)) } ?: stringResource(R.string.designer_material_custom)
+    val described = stringResource(R.string.designer_material_described, name)
+    Box(modifier = modifier) {
+        Box(
+            contentAlignment = Alignment.CenterStart,
+            modifier =
+            Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = TOUCH_TARGET)
+                .border(Modernist.hairline, MaterialTheme.colorScheme.outline)
+                .background(MaterialTheme.colorScheme.surface)
+                .clickable(role = Role.DropdownList) { open = true }
+                .semantics { contentDescription = described }
+                .padding(horizontal = Modernist.x3)
+                .testTag(DesignerTestTags.MATERIAL),
+        ) {
+            // The box says it, once, as "Material: Glass"; the word on it is for
+            // the eye.
+            Text(text = name, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.clearAndSetSemantics { })
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            MaterialPreset.entries.forEach { preset ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(labelOf(preset))) },
+                    onClick = {
+                        open = false
+                        onChoose(preset)
+                    },
+                    modifier = Modifier.testTag(DesignerTestTags.materialOf(preset)),
+                )
+            }
+        }
     }
-    DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-      MaterialPreset.entries.forEach { preset ->
-        DropdownMenuItem(
-          text = { Text(stringResource(labelOf(preset))) },
-          onClick = {
-            open = false
-            onChoose(preset)
-          },
-          modifier = Modifier.testTag(DesignerTestTags.materialOf(preset)),
-        )
-      }
-    }
-  }
 }
 
 /**
@@ -298,43 +282,43 @@ private fun MaterialMenu(
  */
 @Composable
 private fun Swatch(finish: DieFinish) {
-  val look = SwatchLook.of(finish)
-  val body = Color(finish.colorArgb)
-  val paper = MaterialTheme.colorScheme.onBackground
-  val ground = MaterialTheme.colorScheme.background
-  Canvas(
-    modifier =
-      Modifier
-        .size(TOUCH_TARGET)
-        .border(Modernist.hairline, MaterialTheme.colorScheme.outline)
-        .testTag(DesignerTestTags.SWATCH)
-        .clearAndSetSemantics { },
-  ) {
-    // A chequer behind, so how much shows through is something to see.
-    val cell = size.width / CHEQUER
-    for (row in 0 until CHEQUER) {
-      for (column in 0 until CHEQUER) {
+    val look = SwatchLook.of(finish)
+    val body = Color(finish.colorArgb)
+    val paper = MaterialTheme.colorScheme.onBackground
+    val ground = MaterialTheme.colorScheme.background
+    Canvas(
+        modifier =
+        Modifier
+            .size(TOUCH_TARGET)
+            .border(Modernist.hairline, MaterialTheme.colorScheme.outline)
+            .testTag(DesignerTestTags.SWATCH)
+            .clearAndSetSemantics { },
+    ) {
+        // A chequer behind, so how much shows through is something to see.
+        val cell = size.width / CHEQUER
+        for (row in 0 until CHEQUER) {
+            for (column in 0 until CHEQUER) {
+                drawRect(
+                    color = if ((row + column) % 2 == 0) paper else ground,
+                    topLeft = Offset(column * cell, row * cell),
+                    size = Size(cell, cell),
+                )
+            }
+        }
+        drawRect(color = body.copy(alpha = look.body))
         drawRect(
-          color = if ((row + column) % 2 == 0) paper else ground,
-          topLeft = Offset(column * cell, row * cell),
-          size = Size(cell, cell),
+            brush =
+            Brush.linearGradient(
+                0f to Color.Transparent,
+                (HALF - look.spread) to Color.Transparent,
+                HALF to Color.White.copy(alpha = look.glint),
+                (HALF + look.spread) to Color.Transparent,
+                1f to Color.Transparent,
+                start = Offset.Zero,
+                end = Offset(size.width, size.height),
+            ),
         )
-      }
     }
-    drawRect(color = body.copy(alpha = look.body))
-    drawRect(
-      brush =
-        Brush.linearGradient(
-          0f to Color.Transparent,
-          (HALF - look.spread) to Color.Transparent,
-          HALF to Color.White.copy(alpha = look.glint),
-          (HALF + look.spread) to Color.Transparent,
-          1f to Color.Transparent,
-          start = Offset.Zero,
-          end = Offset(size.width, size.height),
-        ),
-    )
-  }
 }
 
 /**
@@ -348,41 +332,36 @@ private fun Swatch(finish: DieFinish) {
  * @param spread how far the highlight spreads either side of the diagonal, as
  *   a share of it: wide on a rough die and a thin line on a polished one.
  */
-internal data class SwatchLook(
-  val body: Float,
-  val glint: Float,
-  val spread: Float,
-) {
-  companion object {
-    fun of(finish: DieFinish): SwatchLook {
-      val smooth = (1 - finish.roughness).toFloat()
-      // A metal reflects all of what reaches it, a dielectric about half of
-      // what a swatch can show.
-      val shine = METAL_GLINT + (1 - METAL_GLINT) * finish.metallic.toFloat()
-      return SwatchLook(
-        body = (1 - finish.translucency).toFloat().coerceAtLeast(LEAST_BODY),
-        glint = LEAST_GLINT + (1 - LEAST_GLINT) * smooth * shine,
-        spread = LEAST_SPREAD + (MOST_SPREAD - LEAST_SPREAD) * finish.roughness.toFloat(),
-      )
-    }
+internal data class SwatchLook(val body: Float, val glint: Float, val spread: Float) {
+    companion object {
+        fun of(finish: DieFinish): SwatchLook {
+            val smooth = (1 - finish.roughness).toFloat()
+            // A metal reflects all of what reaches it, a dielectric about half of
+            // what a swatch can show.
+            val shine = METAL_GLINT + (1 - METAL_GLINT) * finish.metallic.toFloat()
+            return SwatchLook(
+                body = (1 - finish.translucency).toFloat().coerceAtLeast(LEAST_BODY),
+                glint = LEAST_GLINT + (1 - LEAST_GLINT) * smooth * shine,
+                spread = LEAST_SPREAD + (MOST_SPREAD - LEAST_SPREAD) * finish.roughness.toFloat(),
+            )
+        }
 
-    private const val LEAST_BODY = 0.2f
-    private const val LEAST_GLINT = 0.1f
-    private const val METAL_GLINT = 0.5f
-    private const val LEAST_SPREAD = 0.04f
-    private const val MOST_SPREAD = 0.4f
-  }
+        private const val LEAST_BODY = 0.2f
+        private const val LEAST_GLINT = 0.1f
+        private const val METAL_GLINT = 0.5f
+        private const val LEAST_SPREAD = 0.04f
+        private const val MOST_SPREAD = 0.4f
+    }
 }
 
-private fun labelOf(preset: MaterialPreset): Int =
-  when (preset) {
+private fun labelOf(preset: MaterialPreset): Int = when (preset) {
     MaterialPreset.Plastic -> R.string.designer_material_plastic
     MaterialPreset.Pearl -> R.string.designer_material_pearl
     MaterialPreset.Resin -> R.string.designer_material_resin
     MaterialPreset.Glass -> R.string.designer_material_glass
     MaterialPreset.Metal -> R.string.designer_material_metal
     MaterialPreset.Stone -> R.string.designer_material_stone
-  }
+}
 
 /** Squares a side of the swatch's chequer. */
 private const val CHEQUER = 4

@@ -19,13 +19,9 @@ import de.drehtuer.dinfinity.core.model.ShapeAtlas
  * solid (`docs/architecture.adoc`, decision 45).
  */
 object FaceRoom {
-  /** The face's corners in this cell's own coordinates, which run `0..1`. */
-  fun cornersOf(
-    surface: MeshFace,
-    grid: ShapeAtlas.Grid,
-    cell: Pair<Int, Int>,
-  ): List<Pair<Double, Double>> {
-    val (column, row) = cell
-    return surface.uvs.map { it.u * grid.columns - column to it.v * grid.rows - row }
-  }
+    /** The face's corners in this cell's own coordinates, which run `0..1`. */
+    fun cornersOf(surface: MeshFace, grid: ShapeAtlas.Grid, cell: Pair<Int, Int>): List<Pair<Double, Double>> {
+        val (column, row) = cell
+        return surface.uvs.map { it.u * grid.columns - column to it.v * grid.rows - row }
+    }
 }

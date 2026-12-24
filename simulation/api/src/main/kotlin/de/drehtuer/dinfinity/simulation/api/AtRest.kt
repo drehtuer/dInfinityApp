@@ -15,10 +15,7 @@ import de.drehtuer.dinfinity.core.model.Die
  * player is watching and the tray nobody is looking at agree about where the
  * dice are, which is what keeps an added die's throw the same throw either way.
  */
-data class RestingPlace(
-  val position: Vector3,
-  val orientation: Quaternion,
-)
+data class RestingPlace(val position: Vector3, val orientation: Quaternion)
 
 /**
  * A die that has already come to rest in the tray an added die is thrown into.
@@ -37,8 +34,4 @@ data class RestingPlace(
  *   purpose — a die drawn against the wrong package is a die wearing somebody
  *   else's picture, and that is not a thing to get by forgetting an argument.
  */
-data class DieAtRest(
-  val die: Die,
-  val setId: String,
-  val at: RestingPlace,
-)
+data class DieAtRest(val die: Die, val setId: String, val at: RestingPlace)

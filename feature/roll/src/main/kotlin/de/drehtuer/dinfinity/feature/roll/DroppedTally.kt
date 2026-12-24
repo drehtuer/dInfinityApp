@@ -21,18 +21,18 @@ import de.drehtuer.dinfinity.simulation.api.RollDiagnostics
  * Not thread-safe; fed on the roll thread, like the relay that owns it.
  */
 class DroppedTally {
-  private var banked = 0L
-  private var lastSteps = 0
-  private var lastDropped = 0
+    private var banked = 0L
+    private var lastSteps = 0
+    private var lastDropped = 0
 
-  /** Every step dropped this visit, the current roll's included. */
-  val total: Long get() = banked + lastDropped
+    /** Every step dropped this visit, the current roll's included. */
+    val total: Long get() = banked + lastDropped
 
-  /** Takes in one snapshot and returns [total] after it. */
-  fun saw(diagnostics: RollDiagnostics): Long {
-    if (diagnostics.steps < lastSteps || diagnostics.droppedSteps < lastDropped) banked += lastDropped
-    lastSteps = diagnostics.steps
-    lastDropped = diagnostics.droppedSteps
-    return total
-  }
+    /** Takes in one snapshot and returns [total] after it. */
+    fun saw(diagnostics: RollDiagnostics): Long {
+        if (diagnostics.steps < lastSteps || diagnostics.droppedSteps < lastDropped) banked += lastDropped
+        lastSteps = diagnostics.steps
+        lastDropped = diagnostics.droppedSteps
+        return total
+    }
 }

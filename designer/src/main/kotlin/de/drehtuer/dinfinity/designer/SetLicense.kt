@@ -28,33 +28,30 @@ package de.drehtuer.dinfinity.designer
  *   a proper name, and a translated `CC BY 4.0` would be a licence nobody
  *   could look up.
  */
-enum class SetLicense(
-  val id: String,
-  val label: String,
-) {
-  PublicDomain("CC0-1.0", "CC0 1.0 (public domain)"),
-  Attribution("CC-BY-4.0", "CC BY 4.0"),
-  ShareAlike("CC-BY-SA-4.0", "CC BY-SA 4.0"),
-  Mit("MIT", "MIT"),
-  Gpl("GPL-2.0-or-later", "GPL-2.0-or-later"),
-  AllRightsReserved("LicenseRef-All-Rights-Reserved", "All rights reserved"),
-  ;
+enum class SetLicense(val id: String, val label: String) {
+    PublicDomain("CC0-1.0", "CC0 1.0 (public domain)"),
+    Attribution("CC-BY-4.0", "CC BY 4.0"),
+    ShareAlike("CC-BY-SA-4.0", "CC BY-SA 4.0"),
+    Mit("MIT", "MIT"),
+    Gpl("GPL-2.0-or-later", "GPL-2.0-or-later"),
+    AllRightsReserved("LicenseRef-All-Rights-Reserved", "All rights reserved"),
+    ;
 
-  companion object {
-    /**
-     * What the field says while nobody has chosen.
-     *
-     * A word rather than an empty field, because the personal package is
-     * written to disk long before anybody thinks about sharing it, and a
-     * `license` that is simply absent cannot be told from one an older version
-     * of the app never wrote.
-     */
-    const val UNSPECIFIED: String = "unspecified"
+    companion object {
+        /**
+         * What the field says while nobody has chosen.
+         *
+         * A word rather than an empty field, because the personal package is
+         * written to disk long before anybody thinks about sharing it, and a
+         * `license` that is simply absent cannot be told from one an older version
+         * of the app never wrote.
+         */
+        const val UNSPECIFIED: String = "unspecified"
 
-    /** The licence [id] names, or null — including for [UNSPECIFIED], which is not one. */
-    fun ofId(id: String?): SetLicense? = entries.firstOrNull { it.id == id }
+        /** The licence [id] names, or null — including for [UNSPECIFIED], which is not one. */
+        fun ofId(id: String?): SetLicense? = entries.firstOrNull { it.id == id }
 
-    /** True when [id] is a choice somebody actually made. */
-    fun chosen(id: String?): Boolean = ofId(id) != null
-  }
+        /** True when [id] is a choice somebody actually made. */
+        fun chosen(id: String?): Boolean = ofId(id) != null
+    }
 }

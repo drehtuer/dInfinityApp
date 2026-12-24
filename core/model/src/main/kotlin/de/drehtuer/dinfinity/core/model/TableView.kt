@@ -24,21 +24,19 @@ package de.drehtuer.dinfinity.core.model
  * @param id the stable key written to storage. Never rename one: an unknown id
  *   read back falls to [Default].
  */
-enum class TableView(
-  val id: String,
-) {
-  /** Every die square to the screen, and no wall in shot. */
-  StraightDown("straight_down"),
+enum class TableView(val id: String) {
+    /** Every die square to the screen, and no wall in shot. */
+    StraightDown("straight_down"),
 
-  /** The 22° shot, showing the top and the left wall. */
-  Angled("angled"),
-  ;
+    /** The 22° shot, showing the top and the left wall. */
+    Angled("angled"),
+    ;
 
-  companion object {
-    /** What a new install rolls on, and what an unreadable setting falls back to. */
-    val Default: TableView = StraightDown
+    companion object {
+        /** What a new install rolls on, and what an unreadable setting falls back to. */
+        val Default: TableView = StraightDown
 
-    /** Storage is a string, and strings from disk are not to be trusted. */
-    fun ofId(id: String?): TableView = entries.firstOrNull { it.id == id } ?: Default
-  }
+        /** Storage is a string, and strings from disk are not to be trusted. */
+        fun ofId(id: String?): TableView = entries.firstOrNull { it.id == id } ?: Default
+    }
 }

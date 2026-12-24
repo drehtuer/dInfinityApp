@@ -72,61 +72,61 @@ import de.drehtuer.dinfinity.ui.common.SegmentedControl
  */
 @Composable
 internal fun SettingRow(
-  heading: String,
-  modifier: Modifier = Modifier,
-  explanation: String? = null,
-  readAsOne: Boolean = true,
-  control: @Composable () -> Unit,
+    heading: String,
+    modifier: Modifier = Modifier,
+    explanation: String? = null,
+    readAsOne: Boolean = true,
+    control: @Composable () -> Unit,
 ) {
-  Layout(
-    content = {
-      SettingText(heading = heading, explanation = explanation, readAsOne = readAsOne)
-      Box { control() }
-    },
-    modifier = modifier.fillMaxWidth(),
-  ) { measurables, constraints ->
-    // `fillMaxWidth` above is what makes this a number rather than an infinity:
-    // a row is always given a width to fill, even by a parent that offers none,
-    // so there is no unbounded case to answer for here.
-    val room = constraints.maxWidth
-    val gap = Modernist.x3.roundToPx()
-    // **Asked how wide it wants to be, not how wide it can be.** A segmented
-    // control fills the width it is offered — that is what makes its options
-    // equal — so measuring it against the row's own constraints hands it the
-    // whole row and leaves nothing for the words. Every row with one would
-    // then stack, which is exactly what a phone showed. The intrinsic width is
-    // the content's: three options plus their padding, and nothing else.
-    val wanted = measurables[1].maxIntrinsicWidth(constraints.maxHeight).coerceAtMost(room)
-    val beside = room - wanted - gap >= TEXT_LEAST.roundToPx()
-    // Fixed at what it wanted, so that being placed beside the words does not
-    // let it take them back.
-    val dial =
-      measurables[1].measure(
-        if (beside) {
-          Constraints.fixedWidth(wanted)
-        } else {
-          constraints.copy(minWidth = 0, minHeight = 0)
+    Layout(
+        content = {
+            SettingText(heading = heading, explanation = explanation, readAsOne = readAsOne)
+            Box { control() }
         },
-      )
-    val words =
-      measurables[0].measure(
-        constraints.copy(
-          minWidth = 0,
-          minHeight = 0,
-          maxWidth = if (beside) room - dial.width - gap else room,
-        ),
-      )
-    val height = if (beside) maxOf(words.height, dial.height) else words.height + gap + dial.height
-    layout(room, height) {
-      if (beside) {
-        words.placeRelative(0, (height - words.height) / 2)
-        dial.placeRelative(room - dial.width, (height - dial.height) / 2)
-      } else {
-        words.placeRelative(0, 0)
-        dial.placeRelative(0, words.height + gap)
-      }
+        modifier = modifier.fillMaxWidth(),
+    ) { measurables, constraints ->
+        // `fillMaxWidth` above is what makes this a number rather than an infinity:
+        // a row is always given a width to fill, even by a parent that offers none,
+        // so there is no unbounded case to answer for here.
+        val room = constraints.maxWidth
+        val gap = Modernist.x3.roundToPx()
+        // **Asked how wide it wants to be, not how wide it can be.** A segmented
+        // control fills the width it is offered — that is what makes its options
+        // equal — so measuring it against the row's own constraints hands it the
+        // whole row and leaves nothing for the words. Every row with one would
+        // then stack, which is exactly what a phone showed. The intrinsic width is
+        // the content's: three options plus their padding, and nothing else.
+        val wanted = measurables[1].maxIntrinsicWidth(constraints.maxHeight).coerceAtMost(room)
+        val beside = room - wanted - gap >= TEXT_LEAST.roundToPx()
+        // Fixed at what it wanted, so that being placed beside the words does not
+        // let it take them back.
+        val dial =
+            measurables[1].measure(
+                if (beside) {
+                    Constraints.fixedWidth(wanted)
+                } else {
+                    constraints.copy(minWidth = 0, minHeight = 0)
+                },
+            )
+        val words =
+            measurables[0].measure(
+                constraints.copy(
+                    minWidth = 0,
+                    minHeight = 0,
+                    maxWidth = if (beside) room - dial.width - gap else room,
+                ),
+            )
+        val height = if (beside) maxOf(words.height, dial.height) else words.height + gap + dial.height
+        layout(room, height) {
+            if (beside) {
+                words.placeRelative(0, (height - words.height) / 2)
+                dial.placeRelative(room - dial.width, (height - dial.height) / 2)
+            } else {
+                words.placeRelative(0, 0)
+                dial.placeRelative(0, words.height + gap)
+            }
+        }
     }
-  }
 }
 
 /**
@@ -147,29 +147,29 @@ internal fun SettingRow(
  */
 @Composable
 private fun SettingText(
-  heading: String,
-  explanation: String?,
-  modifier: Modifier = Modifier,
-  readAsOne: Boolean = true,
+    heading: String,
+    explanation: String?,
+    modifier: Modifier = Modifier,
+    readAsOne: Boolean = true,
 ) {
-  Column(
-    modifier = modifier.then(if (readAsOne) Modifier.semantics(mergeDescendants = true) {} else Modifier),
-    verticalArrangement = Arrangement.spacedBy(Modernist.x1),
-  ) {
-    Text(
-      text = heading,
-      style = MaterialTheme.typography.bodyLarge,
-      fontWeight = FontWeight.SemiBold,
-      color = MaterialTheme.colorScheme.onBackground,
-    )
-    if (explanation != null) {
-      Text(
-        text = explanation,
-        style = MaterialTheme.typography.labelSmall,
-        color = Ink.muted,
-      )
+    Column(
+        modifier = modifier.then(if (readAsOne) Modifier.semantics(mergeDescendants = true) {} else Modifier),
+        verticalArrangement = Arrangement.spacedBy(Modernist.x1),
+    ) {
+        Text(
+            text = heading,
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+        if (explanation != null) {
+            Text(
+                text = explanation,
+                style = MaterialTheme.typography.labelSmall,
+                color = Ink.muted,
+            )
+        }
     }
-  }
 }
 
 /**
@@ -182,15 +182,11 @@ private fun SettingText(
  * setting with one control is a row.
  */
 @Composable
-internal fun Section(
-  heading: String,
-  explanation: String,
-  content: @Composable () -> Unit,
-) {
-  Column(verticalArrangement = Arrangement.spacedBy(Modernist.x2)) {
-    SettingText(heading = heading, explanation = explanation)
-    content()
-  }
+internal fun Section(heading: String, explanation: String, content: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(Modernist.x2)) {
+        SettingText(heading = heading, explanation = explanation)
+        content()
+    }
 }
 
 /**
@@ -202,22 +198,19 @@ internal fun Section(
  * something nobody asked it to.
  */
 @Composable
-internal fun AppearanceSection(
-  chosen: Appearance,
-  onChosen: (Appearance) -> Unit,
-) {
-  SettingRow(
-    heading = stringResource(R.string.settings_appearance_heading),
-    explanation = stringResource(R.string.settings_appearance_explanation),
-  ) {
-    SegmentedControl(
-      options = Appearance.entries,
-      selected = chosen,
-      label = { stringResource(it.labelRes()) },
-      onSelect = onChosen,
-      tagOf = SettingsTestTags::appearanceOf,
-    )
-  }
+internal fun AppearanceSection(chosen: Appearance, onChosen: (Appearance) -> Unit) {
+    SettingRow(
+        heading = stringResource(R.string.settings_appearance_heading),
+        explanation = stringResource(R.string.settings_appearance_explanation),
+    ) {
+        SegmentedControl(
+            options = Appearance.entries,
+            selected = chosen,
+            label = { stringResource(it.labelRes()) },
+            onSelect = onChosen,
+            tagOf = SettingsTestTags::appearanceOf,
+        )
+    }
 }
 
 /**
@@ -234,22 +227,19 @@ internal fun AppearanceSection(
  * (`docs/architecture.adoc`, decision 16).
  */
 @Composable
-internal fun TableViewSection(
-  chosen: TableView,
-  onChosen: (TableView) -> Unit,
-) {
-  SettingRow(
-    heading = stringResource(R.string.settings_table_view_heading),
-    explanation = stringResource(R.string.settings_table_view_explanation),
-  ) {
-    SegmentedControl(
-      options = TableView.entries,
-      selected = chosen,
-      label = { stringResource(it.labelRes()) },
-      onSelect = onChosen,
-      tagOf = SettingsTestTags::tableViewOf,
-    )
-  }
+internal fun TableViewSection(chosen: TableView, onChosen: (TableView) -> Unit) {
+    SettingRow(
+        heading = stringResource(R.string.settings_table_view_heading),
+        explanation = stringResource(R.string.settings_table_view_explanation),
+    ) {
+        SegmentedControl(
+            options = TableView.entries,
+            selected = chosen,
+            label = { stringResource(it.labelRes()) },
+            onSelect = onChosen,
+            tagOf = SettingsTestTags::tableViewOf,
+        )
+    }
 }
 
 /**
@@ -272,28 +262,28 @@ internal fun TableViewSection(
  */
 @Composable
 internal fun FeelSection(
-  haptics: Boolean,
-  sound: Boolean,
-  onHapticsChanged: (Boolean) -> Unit,
-  onSoundChanged: (Boolean) -> Unit,
+    haptics: Boolean,
+    sound: Boolean,
+    onHapticsChanged: (Boolean) -> Unit,
+    onSoundChanged: (Boolean) -> Unit,
 ) {
-  Section(
-    heading = stringResource(R.string.settings_feel_heading),
-    explanation = stringResource(R.string.settings_feel_explanation),
-  ) {
-    SwitchRow(
-      label = stringResource(R.string.settings_haptics_label),
-      on = haptics,
-      onChanged = onHapticsChanged,
-      tag = SettingsTestTags.HAPTICS,
-    )
-    SwitchRow(
-      label = stringResource(R.string.settings_sound_label),
-      on = sound,
-      onChanged = onSoundChanged,
-      tag = SettingsTestTags.SOUND,
-    )
-  }
+    Section(
+        heading = stringResource(R.string.settings_feel_heading),
+        explanation = stringResource(R.string.settings_feel_explanation),
+    ) {
+        SwitchRow(
+            label = stringResource(R.string.settings_haptics_label),
+            on = haptics,
+            onChanged = onHapticsChanged,
+            tag = SettingsTestTags.HAPTICS,
+        )
+        SwitchRow(
+            label = stringResource(R.string.settings_sound_label),
+            on = sound,
+            onChanged = onSoundChanged,
+            tag = SettingsTestTags.SOUND,
+        )
+    }
 }
 
 /**
@@ -305,22 +295,19 @@ internal fun FeelSection(
  * exists — uses.
  */
 @Composable
-internal fun RoundingSection(
-  chosen: Rounding,
-  onChosen: (Rounding) -> Unit,
-) {
-  SettingRow(
-    heading = stringResource(R.string.settings_rounding_heading),
-    explanation = stringResource(R.string.settings_rounding_explanation),
-  ) {
-    SegmentedControl(
-      options = Rounding.entries,
-      selected = chosen,
-      label = { stringResource(it.labelRes()) },
-      onSelect = onChosen,
-      tagOf = SettingsTestTags::roundingOf,
-    )
-  }
+internal fun RoundingSection(chosen: Rounding, onChosen: (Rounding) -> Unit) {
+    SettingRow(
+        heading = stringResource(R.string.settings_rounding_heading),
+        explanation = stringResource(R.string.settings_rounding_explanation),
+    ) {
+        SegmentedControl(
+            options = Rounding.entries,
+            selected = chosen,
+            label = { stringResource(it.labelRes()) },
+            onSelect = onChosen,
+            tagOf = SettingsTestTags::roundingOf,
+        )
+    }
 }
 
 /**
@@ -341,17 +328,14 @@ internal fun RoundingSection(
  * (decision 16). The menu row appears at once, because a menu is not a roll.
  */
 @Composable
-internal fun DeveloperSection(
-  on: Boolean,
-  onChanged: (Boolean) -> Unit,
-) {
-  SwitchRow(
-    label = stringResource(R.string.settings_developer_heading),
-    explanation = stringResource(R.string.settings_developer_explanation),
-    on = on,
-    onChanged = onChanged,
-    tag = SettingsTestTags.DEVELOPER,
-  )
+internal fun DeveloperSection(on: Boolean, onChanged: (Boolean) -> Unit) {
+    SwitchRow(
+        label = stringResource(R.string.settings_developer_heading),
+        explanation = stringResource(R.string.settings_developer_explanation),
+        on = on,
+        onChanged = onChanged,
+        tag = SettingsTestTags.DEVELOPER,
+    )
 }
 
 /**
@@ -363,27 +347,24 @@ internal fun DeveloperSection(
  * thought it was compiling.
  */
 @Composable
-internal fun AboutSection(
-  version: String,
-  onRepository: () -> Unit,
-) {
-  Section(
-    heading = stringResource(R.string.settings_about_heading),
-    explanation = stringResource(R.string.settings_about_licence),
-  ) {
-    Text(
-      text = stringResource(R.string.settings_about_version, version),
-      style = MaterialTheme.typography.bodyLarge,
-      color = MaterialTheme.colorScheme.onBackground,
-      modifier = Modifier.testTag(SettingsTestTags.VERSION),
-    )
-    ModernistButton(
-      text = stringResource(R.string.settings_about_repository),
-      onClick = onRepository,
-      kind = ModernistButtonKind.Ghost,
-      modifier = Modifier.testTag(SettingsTestTags.REPOSITORY),
-    )
-  }
+internal fun AboutSection(version: String, onRepository: () -> Unit) {
+    Section(
+        heading = stringResource(R.string.settings_about_heading),
+        explanation = stringResource(R.string.settings_about_licence),
+    ) {
+        Text(
+            text = stringResource(R.string.settings_about_version, version),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.testTag(SettingsTestTags.VERSION),
+        )
+        ModernistButton(
+            text = stringResource(R.string.settings_about_repository),
+            onClick = onRepository,
+            kind = ModernistButtonKind.Ghost,
+            modifier = Modifier.testTag(SettingsTestTags.REPOSITORY),
+        )
+    }
 }
 
 /**
@@ -405,29 +386,29 @@ internal fun AboutSection(
  */
 @Composable
 internal fun SwitchRow(
-  label: String,
-  on: Boolean,
-  onChanged: (Boolean) -> Unit,
-  tag: String,
-  explanation: String? = null,
+    label: String,
+    on: Boolean,
+    onChanged: (Boolean) -> Unit,
+    tag: String,
+    explanation: String? = null,
 ) {
-  SettingRow(
-    heading = label,
-    modifier =
-      Modifier
-        .toggleable(value = on, role = Role.Switch, onValueChange = onChanged)
-        .testTag(tag),
-    explanation = explanation,
-    // `toggleable` has already merged the row, and a second boundary inside it
-    // would withhold the name from that merge rather than join it.
-    readAsOne = false,
-  ) {
-    SegmentedControl(
-      options = OFF_THEN_ON,
-      selected = on,
-      label = { stringResource(if (it) R.string.settings_on else R.string.settings_off) },
-    )
-  }
+    SettingRow(
+        heading = label,
+        modifier =
+        Modifier
+            .toggleable(value = on, role = Role.Switch, onValueChange = onChanged)
+            .testTag(tag),
+        explanation = explanation,
+        // `toggleable` has already merged the row, and a second boundary inside it
+        // would withhold the name from that merge rather than join it.
+        readAsOne = false,
+    ) {
+        SegmentedControl(
+            options = OFF_THEN_ON,
+            selected = on,
+            label = { stringResource(if (it) R.string.settings_on else R.string.settings_off) },
+        )
+    }
 }
 
 /** Off first, then On — the order the prototype's own Off / On control uses. */

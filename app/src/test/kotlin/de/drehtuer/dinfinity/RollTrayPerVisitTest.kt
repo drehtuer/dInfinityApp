@@ -50,116 +50,108 @@ import org.robolectric.RobolectricTestRunner
  */
 @RunWith(RobolectricTestRunner::class)
 class RollTrayPerVisitTest {
-  @get:Rule
-  val compose = createComposeRule()
+    @get:Rule
+    val compose = createComposeRule()
 
-  private val app = TestApp()
+    private val app = TestApp()
 
-  @After
-  fun close() = app.close()
+    @After
+    fun close() = app.close()
 
-  @Test
-  fun `a preference arriving after launch does not build a second tray`() {
-    var built = 0
-    var settings by mutableStateOf(AppSettings())
-    compose.setContent {
-      DInfinityTheme {
-        DInfinityApp(
-          settings = settings,
-          screens =
-            app.presenters().copy(
-              roll = {
-                built++
-                presenter()
-              },
-            ),
-        )
-      }
+    @Test
+    fun `a preference arriving after launch does not build a second tray`() {
+        var built = 0
+        var settings by mutableStateOf(AppSettings())
+        compose.setContent {
+            DInfinityTheme {
+                DInfinityApp(
+                    settings = settings,
+                    screens =
+                    app.presenters().copy(
+                        roll = {
+                            built++
+                            presenter()
+                        },
+                    ),
+                )
+            }
+        }
+        compose.waitForIdle()
+        assertEquals("the screen opened without a tray", 1, built)
+
+        // The preferences file has been read, and it does not say what the
+        // defaults said. This is a cold launch, every time.
+        settings = settings.copy(accentColor = AccentColor.ModernistRed)
+        compose.waitForIdle()
+
+        assertEquals("a preference arriving built a second tray, and the surface stayed with the first", 1, built)
     }
-    compose.waitForIdle()
-    assertEquals("the screen opened without a tray", 1, built)
 
-    // The preferences file has been read, and it does not say what the
-    // defaults said. This is a cold launch, every time.
-    settings = settings.copy(accentColor = AccentColor.ModernistRed)
-    compose.waitForIdle()
+    @Test
+    fun `several preferences arriving still do not build a second tray`() {
+        // A real launch reads more than one. Each of them used to be its own tray.
+        var built = 0
+        var settings by mutableStateOf(AppSettings())
+        compose.setContent {
+            DInfinityTheme {
+                DInfinityApp(
+                    settings = settings,
+                    screens =
+                    app.presenters().copy(
+                        roll = {
+                            built++
+                            presenter()
+                        },
+                    ),
+                )
+            }
+        }
+        compose.waitForIdle()
 
-    assertEquals("a preference arriving built a second tray, and the surface stayed with the first", 1, built)
-  }
+        settings = settings.copy(accentColor = AccentColor.ModernistRed)
+        compose.waitForIdle()
+        settings = settings.copy(haptics = false)
+        compose.waitForIdle()
+        settings = settings.copy(welcomeSeen = true)
+        compose.waitForIdle()
 
-  @Test
-  fun `several preferences arriving still do not build a second tray`() {
-    // A real launch reads more than one. Each of them used to be its own tray.
-    var built = 0
-    var settings by mutableStateOf(AppSettings())
-    compose.setContent {
-      DInfinityTheme {
-        DInfinityApp(
-          settings = settings,
-          screens =
-            app.presenters().copy(
-              roll = {
-                built++
-                presenter()
-              },
-            ),
-        )
-      }
+        assertEquals("one visit to the screen built $built trays", 1, built)
     }
-    compose.waitForIdle()
 
-    settings = settings.copy(accentColor = AccentColor.ModernistRed)
-    compose.waitForIdle()
-    settings = settings.copy(haptics = false)
-    compose.waitForIdle()
-    settings = settings.copy(welcomeSeen = true)
-    compose.waitForIdle()
-
-    assertEquals("one visit to the screen built $built trays", 1, built)
-  }
-
-  private fun presenter(): RollPresenter =
-    RollPresenter(
-      machine =
+    private fun presenter(): RollPresenter = RollPresenter(
+        machine =
         RollMachine(
-          catalog = DiceCatalog.of(listOf(BuiltinDiceSet.set)),
-          geometry = TableGeometry.referenceDevice(),
-          look = { TableLook(id = "plain", name = "Plain") },
-          outside = Outside(seeds = { 1L }, clock = { 0L }),
+            catalog = DiceCatalog.of(listOf(BuiltinDiceSet.set)),
+            geometry = TableGeometry.referenceDevice(),
+            look = { TableLook(id = "plain", name = "Plain") },
+            outside = Outside(seeds = { 1L }, clock = { 0L }),
         ),
-      driver = SilentTray(),
-      rolls = Rolls { _, _ -> error("this test never throws anything") },
-      toTheScreen = { it() },
+        driver = SilentTray(),
+        rolls = Rolls { _, _ -> error("this test never throws anything") },
+        toTheScreen = { it() },
     )
 
-  /** A tray that is asked for nothing and answers nothing. The test counts trays; it does not use one. */
-  private class SilentTray : Tray {
-    override fun surfaceAvailable(
-      surface: Surface,
-      width: Int,
-      height: Int,
-    ) = Unit
+    /** A tray that is asked for nothing and answers nothing. The test counts trays; it does not use one. */
+    private class SilentTray : Tray {
+        override fun surfaceAvailable(surface: Surface, width: Int, height: Int) = Unit
 
-    override fun surfaceLost() = Unit
+        override fun surfaceLost() = Unit
 
-    override fun roll(
-      start: (Renderer) -> WatchedRoll,
-      onCounted: (Map<Int, Int>) -> Unit,
-      onStalled: (List<Int>) -> Unit,
-      onSettled: (SimulationOutcome, List<ShakeSample>) -> Unit,
-    ) = Unit
+        override fun roll(
+            start: (Renderer) -> WatchedRoll,
+            onCounted: (Map<Int, Int>) -> Unit,
+            onStalled: (List<Int>) -> Unit,
+            onSettled: (SimulationOutcome, List<ShakeSample>) -> Unit,
+        ) = Unit
 
-    override fun table(
-      geometry: TableGeometry,
-      look: TableLook,
-    ) = Unit
+        override fun table(geometry: TableGeometry, look: TableLook) = Unit
 
-    override fun shake(sample: ShakeSample) = Unit
+        override fun shake(sample: ShakeSample) = Unit
 
-    override fun look(view: TrayView) = Unit
+        override fun look(view: TrayView) = Unit
 
-    override fun clear() = Unit
+        override fun clear() = Unit
 
-    override fun close() = Unit
-  }
+        override fun close() = Unit
+    }
 }

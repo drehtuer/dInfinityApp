@@ -10,32 +10,25 @@ import de.drehtuer.dinfinity.dicesets.format.ValidationResult
 import java.io.File
 
 /** A file on its way out of the app, which is a name and some bytes. */
-class PackageFile(
-  val name: String,
-  val bytes: ByteArray,
-)
+class PackageFile(val name: String, val bytes: ByteArray)
 
 /** What came of asking for the personal package as a file (design `8c`). */
 sealed interface ExportResult {
-  /** Here it is. What happens to it next is the share sheet's business. */
-  class Ready(
-    val file: PackageFile,
-  ) : ExportResult
+    /** Here it is. What happens to it next is the share sheet's business. */
+    class Ready(val file: PackageFile) : ExportResult
 
-  /**
-   * The package the app itself built does not validate.
-   *
-   * It should be impossible, and it is reported as a report rather than
-   * swallowed precisely because of that: a drawing that produces an invalid
-   * set is a bug, and the person looking at it can read the lines and say
-   * which one.
-   */
-  data class Rejected(
-    val report: List<ValidationMessage>,
-  ) : ExportResult
+    /**
+     * The package the app itself built does not validate.
+     *
+     * It should be impossible, and it is reported as a report rather than
+     * swallowed precisely because of that: a drawing that produces an invalid
+     * set is a bug, and the person looking at it can read the lines and say
+     * which one.
+     */
+    data class Rejected(val report: List<ValidationMessage>) : ExportResult
 
-  /** Nothing has been drawn, so there is no set to export. */
-  data object Empty : ExportResult
+    /** Nothing has been drawn, so there is no set to export. */
+    data object Empty : ExportResult
 }
 
 /**
@@ -49,26 +42,20 @@ sealed interface ExportResult {
  * come back are the lines a failed install would show.
  */
 sealed interface PhotoResult {
-  /** It is in the package, and this is the look the picker will list. */
-  data class Added(
-    val look: TableLook,
-  ) : PhotoResult
+    /** It is in the package, and this is the look the picker will list. */
+    data class Added(val look: TableLook) : PhotoResult
 
-  /** The package the photo would have made does not validate, and here is why. */
-  data class Rejected(
-    val report: List<ValidationMessage>,
-  ) : PhotoResult
+    /** The package the photo would have made does not validate, and here is why. */
+    data class Rejected(val report: List<ValidationMessage>) : PhotoResult
 
-  /** [PhotoTable.MAX_PHOTOS] are already kept; one has to go before another fits. */
-  data class NoRoom(
-    val kept: Int,
-  ) : PhotoResult
+    /** [PhotoTable.MAX_PHOTOS] are already kept; one has to go before another fits. */
+    data class NoRoom(val kept: Int) : PhotoResult
 
-  /** There is no name to call it by. */
-  data object Unnamed : PhotoResult
+    /** There is no name to call it by. */
+    data object Unnamed : PhotoResult
 
-  /** The disk would not take it, and nothing was left behind. */
-  data object NotWritten : PhotoResult
+    /** The disk would not take it, and nothing was left behind. */
+    data object NotWritten : PhotoResult
 }
 
 /**
@@ -123,270 +110,248 @@ sealed interface PhotoResult {
  */
 @Suppress("LongParameterList", "TooManyFunctions")
 class MineSets(
-  private val drafts: DraftStore,
-  internal val root: File,
-  private val painter: AtlasPainter,
-  private val dice: () -> List<Die>,
-  private val photos: PhotoStore,
-  private val physical: Physicals = Physicals.NONE,
-  private val author: () -> String? = { null },
-  val id: String = MinePackage.ID,
-  val name: String = MinePackage.NAME,
-  private val keepEmpty: Boolean = false,
+    private val drafts: DraftStore,
+    internal val root: File,
+    private val painter: AtlasPainter,
+    private val dice: () -> List<Die>,
+    private val photos: PhotoStore,
+    private val physical: Physicals = Physicals.NONE,
+    private val author: () -> String? = { null },
+    val id: String = MinePackage.ID,
+    val name: String = MinePackage.NAME,
+    private val keepEmpty: Boolean = false,
 ) {
-  /**
-   * The stamp of the drawings the folder was last built from.
-   *
-   * In memory rather than on disk, so the first reading in a sitting always
-   * rebuilds. That is not laziness: a folder left by an older version of the
-   * app was written by a different exporter, and the cheapest way to be sure
-   * it says what this version would say is to write it again.
-   */
-  private var builtFrom: Long = UNBUILT
+    /**
+     * The stamp of the drawings the folder was last built from.
+     *
+     * In memory rather than on disk, so the first reading in a sitting always
+     * rebuilds. That is not laziness: a folder left by an older version of the
+     * app was written by a different exporter, and the cheapest way to be sure
+     * it says what this version would say is to write it again.
+     */
+    private var builtFrom: Long = UNBUILT
 
-  /**
-   * Where the package goes, and the rule that a half-written one never exists
-   * ([PackageFolder]).
-   */
-  private val into = PackageFolder(root, id)
+    /**
+     * Where the package goes, and the rule that a half-written one never exists
+     * ([PackageFolder]).
+     */
+    private val into = PackageFolder(root, id)
 
-  /**
-   * Writes the personal package if the drawings have moved on since it was
-   * last written.
-   *
-   * Called before the sets folder is read, because that is the moment the
-   * answer matters and the only moment it is worth paying for: rasterising
-   * every drawn face is far too much to do after every stroke, and a package
-   * rebuilt when nobody is looking at the list is a package rebuilt for
-   * nobody.
-   */
-  fun bringUpToDate() {
-    val stamp = stamp()
-    if (stamp == builtFrom) return
-    builtFrom = stamp
-    val drawings = drawings()
-    val pictures = photos.photos()
-    if (drawings.isEmpty() && pictures.isEmpty() && !keepEmpty) {
-      into.remove()
-      return
+    /**
+     * Writes the personal package if the drawings have moved on since it was
+     * last written.
+     *
+     * Called before the sets folder is read, because that is the moment the
+     * answer matters and the only moment it is worth paying for: rasterising
+     * every drawn face is far too much to do after every stroke, and a package
+     * rebuilt when nobody is looking at the list is a package rebuilt for
+     * nobody.
+     */
+    fun bringUpToDate() {
+        val stamp = stamp()
+        if (stamp == builtFrom) return
+        builtFrom = stamp
+        val drawings = drawings()
+        val pictures = photos.photos()
+        if (drawings.isEmpty() && pictures.isEmpty() && !keepEmpty) {
+            into.remove()
+            return
+        }
+        // The licence already on disk, so that a choice somebody made survives the
+        // next stroke they draw. A rebuild that reset it to "unspecified" would
+        // un-answer a question they had answered.
+        build(drawings, pictures, licenseOnDisk() ?: SetLicense.UNSPECIFIED)
     }
-    // The licence already on disk, so that a choice somebody made survives the
-    // next stroke they draw. A rebuild that reset it to "unspecified" would
-    // un-answer a question they had answered.
-    build(drawings, pictures, licenseOnDisk() ?: SetLicense.UNSPECIFIED)
-  }
 
-  /**
-   * Makes a table out of a photograph that has already been cut down to size
-   * ([PhotoScaling]), or says why it could not.
-   *
-   * The order is the whole of it, and it is the order an install follows. The
-   * picture is written to the store, the *whole* personal package is rebuilt
-   * from the drawings and every photo including this one, and that package goes
-   * through `DiceSetValidator` — the same validator, with no argument to say
-   * the app wrote it. Only a package that comes back valid is installed.
-   *
-   * A package that does not validate takes the photo back out of the store
-   * again, so a refusal leaves the phone exactly as it was. That matters more
-   * here than anywhere else in this class: the store is the record the package
-   * is rebuilt from, so a photo left behind after a refusal would make *every
-   * later* rebuild fail, taking the drawn dice down with it.
-   */
-  fun addPhoto(
-    name: String,
-    image: ByteArray,
-  ): PhotoResult {
-    val called = PhotoTable.nameOf(name)
-    if (called.isEmpty()) return PhotoResult.Unnamed
-    if (!photos.hasRoom()) return PhotoResult.NoRoom(photos.limit)
-    val id = PhotoTable.idOf(called, photos.ids())
-    val stored = photos.add(TablePhoto(id = id, name = called, image = image))
-    return if (stored) installed(id, called) else PhotoResult.NotWritten
-  }
-
-  /**
-   * Takes a photo table off the phone.
-   *
-   * The picture goes and the package is rebuilt without it, which is what
-   * makes this the same operation as deleting a drawing: there is one record,
-   * and the folder follows it.
-   */
-  fun removePhoto(id: String) {
-    if (id !in photos.ids()) return
-    photos.forget(id)
-    bringUpToDate()
-  }
-
-  /** The package [id] would make, validated and installed, or the reason it was not. */
-  private fun installed(
-    id: String,
-    called: String,
-  ): PhotoResult {
-    val files = files(drawings(), photos.photos(), licenseOnDisk() ?: SetLicense.UNSPECIFIED)
-    val checked = DiceSetValidator.validate(PackageFiles.of(files))
-    if (checked is ValidationResult.Rejected) {
-      photos.forget(id)
-      return PhotoResult.Rejected(checked.messages)
+    /**
+     * Makes a table out of a photograph that has already been cut down to size
+     * ([PhotoScaling]), or says why it could not.
+     *
+     * The order is the whole of it, and it is the order an install follows. The
+     * picture is written to the store, the *whole* personal package is rebuilt
+     * from the drawings and every photo including this one, and that package goes
+     * through `DiceSetValidator` — the same validator, with no argument to say
+     * the app wrote it. Only a package that comes back valid is installed.
+     *
+     * A package that does not validate takes the photo back out of the store
+     * again, so a refusal leaves the phone exactly as it was. That matters more
+     * here than anywhere else in this class: the store is the record the package
+     * is rebuilt from, so a photo left behind after a refusal would make *every
+     * later* rebuild fail, taking the drawn dice down with it.
+     */
+    fun addPhoto(name: String, image: ByteArray): PhotoResult {
+        val called = PhotoTable.nameOf(name)
+        if (called.isEmpty()) return PhotoResult.Unnamed
+        if (!photos.hasRoom()) return PhotoResult.NoRoom(photos.limit)
+        val id = PhotoTable.idOf(called, photos.ids())
+        val stored = photos.add(TablePhoto(id = id, name = called, image = image))
+        return if (stored) installed(id, called) else PhotoResult.NotWritten
     }
-    if (!into.install(files)) {
-      photos.forget(id)
-      return PhotoResult.NotWritten
+
+    /**
+     * Takes a photo table off the phone.
+     *
+     * The picture goes and the package is rebuilt without it, which is what
+     * makes this the same operation as deleting a drawing: there is one record,
+     * and the folder follows it.
+     */
+    fun removePhoto(id: String) {
+        if (id !in photos.ids()) return
+        photos.forget(id)
+        bringUpToDate()
     }
-    builtFrom = stamp()
-    // The look as the validator read it, which is the one the picker lists —
-    // and the one that knows which package its picture is in.
-    val read = (checked as? ValidationResult.Valid)?.set?.table(id)
-    return PhotoResult.Added(read ?: PhotoTable.lookOf(id, called))
-  }
 
-  /**
-   * One number over all three records.
-   *
-   * Multiplied rather than added, so that a stroke drawn and a photo deleted
-   * in the same moment cannot cancel each other out into "nothing changed".
-   */
-  private fun stamp(): Long = (drafts.stamp() * STAMP_MIX + photos.stamp()) * STAMP_MIX + physical.stamp()
-
-  /**
-   * The personal package as a zip, under [license] (design `8c`).
-   *
-   * The licence is not a decoration on the way out: it is written into the
-   * `diceset.toml` inside the archive, and the same files are written back to
-   * the installed folder, so what the author chose is what the sets screen
-   * says afterwards and what the next person to install it reads.
-   *
-   * Validated before it is offered, like every other package
-   * (`openspec/specs/dice-set-validation/design.adoc`, "Validation").
-   */
-  fun export(license: SetLicense): ExportResult {
-    val drawings = drawings()
-    val pictures = photos.photos()
-    if (drawings.isEmpty() && pictures.isEmpty()) return ExportResult.Empty
-    val files = files(drawings, pictures, license.id)
-    return when (val checked = DiceSetValidator.validate(PackageFiles.of(files))) {
-      is ValidationResult.Rejected -> ExportResult.Rejected(checked.messages)
-      is ValidationResult.Valid -> {
-        // The folder says the same thing as the file that just left, which is
-        // what makes the licence stick.
-        into.install(files)
+    /** The package [id] would make, validated and installed, or the reason it was not. */
+    private fun installed(id: String, called: String): PhotoResult {
+        val files = files(drawings(), photos.photos(), licenseOnDisk() ?: SetLicense.UNSPECIFIED)
+        val checked = DiceSetValidator.validate(PackageFiles.of(files))
+        if (checked is ValidationResult.Rejected) {
+            photos.forget(id)
+            return PhotoResult.Rejected(checked.messages)
+        }
+        if (!into.install(files)) {
+            photos.forget(id)
+            return PhotoResult.NotWritten
+        }
         builtFrom = stamp()
-        ExportResult.Ready(PackageFile(name = MinePackage.fileNameOf(id), bytes = PackageZip.of(files)))
-      }
+        // The look as the validator read it, which is the one the picker lists —
+        // and the one that knows which package its picture is in.
+        val read = (checked as? ValidationResult.Valid)?.set?.table(id)
+        return PhotoResult.Added(read ?: PhotoTable.lookOf(id, called))
     }
-  }
 
-  /** Every drawing that has something on it, as a draft on the die it was drawn on. */
-  private fun drawings(): List<Draft> {
-    val known = dice().associateBy(Die::id)
-    return drafts
-      .known()
-      .mapNotNull { id -> known[id] }
-      .map(drafts::load)
-      .filterNot(Draft::blank)
-      .sortedBy { it.die.id }
-  }
+    /**
+     * One number over all three records.
+     *
+     * Multiplied rather than added, so that a stroke drawn and a photo deleted
+     * in the same moment cannot cancel each other out into "nothing changed".
+     */
+    private fun stamp(): Long = (drafts.stamp() * STAMP_MIX + photos.stamp()) * STAMP_MIX + physical.stamp()
 
-  /** The licence the installed package declares, or null when there is no package. */
-  private fun licenseOnDisk(): String? =
-    (DiceSetValidator.validate(PackageFiles.of(into.folder)) as? ValidationResult.Valid)?.set?.license
+    /**
+     * The personal package as a zip, under [license] (design `8c`).
+     *
+     * The licence is not a decoration on the way out: it is written into the
+     * `diceset.toml` inside the archive, and the same files are written back to
+     * the installed folder, so what the author chose is what the sets screen
+     * says afterwards and what the next person to install it reads.
+     *
+     * Validated before it is offered, like every other package
+     * (`openspec/specs/dice-set-validation/design.adoc`, "Validation").
+     */
+    fun export(license: SetLicense): ExportResult {
+        val drawings = drawings()
+        val pictures = photos.photos()
+        if (drawings.isEmpty() && pictures.isEmpty()) return ExportResult.Empty
+        val files = files(drawings, pictures, license.id)
+        return when (val checked = DiceSetValidator.validate(PackageFiles.of(files))) {
+            is ValidationResult.Rejected -> ExportResult.Rejected(checked.messages)
+            is ValidationResult.Valid -> {
+                // The folder says the same thing as the file that just left, which is
+                // what makes the licence stick.
+                into.install(files)
+                builtFrom = stamp()
+                ExportResult.Ready(PackageFile(name = MinePackage.fileNameOf(id), bytes = PackageZip.of(files)))
+            }
+        }
+    }
 
-  /** Builds and installs, or leaves what is there alone. */
-  private fun build(
-    drawings: List<Draft>,
-    pictures: List<TablePhoto>,
-    license: String,
-  ) {
-    val files = files(drawings, pictures, license)
-    if (DiceSetValidator.validate(PackageFiles.of(files)) is ValidationResult.Valid) into.install(files)
-  }
+    /** Every drawing that has something on it, as a draft on the die it was drawn on. */
+    private fun drawings(): List<Draft> {
+        val known = dice().associateBy(Die::id)
+        return drafts
+            .known()
+            .mapNotNull { id -> known[id] }
+            .map(drafts::load)
+            .filterNot(Draft::blank)
+            .sortedBy { it.die.id }
+    }
 
-  /** The package's files, from all three records at once. */
-  private fun files(
-    drawings: List<Draft>,
-    pictures: List<TablePhoto>,
-    license: String,
-  ): Map<String, ByteArray> =
-    MinePackage.of(drawings, license, author(), painter, pictures, physical.material(), id = id, name = name)
+    /** The licence the installed package declares, or null when there is no package. */
+    private fun licenseOnDisk(): String? =
+        (DiceSetValidator.validate(PackageFiles.of(into.folder)) as? ValidationResult.Valid)?.set?.license
 
-  /**
-   * Writes [draft] into this set's own record, where it waits for the next
-   * reading to build it into the package.
-   *
-   * For "My dice" that record is the designer's drafts folder, so this is the
-   * write the canvas makes anyway; for a named set it is that set's copy of
-   * the drawing (`openspec/specs/face-designer/design.adoc`, "Save to set").
-   */
-  fun keep(draft: Draft) {
-    drafts.save(draft)
-  }
+    /** Builds and installs, or leaves what is there alone. */
+    private fun build(drawings: List<Draft>, pictures: List<TablePhoto>, license: String) {
+        val files = files(drawings, pictures, license)
+        if (DiceSetValidator.validate(PackageFiles.of(files)) is ValidationResult.Valid) into.install(files)
+    }
 
-  /** True when this set has a drawing in its record — what tells "nothing drawn" from "not written". */
-  fun drawn(): Boolean = drafts.known().isNotEmpty()
+    /** The package's files, from all three records at once. */
+    private fun files(drawings: List<Draft>, pictures: List<TablePhoto>, license: String): Map<String, ByteArray> =
+        MinePackage.of(drawings, license, author(), painter, pictures, physical.material(), id = id, name = name)
 
-  /**
-   * The set made by [PersonalSets] for the name somebody typed, with its
-   * records in [records] and its package beside this one's.
-   *
-   * Here rather than in [PersonalSets] because everything a personal set needs
-   * apart from its records — where packages go, the painter, the dice a draft
-   * may name, the author — is already in hand, and is the same for every one
-   * of them.
-   */
-  internal fun sibling(
-    id: String,
-    name: String,
-    records: File,
-  ): MineSets =
-    MineSets(
-      drafts = DraftStore(File(records, DraftStore.DIRECTORY)),
-      root = root,
-      painter = painter,
-      dice = dice,
-      photos = PhotoStore(File(records, PhotoStore.DIRECTORY)),
-      physical = PhysicalStore(File(records, PersonalSets.PHYSICAL_FILE)),
-      author = author,
-      id = id,
-      name = name,
-      keepEmpty = true,
+    /**
+     * Writes [draft] into this set's own record, where it waits for the next
+     * reading to build it into the package.
+     *
+     * For "My dice" that record is the designer's drafts folder, so this is the
+     * write the canvas makes anyway; for a named set it is that set's copy of
+     * the drawing (`openspec/specs/face-designer/design.adoc`, "Save to set").
+     */
+    fun keep(draft: Draft) {
+        drafts.save(draft)
+    }
+
+    /** True when this set has a drawing in its record — what tells "nothing drawn" from "not written". */
+    fun drawn(): Boolean = drafts.known().isNotEmpty()
+
+    /**
+     * The set made by [PersonalSets] for the name somebody typed, with its
+     * records in [records] and its package beside this one's.
+     *
+     * Here rather than in [PersonalSets] because everything a personal set needs
+     * apart from its records — where packages go, the painter, the dice a draft
+     * may name, the author — is already in hand, and is the same for every one
+     * of them.
+     */
+    internal fun sibling(id: String, name: String, records: File): MineSets = MineSets(
+        drafts = DraftStore(File(records, DraftStore.DIRECTORY)),
+        root = root,
+        painter = painter,
+        dice = dice,
+        photos = PhotoStore(File(records, PhotoStore.DIRECTORY)),
+        physical = PhysicalStore(File(records, PersonalSets.PHYSICAL_FILE)),
+        author = author,
+        id = id,
+        name = name,
+        keepEmpty = true,
     )
 
-  /**
-   * The files an empty package of [id] called [name] would be, for checking a
-   * new set's name with the validator before anything is written.
-   */
-  internal fun emptyPackageOf(
-    id: String,
-    name: String,
-  ): Map<String, ByteArray> =
-    MinePackage.of(emptyList(), SetLicense.UNSPECIFIED, author(), painter, id = id, name = name)
+    /**
+     * The files an empty package of [id] called [name] would be, for checking a
+     * new set's name with the validator before anything is written.
+     */
+    internal fun emptyPackageOf(id: String, name: String): Map<String, ByteArray> =
+        MinePackage.of(emptyList(), SetLicense.UNSPECIFIED, author(), painter, id = id, name = name)
 
-  /** Takes the package off the disk. For a named set being removed; never "My dice"'s records. */
-  internal fun removePackage() {
-    into.remove()
-  }
+    /** Takes the package off the disk. For a named set being removed; never "My dice"'s records. */
+    internal fun removePackage() {
+        into.remove()
+    }
 
-  /**
-   * What the dice are made of, as the details screen shows and sets it
-   * (`openspec/specs/dice-set-format/design.adoc`, "Weight, translucency and size, as a person sets
-   * them").
-   *
-   * Reading goes to the record rather than to the folder, because the record
-   * is what the folder is built from; writing only touches the record, and the
-   * package catches up at the next reading like every other change to a
-   * drawing does.
-   */
-  fun physical(): DieMaterial = physical.material()
+    /**
+     * What the dice are made of, as the details screen shows and sets it
+     * (`openspec/specs/dice-set-format/design.adoc`, "Weight, translucency and size, as a person sets
+     * them").
+     *
+     * Reading goes to the record rather than to the folder, because the record
+     * is what the folder is built from; writing only touches the record, and the
+     * package catches up at the next reading like every other change to a
+     * drawing does.
+     */
+    fun physical(): DieMaterial = physical.material()
 
-  /** Sets what the dice are made of. The package is rebuilt when it is next read. */
-  fun setPhysical(material: DieMaterial) {
-    physical.set(material)
-  }
+    /** Sets what the dice are made of. The package is rebuilt when it is next read. */
+    fun setPhysical(material: DieMaterial) {
+        physical.set(material)
+    }
 
-  private companion object {
-    /** No reading of the drafts can produce this, so the first one always rebuilds. */
-    const val UNBUILT = -1L
+    private companion object {
+        /** No reading of the drafts can produce this, so the first one always rebuilds. */
+        const val UNBUILT = -1L
 
-    /** An odd multiplier, so two records' changes cannot cancel out. */
-    const val STAMP_MIX = 31L
-  }
+        /** An odd multiplier, so two records' changes cannot cancel out. */
+        const val STAMP_MIX = 31L
+    }
 }

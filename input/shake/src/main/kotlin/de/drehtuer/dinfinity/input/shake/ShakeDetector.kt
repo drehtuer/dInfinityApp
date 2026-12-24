@@ -15,115 +15,97 @@ package de.drehtuer.dinfinity.input.shake
  * a unit test, at any speed, in either order.
  */
 class ShakeDetector {
-  /** What the detector thinks is happening. */
-  enum class State {
-    /** Nothing worth calling a shake. */
-    Idle,
+    /** What the detector thinks is happening. */
+    enum class State {
+        /** Nothing worth calling a shake. */
+        Idle,
 
-    /** Moving hard, but not for long enough yet to be sure. */
-    Starting,
+        /** Moving hard, but not for long enough yet to be sure. */
+        Starting,
 
-    /** Being shaken. */
-    Shaking,
+        /** Being shaken. */
+        Shaking,
 
-    /** Has gone quiet, but not for long enough yet to be sure it has stopped. */
-    Stopping,
-  }
-
-  /** What a sample changed, if anything. */
-  enum class Event {
-    /** Nothing to report. */
-    None,
-
-    /** A shake has begun: the dice are spawned now. */
-    Started,
-
-    /** The shake is over: the dice are released. */
-    Ended,
-  }
-
-  var state: State = State.Idle
-    private set
-
-  private var since: Long = 0
-  private var startedAt: Long = 0
-
-  /**
-   * Takes one sample and says what it changed.
-   *
-   * @param atMillis the sample's own timestamp. Monotonic, from the sensor,
-   *   never from a wall clock: a shake must not end because the user crossed
-   *   a time zone.
-   * @param magnitudeMmPerSecond2 how hard the phone is being moved, with
-   *   gravity already taken out.
-   */
-  fun sample(
-    atMillis: Long,
-    magnitudeMmPerSecond2: Double,
-  ): Event {
-    val hard = magnitudeMmPerSecond2 >= ShakeThresholds.START_MM_PER_SECOND2
-    val quiet = magnitudeMmPerSecond2 <= ShakeThresholds.STOP_MM_PER_SECOND2
-    return when (state) {
-      State.Idle -> if (hard) enter(State.Starting, atMillis) else Event.None
-      State.Starting -> starting(atMillis, hard)
-      State.Shaking -> shaking(atMillis, quiet)
-      State.Stopping -> stopping(atMillis, hard)
-    }
-  }
-
-  /** Abandons whatever was in progress, for a roll that was cancelled. */
-  fun reset() {
-    state = State.Idle
-    since = 0
-    startedAt = 0
-  }
-
-  private fun starting(
-    atMillis: Long,
-    hard: Boolean,
-  ): Event =
-    when {
-      !hard -> enter(State.Idle, atMillis)
-      atMillis - since < ShakeThresholds.START_MILLIS -> Event.None
-      else -> {
-        startedAt = since
-        enter(State.Shaking, atMillis)
-        Event.Started
-      }
+        /** Has gone quiet, but not for long enough yet to be sure it has stopped. */
+        Stopping,
     }
 
-  private fun shaking(
-    atMillis: Long,
-    quiet: Boolean,
-  ): Event =
-    when {
-      atMillis - startedAt >= ShakeThresholds.MAX_SESSION_MILLIS -> {
-        enter(State.Idle, atMillis)
-        Event.Ended
-      }
-      quiet -> enter(State.Stopping, atMillis)
-      else -> Event.None
+    /** What a sample changed, if anything. */
+    enum class Event {
+        /** Nothing to report. */
+        None,
+
+        /** A shake has begun: the dice are spawned now. */
+        Started,
+
+        /** The shake is over: the dice are released. */
+        Ended,
     }
 
-  private fun stopping(
-    atMillis: Long,
-    hard: Boolean,
-  ): Event =
-    when {
-      hard -> enter(State.Shaking, atMillis)
-      atMillis - since < ShakeThresholds.STOP_MILLIS -> Event.None
-      else -> {
-        enter(State.Idle, atMillis)
-        Event.Ended
-      }
+    var state: State = State.Idle
+        private set
+
+    private var since: Long = 0
+    private var startedAt: Long = 0
+
+    /**
+     * Takes one sample and says what it changed.
+     *
+     * @param atMillis the sample's own timestamp. Monotonic, from the sensor,
+     *   never from a wall clock: a shake must not end because the user crossed
+     *   a time zone.
+     * @param magnitudeMmPerSecond2 how hard the phone is being moved, with
+     *   gravity already taken out.
+     */
+    fun sample(atMillis: Long, magnitudeMmPerSecond2: Double): Event {
+        val hard = magnitudeMmPerSecond2 >= ShakeThresholds.START_MM_PER_SECOND2
+        val quiet = magnitudeMmPerSecond2 <= ShakeThresholds.STOP_MM_PER_SECOND2
+        return when (state) {
+            State.Idle -> if (hard) enter(State.Starting, atMillis) else Event.None
+            State.Starting -> starting(atMillis, hard)
+            State.Shaking -> shaking(atMillis, quiet)
+            State.Stopping -> stopping(atMillis, hard)
+        }
     }
 
-  private fun enter(
-    next: State,
-    atMillis: Long,
-  ): Event {
-    if (next != state) since = atMillis
-    state = next
-    return Event.None
-  }
+    /** Abandons whatever was in progress, for a roll that was cancelled. */
+    fun reset() {
+        state = State.Idle
+        since = 0
+        startedAt = 0
+    }
+
+    private fun starting(atMillis: Long, hard: Boolean): Event = when {
+        !hard -> enter(State.Idle, atMillis)
+        atMillis - since < ShakeThresholds.START_MILLIS -> Event.None
+        else -> {
+            startedAt = since
+            enter(State.Shaking, atMillis)
+            Event.Started
+        }
+    }
+
+    private fun shaking(atMillis: Long, quiet: Boolean): Event = when {
+        atMillis - startedAt >= ShakeThresholds.MAX_SESSION_MILLIS -> {
+            enter(State.Idle, atMillis)
+            Event.Ended
+        }
+        quiet -> enter(State.Stopping, atMillis)
+        else -> Event.None
+    }
+
+    private fun stopping(atMillis: Long, hard: Boolean): Event = when {
+        hard -> enter(State.Shaking, atMillis)
+        atMillis - since < ShakeThresholds.STOP_MILLIS -> Event.None
+        else -> {
+            enter(State.Idle, atMillis)
+            Event.Ended
+        }
+    }
+
+    private fun enter(next: State, atMillis: Long): Event {
+        if (next != state) since = atMillis
+        state = next
+        return Event.None
+    }
 }

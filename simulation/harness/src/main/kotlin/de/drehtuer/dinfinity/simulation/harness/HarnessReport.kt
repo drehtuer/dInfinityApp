@@ -26,39 +26,39 @@ import java.util.Locale
  *   the terminal it was printed in.
  */
 data class HarnessReport(
-  val facts: RunFacts,
-  val rolls: List<RollRecord>,
-  val summary: HarnessSummary,
-  val scorecard: Scorecard,
+    val facts: RunFacts,
+    val rolls: List<RollRecord>,
+    val summary: HarnessSummary,
+    val scorecard: Scorecard,
 ) {
-  companion object {
-    /**
-     * The schema version of the JSON document.
-     *
-     * Written into every file so that a run recorded by an older harness can
-     * be recognised rather than misread. It is not a saved format the app
-     * loads — nothing but this module ever reads it — so it may move freely;
-     * what it may not do is move silently.
-     */
-    const val SCHEMA: Int = 3
+    companion object {
+        /**
+         * The schema version of the JSON document.
+         *
+         * Written into every file so that a run recorded by an older harness can
+         * be recognised rather than misread. It is not a saved format the app
+         * loads — nothing but this module ever reads it — so it may move freely;
+         * what it may not do is move silently.
+         */
+        const val SCHEMA: Int = 3
 
-    /**
-     * A report over [records], summarised and scored in one go.
-     *
-     * [frames] is what a paced run measured at the frame clock and is
-     * [FrameTimes.Nothing] for the headless run the harness makes by default —
-     * which is how a frame-time figure comes to be absent rather than zero.
-     */
-    fun of(
-      facts: RunFacts,
-      records: List<RollRecord>,
-      frames: FrameTimes = FrameTimes.Nothing,
-      targets: HarnessTargets = HarnessTargets(),
-    ): HarnessReport {
-      val summary = HarnessSummary.of(facts.diceCount, records, frames)
-      return HarnessReport(facts, records, summary, targets.score(summary))
+        /**
+         * A report over [records], summarised and scored in one go.
+         *
+         * [frames] is what a paced run measured at the frame clock and is
+         * [FrameTimes.Nothing] for the headless run the harness makes by default —
+         * which is how a frame-time figure comes to be absent rather than zero.
+         */
+        fun of(
+            facts: RunFacts,
+            records: List<RollRecord>,
+            frames: FrameTimes = FrameTimes.Nothing,
+            targets: HarnessTargets = HarnessTargets(),
+        ): HarnessReport {
+            val summary = HarnessSummary.of(facts.diceCount, records, frames)
+            return HarnessReport(facts, records, summary, targets.score(summary))
+        }
     }
-  }
 }
 
 /**
@@ -90,16 +90,16 @@ data class HarnessReport(
  * @param startedAtEpochMs when the run began, for telling two runs apart.
  */
 data class RunFacts(
-  val label: String,
-  val shapeId: String,
-  val diceCount: Int,
-  val dieScale: Double,
-  val length: RunLength,
-  val rolls: Int,
-  val framePaced: Boolean,
-  val seed: Long,
-  val device: DeviceFacts,
-  val startedAtEpochMs: Long,
+    val label: String,
+    val shapeId: String,
+    val diceCount: Int,
+    val dieScale: Double,
+    val length: RunLength,
+    val rolls: Int,
+    val framePaced: Boolean,
+    val seed: Long,
+    val device: DeviceFacts,
+    val startedAtEpochMs: Long,
 )
 
 /**
@@ -115,38 +115,29 @@ data class RunFacts(
  *   everything else in the container, so its wall-clock figures are a
  *   regression signal and not a measurement of the reference device.
  */
-data class DeviceFacts(
-  val model: String,
-  val abi: String,
-  val androidApi: Int,
-  val emulator: Boolean,
-) {
-  companion object {
-    /**
-     * The device, told apart from the emulator by the hardware it says it is.
-     *
-     * A rule rather than a guess made on the phone: `android.os.Build` is the
-     * only Android thing the instrumented runner touches, and what its values
-     * *mean* is a judgement, so it is made here where a test can check it
-     * (`docs/architecture.adoc`, decision 40).
-     */
-    fun of(
-      model: String,
-      abi: String,
-      androidApi: Int,
-      hardware: String,
-    ): DeviceFacts = DeviceFacts(model, abi, androidApi, hardware.trim().lowercase() in EMULATOR_HARDWARE)
+data class DeviceFacts(val model: String, val abi: String, val androidApi: Int, val emulator: Boolean) {
+    companion object {
+        /**
+         * The device, told apart from the emulator by the hardware it says it is.
+         *
+         * A rule rather than a guess made on the phone: `android.os.Build` is the
+         * only Android thing the instrumented runner touches, and what its values
+         * *mean* is a judgement, so it is made here where a test can check it
+         * (`docs/architecture.adoc`, decision 40).
+         */
+        fun of(model: String, abi: String, androidApi: Int, hardware: String): DeviceFacts =
+            DeviceFacts(model, abi, androidApi, hardware.trim().lowercase() in EMULATOR_HARDWARE)
 
-    /**
-     * The hardware names Android's own emulators report.
-     *
-     * `goldfish` is the old emulator kernel and `ranchu` the current one,
-     * which is what the container's AVD runs (`docs/build-setup.adoc`); the
-     * other two are Cuttlefish, which the same script would reach if it ever
-     * pointed at one.
-     */
-    val EMULATOR_HARDWARE: Set<String> = setOf("goldfish", "ranchu", "gce_x86", "cutf_cvm")
-  }
+        /**
+         * The hardware names Android's own emulators report.
+         *
+         * `goldfish` is the old emulator kernel and `ranchu` the current one,
+         * which is what the container's AVD runs (`docs/build-setup.adoc`); the
+         * other two are Cuttlefish, which the same script would reach if it ever
+         * pointed at one.
+         */
+        val EMULATOR_HARDWARE: Set<String> = setOf("goldfish", "ranchu", "gce_x86", "cutf_cvm")
+    }
 }
 
 /**
@@ -176,92 +167,80 @@ data class DeviceFacts(
  *   tell you (`Tumble`).
  */
 data class RollRecord(
-  val index: Int,
-  val seed: Long,
-  val steps: Int,
-  val wallMillis: Double,
-  val corrections: Int,
-  val postRestCorrections: Int,
-  val rethrows: Int,
-  val forcedSettles: Int,
-  val stackedAtRest: Int,
-  val deepestDiePenetrationMm: Double,
-  val medianTurnsAfterLanding: Double = 0.0,
-  val rethrowsBy: Map<UnreadReason, Int> = emptyMap(),
-  /**
-   * True when this roll gave up: it ran longer than a roll should and its dice
-   * never stopped, so it has no faces to report.
-   *
-   * It used to be derived from the step count, because a roll that ran out of
-   * time was force-settled and still produced an outcome. There is no such
-   * outcome any more — a roll either reads every die or says it could not — so
-   * this is recorded rather than inferred (`SettleRule.HARD_CAP_SECONDS`).
-   */
-  val gaveUp: Boolean = false,
+    val index: Int,
+    val seed: Long,
+    val steps: Int,
+    val wallMillis: Double,
+    val corrections: Int,
+    val postRestCorrections: Int,
+    val rethrows: Int,
+    val forcedSettles: Int,
+    val stackedAtRest: Int,
+    val deepestDiePenetrationMm: Double,
+    val medianTurnsAfterLanding: Double = 0.0,
+    val rethrowsBy: Map<UnreadReason, Int> = emptyMap(),
+    /**
+     * True when this roll gave up: it ran longer than a roll should and its dice
+     * never stopped, so it has no faces to report.
+     *
+     * It used to be derived from the step count, because a roll that ran out of
+     * time was force-settled and still produced an outcome. There is no such
+     * outcome any more — a roll either reads every die or says it could not — so
+     * this is recorded rather than inferred (`SettleRule.HARD_CAP_SECONDS`).
+     */
+    val gaveUp: Boolean = false,
 ) {
-  /** How long the roll took in simulated seconds, which is what the targets are in. */
-  val settleSeconds: Double get() = steps * SettleRule.TIMESTEP_SECONDS
+    /** How long the roll took in simulated seconds, which is what the targets are in. */
+    val settleSeconds: Double get() = steps * SettleRule.TIMESTEP_SECONDS
 
-  /** How long the device spent on one step of it, on average over the roll. */
-  val stepWallMillis: Double get() = if (steps == 0) 0.0 else wallMillis / steps
+    /** How long the device spent on one step of it, on average over the roll. */
+    val stepWallMillis: Double get() = if (steps == 0) 0.0 else wallMillis / steps
 
-  companion object {
-    /**
-     * A roll that gave up, with no faces to report.
-     *
-     * Everything a roll is measured by is about dice that stopped, so all of
-     * it is nought here — and the run is scored on how *many* of these there
-     * were, which is the one figure that matters about them.
-     */
-    fun gaveUp(
-      index: Int,
-      seed: Long,
-      steps: Int,
-      wallMillis: Double,
-    ): RollRecord =
-      RollRecord(
-        index = index,
-        seed = seed,
-        steps = steps,
-        wallMillis = wallMillis,
-        corrections = 0,
-        postRestCorrections = 0,
-        rethrows = 0,
-        forcedSettles = 0,
-        stackedAtRest = 0,
-        deepestDiePenetrationMm = 0.0,
-        gaveUp = true,
-      )
+    companion object {
+        /**
+         * A roll that gave up, with no faces to report.
+         *
+         * Everything a roll is measured by is about dice that stopped, so all of
+         * it is nought here — and the run is scored on how *many* of these there
+         * were, which is the one figure that matters about them.
+         */
+        fun gaveUp(index: Int, seed: Long, steps: Int, wallMillis: Double): RollRecord = RollRecord(
+            index = index,
+            seed = seed,
+            steps = steps,
+            wallMillis = wallMillis,
+            corrections = 0,
+            postRestCorrections = 0,
+            rethrows = 0,
+            forcedSettles = 0,
+            stackedAtRest = 0,
+            deepestDiePenetrationMm = 0.0,
+            gaveUp = true,
+        )
 
-    /**
-     * The record of one roll, from what the simulation reported and how long
-     * the device took over it.
-     *
-     * The wall time is passed in rather than measured here: this module never
-     * touches a clock, so a test of it is a test of arithmetic rather than of
-     * how fast the machine running the test happens to be.
-     */
-    fun of(
-      index: Int,
-      seed: Long,
-      outcome: SimulationOutcome,
-      wallMillis: Double,
-    ): RollRecord =
-      RollRecord(
-        index = index,
-        seed = seed,
-        steps = outcome.steps,
-        wallMillis = wallMillis,
-        corrections = outcome.corrections,
-        postRestCorrections = outcome.postRestCorrections,
-        rethrows = outcome.rethrows,
-        rethrowsBy = outcome.rethrowsBy,
-        forcedSettles = outcome.forcedSettles,
-        stackedAtRest = outcome.stackedAtRest,
-        deepestDiePenetrationMm = outcome.deepestDiePenetrationMm,
-        medianTurnsAfterLanding = outcome.medianTurnsAfterLanding,
-      )
-  }
+        /**
+         * The record of one roll, from what the simulation reported and how long
+         * the device took over it.
+         *
+         * The wall time is passed in rather than measured here: this module never
+         * touches a clock, so a test of it is a test of arithmetic rather than of
+         * how fast the machine running the test happens to be.
+         */
+        fun of(index: Int, seed: Long, outcome: SimulationOutcome, wallMillis: Double): RollRecord = RollRecord(
+            index = index,
+            seed = seed,
+            steps = outcome.steps,
+            wallMillis = wallMillis,
+            corrections = outcome.corrections,
+            postRestCorrections = outcome.postRestCorrections,
+            rethrows = outcome.rethrows,
+            rethrowsBy = outcome.rethrowsBy,
+            forcedSettles = outcome.forcedSettles,
+            stackedAtRest = outcome.stackedAtRest,
+            deepestDiePenetrationMm = outcome.deepestDiePenetrationMm,
+            medianTurnsAfterLanding = outcome.medianTurnsAfterLanding,
+        )
+    }
 }
 
 /**
@@ -294,93 +273,90 @@ data class RollRecord(
  *   "not measured" rather than "pass" ([FrameTimes]).
  */
 data class HarnessSummary(
-  val rolls: Int,
-  val dice: Long,
-  val settleSeconds: Distribution,
-  val wallMillis: Distribution,
-  val stepWallMillis: Distribution,
-  val corrections: Long,
-  val postRestCorrections: Long,
-  val rethrows: Long,
-  val forcedSettles: Long,
-  val stackedAtRest: Long,
-  val capsReached: Int,
-  val deepestDiePenetrationMm: Double,
-  val turnsAfterLanding: Distribution = Distribution.of(emptyList()),
-  val frames: FrameSummary? = null,
-  val rethrowsBy: Map<UnreadReason, Long> = emptyMap(),
+    val rolls: Int,
+    val dice: Long,
+    val settleSeconds: Distribution,
+    val wallMillis: Distribution,
+    val stepWallMillis: Distribution,
+    val corrections: Long,
+    val postRestCorrections: Long,
+    val rethrows: Long,
+    val forcedSettles: Long,
+    val stackedAtRest: Long,
+    val capsReached: Int,
+    val deepestDiePenetrationMm: Double,
+    val turnsAfterLanding: Distribution = Distribution.of(emptyList()),
+    val frames: FrameSummary? = null,
+    val rethrowsBy: Map<UnreadReason, Long> = emptyMap(),
 ) {
-  /** The share of dice that needed any correction at all. */
-  val correctedShare: Double get() = share(corrections)
+    /** The share of dice that needed any correction at all. */
+    val correctedShare: Double get() = share(corrections)
 
-  /** And the share that needed the last resort. */
-  val rethrownShare: Double get() = share(rethrows)
+    /** And the share that needed the last resort. */
+    val rethrownShare: Double get() = share(rethrows)
 
-  private fun share(count: Long): Double = if (dice == 0L) 0.0 else count.toDouble() / dice
-
-  /**
-   * Why the dice of [rethrows] were thrown again, as lines of plain text: one
-   * per reason with its count and its share of every die thrown, largest
-   * first, and a line for any re-throws no reason was recorded for.
-   *
-   * Not a scorecard row. Each reason is a cause of the one figure that is
-   * judged, `dice re-thrown`, and has no bar of its own; printed apart from
-   * the scorecard so it cannot be read as a target met or missed.
-   */
-  fun rethrowBreakdown(): String {
-    val heading = "dice re-thrown, by why: $rethrows of $dice (%s)".format(Locale.ROOT, percent(rethrownShare))
-    val known = rethrowsBy.filterValues { it > 0 }.entries.sortedByDescending { it.value }
-    val unexplained = rethrows - rethrowsBy.values.sum()
-    val lines =
-      known.map { (reason, count) -> line(reason.id, count) } +
-        listOfNotNull(line(NO_REASON, unexplained).takeIf { unexplained > 0 })
-    val width = lines.maxOfOrNull { it.first.length } ?: 0
-    return (listOf(heading) + lines.map { (name, figures) -> "  %-${width}s  %s".format(Locale.ROOT, name, figures) })
-      .joinToString("\n")
-  }
-
-  private fun line(
-    name: String,
-    count: Long,
-  ): Pair<String, String> = name to "%6d  %s".format(Locale.ROOT, count, percent(share(count)))
-
-  private fun percent(share: Double): String = "%.3f %%".format(Locale.ROOT, share * PERCENT)
-
-  companion object {
-    private const val PERCENT = 100.0
-
-    /** What the breakdown calls re-throws no reason was recorded for. */
-    const val NO_REASON: String = "no reason recorded"
+    private fun share(count: Long): Double = if (dice == 0L) 0.0 else count.toDouble() / dice
 
     /**
-     * [records] added up, for a run that threw [diceCount] dice each time,
-     * with whatever [frames] the run measured.
+     * Why the dice of [rethrows] were thrown again, as lines of plain text: one
+     * per reason with its count and its share of every die thrown, largest
+     * first, and a line for any re-throws no reason was recorded for.
+     *
+     * Not a scorecard row. Each reason is a cause of the one figure that is
+     * judged, `dice re-thrown`, and has no bar of its own; printed apart from
+     * the scorecard so it cannot be read as a target met or missed.
      */
-    fun of(
-      diceCount: Int,
-      records: List<RollRecord>,
-      frames: FrameTimes = FrameTimes.Nothing,
-    ): HarnessSummary =
-      HarnessSummary(
-        rolls = records.size,
-        dice = diceCount.toLong() * records.size,
-        settleSeconds = Distribution.of(records.map(RollRecord::settleSeconds)),
-        wallMillis = Distribution.of(records.map(RollRecord::wallMillis)),
-        stepWallMillis = Distribution.of(records.map(RollRecord::stepWallMillis)),
-        corrections = records.sumOf { it.corrections.toLong() },
-        postRestCorrections = records.sumOf { it.postRestCorrections.toLong() },
-        rethrows = records.sumOf { it.rethrows.toLong() },
-        forcedSettles = records.sumOf { it.forcedSettles.toLong() },
-        stackedAtRest = records.sumOf { it.stackedAtRest.toLong() },
-        capsReached = records.count(RollRecord::gaveUp),
-        deepestDiePenetrationMm = records.maxOfOrNull { it.deepestDiePenetrationMm } ?: 0.0,
-        turnsAfterLanding = Distribution.of(records.map(RollRecord::medianTurnsAfterLanding)),
-        frames = frames.summary(),
-        rethrowsBy =
-          records
-            .flatMap { it.rethrowsBy.entries }
-            .groupBy({ it.key }, { it.value.toLong() })
-            .mapValues { (_, counts) -> counts.sum() },
-      )
-  }
+    fun rethrowBreakdown(): String {
+        val heading = "dice re-thrown, by why: $rethrows of $dice (%s)".format(Locale.ROOT, percent(rethrownShare))
+        val known = rethrowsBy.filterValues { it > 0 }.entries.sortedByDescending { it.value }
+        val unexplained = rethrows - rethrowsBy.values.sum()
+        val lines =
+            known.map { (reason, count) -> line(reason.id, count) } +
+                listOfNotNull(line(NO_REASON, unexplained).takeIf { unexplained > 0 })
+        val width = lines.maxOfOrNull { it.first.length } ?: 0
+        return (
+            listOf(heading) +
+                lines.map { (name, figures) -> "  %-${width}s  %s".format(Locale.ROOT, name, figures) }
+            )
+            .joinToString("\n")
+    }
+
+    private fun line(name: String, count: Long): Pair<String, String> =
+        name to "%6d  %s".format(Locale.ROOT, count, percent(share(count)))
+
+    private fun percent(share: Double): String = "%.3f %%".format(Locale.ROOT, share * PERCENT)
+
+    companion object {
+        private const val PERCENT = 100.0
+
+        /** What the breakdown calls re-throws no reason was recorded for. */
+        const val NO_REASON: String = "no reason recorded"
+
+        /**
+         * [records] added up, for a run that threw [diceCount] dice each time,
+         * with whatever [frames] the run measured.
+         */
+        fun of(diceCount: Int, records: List<RollRecord>, frames: FrameTimes = FrameTimes.Nothing): HarnessSummary =
+            HarnessSummary(
+                rolls = records.size,
+                dice = diceCount.toLong() * records.size,
+                settleSeconds = Distribution.of(records.map(RollRecord::settleSeconds)),
+                wallMillis = Distribution.of(records.map(RollRecord::wallMillis)),
+                stepWallMillis = Distribution.of(records.map(RollRecord::stepWallMillis)),
+                corrections = records.sumOf { it.corrections.toLong() },
+                postRestCorrections = records.sumOf { it.postRestCorrections.toLong() },
+                rethrows = records.sumOf { it.rethrows.toLong() },
+                forcedSettles = records.sumOf { it.forcedSettles.toLong() },
+                stackedAtRest = records.sumOf { it.stackedAtRest.toLong() },
+                capsReached = records.count(RollRecord::gaveUp),
+                deepestDiePenetrationMm = records.maxOfOrNull { it.deepestDiePenetrationMm } ?: 0.0,
+                turnsAfterLanding = Distribution.of(records.map(RollRecord::medianTurnsAfterLanding)),
+                frames = frames.summary(),
+                rethrowsBy =
+                records
+                    .flatMap { it.rethrowsBy.entries }
+                    .groupBy({ it.key }, { it.value.toLong() })
+                    .mapValues { (_, counts) -> counts.sum() },
+            )
+    }
 }

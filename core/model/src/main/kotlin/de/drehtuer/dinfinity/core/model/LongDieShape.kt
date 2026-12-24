@@ -17,21 +17,21 @@ package de.drehtuer.dinfinity.core.model
  * one solid of the catalogue whose corners are not all on it.
  */
 object LongDieShape {
-  /** Half the width of a long face, and of the square the prism stands on. */
-  const val HALF_WIDTH: Double = 0.4
+    /** Half the width of a long face, and of the square the prism stands on. */
+    const val HALF_WIDTH: Double = 0.4
 
-  /**
-   * Half the length of the prism, from the middle to where an end begins.
-   * The end's point is at one, so each end is `1 − 0.7 = 0.3` long.
-   *
-   * **Long enough that the die cannot rest on an end.** A die rests on a face
-   * when its centre lies over that face. An end's triangle of height `h` over
-   * a half-width `w` has the foot of the centre `h / (h² + w²)` out along the
-   * die (point at one), and it only falls outside the triangle — past its
-   * base, at `w` — when `h` is between 0.2 and 0.8. At 0.3 the foot is at
-   * 0.48, a fifth past the edge, so a die on an end always tips back onto a
-   * long face. Ends at the 0.18 that would put every corner on one sphere
-   * were inside that range's lower bound, and a die could balance there.
-   */
-  const val BODY_HALF_LENGTH: Double = 0.7
+    /**
+     * Half the length of the prism, from the middle to where an end begins.
+     * The end's point is at one, so each end is `1 − 0.7 = 0.3` long.
+     *
+     * **Long enough that the die cannot rest on an end.** A die rests on a face
+     * when its centre lies over that face. An end's triangle of height `h` over
+     * a half-width `w` has the foot of the centre `h / (h² + w²)` out along the
+     * die (point at one), and it only falls outside the triangle — past its
+     * base, at `w` — when `h` is between 0.2 and 0.8. At 0.3 the foot is at
+     * 0.48, a fifth past the edge, so a die on an end always tips back onto a
+     * long face. Ends at the 0.18 that would put every corner on one sphere
+     * were inside that range's lower bound, and a die could balance there.
+     */
+    const val BODY_HALF_LENGTH: Double = 0.7
 }

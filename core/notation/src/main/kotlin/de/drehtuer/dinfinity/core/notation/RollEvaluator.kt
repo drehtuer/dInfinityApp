@@ -19,56 +19,51 @@ import de.drehtuer.dinfinity.core.model.Rounding
  * moved (`openspec/specs/dice-notation/design.adoc`, "Division rounding").
  */
 object RollEvaluator {
-  /**
-   * The result of [outcome], scored against [formula] and [plan].
-   *
-   * @param extra throws the additional dice a reroll or an explosion calls
-   *   for. It is only reached when the formula asks for one.
-   */
-  fun score(
-    formula: Formula,
-    plan: RollPlan,
-    outcome: ThrowOutcome,
-    rounding: Rounding = Rounding.Default,
-    extra: ExtraThrow = ExtraThrow { error("'${plan.formula}' needs no extra throws") },
-  ): RollResult {
-    val faces = outcome.faces
-    val indices = ThrowIndices(plan.dice.size)
-    val nodes = formula.diceNodes.associateBy(DiceNode::id)
-    val groups =
-      plan.groups.map { group ->
-        GroupRoller(nodes.getValue(group.id), group, extra, indices).roll(faces)
-      }
-    return RollResult(
-      formula = formula.text,
-      label = formula.label,
-      total = Arithmetic(groups.subtotals(), rounding).of(formula.root),
-      rounding = rounding,
-      groups = groups,
-      rethrows = outcome.rethrows,
-      forcedSettles = outcome.forcedSettles,
-      rolledAtEpochMs = outcome.rolledAtEpochMs,
-      adjustments = adjustmentsIn(formula.root),
-    )
-  }
+    /**
+     * The result of [outcome], scored against [formula] and [plan].
+     *
+     * @param extra throws the additional dice a reroll or an explosion calls
+     *   for. It is only reached when the formula asks for one.
+     */
+    fun score(
+        formula: Formula,
+        plan: RollPlan,
+        outcome: ThrowOutcome,
+        rounding: Rounding = Rounding.Default,
+        extra: ExtraThrow = ExtraThrow { error("'${plan.formula}' needs no extra throws") },
+    ): RollResult {
+        val faces = outcome.faces
+        val indices = ThrowIndices(plan.dice.size)
+        val nodes = formula.diceNodes.associateBy(DiceNode::id)
+        val groups =
+            plan.groups.map { group ->
+                GroupRoller(nodes.getValue(group.id), group, extra, indices).roll(faces)
+            }
+        return RollResult(
+            formula = formula.text,
+            label = formula.label,
+            total = Arithmetic(groups.subtotals(), rounding).of(formula.root),
+            rounding = rounding,
+            groups = groups,
+            rethrows = outcome.rethrows,
+            forcedSettles = outcome.forcedSettles,
+            rolledAtEpochMs = outcome.rolledAtEpochMs,
+            adjustments = adjustmentsIn(formula.root),
+        )
+    }
 
-  /**
-   * The same throw's total under a different rounding.
-   *
-   * The dice do not move: only the arithmetic around them is redone, from the
-   * subtotals already in [result].
-   */
-  fun rescore(
-    formula: Formula,
-    result: RollResult,
-    rounding: Rounding,
-  ): RollResult =
-    result.copy(
-      total = Arithmetic(result.groups.subtotals(), rounding).of(formula.root),
-      rounding = rounding,
-      // The constants do not move when the rounding does — but a `/` in the
-      // formula means the root is not a sum, so there were none anyway.
-      adjustments = adjustmentsIn(formula.root),
+    /**
+     * The same throw's total under a different rounding.
+     *
+     * The dice do not move: only the arithmetic around them is redone, from the
+     * subtotals already in [result].
+     */
+    fun rescore(formula: Formula, result: RollResult, rounding: Rounding): RollResult = result.copy(
+        total = Arithmetic(result.groups.subtotals(), rounding).of(formula.root),
+        rounding = rounding,
+        // The constants do not move when the rounding does — but a `/` in the
+        // formula means the root is not a sum, so there were none anyway.
+        adjustments = adjustmentsIn(formula.root),
     )
 }
 
@@ -83,10 +78,10 @@ object RollEvaluator {
  *   value but zero is an anomaly.
  */
 data class ThrowOutcome(
-  val faces: Map<Int, Int>,
-  val rethrows: Int = 0,
-  val forcedSettles: Int = 0,
-  val rolledAtEpochMs: Long = 0L,
+    val faces: Map<Int, Int>,
+    val rethrows: Int = 0,
+    val forcedSettles: Int = 0,
+    val rolledAtEpochMs: Long = 0L,
 )
 
 /**
@@ -96,28 +91,24 @@ data class ThrowOutcome(
  * `ResultBounds` proved at plan time that every sub-expression fits
  * (`openspec/specs/dice-notation/design.adoc`, "Limits").
  */
-private class Arithmetic(
-  private val subtotals: Map<Int, Long>,
-  private val rounding: Rounding,
-) {
-  fun of(node: FormulaNode): Long =
-    when (node) {
-      is NumberNode -> node.value
-      is NegateNode -> -of(node.operand)
-      is DiceNode -> subtotals[node.id] ?: 0L
-      is BinaryNode -> apply(node)
+private class Arithmetic(private val subtotals: Map<Int, Long>, private val rounding: Rounding) {
+    fun of(node: FormulaNode): Long = when (node) {
+        is NumberNode -> node.value
+        is NegateNode -> -of(node.operand)
+        is DiceNode -> subtotals[node.id] ?: 0L
+        is BinaryNode -> apply(node)
     }
 
-  private fun apply(node: BinaryNode): Long {
-    val left = of(node.left)
-    val right = of(node.right)
-    return when (node.operator) {
-      BinaryOperator.Plus -> left + right
-      BinaryOperator.Minus -> left - right
-      BinaryOperator.Times -> left * right
-      BinaryOperator.Divide -> rounding.divide(left, right)
+    private fun apply(node: BinaryNode): Long {
+        val left = of(node.left)
+        val right = of(node.right)
+        return when (node.operator) {
+            BinaryOperator.Plus -> left + right
+            BinaryOperator.Minus -> left - right
+            BinaryOperator.Times -> left * right
+            BinaryOperator.Divide -> rounding.divide(left, right)
+        }
     }
-  }
 }
 
 /** The subtotal of every group in this result, keyed by group id. */
@@ -136,17 +127,16 @@ internal fun List<RolledGroup>.subtotals(): Map<Int, Long> = associate { it.id t
  * It is the same rule the picker's badges follow, for the same reason: edit or
  * itemise only what can be read back (`DicePicker.counts`).
  */
-internal fun adjustmentsIn(root: FormulaNode): List<Long> =
-  when (root) {
+internal fun adjustmentsIn(root: FormulaNode): List<Long> = when (root) {
     is NumberNode -> listOf(root.value)
     is NegateNode -> adjustmentsIn(root.operand).map { -it }
     is DiceNode -> emptyList()
     is BinaryNode ->
-      when (root.operator) {
-        BinaryOperator.Plus -> adjustmentsIn(root.left) + adjustmentsIn(root.right)
-        BinaryOperator.Minus -> adjustmentsIn(root.left) + adjustmentsIn(root.right).map { -it }
-        // A product or a quotient is not a sum, so nothing under it is
-        // something added to the total.
-        BinaryOperator.Times, BinaryOperator.Divide -> emptyList()
-      }
-  }
+        when (root.operator) {
+            BinaryOperator.Plus -> adjustmentsIn(root.left) + adjustmentsIn(root.right)
+            BinaryOperator.Minus -> adjustmentsIn(root.left) + adjustmentsIn(root.right).map { -it }
+            // A product or a quotient is not a sum, so nothing under it is
+            // something added to the total.
+            BinaryOperator.Times, BinaryOperator.Divide -> emptyList()
+        }
+}

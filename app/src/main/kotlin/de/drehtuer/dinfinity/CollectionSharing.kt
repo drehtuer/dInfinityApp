@@ -25,17 +25,15 @@ import de.drehtuer.dinfinity.feature.saved.CollectionFile
  * request to navigate; what the app does with it is the app's.
  */
 object CollectionSharing {
-  /** Where the copies go. Cleared each time, so yesterday's export is not offered today. */
-  private const val DIRECTORY = "collections"
+    /** Where the copies go. Cleared each time, so yesterday's export is not offered today. */
+    private const val DIRECTORY = "collections"
 
-  /**
-   * Writes [file] into the cache and opens the share sheet on it.
-   *
-   * @return the intent that was started, for a test to look at. Nothing in the
-   *   app reads it.
-   */
-  fun share(
-    context: Context,
-    file: CollectionFile,
-  ): Intent = ShareSheet.offer(context, DIRECTORY, file.name, CollectionExport.MEDIA_TYPE) { it.writeText(file.json) }
+    /**
+     * Writes [file] into the cache and opens the share sheet on it.
+     *
+     * @return the intent that was started, for a test to look at. Nothing in the
+     *   app reads it.
+     */
+    fun share(context: Context, file: CollectionFile): Intent =
+        ShareSheet.offer(context, DIRECTORY, file.name, CollectionExport.MEDIA_TYPE) { it.writeText(file.json) }
 }

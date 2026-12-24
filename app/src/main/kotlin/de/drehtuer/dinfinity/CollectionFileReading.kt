@@ -18,32 +18,24 @@ import de.drehtuer.dinfinity.core.collection.CollectionLimits
  * is reached through a context, and a presenter in `feature/saved` takes text.
  */
 object CollectionFileReading {
-  /** What reading a chosen file came to. */
-  sealed interface Result {
-    data class Read(
-      val text: String,
-    ) : Result
+    /** What reading a chosen file came to. */
+    sealed interface Result {
+        data class Read(val text: String) : Result
 
-    /** It could not be opened, or there was more of it than a collection may be. */
-    data class Failed(
-      val why: String,
-    ) : Result
-  }
+        /** It could not be opened, or there was more of it than a collection may be. */
+        data class Failed(val why: String) : Result
+    }
 
-  /** Reads [uri] as text, refusing anything over [CollectionLimits.MAX_BYTES]. */
-  fun read(
-    resolver: ContentResolver,
-    uri: Uri,
-  ): Result =
-    runCatching {
-      resolver.openInputStream(uri).use { stream ->
-        if (stream == null) return Result.Failed("nothing answered at that file")
-        val bytes = stream.readNBytes(CollectionLimits.MAX_BYTES + 1)
-        if (bytes.size > CollectionLimits.MAX_BYTES) {
-          Result.Failed("that file is larger than ${CollectionLimits.MAX_BYTES} bytes")
-        } else {
-          Result.Read(bytes.toString(Charsets.UTF_8))
+    /** Reads [uri] as text, refusing anything over [CollectionLimits.MAX_BYTES]. */
+    fun read(resolver: ContentResolver, uri: Uri): Result = runCatching {
+        resolver.openInputStream(uri).use { stream ->
+            if (stream == null) return Result.Failed("nothing answered at that file")
+            val bytes = stream.readNBytes(CollectionLimits.MAX_BYTES + 1)
+            if (bytes.size > CollectionLimits.MAX_BYTES) {
+                Result.Failed("that file is larger than ${CollectionLimits.MAX_BYTES} bytes")
+            } else {
+                Result.Read(bytes.toString(Charsets.UTF_8))
+            }
         }
-      }
     }.getOrElse { failure -> Result.Failed(failure.message ?: "it could not be read") }
 }

@@ -29,47 +29,47 @@ import org.gradle.api.tasks.TaskAction
  */
 @CacheableTask
 abstract class VerifyDesignSystemTask : DefaultTask() {
-  @get:InputFiles
-  @get:SkipWhenEmpty
-  @get:PathSensitive(PathSensitivity.RELATIVE)
-  abstract val sources: ConfigurableFileCollection
+    @get:InputFiles
+    @get:SkipWhenEmpty
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val sources: ConfigurableFileCollection
 
-  /** What paths are reported relative to, so the message is something to click. */
-  @get:Internal
-  abstract val relativeTo: DirectoryProperty
+    /** What paths are reported relative to, so the message is something to click. */
+    @get:Internal
+    abstract val relativeTo: DirectoryProperty
 
-  /**
-   * File names allowed to write the palette out as numbers.
-   *
-   * There is one honest reason to: being the palette. Declared by name in the
-   * module's own build script beside that reason, so the gap is a line in a
-   * diff rather than a folder nothing looks in.
-   */
-  @get:Input
-  abstract val exempt: SetProperty<String>
+    /**
+     * File names allowed to write the palette out as numbers.
+     *
+     * There is one honest reason to: being the palette. Declared by name in the
+     * module's own build script beside that reason, so the gap is a line in a
+     * diff rather than a folder nothing looks in.
+     */
+    @get:Input
+    abstract val exempt: SetProperty<String>
 
-  @TaskAction
-  fun verify() {
-    val root = relativeTo.get().asFile
-    val excused = exempt.get()
-    val complaints =
-      sources.files
-        .sortedBy { it.path }
-        .filterNot { it.name in excused }
-        .flatMap { file ->
-          FollowsTheDesignSystem.offences(file.readText()).map { offence ->
-            "  - ${file.relativeTo(root).path}:${offence.line}: ${offence.text} — ${offence.why}"
-          }
+    @TaskAction
+    fun verify() {
+        val root = relativeTo.get().asFile
+        val excused = exempt.get()
+        val complaints =
+            sources.files
+                .sortedBy { it.path }
+                .filterNot { it.name in excused }
+                .flatMap { file ->
+                    FollowsTheDesignSystem.offences(file.readText()).map { offence ->
+                        "  - ${file.relativeTo(root).path}:${offence.line}: ${offence.text} — ${offence.why}"
+                    }
+                }
+        if (complaints.isNotEmpty()) {
+            throw GradleException(
+                "These reach past the design system rather than using it:\n" +
+                    complaints.joinToString("\n") +
+                    "\nUse the theme's tokens and ui/common's components, or say why not: " +
+                    "write \"design-system-exception\" on the line, or in the comment " +
+                    "directly above it, with the reason. See docs/design-handover.adoc.",
+            )
         }
-    if (complaints.isNotEmpty()) {
-      throw GradleException(
-        "These reach past the design system rather than using it:\n" +
-          complaints.joinToString("\n") +
-          "\nUse the theme's tokens and ui/common's components, or say why not: " +
-          "write \"design-system-exception\" on the line, or in the comment " +
-          "directly above it, with the reason. See docs/design-handover.adoc.",
-      )
+        logger.lifecycle("Design: ${sources.files.size} files follow the system (${excused.size} excused).")
     }
-    logger.lifecycle("Design: ${sources.files.size} files follow the system (${excused.size} excused).")
-  }
 }

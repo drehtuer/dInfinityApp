@@ -10,13 +10,10 @@ import de.drehtuer.dinfinity.simulation.api.Impact
  *   for everything a watched tray plays, because a frame's worth of impacts
  *   has already happened.
  */
-data class Cue(
-  val atMillis: Long,
-  val impact: Impact,
-) {
-  init {
-    require(atMillis >= 0) { "a cue is played now or later, not $atMillis ms ago" }
-  }
+data class Cue(val atMillis: Long, val impact: Impact) {
+    init {
+        require(atMillis >= 0) { "a cue is played now or later, not $atMillis ms ago" }
+    }
 }
 
 /**
@@ -37,75 +34,67 @@ data class Cue(
  * them: the sound of a roll is its loudest moments, not its average.
  */
 object ImpactTrack {
-  /**
-   * How close together two cues may be.
-   *
-   * Forty-five milliseconds, which is about as fast as a hand feels two taps
-   * as two rather than as a rattle, and about as fast as two short impact
-   * sounds stay separate. It also bounds the work: a second of playback is at
-   * most twenty-two cues however many dice were thrown.
-   */
-  const val GAP_MILLIS: Long = 45
+    /**
+     * How close together two cues may be.
+     *
+     * Forty-five milliseconds, which is about as fast as a hand feels two taps
+     * as two rather than as a rattle, and about as fast as two short impact
+     * sounds stay separate. It also bounds the work: a second of playback is at
+     * most twenty-two cues however many dice were thrown.
+     */
+    const val GAP_MILLIS: Long = 45
 
-  private const val MILLIS_PER_SECOND = 1_000.0
+    private const val MILLIS_PER_SECOND = 1_000.0
 
-  /**
-   * [impacts] laid out over [overSeconds] of wall time, thinned to one cue per
-   * [GAP_MILLIS].
-   *
-   * Zero — or anything not positive — means *now*: every cue lands at zero and
-   * the thinning leaves the hardest one. That is what a frame's worth of
-   * impacts is, and it is why a watched tray needs no schedule of its own.
-   *
-   * The impacts are expected in step order, which is the order a roll records
-   * them in. The first impact anchors the layout, so a batch that starts at
-   * step 900 is played from the moment it arrives rather than fifteen hundred
-   * steps in.
-   */
-  fun cues(
-    impacts: List<Impact>,
-    overSeconds: Double = 0.0,
-  ): List<Cue> {
-    if (impacts.isEmpty()) return emptyList()
-    val first = impacts.first().stepIndex
-    val span = impacts.last().stepIndex - first
-    return thinned(impacts.map { Cue(atMillis = at(it.stepIndex - first, span, overSeconds), impact = it) })
-  }
-
-  /**
-   * Where a step sits in the playback, in milliseconds.
-   *
-   * With no time to spread over, everything is now. With a span of nothing —
-   * every impact on the same step, which is a handful of dice landing together
-   * — everything is also now, because there is nothing to spread them along.
-   */
-  private fun at(
-    step: Int,
-    span: Int,
-    overSeconds: Double,
-  ): Long =
-    when {
-      overSeconds <= 0.0 || span <= 0 -> 0L
-      else -> (overSeconds * MILLIS_PER_SECOND * step / span).toLong()
+    /**
+     * [impacts] laid out over [overSeconds] of wall time, thinned to one cue per
+     * [GAP_MILLIS].
+     *
+     * Zero — or anything not positive — means *now*: every cue lands at zero and
+     * the thinning leaves the hardest one. That is what a frame's worth of
+     * impacts is, and it is why a watched tray needs no schedule of its own.
+     *
+     * The impacts are expected in step order, which is the order a roll records
+     * them in. The first impact anchors the layout, so a batch that starts at
+     * step 900 is played from the moment it arrives rather than fifteen hundred
+     * steps in.
+     */
+    fun cues(impacts: List<Impact>, overSeconds: Double = 0.0): List<Cue> {
+        if (impacts.isEmpty()) return emptyList()
+        val first = impacts.first().stepIndex
+        val span = impacts.last().stepIndex - first
+        return thinned(impacts.map { Cue(atMillis = at(it.stepIndex - first, span, overSeconds), impact = it) })
     }
 
-  /**
-   * At most one cue per [GAP_MILLIS], keeping the hardest of each window.
-   *
-   * The kept cue takes the *earlier* moment rather than its own: what is being
-   * decided is which impact a moment sounds like, and moving the moment would
-   * let a burst of dice drift later than the frame it happened on.
-   */
-  private fun thinned(cues: List<Cue>): List<Cue> {
-    val kept = ArrayList<Cue>(cues.size)
-    cues.forEach { cue ->
-      val last = kept.lastOrNull()
-      when {
-        last == null || cue.atMillis - last.atMillis >= GAP_MILLIS -> kept += cue
-        cue.impact.strength > last.impact.strength -> kept[kept.lastIndex] = cue.copy(atMillis = last.atMillis)
-        else -> Unit
-      }
+    /**
+     * Where a step sits in the playback, in milliseconds.
+     *
+     * With no time to spread over, everything is now. With a span of nothing —
+     * every impact on the same step, which is a handful of dice landing together
+     * — everything is also now, because there is nothing to spread them along.
+     */
+    private fun at(step: Int, span: Int, overSeconds: Double): Long = when {
+        overSeconds <= 0.0 || span <= 0 -> 0L
+        else -> (overSeconds * MILLIS_PER_SECOND * step / span).toLong()
     }
-    return kept
-  }
+
+    /**
+     * At most one cue per [GAP_MILLIS], keeping the hardest of each window.
+     *
+     * The kept cue takes the *earlier* moment rather than its own: what is being
+     * decided is which impact a moment sounds like, and moving the moment would
+     * let a burst of dice drift later than the frame it happened on.
+     */
+    private fun thinned(cues: List<Cue>): List<Cue> {
+        val kept = ArrayList<Cue>(cues.size)
+        cues.forEach { cue ->
+            val last = kept.lastOrNull()
+            when {
+                last == null || cue.atMillis - last.atMillis >= GAP_MILLIS -> kept += cue
+                cue.impact.strength > last.impact.strength -> kept[kept.lastIndex] = cue.copy(atMillis = last.atMillis)
+                else -> Unit
+            }
+        }
+        return kept
+    }
 }

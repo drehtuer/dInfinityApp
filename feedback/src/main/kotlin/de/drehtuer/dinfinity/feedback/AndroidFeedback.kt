@@ -21,32 +21,28 @@ import android.os.HandlerThread
  * (`openspec/specs/power-saving/design.adoc`, "Power-saving mode").
  */
 object AndroidFeedback {
-  /** The thread cues wait on. Named so it is obvious in a trace. */
-  const val THREAD_NAME: String = "dinfinity-feedback"
+    /** The thread cues wait on. Named so it is obvious in a trace. */
+    const val THREAD_NAME: String = "dinfinity-feedback"
 
-  /**
-   * A player for one visit to the roll screen.
-   *
-   * Both settings off gives [ImpactFeedback] with nothing behind it rather than
-   * a null: the tray always has a player, that player plays nothing, and the
-   * roll it watches is not recording impacts either — so the decision is made
-   * once, here, and nowhere twice.
-   */
-  fun create(
-    context: Context,
-    haptics: Boolean,
-    sound: Boolean,
-  ): ImpactFeedback {
-    if (!haptics && !sound) return ImpactFeedback(haptics = false, sound = false)
-    val thread = HandlerThread(THREAD_NAME).apply { start() }
-    val handler = Handler(thread.looper)
-    return ImpactFeedback(
-      buzzer = if (haptics) SystemBuzzer(context.applicationContext) else Buzzer.NONE,
-      speaker = if (sound) PcmSpeaker() else Speaker.NONE,
-      haptics = haptics,
-      sound = sound,
-      later = { millis, work -> handler.postDelayed(work, millis) },
-      stop = { thread.quitSafely() },
-    )
-  }
+    /**
+     * A player for one visit to the roll screen.
+     *
+     * Both settings off gives [ImpactFeedback] with nothing behind it rather than
+     * a null: the tray always has a player, that player plays nothing, and the
+     * roll it watches is not recording impacts either — so the decision is made
+     * once, here, and nowhere twice.
+     */
+    fun create(context: Context, haptics: Boolean, sound: Boolean): ImpactFeedback {
+        if (!haptics && !sound) return ImpactFeedback(haptics = false, sound = false)
+        val thread = HandlerThread(THREAD_NAME).apply { start() }
+        val handler = Handler(thread.looper)
+        return ImpactFeedback(
+            buzzer = if (haptics) SystemBuzzer(context.applicationContext) else Buzzer.NONE,
+            speaker = if (sound) PcmSpeaker() else Speaker.NONE,
+            haptics = haptics,
+            sound = sound,
+            later = { millis, work -> handler.postDelayed(work, millis) },
+            stop = { thread.quitSafely() },
+        )
+    }
 }

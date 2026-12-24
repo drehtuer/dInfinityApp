@@ -23,74 +23,64 @@ import de.drehtuer.dinfinity.simulation.api.Vector3
  * do not leak through this interface.
  */
 interface PhysicsWorld : AutoCloseable {
-  /**
-   * Adds one die. Dice are added in throw order and keep that index for the
-   * life of the world, because that is what the outcome is reported against.
-   *
-   * @param hull the die's corners in its own space, already scaled — the same
-   *   hull the renderer draws and the face reader reads
-   *   (`docs/architecture.adoc`, decision 35).
-   * @param material friction, restitution and density, already clamped.
-   * @param placement where it starts and how hard it was thrown.
-   */
-  fun addDie(
-    hull: List<Vector3>,
-    material: DieMaterial,
-    placement: Placement,
-  )
+    /**
+     * Adds one die. Dice are added in throw order and keep that index for the
+     * life of the world, because that is what the outcome is reported against.
+     *
+     * @param hull the die's corners in its own space, already scaled — the same
+     *   hull the renderer draws and the face reader reads
+     *   (`docs/architecture.adoc`, decision 35).
+     * @param material friction, restitution and density, already clamped.
+     * @param placement where it starts and how hard it was thrown.
+     */
+    fun addDie(hull: List<Vector3>, material: DieMaterial, placement: Placement)
 
-  /** Called once after the last die, before the first step. */
-  fun finish()
+    /** Called once after the last die, before the first step. */
+    fun finish()
 
-  /**
-   * Which way down is, in mm/s².
-   *
-   * It is the only thing a shake changes. The tray is the screen and does not
-   * move; the hand's acceleration reaches the dice as its inverse, added here
-   * ([ShakeDriver]).
-   */
-  fun setGravity(gravity: Vector3)
+    /**
+     * Which way down is, in mm/s².
+     *
+     * It is the only thing a shake changes. The tray is the screen and does not
+     * move; the hand's acceleration reaches the dice as its inverse, added here
+     * ([ShakeDriver]).
+     */
+    fun setGravity(gravity: Vector3)
 
-  /** Advances by exactly [seconds]. Never a frame time. */
-  fun step(seconds: Double)
+    /** Advances by exactly [seconds]. Never a frame time. */
+    fun step(seconds: Double)
 
-  /** The dice as they are now, in throw order. The list is reused between steps. */
-  fun readStates(): List<DieState>
+    /** The dice as they are now, in throw order. The list is reused between steps. */
+    fun readStates(): List<DieState>
 
-  /**
-   * How far one die has ever been inside another since the world was opened,
-   * in millimetres.
-   *
-   * A property rather than something carried on [DieState], because it is a
-   * fact about the *throw* rather than about a die at a moment — and because
-   * the deepest overlap of a roll is usually reported on a step nobody kept.
-   * A solver resolves overlaps rather than forbidding them, so this is never
-   * exactly zero; Step 5.4 asks that it stays under two tenths of a
-   * millimetre (`openspec/changes/`).
-   */
-  val deepestDiePenetrationMm: Double
+    /**
+     * How far one die has ever been inside another since the world was opened,
+     * in millimetres.
+     *
+     * A property rather than something carried on [DieState], because it is a
+     * fact about the *throw* rather than about a die at a moment — and because
+     * the deepest overlap of a roll is usually reported on a step nobody kept.
+     * A solver resolves overlaps rather than forbidding them, so this is never
+     * exactly zero; Step 5.4 asks that it stays under two tenths of a
+     * millimetre (`openspec/changes/`).
+     */
+    val deepestDiePenetrationMm: Double
 
-  /**
-   * Adds [velocity] to a die's motion — rung 2 of the correction ladder.
-   *
-   * Whether this die may be touched at all was decided by
-   * [de.drehtuer.dinfinity.simulation.api.CorrectionLadder.mayTouch] before
-   * this was called. A world does not second-guess it; the gate is one place
-   * or it is no gate.
-   */
-  fun applyBias(
-    index: Int,
-    velocity: Vector3,
-  )
+    /**
+     * Adds [velocity] to a die's motion — rung 2 of the correction ladder.
+     *
+     * Whether this die may be touched at all was decided by
+     * [de.drehtuer.dinfinity.simulation.api.CorrectionLadder.mayTouch] before
+     * this was called. A world does not second-guess it; the gate is one place
+     * or it is no gate.
+     */
+    fun applyBias(index: Int, velocity: Vector3)
 
-  /**
-   * Picks one die up and throws it again, leaving every other die where it is.
-   * The visible last resort, not a nudge (`openspec/specs/roll-physics/design.adoc`).
-   */
-  fun respawn(
-    index: Int,
-    placement: Placement,
-  )
+    /**
+     * Picks one die up and throws it again, leaving every other die where it is.
+     * The visible last resort, not a nudge (`openspec/specs/roll-physics/design.adoc`).
+     */
+    fun respawn(index: Int, placement: Placement)
 }
 
 /**
@@ -112,11 +102,11 @@ interface PhysicsWorld : AutoCloseable {
  *   ([UnreadReason]).
  */
 data class DieState(
-  val position: Vector3,
-  val orientation: Quaternion,
-  val motion: DieMotion,
-  val touchingFloor: Boolean,
-  val touchingWall: Boolean,
-  val supportedByDie: Boolean,
-  val touchingDie: Boolean = false,
+    val position: Vector3,
+    val orientation: Quaternion,
+    val motion: DieMotion,
+    val touchingFloor: Boolean,
+    val touchingWall: Boolean,
+    val supportedByDie: Boolean,
+    val touchingDie: Boolean = false,
 )

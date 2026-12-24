@@ -1,11 +1,11 @@
 plugins {
-  id("dinfinity.kotlin-jvm")
+    id("dinfinity.kotlin-jvm")
 }
 
 dependencies {
-  api(project(":core:model"))
+    api(project(":core:model"))
 
-  testImplementation(project(":test-fixtures"))
+    testImplementation(project(":test-fixtures"))
 }
 
 // `NotationReference` is the grammar written out for somebody to read, and it
@@ -17,5 +17,5 @@ dependencies {
 // key, which is a design change rather than a string move
 // (`openspec/changes/`, "Open questions").
 tasks.named<de.drehtuer.dinfinity.build.VerifyTextIsAResourceTask>("verifyTextIsAResource") {
-  exempt.add("NotationReference.kt")
+    exempt.add("NotationReference.kt")
 }

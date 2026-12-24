@@ -34,47 +34,47 @@ import androidx.compose.runtime.saveable.Saver
  * of a composable.
  */
 internal data class Controls(
-  /** The formula drawer is in. */
-  val editing: Boolean = false,
-  /** The dice pull-down is open. */
-  val picking: Boolean = false,
-  /** The formula tab is folded into the shut dice pull-down. */
-  val stowed: Boolean = false,
-  /** Everything over the table is put away for a full view of it. */
-  val hidden: Boolean = false,
+    /** The formula drawer is in. */
+    val editing: Boolean = false,
+    /** The dice pull-down is open. */
+    val picking: Boolean = false,
+    /** The formula tab is folded into the shut dice pull-down. */
+    val stowed: Boolean = false,
+    /** Everything over the table is put away for a full view of it. */
+    val hidden: Boolean = false,
 ) {
-  /** Whether the formula's tab, or its drawer, is on the table at all. */
-  val formulaOut: Boolean get() = !stowed
+    /** Whether the formula's tab, or its drawer, is on the table at all. */
+    val formulaOut: Boolean get() = !stowed
 
-  /** The formula drawer opened or shut. Opening it shuts the dice. */
-  fun editing(open: Boolean): Controls =
-    if (open) copy(editing = true, picking = false, stowed = false) else copy(editing = false)
+    /** The formula drawer opened or shut. Opening it shuts the dice. */
+    fun editing(open: Boolean): Controls =
+        if (open) copy(editing = true, picking = false, stowed = false) else copy(editing = false)
 
-  /**
-   * The dice pull-down opened or shut. Opening it shuts the formula and takes
-   * the top out of its stowed state, so the formula's tab is back beside it.
-   */
-  fun picking(open: Boolean): Controls =
-    if (open) copy(picking = true, editing = false, stowed = false) else copy(picking = false)
-
-  /**
-   * A shake threw dice: both menus shut, the formula folded away, and a
-   * cleared table given its controls back.
-   */
-  fun thrown(): Controls = Controls(stowed = true)
-
-  /** A double tap on the table, or the tray's accessibility action: clear it, or put it all back. */
-  fun toggled(): Controls = copy(hidden = !hidden)
-
-  companion object {
     /**
-     * Kept across a rotation, as the two menus always were: a phone turned
-     * mid-formula comes back to the formula being typed.
+     * The dice pull-down opened or shut. Opening it shuts the formula and takes
+     * the top out of its stowed state, so the formula's tab is back beside it.
      */
-    val SAVER: Saver<Controls, List<Boolean>> =
-      Saver(
-        save = { listOf(it.editing, it.picking, it.stowed, it.hidden) },
-        restore = { Controls(editing = it[0], picking = it[1], stowed = it[2], hidden = it[3]) },
-      )
-  }
+    fun picking(open: Boolean): Controls =
+        if (open) copy(picking = true, editing = false, stowed = false) else copy(picking = false)
+
+    /**
+     * A shake threw dice: both menus shut, the formula folded away, and a
+     * cleared table given its controls back.
+     */
+    fun thrown(): Controls = Controls(stowed = true)
+
+    /** A double tap on the table, or the tray's accessibility action: clear it, or put it all back. */
+    fun toggled(): Controls = copy(hidden = !hidden)
+
+    companion object {
+        /**
+         * Kept across a rotation, as the two menus always were: a phone turned
+         * mid-formula comes back to the formula being typed.
+         */
+        val SAVER: Saver<Controls, List<Boolean>> =
+            Saver(
+                save = { listOf(it.editing, it.picking, it.stowed, it.hidden) },
+                restore = { Controls(editing = it[0], picking = it[1], stowed = it[2], hidden = it[3]) },
+            )
+    }
 }

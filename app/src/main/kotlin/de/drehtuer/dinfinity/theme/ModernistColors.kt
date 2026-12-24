@@ -15,11 +15,11 @@ import androidx.compose.ui.graphics.Color
  */
 @Immutable
 data class ModernistColors(
-  val background: Color,
-  val surface: Color,
-  val text: Color,
-  val accent: Color,
-  val accentPressed: Color,
-  val divider: Color,
-  val isDark: Boolean,
+    val background: Color,
+    val surface: Color,
+    val text: Color,
+    val accent: Color,
+    val accentPressed: Color,
+    val divider: Color,
+    val isDark: Boolean,
 )

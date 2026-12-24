@@ -29,49 +29,48 @@ import de.drehtuer.dinfinity.core.model.Rounding
  * cannot change which face a die landed on (`docs/architecture.adoc`, goal 1).
  */
 object RunningScore {
-  /** [outcome] scored with what the roll has already added to itself. */
-  fun of(
-    formula: Formula,
-    plan: RollPlan,
-    outcome: ThrowOutcome,
-    rounding: Rounding = Rounding.Default,
-    added: AddedDice = AddedDice(),
-  ): Scoring =
-    try {
-      Scoring.Scored(RollEvaluator.score(formula, plan, outcome, rounding, Replay(added)))
+    /** [outcome] scored with what the roll has already added to itself. */
+    fun of(
+        formula: Formula,
+        plan: RollPlan,
+        outcome: ThrowOutcome,
+        rounding: Rounding = Rounding.Default,
+        added: AddedDice = AddedDice(),
+    ): Scoring = try {
+        Scoring.Scored(RollEvaluator.score(formula, plan, outcome, rounding, Replay(added)))
     } catch (needed: NeedsAnotherDie) {
-      Scoring.OneMoreDie(needed.die, added.faces.size)
+        Scoring.OneMoreDie(needed.die, added.faces.size)
     }
 
-  /**
-   * Every die the roll is waiting on **right now**, in the order the scoring
-   * asks for them.
-   *
-   * [of] hands back one die at a time, because that is the shape of the
-   * conversation: a chain cannot know whether it needs a third die until the
-   * second has landed. But chains do not wait on each other — three sixes in
-   * `8d6!` each earn a throw, and all three are owed the moment the dice stop.
-   * Throwing them one at a time asked the player for three shakes where a
-   * table asks for one (`openspec/specs/dice-notation/design.adoc`, "Evaluation").
-   *
-   * It works by answering the unthrown dice with a face that is **not** the
-   * highest, which is exactly what makes each chain stop at the die it is
-   * waiting on and the scoring move on to the next. Nothing about the answer
-   * reaches a result: this is thrown away and the real scoring is run again
-   * from the beginning once the dice have actually landed, with their real
-   * faces (`docs/architecture.adoc`, goal 1).
-   */
-  fun pending(
-    formula: Formula,
-    plan: RollPlan,
-    outcome: ThrowOutcome,
-    rounding: Rounding = Rounding.Default,
-    added: AddedDice = AddedDice(),
-  ): List<Die> {
-    val probe = Probe(added)
-    runCatching { RollEvaluator.score(formula, plan, outcome, rounding, probe) }
-    return probe.asked
-  }
+    /**
+     * Every die the roll is waiting on **right now**, in the order the scoring
+     * asks for them.
+     *
+     * [of] hands back one die at a time, because that is the shape of the
+     * conversation: a chain cannot know whether it needs a third die until the
+     * second has landed. But chains do not wait on each other — three sixes in
+     * `8d6!` each earn a throw, and all three are owed the moment the dice stop.
+     * Throwing them one at a time asked the player for three shakes where a
+     * table asks for one (`openspec/specs/dice-notation/design.adoc`, "Evaluation").
+     *
+     * It works by answering the unthrown dice with a face that is **not** the
+     * highest, which is exactly what makes each chain stop at the die it is
+     * waiting on and the scoring move on to the next. Nothing about the answer
+     * reaches a result: this is thrown away and the real scoring is run again
+     * from the beginning once the dice have actually landed, with their real
+     * faces (`docs/architecture.adoc`, goal 1).
+     */
+    fun pending(
+        formula: Formula,
+        plan: RollPlan,
+        outcome: ThrowOutcome,
+        rounding: Rounding = Rounding.Default,
+        added: AddedDice = AddedDice(),
+    ): List<Die> {
+        val probe = Probe(added)
+        runCatching { RollEvaluator.score(formula, plan, outcome, rounding, probe) }
+        return probe.asked
+    }
 }
 
 /**
@@ -82,21 +81,19 @@ object RunningScore {
  * all the same value still terminates on the explosion depth limit rather than
  * here.
  */
-private class Probe(
-  private val added: AddedDice,
-) : ExtraThrow {
-  private var taken = 0
+private class Probe(private val added: AddedDice) : ExtraThrow {
+    private var taken = 0
 
-  /** The dice this was asked for and could not answer from what was thrown. */
-  val asked: MutableList<Die> = mutableListOf()
+    /** The dice this was asked for and could not answer from what was thrown. */
+    val asked: MutableList<Die> = mutableListOf()
 
-  override fun roll(die: Die): Int {
-    if (taken < added.faces.size) return added.faces[taken++]
-    asked += die
-    return die.faces.indices.minByOrNull { die.faces[it].value } ?: 0
-  }
+    override fun roll(die: Die): Int {
+        if (taken < added.faces.size) return added.faces[taken++]
+        asked += die
+        return die.faces.indices.minByOrNull { die.faces[it].value } ?: 0
+    }
 
-  override fun roomForAnother(die: Die): Boolean = taken < added.faces.size || added.room(die)
+    override fun roomForAnother(die: Die): Boolean = taken < added.faces.size || added.room(die)
 }
 
 /**
@@ -114,30 +111,22 @@ private class Probe(
  *   added die is dropped into clear floor and there is none left
  *   (`openspec/specs/tables/design.adoc`, "Capacity rule").
  */
-class AddedDice(
-  val faces: List<Int> = emptyList(),
-  val room: (Die) -> Boolean = { true },
-)
+class AddedDice(val faces: List<Int> = emptyList(), val room: (Die) -> Boolean = { true })
 
 /** What scoring a throw came to, which is not always a result. */
 sealed interface Scoring {
-  /** Every die the formula called for has been thrown, and this is the total. */
-  data class Scored(
-    val result: RollResult,
-  ) : Scoring
+    /** Every die the formula called for has been thrown, and this is the total. */
+    data class Scored(val result: RollResult) : Scoring
 
-  /**
-   * The formula calls for one more die before it can be scored.
-   *
-   * @param die which die to throw — one of the dice already in the roll, so
-   *   which set it came from is known rather than guessed.
-   * @param ordinal how many dice the roll has already added, which is what
-   *   gives the new throw a seed of its own (`Seeds.derived`).
-   */
-  data class OneMoreDie(
-    val die: Die,
-    val ordinal: Int,
-  ) : Scoring
+    /**
+     * The formula calls for one more die before it can be scored.
+     *
+     * @param die which die to throw — one of the dice already in the roll, so
+     *   which set it came from is known rather than guessed.
+     * @param ordinal how many dice the roll has already added, which is what
+     *   gives the new throw a seed of its own (`Seeds.derived`).
+     */
+    data class OneMoreDie(val die: Die, val ordinal: Int) : Scoring
 }
 
 /**
@@ -147,29 +136,26 @@ sealed interface Scoring {
  * The count is a position in [added] rather than a tally of calls, so the same
  * answers always go to the same dice however often the scoring is re-run.
  */
-private class Replay(
-  private val added: AddedDice,
-) : ExtraThrow {
-  private var taken = 0
+private class Replay(private val added: AddedDice) : ExtraThrow {
+    private var taken = 0
 
-  override fun roll(die: Die): Int {
-    if (taken == added.faces.size) throw NeedsAnotherDie(die)
-    return added.faces[taken++]
-  }
+    override fun roll(die: Die): Int {
+        if (taken == added.faces.size) throw NeedsAnotherDie(die)
+        return added.faces[taken++]
+    }
 
-  /**
-   * A die that has already been thrown was thrown into a tray that had room
-   * for it, whatever the tray looks like now.
-   *
-   * Without that, a re-score would drop a die the player has already watched
-   * land: the tray fills up as the chain grows, so asking the live question
-   * again about an old die would eventually answer no and take it out of the
-   * breakdown. Only the die that has *not* been thrown yet is a real question.
-   */
-  override fun roomForAnother(die: Die): Boolean = taken < added.faces.size || added.room(die)
+    /**
+     * A die that has already been thrown was thrown into a tray that had room
+     * for it, whatever the tray looks like now.
+     *
+     * Without that, a re-score would drop a die the player has already watched
+     * land: the tray fills up as the chain grows, so asking the live question
+     * again about an old die would eventually answer no and take it out of the
+     * breakdown. Only the die that has *not* been thrown yet is a real question.
+     */
+    override fun roomForAnother(die: Die): Boolean = taken < added.faces.size || added.room(die)
 }
 
 /** Thrown by [Replay] and caught by [RunningScore]; never escapes this file. */
-private class NeedsAnotherDie(
-  val die: Die,
-) : RuntimeException("the roll needs another ${die.id} before it can be scored", null, false, false)
+private class NeedsAnotherDie(val die: Die) :
+    RuntimeException("the roll needs another ${die.id} before it can be scored", null, false, false)

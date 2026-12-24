@@ -43,109 +43,96 @@ import de.drehtuer.dinfinity.dicesets.format.ValidationCode
  *   run the path without a decoder, which on the JVM there is not one of.
  */
 class InstalledArtwork(
-  private val installed: InstalledSets,
-  private val bundled: BundledPackage? = null,
-  private val decode: (ByteArray, String, Int?) -> AtlasDecode = AtlasDecoder.platform::decode,
+    private val installed: InstalledSets,
+    private val bundled: BundledPackage? = null,
+    private val decode: (ByteArray, String, Int?) -> AtlasDecode = AtlasDecoder.platform::decode,
 ) {
-  /**
-   * The package the app ships: the set it validated to, and the files it was
-   * validated from.
-   */
-  class BundledPackage(
-    val set: DiceSet,
-    val files: PackageFiles,
-  )
+    /**
+     * The package the app ships: the set it validated to, and the files it was
+     * validated from.
+     */
+    class BundledPackage(val set: DiceSet, val files: PackageFiles)
 
-  /**
-   * The atlas [texturePath] names inside the package called [setId].
-   *
-   * Never throws and never returns half an answer: either a picture, or the
-   * lines saying why there is not one, which the die answers by printing its
-   * labels instead.
-   */
-  fun read(
-    setId: String,
-    texturePath: String,
-  ): AtlasDecode {
-    val named = "$setId/$texturePath"
-    val (set, files) =
-      packageOf(setId)
-        ?: return refused(named, ValidationCode.ReferencedFileMissing, "is not in a package that is installed")
-    val reference =
-      ReferencedFile.parse(texturePath, DiceSetLimits.IMAGE_EXTENSIONS)
-        ?: return refused(named, ValidationCode.BadFileReference, "is not a picture inside the package")
-    return opened(set, files, reference, named)
-  }
+    /**
+     * The atlas [texturePath] names inside the package called [setId].
+     *
+     * Never throws and never returns half an answer: either a picture, or the
+     * lines saying why there is not one, which the die answers by printing its
+     * labels instead.
+     */
+    fun read(setId: String, texturePath: String): AtlasDecode {
+        val named = "$setId/$texturePath"
+        val (set, files) =
+            packageOf(setId)
+                ?: return refused(named, ValidationCode.ReferencedFileMissing, "is not in a package that is installed")
+        val reference =
+            ReferencedFile.parse(texturePath, DiceSetLimits.IMAGE_EXTENSIONS)
+                ?: return refused(named, ValidationCode.BadFileReference, "is not a picture inside the package")
+        return opened(set, files, reference, named)
+    }
 
-  /**
-   * The set called [setId] and the files it was validated from, or `null`
-   * when nothing usable goes by that name: the bundled package first, then a
-   * folder that still validates.
-   */
-  private fun packageOf(setId: String): Pair<DiceSet, PackageFiles>? {
-    if (bundled != null && setId == bundled.set.id) return bundled.set to bundled.files
-    val ready = installed.find(setId) as? InstalledPackage.Ready ?: return null
-    return ready.set to PackageFiles.of(ready.folder)
-  }
+    /**
+     * The set called [setId] and the files it was validated from, or `null`
+     * when nothing usable goes by that name: the bundled package first, then a
+     * folder that still validates.
+     */
+    private fun packageOf(setId: String): Pair<DiceSet, PackageFiles>? {
+        if (bundled != null && setId == bundled.set.id) return bundled.set to bundled.files
+        val ready = installed.find(setId) as? InstalledPackage.Ready ?: return null
+        return ready.set to PackageFiles.of(ready.folder)
+    }
 
-  /**
-   * Which version of the atlas [texturePath] in [setId] is on disk — its size
-   * and when it last changed — or `null` when there is none.
-   *
-   * A renderer keeps what it has decoded, and a package can be rewritten
-   * under it: the face designer rebuilds "My dice" every time *Roll it* is
-   * pressed, under the same id and the same path. Comparing this with what it
-   * was when the picture was decoded is how the renderer knows to decode it
-   * again (`openspec/specs/dice-set-format/design.adoc`, "Textures"). Nothing is read or validated
-   * here, so it is cheap enough to ask for every die; the path still goes
-   * through [ReferencedFile] and [PackageFiles] first, as [read]'s does.
-   */
-  fun stamp(
-    setId: String,
-    texturePath: String,
-  ): String? {
-    val reference = ReferencedFile.parse(texturePath, DiceSetLimits.IMAGE_EXTENSIONS) ?: return null
-    // The bundled package changes only with the APK, and an APK update is a
-    // new process with an empty cache, so one stamp for its whole life is the
-    // truth. Its size is still asked, so a path it does not have stays a miss.
-    val files =
-      if (bundled != null && setId == bundled.set.id) {
-        bundled.files
-      } else {
-        installed.folderOf(setId)?.let(PackageFiles::of) ?: return null
-      }
-    return files.size(reference.path)?.let { size -> "$size@${files.modified(reference.path) ?: BUNDLED_STAMP}" }
-  }
+    /**
+     * Which version of the atlas [texturePath] in [setId] is on disk — its size
+     * and when it last changed — or `null` when there is none.
+     *
+     * A renderer keeps what it has decoded, and a package can be rewritten
+     * under it: the face designer rebuilds "My dice" every time *Roll it* is
+     * pressed, under the same id and the same path. Comparing this with what it
+     * was when the picture was decoded is how the renderer knows to decode it
+     * again (`openspec/specs/dice-set-format/design.adoc`, "Textures"). Nothing is read or validated
+     * here, so it is cheap enough to ask for every die; the path still goes
+     * through [ReferencedFile] and [PackageFiles] first, as [read]'s does.
+     */
+    fun stamp(setId: String, texturePath: String): String? {
+        val reference = ReferencedFile.parse(texturePath, DiceSetLimits.IMAGE_EXTENSIONS) ?: return null
+        // The bundled package changes only with the APK, and an APK update is a
+        // new process with an empty cache, so one stamp for its whole life is the
+        // truth. Its size is still asked, so a path it does not have stays a miss.
+        val files =
+            if (bundled != null && setId == bundled.set.id) {
+                bundled.files
+            } else {
+                installed.folderOf(setId)?.let(PackageFiles::of) ?: return null
+            }
+        return files.size(reference.path)?.let { size -> "$size@${files.modified(reference.path) ?: BUNDLED_STAMP}" }
+    }
 
-  /**
-   * The file itself, once it is known which package and which path it is.
-   *
-   * The size is asked for before the bytes are, and both before a decoder is:
-   * a texture over the cap is refused without ever being read, which is the
-   * same order `FileChecker` keeps during validation.
-   */
-  private fun opened(
-    set: DiceSet,
-    files: PackageFiles,
-    reference: ReferencedFile,
-    named: String,
-  ): AtlasDecode {
-    val size = files.size(reference.path)
-    val refusal =
-      when {
-        size == null -> ValidationCode.ReferencedFileMissing to "is not here"
-        size > DiceSetLimits.MAX_TEXTURE_BYTES ->
-          ValidationCode.FileTooLarge to
-            "is $size bytes; a texture is at most ${DiceSetLimits.MAX_TEXTURE_MIB} MiB"
-        else -> null
-      }
-    if (refusal != null) return refused(named, refusal.first, refusal.second)
-    val bytes = files.read(reference.path) ?: return refused(named, ValidationCode.ReferencedFileMissing, "is not here")
-    return decode(bytes, named, set.facesForTexture(reference.path))
-  }
+    /**
+     * The file itself, once it is known which package and which path it is.
+     *
+     * The size is asked for before the bytes are, and both before a decoder is:
+     * a texture over the cap is refused without ever being read, which is the
+     * same order `FileChecker` keeps during validation.
+     */
+    private fun opened(set: DiceSet, files: PackageFiles, reference: ReferencedFile, named: String): AtlasDecode {
+        val size = files.size(reference.path)
+        val refusal =
+            when {
+                size == null -> ValidationCode.ReferencedFileMissing to "is not here"
+                size > DiceSetLimits.MAX_TEXTURE_BYTES ->
+                    ValidationCode.FileTooLarge to
+                        "is $size bytes; a texture is at most ${DiceSetLimits.MAX_TEXTURE_MIB} MiB"
+                else -> null
+            }
+        if (refusal != null) return refused(named, refusal.first, refusal.second)
+        val bytes =
+            files.read(reference.path) ?: return refused(named, ValidationCode.ReferencedFileMissing, "is not here")
+        return decode(bytes, named, set.facesForTexture(reference.path))
+    }
 
-  private companion object {
-    /** What the bundled package's files are stamped with: they are the APK's. */
-    const val BUNDLED_STAMP = "bundled"
-  }
+    private companion object {
+        /** What the bundled package's files are stamped with: they are the APK's. */
+        const val BUNDLED_STAMP = "bundled"
+    }
 }

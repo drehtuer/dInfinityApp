@@ -27,85 +27,83 @@ package de.drehtuer.dinfinity.simulation.api
  *
  * @param maxStepsPerFrame the catch-up limit; see [MAX_STEPS_PER_FRAME].
  */
-class FrameClock(
-  private val maxStepsPerFrame: Int = MAX_STEPS_PER_FRAME,
-) {
-  init {
-    require(maxStepsPerFrame > 0) { "a frame that may take no steps never finishes a roll" }
-  }
+class FrameClock(private val maxStepsPerFrame: Int = MAX_STEPS_PER_FRAME) {
+    init {
+        require(maxStepsPerFrame > 0) { "a frame that may take no steps never finishes a roll" }
+    }
 
-  /** Time left over from the last frame, less than one step of it. */
-  private var carriedSeconds = 0.0
+    /** Time left over from the last frame, less than one step of it. */
+    private var carriedSeconds = 0.0
 
-  /**
-   * How far this moment sits past the last step taken, `0` to `1`.
-   *
-   * Handed to the render frame's own interpolation so that 120 Hz physics is
-   * drawn smoothly at whatever rate the panel happens to run at.
-   */
-  var interpolation: Double = 0.0
-    private set
-
-  /**
-   * Steps that were owed and never taken, because a frame ran long enough to
-   * ask for more catch-up than [maxStepsPerFrame] allows.
-   *
-   * The roll is unaffected — it takes the same steps in the same order and
-   * comes to the same faces, it simply gets there later in wall-clock terms.
-   * What this counts is therefore not a correctness problem but a *smoothness*
-   * one, and Step 5.7 is where a number here stops being acceptable
-   * (`openspec/changes/`).
-   */
-  var droppedSteps: Int = 0
-    private set
-
-  /**
-   * How many steps to take for a frame that took [elapsedSeconds].
-   *
-   * Call once per frame, then take exactly that many steps, then read
-   * [interpolation]. A frame shorter than one step takes none and moves the
-   * interpolation on, which is the right answer for a 240 Hz panel watching a
-   * 120 Hz simulation.
-   */
-  fun advance(elapsedSeconds: Double): Int {
-    require(elapsedSeconds >= 0.0) { "$elapsedSeconds is not a length of time a frame took" }
-
-    carriedSeconds += elapsedSeconds
-    val owed = (carriedSeconds / SettleRule.TIMESTEP_SECONDS).toInt()
-    val taken = owed.coerceAtMost(maxStepsPerFrame)
-    droppedSteps += owed - taken
-    // The time for the steps that were dropped is dropped with them. Keeping
-    // it would mean the next frame owes even more, and the frame after that
-    // more still — the spiral where a phone that fell behind once never
-    // catches up and the roll runs slower and slower.
-    carriedSeconds -= owed * SettleRule.TIMESTEP_SECONDS
-    interpolation = (carriedSeconds / SettleRule.TIMESTEP_SECONDS).coerceIn(0.0, 1.0)
-    return taken
-  }
-
-  /** Forgets the carried time. For the start of a roll, not for a pause. */
-  fun reset() {
-    carriedSeconds = 0.0
-    interpolation = 0.0
-    droppedSteps = 0
-  }
-
-  companion object {
     /**
-     * The most steps one frame may take — the published figure
-     * (`openspec/specs/roll-physics/design.adoc`, "Timestep and determinism").
+     * How far this moment sits past the last step taken, `0` to `1`.
      *
-     * A limit is needed because the alternative is unbounded: the app comes
-     * back from the background, or the first frame after a roll starts arrives
-     * a second late, and without a cap that one frame takes a hundred and
-     * twenty steps of solver inside a frame callback — a freeze the player
-     * watches happen, and on a slow device the start of a spiral where each
-     * frame is late because the last one took too long.
-     *
-     * Four is twice what a 60 Hz frame needs: enough to absorb an ordinary
-     * hitch within a frame or two, low enough that a bad one is paid off
-     * gradually rather than all at once.
+     * Handed to the render frame's own interpolation so that 120 Hz physics is
+     * drawn smoothly at whatever rate the panel happens to run at.
      */
-    const val MAX_STEPS_PER_FRAME: Int = 4
-  }
+    var interpolation: Double = 0.0
+        private set
+
+    /**
+     * Steps that were owed and never taken, because a frame ran long enough to
+     * ask for more catch-up than [maxStepsPerFrame] allows.
+     *
+     * The roll is unaffected — it takes the same steps in the same order and
+     * comes to the same faces, it simply gets there later in wall-clock terms.
+     * What this counts is therefore not a correctness problem but a *smoothness*
+     * one, and Step 5.7 is where a number here stops being acceptable
+     * (`openspec/changes/`).
+     */
+    var droppedSteps: Int = 0
+        private set
+
+    /**
+     * How many steps to take for a frame that took [elapsedSeconds].
+     *
+     * Call once per frame, then take exactly that many steps, then read
+     * [interpolation]. A frame shorter than one step takes none and moves the
+     * interpolation on, which is the right answer for a 240 Hz panel watching a
+     * 120 Hz simulation.
+     */
+    fun advance(elapsedSeconds: Double): Int {
+        require(elapsedSeconds >= 0.0) { "$elapsedSeconds is not a length of time a frame took" }
+
+        carriedSeconds += elapsedSeconds
+        val owed = (carriedSeconds / SettleRule.TIMESTEP_SECONDS).toInt()
+        val taken = owed.coerceAtMost(maxStepsPerFrame)
+        droppedSteps += owed - taken
+        // The time for the steps that were dropped is dropped with them. Keeping
+        // it would mean the next frame owes even more, and the frame after that
+        // more still — the spiral where a phone that fell behind once never
+        // catches up and the roll runs slower and slower.
+        carriedSeconds -= owed * SettleRule.TIMESTEP_SECONDS
+        interpolation = (carriedSeconds / SettleRule.TIMESTEP_SECONDS).coerceIn(0.0, 1.0)
+        return taken
+    }
+
+    /** Forgets the carried time. For the start of a roll, not for a pause. */
+    fun reset() {
+        carriedSeconds = 0.0
+        interpolation = 0.0
+        droppedSteps = 0
+    }
+
+    companion object {
+        /**
+         * The most steps one frame may take — the published figure
+         * (`openspec/specs/roll-physics/design.adoc`, "Timestep and determinism").
+         *
+         * A limit is needed because the alternative is unbounded: the app comes
+         * back from the background, or the first frame after a roll starts arrives
+         * a second late, and without a cap that one frame takes a hundred and
+         * twenty steps of solver inside a frame callback — a freeze the player
+         * watches happen, and on a slow device the start of a spiral where each
+         * frame is late because the last one took too long.
+         *
+         * Four is twice what a 60 Hz frame needs: enough to absorb an ordinary
+         * hitch within a frame or two, low enough that a bad one is paid off
+         * gradually rather than all at once.
+         */
+        const val MAX_STEPS_PER_FRAME: Int = 4
+    }
 }

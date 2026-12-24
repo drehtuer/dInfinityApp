@@ -31,13 +31,10 @@ import kotlinx.coroutines.launch
  * thread the disk is touched on is a wiring decision, and `designer/` should
  * not have to carry one (`docs/architecture.adoc`, "Threading").
  */
-class SavedDrafts(
-  private val store: DraftStore,
-  private val scope: CoroutineScope,
-) : Drafts {
-  override fun load(die: Die): Draft = store.load(die)
+class SavedDrafts(private val store: DraftStore, private val scope: CoroutineScope) : Drafts {
+    override fun load(die: Die): Draft = store.load(die)
 
-  override fun save(draft: Draft) {
-    scope.launch { store.save(draft) }
-  }
+    override fun save(draft: Draft) {
+        scope.launch { store.save(draft) }
+    }
 }

@@ -41,26 +41,24 @@ import de.drehtuer.dinfinity.ui.common.Ink
  * @param marks where each ring goes and how big, as fractions of the picture.
  */
 @Composable
-internal fun PickRings(
-  marks: List<PickMark>,
-  modifier: Modifier = Modifier,
-) {
-  if (marks.isEmpty()) return
-  val ground = MaterialTheme.colorScheme.background
-  val ring = Ink.accent
-  Canvas(modifier = modifier.testTag(RollTestTags.PICKED)) {
-    val halo = HALO.toPx()
-    val inner = RING.toPx()
-    val least = SMALLEST.toPx()
-    marks.forEach { mark ->
-      val centre = Offset((mark.acrossFraction * size.width).toFloat(), (mark.downFraction * size.height).toFloat())
-      // Just outside the die's ball, so the ring sits on the felt round the
-      // die rather than over its printed face.
-      val radius = maxOf((mark.radiusOfHeight * size.height).toFloat(), least) + halo
-      drawCircle(color = ground, radius = radius, center = centre, style = Stroke(width = halo))
-      drawCircle(color = ring, radius = radius, center = centre, style = Stroke(width = inner))
+internal fun PickRings(marks: List<PickMark>, modifier: Modifier = Modifier) {
+    if (marks.isEmpty()) return
+    val ground = MaterialTheme.colorScheme.background
+    val ring = Ink.accent
+    Canvas(modifier = modifier.testTag(RollTestTags.PICKED)) {
+        val halo = HALO.toPx()
+        val inner = RING.toPx()
+        val least = SMALLEST.toPx()
+        marks.forEach { mark ->
+            val centre =
+                Offset((mark.acrossFraction * size.width).toFloat(), (mark.downFraction * size.height).toFloat())
+            // Just outside the die's ball, so the ring sits on the felt round the
+            // die rather than over its printed face.
+            val radius = maxOf((mark.radiusOfHeight * size.height).toFloat(), least) + halo
+            drawCircle(color = ground, radius = radius, center = centre, style = Stroke(width = halo))
+            drawCircle(color = ring, radius = radius, center = centre, style = Stroke(width = inner))
+        }
     }
-  }
 }
 
 /** The ground-coloured halo, which keeps the accent off any felt. */

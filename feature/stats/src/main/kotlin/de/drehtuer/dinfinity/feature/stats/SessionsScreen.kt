@@ -46,190 +46,183 @@ import de.drehtuer.dinfinity.ui.common.Sheet
  * for.
  */
 @Composable
-fun SessionsScreen(
-  presenter: SessionsPresenter,
-  modifier: Modifier = Modifier,
-  menu: @Composable () -> Unit = {},
-) {
-  val state = presenter.state
-  Column(
-    modifier =
-      modifier
-        .fillMaxSize()
-        .background(MaterialTheme.colorScheme.background)
-        .testTag(SessionsTestTags.SCREEN),
-  ) {
-    Row(
-      modifier = Modifier.fillMaxWidth().padding(horizontal = Modernist.x4, vertical = Modernist.x2),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(Modernist.x2),
+fun SessionsScreen(presenter: SessionsPresenter, modifier: Modifier = Modifier, menu: @Composable () -> Unit = {}) {
+    val state = presenter.state
+    Column(
+        modifier =
+        modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .testTag(SessionsTestTags.SCREEN),
     ) {
-      Text(
-        text = stringResource(R.string.sessions_title),
-        // `titleLarge` carries the heading weight the system asks for (800).
-        // `Bold` is 700, which is a lighter heading than the design has.
-        style = MaterialTheme.typography.titleLarge,
-        color = MaterialTheme.colorScheme.onBackground,
-        modifier = Modifier.weight(1f),
-      )
-      ModernistButton(
-        text = stringResource(R.string.sessions_new),
-        onClick = { presenter.edit(SessionDraft()) },
-        kind = ModernistButtonKind.Primary,
-        modifier = Modifier.testTag(SessionsTestTags.NEW),
-      )
-      menu()
-    }
-    // The rule every screen in the prototype hangs from.
-    Rule(modifier = Modifier.testTag(SessionsTestTags.HEADER_RULE))
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Modernist.x4, vertical = Modernist.x2),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Modernist.x2),
+        ) {
+            Text(
+                text = stringResource(R.string.sessions_title),
+                // `titleLarge` carries the heading weight the system asks for (800).
+                // `Bold` is 700, which is a lighter heading than the design has.
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.weight(1f),
+            )
+            ModernistButton(
+                text = stringResource(R.string.sessions_new),
+                onClick = { presenter.edit(SessionDraft()) },
+                kind = ModernistButtonKind.Primary,
+                modifier = Modifier.testTag(SessionsTestTags.NEW),
+            )
+            menu()
+        }
+        // The rule every screen in the prototype hangs from.
+        Rule(modifier = Modifier.testTag(SessionsTestTags.HEADER_RULE))
 
-    state.editing?.let { draft -> NameSheet(draft = draft, presenter = presenter) }
+        state.editing?.let { draft -> NameSheet(draft = draft, presenter = presenter) }
 
-    Text(
-      text = stringResource(R.string.sessions_explanation),
-      style = MaterialTheme.typography.labelSmall,
-      color = Ink.muted,
-      modifier = Modifier.padding(horizontal = Modernist.x4, vertical = Modernist.x1),
-    )
-
-    LazyColumn(modifier = Modifier.fillMaxSize().testTag(SessionsTestTags.LIST)) {
-      items(state.sessions, key = { it.id }) { session ->
-        Rule(weight = RuleWeight.Hairline)
-        SessionRow(
-          session = session,
-          active = session.id == state.activeId,
-          onActivate = { presenter.activate(session.id) },
-          onRename = { presenter.edit(SessionDraft(id = session.id, name = session.name)) },
-          onDelete = { presenter.delete(session.id) },
+        Text(
+            text = stringResource(R.string.sessions_explanation),
+            style = MaterialTheme.typography.labelSmall,
+            color = Ink.muted,
+            modifier = Modifier.padding(horizontal = Modernist.x4, vertical = Modernist.x1),
         )
-      }
+
+        LazyColumn(modifier = Modifier.fillMaxSize().testTag(SessionsTestTags.LIST)) {
+            items(state.sessions, key = { it.id }) { session ->
+                Rule(weight = RuleWeight.Hairline)
+                SessionRow(
+                    session = session,
+                    active = session.id == state.activeId,
+                    onActivate = { presenter.activate(session.id) },
+                    onRename = { presenter.edit(SessionDraft(id = session.id, name = session.name)) },
+                    onDelete = { presenter.delete(session.id) },
+                )
+            }
+        }
     }
-  }
 }
 
 @Composable
 private fun SessionRow(
-  session: Session,
-  active: Boolean,
-  onActivate: () -> Unit,
-  onRename: () -> Unit,
-  onDelete: () -> Unit,
+    session: Session,
+    active: Boolean,
+    onActivate: () -> Unit,
+    onRename: () -> Unit,
+    onDelete: () -> Unit,
 ) {
-  Row(
-    modifier =
-      Modifier
-        .fillMaxWidth()
-        .clickable(onClick = onActivate)
-        .testTag(SessionsTestTags.sessionOf(session.id))
-        .padding(horizontal = Modernist.x4, vertical = Modernist.x3),
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(Modernist.x2),
-  ) {
-    Column(modifier = Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
-      Text(
-        text = if (active) stringResource(R.string.sessions_active, session.name) else session.name,
-        style = MaterialTheme.typography.bodyLarge,
-        fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
-        color = MaterialTheme.colorScheme.onBackground,
-      )
-      Text(
-        text =
-          stringResource(
-            R.string.sessions_counts,
-            pluralStringResource(R.plurals.sessions_rolls, session.rolls.toInt(), session.rolls),
-            pluralStringResource(R.plurals.sessions_naturals, session.naturals.toInt(), session.naturals),
-          ),
-        style = MaterialTheme.typography.labelSmall,
-        color = Ink.muted,
-        modifier = Modifier.testTag(SessionsTestTags.countsOf(session.id)),
-      )
+    Row(
+        modifier =
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onActivate)
+            .testTag(SessionsTestTags.sessionOf(session.id))
+            .padding(horizontal = Modernist.x4, vertical = Modernist.x3),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Modernist.x2),
+    ) {
+        Column(modifier = Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
+            Text(
+                text = if (active) stringResource(R.string.sessions_active, session.name) else session.name,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
+                color = MaterialTheme.colorScheme.onBackground,
+            )
+            Text(
+                text =
+                stringResource(
+                    R.string.sessions_counts,
+                    pluralStringResource(R.plurals.sessions_rolls, session.rolls.toInt(), session.rolls),
+                    pluralStringResource(R.plurals.sessions_naturals, session.naturals.toInt(), session.naturals),
+                ),
+                style = MaterialTheme.typography.labelSmall,
+                color = Ink.muted,
+                modifier = Modifier.testTag(SessionsTestTags.countsOf(session.id)),
+            )
+        }
+        ModernistButton(
+            text = stringResource(R.string.sessions_rename),
+            onClick = onRename,
+            kind = ModernistButtonKind.Ghost,
+            modifier = Modifier.testTag(SessionsTestTags.renameOf(session.id)),
+        )
+        // The first session has no Delete: it is where a deleted session's rolls
+        // go, so it has to be there to go to.
+        if (session.deletable) {
+            ModernistButton(
+                text = stringResource(R.string.sessions_delete),
+                onClick = onDelete,
+                kind = ModernistButtonKind.Ghost,
+                modifier = Modifier.testTag(SessionsTestTags.deleteOf(session.id)),
+            )
+        }
     }
-    ModernistButton(
-      text = stringResource(R.string.sessions_rename),
-      onClick = onRename,
-      kind = ModernistButtonKind.Ghost,
-      modifier = Modifier.testTag(SessionsTestTags.renameOf(session.id)),
-    )
-    // The first session has no Delete: it is where a deleted session's rolls
-    // go, so it has to be there to go to.
-    if (session.deletable) {
-      ModernistButton(
-        text = stringResource(R.string.sessions_delete),
-        onClick = onDelete,
-        kind = ModernistButtonKind.Ghost,
-        modifier = Modifier.testTag(SessionsTestTags.deleteOf(session.id)),
-      )
-    }
-  }
 }
 
 @Composable
-private fun NameSheet(
-  draft: SessionDraft,
-  presenter: SessionsPresenter,
-) {
-  Sheet(
-    title = stringResource(if (draft.fresh) R.string.sessions_new else R.string.sessions_rename),
-    onDismiss = { presenter.edit(null) },
-    modifier = Modifier.testTag(SessionsTestTags.SHEET),
-    actions = {
-      ModernistButton(
-        text = stringResource(R.string.sessions_save),
-        onClick = presenter::save,
-        kind = ModernistButtonKind.Primary,
-        enabled = draft.savable,
-        modifier = Modifier.testTag(SessionsTestTags.SAVE),
-      )
-      ModernistButton(
-        text = stringResource(R.string.sessions_cancel),
-        onClick = { presenter.edit(null) },
-        kind = ModernistButtonKind.Ghost,
-        modifier = Modifier.testTag(SessionsTestTags.CANCEL),
-      )
-    },
-  ) {
-    // The field and its note, a step closer together than the sheet spaces its
-    // blocks: the note is about the field, not a block beside it.
-    Column(verticalArrangement = Arrangement.spacedBy(Modernist.x2)) {
-      OutlinedTextField(
-        value = draft.name,
-        onValueChange = presenter::name,
-        singleLine = true,
-        label = { Text(stringResource(R.string.sessions_name)) },
-        placeholder = { Text(stringResource(R.string.sessions_name_hint)) },
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-        shape = Modernist.square,
-        modifier = Modifier.fillMaxWidth().testTag(SessionsTestTags.NAME),
-      )
-      if (draft.fresh) {
-        Text(
-          text = stringResource(R.string.sessions_new_note),
-          style = MaterialTheme.typography.labelSmall,
-          color = Ink.muted,
-        )
-      }
+private fun NameSheet(draft: SessionDraft, presenter: SessionsPresenter) {
+    Sheet(
+        title = stringResource(if (draft.fresh) R.string.sessions_new else R.string.sessions_rename),
+        onDismiss = { presenter.edit(null) },
+        modifier = Modifier.testTag(SessionsTestTags.SHEET),
+        actions = {
+            ModernistButton(
+                text = stringResource(R.string.sessions_save),
+                onClick = presenter::save,
+                kind = ModernistButtonKind.Primary,
+                enabled = draft.savable,
+                modifier = Modifier.testTag(SessionsTestTags.SAVE),
+            )
+            ModernistButton(
+                text = stringResource(R.string.sessions_cancel),
+                onClick = { presenter.edit(null) },
+                kind = ModernistButtonKind.Ghost,
+                modifier = Modifier.testTag(SessionsTestTags.CANCEL),
+            )
+        },
+    ) {
+        // The field and its note, a step closer together than the sheet spaces its
+        // blocks: the note is about the field, not a block beside it.
+        Column(verticalArrangement = Arrangement.spacedBy(Modernist.x2)) {
+            OutlinedTextField(
+                value = draft.name,
+                onValueChange = presenter::name,
+                singleLine = true,
+                label = { Text(stringResource(R.string.sessions_name)) },
+                placeholder = { Text(stringResource(R.string.sessions_name_hint)) },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                shape = Modernist.square,
+                modifier = Modifier.fillMaxWidth().testTag(SessionsTestTags.NAME),
+            )
+            if (draft.fresh) {
+                Text(
+                    text = stringResource(R.string.sessions_new_note),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Ink.muted,
+                )
+            }
+        }
     }
-  }
 }
 
 /** What the tests reach the sessions screen by. */
 object SessionsTestTags {
-  const val SCREEN: String = "sessions:screen"
-  const val LIST: String = "sessions:list"
-  const val NEW: String = "sessions:new"
-  const val SHEET: String = "sessions:sheet"
-  const val NAME: String = "sessions:name"
-  const val SAVE: String = "sessions:save"
-  const val CANCEL: String = "sessions:cancel"
+    const val SCREEN: String = "sessions:screen"
+    const val LIST: String = "sessions:list"
+    const val NEW: String = "sessions:new"
+    const val SHEET: String = "sessions:sheet"
+    const val NAME: String = "sessions:name"
+    const val SAVE: String = "sessions:save"
+    const val CANCEL: String = "sessions:cancel"
 
-  /** The 2 dp rule the whole screen hangs from. */
-  const val HEADER_RULE: String = "sessions:header-rule"
+    /** The 2 dp rule the whole screen hangs from. */
+    const val HEADER_RULE: String = "sessions:header-rule"
 
-  fun sessionOf(id: String): String = "sessions:session:$id"
+    fun sessionOf(id: String): String = "sessions:session:$id"
 
-  fun countsOf(id: String): String = "sessions:session:$id:counts"
+    fun countsOf(id: String): String = "sessions:session:$id:counts"
 
-  fun renameOf(id: String): String = "sessions:session:$id:rename"
+    fun renameOf(id: String): String = "sessions:session:$id:rename"
 
-  fun deleteOf(id: String): String = "sessions:session:$id:delete"
+    fun deleteOf(id: String): String = "sessions:session:$id:delete"
 }

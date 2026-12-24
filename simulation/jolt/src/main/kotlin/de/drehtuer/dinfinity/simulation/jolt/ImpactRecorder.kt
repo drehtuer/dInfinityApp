@@ -31,71 +31,64 @@ import de.drehtuer.dinfinity.simulation.api.ImpactRule
  *   the record stays empty — a setting that saves something real rather than
  *   one that mutes what was measured anyway.
  */
-class ImpactRecorder(
-  private val dieSizesMm: List<Double>,
-  private val listening: Boolean = true,
-) {
-  private val previousSpeed = DoubleArray(dieSizesMm.size) { UNKNOWN }
-  private val quietUntilStep = IntArray(dieSizesMm.size)
-  private val heard = ArrayList<Impact>()
+class ImpactRecorder(private val dieSizesMm: List<Double>, private val listening: Boolean = true) {
+    private val previousSpeed = DoubleArray(dieSizesMm.size) { UNKNOWN }
+    private val quietUntilStep = IntArray(dieSizesMm.size)
+    private val heard = ArrayList<Impact>()
 
-  /** Everything this roll has hit so far, in step order. */
-  fun recorded(): List<Impact> = heard
+    /** Everything this roll has hit so far, in step order. */
+    fun recorded(): List<Impact> = heard
 
-  /**
-   * One step has been taken: here is where every die is now, and how hard down
-   * was pulling while it was taken.
-   *
-   * Called once per step with the states the loop has just read, so the states
-   * are read once and looked at twice rather than read twice.
-   *
-   * @param gravityMmPerSecond2 the magnitude of the gravity the step was taken
-   *   under — plain gravity, or gravity plus whatever the hand was doing
-   *   ([ShakeDriver]). It is what the change in a die's speed is forgiven
-   *   against ([ImpactRule.unexplained]).
-   */
-  fun step(
-    stepIndex: Int,
-    states: List<DieState>,
-    gravityMmPerSecond2: Double,
-  ) {
-    if (!listening) return
-    states.forEachIndexed { index, state ->
-      val speed = state.motion.speedMmPerSecond
-      val before = previousSpeed[index]
-      previousSpeed[index] = speed
-      // The first step a die is seen on has nothing to compare against, and a
-      // die that has just been thrown again has a speed that came from an
-      // invisible hand rather than from a contact.
-      if (before == UNKNOWN || stepIndex < quietUntilStep[index]) return@forEachIndexed
-
-      val change = ImpactRule.unexplained(before, speed, gravityMmPerSecond2)
-      if (!ImpactRule.isImpact(change)) return@forEachIndexed
-
-      quietUntilStep[index] = stepIndex + ImpactRule.QUIET_STEPS
-      if (heard.size >= Impact.MAX_RECORDED) return@forEachIndexed
-      heard +=
-        Impact(
-          stepIndex = stepIndex,
-          dieIndex = index,
-          struck = ImpactRule.struckBy(state.touchingFloor, state.touchingWall, state.supportedByDie),
-          speedChangeMmPerSecond = change,
-          dieSizeMm = dieSizesMm[index],
-        )
-    }
-  }
-
-  companion object {
     /**
-     * A die with no previous step to compare against.
+     * One step has been taken: here is where every die is now, and how hard down
+     * was pulling while it was taken.
      *
-     * Negative, which a speed never is, so it cannot be confused with one a
-     * world reported. `NaN` would do the same job and would silently swallow
-     * every comparison written against it later.
+     * Called once per step with the states the loop has just read, so the states
+     * are read once and looked at twice rather than read twice.
+     *
+     * @param gravityMmPerSecond2 the magnitude of the gravity the step was taken
+     *   under — plain gravity, or gravity plus whatever the hand was doing
+     *   ([ShakeDriver]). It is what the change in a die's speed is forgiven
+     *   against ([ImpactRule.unexplained]).
      */
-    private const val UNKNOWN: Double = -1.0
+    fun step(stepIndex: Int, states: List<DieState>, gravityMmPerSecond2: Double) {
+        if (!listening) return
+        states.forEachIndexed { index, state ->
+            val speed = state.motion.speedMmPerSecond
+            val before = previousSpeed[index]
+            previousSpeed[index] = speed
+            // The first step a die is seen on has nothing to compare against, and a
+            // die that has just been thrown again has a speed that came from an
+            // invisible hand rather than from a contact.
+            if (before == UNKNOWN || stepIndex < quietUntilStep[index]) return@forEachIndexed
 
-    /** Records nothing, for a roll nothing is going to play. */
-    fun deaf(dieCount: Int): ImpactRecorder = ImpactRecorder(List(dieCount) { 1.0 }, listening = false)
-  }
+            val change = ImpactRule.unexplained(before, speed, gravityMmPerSecond2)
+            if (!ImpactRule.isImpact(change)) return@forEachIndexed
+
+            quietUntilStep[index] = stepIndex + ImpactRule.QUIET_STEPS
+            if (heard.size >= Impact.MAX_RECORDED) return@forEachIndexed
+            heard +=
+                Impact(
+                    stepIndex = stepIndex,
+                    dieIndex = index,
+                    struck = ImpactRule.struckBy(state.touchingFloor, state.touchingWall, state.supportedByDie),
+                    speedChangeMmPerSecond = change,
+                    dieSizeMm = dieSizesMm[index],
+                )
+        }
+    }
+
+    companion object {
+        /**
+         * A die with no previous step to compare against.
+         *
+         * Negative, which a speed never is, so it cannot be confused with one a
+         * world reported. `NaN` would do the same job and would silently swallow
+         * every comparison written against it later.
+         */
+        private const val UNKNOWN: Double = -1.0
+
+        /** Records nothing, for a roll nothing is going to play. */
+        fun deaf(dieCount: Int): ImpactRecorder = ImpactRecorder(List(dieCount) { 1.0 }, listening = false)
+    }
 }

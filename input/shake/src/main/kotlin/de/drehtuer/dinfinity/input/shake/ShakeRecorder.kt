@@ -26,82 +26,71 @@ import kotlin.math.roundToLong
  * hand rather than like impulses fired at the dice.
  */
 class ShakeRecorder {
-  private val samples = mutableListOf<ShakeSample>()
-  private var firstMillis: Long = -1
+    private val samples = mutableListOf<ShakeSample>()
+    private var firstMillis: Long = -1
 
-  /** Everything recorded so far, in step order, ready to drive a throw. */
-  fun recorded(): List<ShakeSample> = samples.toList()
+    /** Everything recorded so far, in step order, ready to drive a throw. */
+    fun recorded(): List<ShakeSample> = samples.toList()
 
-  /** How many moments were kept. */
-  val size: Int get() = samples.size
+    /** How many moments were kept. */
+    val size: Int get() = samples.size
 
-  /** Forgets the session, at the start of a shake. */
-  fun reset() {
-    samples.clear()
-    firstMillis = -1
-  }
-
-  /**
-   * Records one moment.
-   *
-   * A moment that lands on a step already recorded replaces it, which happens
-   * when the sensors outrun the simulation's 120 Hz. Usually they do not —
-   * `SENSOR_DELAY_GAME` is about 50 Hz — so most steps get no sample at all,
-   * and holding the last one across them is `ShakeDriver`'s job.
-   *
-   * Hands back the sample it stored, so a roll already in progress can be
-   * given the same moment the record keeps — one value, quantised once, driving
-   * the live roll and any replay of it alike.
-   *
-   * A moment past [ShakeSample.MAX_RECORDED] is handed back but not kept. A
-   * shake session may run for thirty seconds and a roll may not run past
-   * twelve, so that moment names a step nothing will ever take; the record
-   * stops there rather than growing for as long as the hand does.
-   */
-  fun record(
-    atMillis: Long,
-    accelerationMmPerSecond2: Vector3,
-    gravity: Vector3,
-  ): ShakeSample {
-    if (firstMillis < 0) firstMillis = atMillis
-    val step = stepOf(atMillis)
-    val sample =
-      ShakeSample(
-        stepIndex = step,
-        accelerationMmPerSecond2 =
-          quantise(accelerationMmPerSecond2, ShakeThresholds.ACCELERATION_QUANTUM_MM_PER_SECOND2),
-        gravity = quantise(gravity, ShakeThresholds.DIRECTION_QUANTUM),
-      )
-    if (sample.drivesAStep) {
-      val existing = samples.indexOfLast { it.stepIndex == step }
-      if (existing >= 0) samples[existing] = sample else samples += sample
+    /** Forgets the session, at the start of a shake. */
+    fun reset() {
+        samples.clear()
+        firstMillis = -1
     }
-    return sample
-  }
 
-  /** Which simulation step a moment belongs to, counted from the start of the shake. */
-  fun stepOf(atMillis: Long): Int {
-    val since = (atMillis - firstMillis).coerceAtLeast(0)
-    return (since * ShakeThresholds.SAMPLE_RATE_HZ / MILLIS_PER_SECOND).toInt()
-  }
+    /**
+     * Records one moment.
+     *
+     * A moment that lands on a step already recorded replaces it, which happens
+     * when the sensors outrun the simulation's 120 Hz. Usually they do not —
+     * `SENSOR_DELAY_GAME` is about 50 Hz — so most steps get no sample at all,
+     * and holding the last one across them is `ShakeDriver`'s job.
+     *
+     * Hands back the sample it stored, so a roll already in progress can be
+     * given the same moment the record keeps — one value, quantised once, driving
+     * the live roll and any replay of it alike.
+     *
+     * A moment past [ShakeSample.MAX_RECORDED] is handed back but not kept. A
+     * shake session may run for thirty seconds and a roll may not run past
+     * twelve, so that moment names a step nothing will ever take; the record
+     * stops there rather than growing for as long as the hand does.
+     */
+    fun record(atMillis: Long, accelerationMmPerSecond2: Vector3, gravity: Vector3): ShakeSample {
+        if (firstMillis < 0) firstMillis = atMillis
+        val step = stepOf(atMillis)
+        val sample =
+            ShakeSample(
+                stepIndex = step,
+                accelerationMmPerSecond2 =
+                quantise(accelerationMmPerSecond2, ShakeThresholds.ACCELERATION_QUANTUM_MM_PER_SECOND2),
+                gravity = quantise(gravity, ShakeThresholds.DIRECTION_QUANTUM),
+            )
+        if (sample.drivesAStep) {
+            val existing = samples.indexOfLast { it.stepIndex == step }
+            if (existing >= 0) samples[existing] = sample else samples += sample
+        }
+        return sample
+    }
 
-  private companion object {
-    const val MILLIS_PER_SECOND = 1_000L
+    /** Which simulation step a moment belongs to, counted from the start of the shake. */
+    fun stepOf(atMillis: Long): Int {
+        val since = (atMillis - firstMillis).coerceAtLeast(0)
+        return (since * ShakeThresholds.SAMPLE_RATE_HZ / MILLIS_PER_SECOND).toInt()
+    }
 
-    /** A vector with every component snapped to a grid, so it survives a round trip. */
-    fun quantise(
-      vector: Vector3,
-      quantum: Double,
-    ): Vector3 =
-      Vector3(
-        snap(vector.x, quantum),
-        snap(vector.y, quantum),
-        snap(vector.z, quantum),
-      )
+    private companion object {
+        const val MILLIS_PER_SECOND = 1_000L
 
-    fun snap(
-      value: Double,
-      quantum: Double,
-    ): Double = (value / quantum).roundToLong() * quantum
-  }
+        /** A vector with every component snapped to a grid, so it survives a round trip. */
+        fun quantise(vector: Vector3, quantum: Double): Vector3 = Vector3(
+            snap(vector.x, quantum),
+            snap(vector.y, quantum),
+            snap(vector.z, quantum),
+        )
+
+        fun snap(value: Double, quantum: Double): Double = (value / quantum).roundToLong() * quantum
+    }
 }

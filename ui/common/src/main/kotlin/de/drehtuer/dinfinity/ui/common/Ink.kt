@@ -29,75 +29,75 @@ import de.drehtuer.dinfinity.core.model.Ground
  * accent the player chose.
  */
 object Ink {
-  /** A row's description: present, but not the thing being read. */
-  const val MUTED: Float = Modernist.MUTED
+    /** A row's description: present, but not the thing being read. */
+    const val MUTED: Float = Modernist.MUTED
 
-  /** A footnote, and the design system's own `.text-muted`. */
-  const val FAINT: Float = Modernist.FAINT
+    /** A footnote, and the design system's own `.text-muted`. */
+    const val FAINT: Float = Modernist.FAINT
 
-  /** The text colour at [MUTED]. */
-  val muted: Color
-    @Composable
-    @ReadOnlyComposable
-    get() = MaterialTheme.colorScheme.onBackground.copy(alpha = MUTED)
+    /** The text colour at [MUTED]. */
+    val muted: Color
+        @Composable
+        @ReadOnlyComposable
+        get() = MaterialTheme.colorScheme.onBackground.copy(alpha = MUTED)
 
-  /** The text colour at [FAINT]. */
-  val faint: Color
-    @Composable
-    @ReadOnlyComposable
-    get() = MaterialTheme.colorScheme.onBackground.copy(alpha = FAINT)
+    /** The text colour at [FAINT]. */
+    val faint: Color
+        @Composable
+        @ReadOnlyComposable
+        get() = MaterialTheme.colorScheme.onBackground.copy(alpha = FAINT)
 
-  /**
-   * The line between two rows, and the rule under a heading.
-   *
-   * `--color-divider`, which the theme puts on `outline`. Material's own
-   * dividers default to `outlineVariant` instead — the theme fills that in
-   * too, but a screen should say which of the two it means.
-   */
-  val divider: Color
-    @Composable
-    @ReadOnlyComposable
-    get() = MaterialTheme.colorScheme.outline
+    /**
+     * The line between two rows, and the rule under a heading.
+     *
+     * `--color-divider`, which the theme puts on `outline`. Material's own
+     * dividers default to `outlineVariant` instead — the theme fills that in
+     * too, but a screen should say which of the two it means.
+     */
+    val divider: Color
+        @Composable
+        @ReadOnlyComposable
+        get() = MaterialTheme.colorScheme.outline
 
-  /**
-   * The system's **one** red: what is wrong, what is chosen, what is starred.
-   *
-   * `--color-accent` is the only red in the palette. There is no separate
-   * error colour, and the prototype paints a refusal, a bad formula and a
-   * favourite in the same accent. Named here rather than reached for through
-   * Material's `error` so that the call site says which red it means — the
-   * theme maps `error` onto this same accent, and the two must not be able to
-   * drift apart. It follows the accent the player chose in Settings.
-   */
-  val accent: Color
-    @Composable
-    @ReadOnlyComposable
-    get() = MaterialTheme.colorScheme.primary
+    /**
+     * The system's **one** red: what is wrong, what is chosen, what is starred.
+     *
+     * `--color-accent` is the only red in the palette. There is no separate
+     * error colour, and the prototype paints a refusal, a bad formula and a
+     * favourite in the same accent. Named here rather than reached for through
+     * Material's `error` so that the call site says which red it means — the
+     * theme maps `error` onto this same accent, and the two must not be able to
+     * drift apart. It follows the accent the player chose in Settings.
+     */
+    val accent: Color
+        @Composable
+        @ReadOnlyComposable
+        get() = MaterialTheme.colorScheme.primary
 
-  /**
-   * `--color-accent-700`: the accent deep enough to print small words in.
-   *
-   * [accent] itself reaches only 3:1 against the ground, which is enough for
-   * chrome and for large text and not enough for a kicker at 10 dp or a `+`
-   * at 13. The design system's answer is the ramp's 700 step, and the app's
-   * answer to a *freely chosen* accent is to mix that step rather than look it
-   * up — which is what [AccentRamp] is, and what [Tag] already does for the
-   * ramp's other two ends.
-   *
-   * Mixed from the theme's `primary`, which is the player's colour **after**
-   * the clamp, against the ground it will be read on. Clamping an already
-   * clamped colour returns it untouched, so going through [AccentRamp.of]
-   * again costs nothing and keeps one rule rather than two.
-   */
-  val accentDeep: Color
-    @Composable
-    get() {
-      val accent = MaterialTheme.colorScheme.primary
-      val dark = MaterialTheme.colorScheme.background.luminance() < HALF
-      return remember(accent, dark) {
-        Color(AccentRamp.of(accent.toArgb(), if (dark) Ground.Dark else Ground.Light).v700)
-      }
-    }
+    /**
+     * `--color-accent-700`: the accent deep enough to print small words in.
+     *
+     * [accent] itself reaches only 3:1 against the ground, which is enough for
+     * chrome and for large text and not enough for a kicker at 10 dp or a `+`
+     * at 13. The design system's answer is the ramp's 700 step, and the app's
+     * answer to a *freely chosen* accent is to mix that step rather than look it
+     * up — which is what [AccentRamp] is, and what [Tag] already does for the
+     * ramp's other two ends.
+     *
+     * Mixed from the theme's `primary`, which is the player's colour **after**
+     * the clamp, against the ground it will be read on. Clamping an already
+     * clamped colour returns it untouched, so going through [AccentRamp.of]
+     * again costs nothing and keeps one rule rather than two.
+     */
+    val accentDeep: Color
+        @Composable
+        get() {
+            val accent = MaterialTheme.colorScheme.primary
+            val dark = MaterialTheme.colorScheme.background.luminance() < HALF
+            return remember(accent, dark) {
+                Color(AccentRamp.of(accent.toArgb(), if (dark) Ground.Dark else Ground.Light).v700)
+            }
+        }
 }
 
 /** Halfway up the luminance range: what divides a dark page from a light one. */

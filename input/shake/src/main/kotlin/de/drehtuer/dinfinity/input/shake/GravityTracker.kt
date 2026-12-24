@@ -17,61 +17,56 @@ import de.drehtuer.dinfinity.simulation.api.Vector3
  * anything a die would notice. It is reset at the start of every shake rather
  * than carried between them, which is what keeps the drift bounded.
  */
-class GravityTracker(
-  private var direction: Vector3 = DOWN,
-) {
-  private var lastSampleNanos: Long = 0
-  private var hasPrevious: Boolean = false
+class GravityTracker(private var direction: Vector3 = DOWN) {
+    private var lastSampleNanos: Long = 0
+    private var hasPrevious: Boolean = false
 
-  /** Which way down currently points, in the tray's coordinates. */
-  fun gravity(): Vector3 = direction
+    /** Which way down currently points, in the tray's coordinates. */
+    fun gravity(): Vector3 = direction
 
-  /** Forgets everything, at the start of a shake. */
-  fun reset() {
-    direction = DOWN
-    lastSampleNanos = 0
-    hasPrevious = false
-  }
-
-  /**
-   * Takes one gyroscope sample.
-   *
-   * @param atNanos the sample's own timestamp, from the sensor.
-   * @param rateRadiansPerSecond how fast the phone is turning about each of
-   *   its own axes.
-   */
-  fun sample(
-    atNanos: Long,
-    rateRadiansPerSecond: Vector3,
-  ) {
-    val previous = lastSampleNanos
-    val first = !hasPrevious
-    lastSampleNanos = atNanos
-    hasPrevious = true
-    // A zero timestamp is a timestamp. Using it as "no sample yet" would mean
-    // the first one never established a baseline, and on a device where the
-    // sensor clock starts at boot that is not a hypothetical.
-    if (first || atNanos <= previous) return
-    val seconds = (atNanos - previous) / NANOS_PER_SECOND
-    if (seconds > LONGEST_GAP_SECONDS) return
-    val angle = rateRadiansPerSecond.length * seconds
-    if (angle < SMALLEST_ANGLE) return
-    // The phone turning one way is the world turning the other.
-    direction = Quaternion.about(rateRadiansPerSecond, -angle).rotate(direction).normalised()
-  }
-
-  private companion object {
-    val DOWN = Vector3(0.0, 0.0, -1.0)
-    const val NANOS_PER_SECOND = 1_000_000_000.0
+    /** Forgets everything, at the start of a shake. */
+    fun reset() {
+        direction = DOWN
+        lastSampleNanos = 0
+        hasPrevious = false
+    }
 
     /**
-     * A gap longer than this means samples were dropped — the app was
-     * backgrounded, or the sensor stalled — and integrating across it would
-     * invent a rotation that never happened.
+     * Takes one gyroscope sample.
+     *
+     * @param atNanos the sample's own timestamp, from the sensor.
+     * @param rateRadiansPerSecond how fast the phone is turning about each of
+     *   its own axes.
      */
-    const val LONGEST_GAP_SECONDS = 0.1
+    fun sample(atNanos: Long, rateRadiansPerSecond: Vector3) {
+        val previous = lastSampleNanos
+        val first = !hasPrevious
+        lastSampleNanos = atNanos
+        hasPrevious = true
+        // A zero timestamp is a timestamp. Using it as "no sample yet" would mean
+        // the first one never established a baseline, and on a device where the
+        // sensor clock starts at boot that is not a hypothetical.
+        if (first || atNanos <= previous) return
+        val seconds = (atNanos - previous) / NANOS_PER_SECOND
+        if (seconds > LONGEST_GAP_SECONDS) return
+        val angle = rateRadiansPerSecond.length * seconds
+        if (angle < SMALLEST_ANGLE) return
+        // The phone turning one way is the world turning the other.
+        direction = Quaternion.about(rateRadiansPerSecond, -angle).rotate(direction).normalised()
+    }
 
-    /** Below this the sample is sensor noise, and rotating by it only adds drift. */
-    const val SMALLEST_ANGLE = 1e-7
-  }
+    private companion object {
+        val DOWN = Vector3(0.0, 0.0, -1.0)
+        const val NANOS_PER_SECOND = 1_000_000_000.0
+
+        /**
+         * A gap longer than this means samples were dropped — the app was
+         * backgrounded, or the sensor stalled — and integrating across it would
+         * invent a rotation that never happened.
+         */
+        const val LONGEST_GAP_SECONDS = 0.1
+
+        /** Below this the sample is sensor noise, and rotating by it only adds drift. */
+        const val SMALLEST_ANGLE = 1e-7
+    }
 }

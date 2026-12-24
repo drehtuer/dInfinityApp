@@ -40,64 +40,64 @@ import androidx.compose.ui.unit.dp
  * invented (`docs/design-handover.adoc`).
  */
 internal object DesignerIcons {
-  /** `#ic-pencil`. The three pens are this, each at the width it draws. */
-  const val PENCIL: String =
-    "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622" +
-      "l4.353-1.32a2 2 0 0 0 .83-.497zM15 5l4 4"
+    /** `#ic-pencil`. The three pens are this, each at the width it draws. */
+    const val PENCIL: String =
+        "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622" +
+            "l4.353-1.32a2 2 0 0 0 .83-.497zM15 5l4 4"
 
-  /** `#ic-eraser`. */
-  const val ERASER: String =
-    "m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21M22 21H7M5 11l9 9"
+    /** `#ic-eraser`. */
+    const val ERASER: String =
+        "m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21M22 21H7M5 11l9 9"
 
-  /** `#ic-bucket`. */
-  const val BUCKET: String =
-    "m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11ZM5 2l5 5M2 13h15" +
-      "M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"
+    /** `#ic-bucket`. */
+    const val BUCKET: String =
+        "m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11ZM5 2l5 5M2 13h15" +
+            "M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"
 
-  /** `#ic-type`: the text tool, which is what the stamp is. */
-  const val TYPE: String = "M4 7V4h16v3M9 20h6M12 4v16"
+    /** `#ic-type`: the text tool, which is what the stamp is. */
+    const val TYPE: String = "M4 7V4h16v3M9 20h6M12 4v16"
 
-  /** `#ic-undo`. */
-  const val UNDO: String = "M3 7v6h6M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"
+    /** `#ic-undo`. */
+    const val UNDO: String = "M3 7v6h6M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"
 
-  /** `#ic-redo`. */
-  const val REDO: String = "M21 7v6h-6M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"
+    /** `#ic-redo`. */
+    const val REDO: String = "M21 7v6h-6M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"
 
-  /** `#ic-copy`. */
-  const val COPY: String = "M8 8h14v14H8zM4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"
+    /** `#ic-copy`. */
+    const val COPY: String = "M8 8h14v14H8zM4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"
 
-  /** `#ic-download`: what the prototype marks a way out of the app with, and so what a save is. */
-  const val SAVE: String = "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"
+    /** `#ic-download`: what the prototype marks a way out of the app with, and so what a save is. */
+    const val SAVE: String = "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"
 
-  /**
-   * A clipboard with its clip, in the sprite's idiom. **Not in the prototype**
-   * — the paste is one of the four controls the design does not have
-   * (`docs/design-handover.adoc`).
-   */
-  const val PASTE: String = "M8 4H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M9 2h6v4H9z"
+    /**
+     * A clipboard with its clip, in the sprite's idiom. **Not in the prototype**
+     * — the paste is one of the four controls the design does not have
+     * (`docs/design-handover.adoc`).
+     */
+    const val PASTE: String = "M8 4H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M9 2h6v4H9z"
 
-  /** An axis with a shape either side of it. **Not in the prototype**, for the reason [PASTE] is not. */
-  const val MIRROR: String = "M12 2v20M9 7 4 12l5 5V7ZM15 7l5 5-5 5V7Z"
+    /** An axis with a shape either side of it. **Not in the prototype**, for the reason [PASTE] is not. */
+    const val MIRROR: String = "M12 2v20M9 7 4 12l5 5V7ZM15 7l5 5-5 5V7Z"
 
-  /** The sprite's `viewBox="0 0 24 24"`. */
-  const val BOX: Float = 24f
+    /** The sprite's `viewBox="0 0 24 24"`. */
+    const val BOX: Float = 24f
 
-  /** The sprite's `stroke-width`, in that box's own units. */
-  const val INK: Float = 2f
+    /** The sprite's `stroke-width`, in that box's own units. */
+    const val INK: Float = 2f
 
-  /** Every glyph above, for the test that holds them to the prototype. */
-  val all: Map<String, String>
-    get() =
-      mapOf(
-        "ic-pencil" to PENCIL,
-        "ic-eraser" to ERASER,
-        "ic-bucket" to BUCKET,
-        "ic-type" to TYPE,
-        "ic-undo" to UNDO,
-        "ic-redo" to REDO,
-        "ic-copy" to COPY,
-        "ic-download" to SAVE,
-      )
+    /** Every glyph above, for the test that holds them to the prototype. */
+    val all: Map<String, String>
+        get() =
+            mapOf(
+                "ic-pencil" to PENCIL,
+                "ic-eraser" to ERASER,
+                "ic-bucket" to BUCKET,
+                "ic-type" to TYPE,
+                "ic-undo" to UNDO,
+                "ic-redo" to REDO,
+                "ic-copy" to COPY,
+                "ic-download" to SAVE,
+            )
 }
 
 /**
@@ -114,13 +114,9 @@ internal object DesignerIcons {
  *   each pen does instead of repeating one picture three times.
  */
 @Composable
-internal fun Glyph(
-  path: String,
-  tint: Color,
-  ink: Float = DesignerIcons.INK,
-) {
-  val drawn = remember(path) { PathParser().parsePathString(path).toPath() }
-  Canvas(modifier = Modifier.size(GLYPH)) { strokeGlyph(drawn, tint, ink) }
+internal fun Glyph(path: String, tint: Color, ink: Float = DesignerIcons.INK) {
+    val drawn = remember(path) { PathParser().parsePathString(path).toPath() }
+    Canvas(modifier = Modifier.size(GLYPH)) { strokeGlyph(drawn, tint, ink) }
 }
 
 /**
@@ -132,18 +128,14 @@ internal fun Glyph(
  * end* on a real canvas — a path the parser accepted and the renderer then
  * choked on would be a button with no face on it.
  */
-internal fun DrawScope.strokeGlyph(
-  path: Path,
-  tint: Color,
-  ink: Float,
-) {
-  scale(scale = size.minDimension / DesignerIcons.BOX, pivot = Offset.Zero) {
-    drawPath(
-      path = path,
-      color = tint,
-      style = Stroke(width = ink, cap = StrokeCap.Round, join = StrokeJoin.Round),
-    )
-  }
+internal fun DrawScope.strokeGlyph(path: Path, tint: Color, ink: Float) {
+    scale(scale = size.minDimension / DesignerIcons.BOX, pivot = Offset.Zero) {
+        drawPath(
+            path = path,
+            color = tint,
+            style = Stroke(width = ink, cap = StrokeCap.Round, join = StrokeJoin.Round),
+        )
+    }
 }
 
 /**

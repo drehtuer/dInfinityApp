@@ -47,50 +47,50 @@ import androidx.compose.ui.text.style.TextAlign
  */
 @Composable
 fun ModernistButton(
-  text: String,
-  onClick: () -> Unit,
-  modifier: Modifier = Modifier,
-  kind: ModernistButtonKind = ModernistButtonKind.Secondary,
-  enabled: Boolean = true,
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    kind: ModernistButtonKind = ModernistButtonKind.Secondary,
+    enabled: Boolean = true,
 ) {
-  val accent = MaterialTheme.colorScheme.primary
-  val ink =
-    when (kind) {
-      ModernistButtonKind.Primary -> MaterialTheme.colorScheme.onPrimary
-      ModernistButtonKind.Secondary -> MaterialTheme.colorScheme.onBackground
-      ModernistButtonKind.Ghost -> accent
+    val accent = MaterialTheme.colorScheme.primary
+    val ink =
+        when (kind) {
+            ModernistButtonKind.Primary -> MaterialTheme.colorScheme.onPrimary
+            ModernistButtonKind.Secondary -> MaterialTheme.colorScheme.onBackground
+            ModernistButtonKind.Ghost -> accent
+        }
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier =
+        modifier
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .defaultMinSize(minHeight = TOUCH_TARGET)
+            .then(
+                when (kind) {
+                    ModernistButtonKind.Primary -> Modifier.background(accent)
+                    ModernistButtonKind.Secondary -> Modifier.border(HAIRLINE, Ink.divider)
+                    ModernistButtonKind.Ghost -> Modifier
+                },
+            ).padding(horizontal = Modernist.x4, vertical = Modernist.x2),
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            // `.btn` prints in the heading face at the heading weight, whatever its
+            // size. It is the one place a label is set like a heading.
+            fontWeight = FontWeight.ExtraBold,
+            textAlign = TextAlign.Center,
+            color = if (enabled) ink else ink.copy(alpha = DISABLED),
+        )
     }
-  Box(
-    contentAlignment = Alignment.Center,
-    modifier =
-      modifier
-        .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-        .defaultMinSize(minHeight = TOUCH_TARGET)
-        .then(
-          when (kind) {
-            ModernistButtonKind.Primary -> Modifier.background(accent)
-            ModernistButtonKind.Secondary -> Modifier.border(HAIRLINE, Ink.divider)
-            ModernistButtonKind.Ghost -> Modifier
-          },
-        ).padding(horizontal = Modernist.x4, vertical = Modernist.x2),
-  ) {
-    Text(
-      text = text,
-      style = MaterialTheme.typography.labelLarge,
-      // `.btn` prints in the heading face at the heading weight, whatever its
-      // size. It is the one place a label is set like a heading.
-      fontWeight = FontWeight.ExtraBold,
-      textAlign = TextAlign.Center,
-      color = if (enabled) ink else ink.copy(alpha = DISABLED),
-    )
-  }
 }
 
 /** The `.btn` variants the design system defines. */
 enum class ModernistButtonKind {
-  Primary,
-  Secondary,
-  Ghost,
+    Primary,
+    Secondary,
+    Ghost,
 }
 
 /** `.btn:disabled { opacity: 0.45 }`. */

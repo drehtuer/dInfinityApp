@@ -30,65 +30,60 @@ package de.drehtuer.dinfinity.simulation.harness
  * @param drawn whether a renderer drew those frames onto a surface. False for
  *   every run this harness can make today.
  */
-data class FrameTimes(
-  val millis: List<Double>,
-  val droppedSteps: Long,
-  val drawn: Boolean,
-) {
-  /**
-   * The three figures of [millis] with the counts beside them, or null when no
-   * frames were measured at all.
-   *
-   * Null rather than zero, and that is the point: a headless run did not
-   * measure a frame time of nothing, it measured nothing. Zero would score as
-   * the fastest run ever made (`HarnessTargets.score`).
-   */
-  fun summary(): FrameSummary? =
-    if (millis.isEmpty()) {
-      null
+data class FrameTimes(val millis: List<Double>, val droppedSteps: Long, val drawn: Boolean) {
+    /**
+     * The three figures of [millis] with the counts beside them, or null when no
+     * frames were measured at all.
+     *
+     * Null rather than zero, and that is the point: a headless run did not
+     * measure a frame time of nothing, it measured nothing. Zero would score as
+     * the fastest run ever made (`HarnessTargets.score`).
+     */
+    fun summary(): FrameSummary? = if (millis.isEmpty()) {
+        null
     } else {
-      FrameSummary(
-        frames = millis.size.toLong(),
-        droppedSteps = droppedSteps,
-        millis = Distribution.of(millis),
-        drawn = drawn,
-      )
+        FrameSummary(
+            frames = millis.size.toLong(),
+            droppedSteps = droppedSteps,
+            millis = Distribution.of(millis),
+            drawn = drawn,
+        )
     }
 
-  companion object {
-    /** A run that measured no frames, which is every headless run. */
-    val Nothing: FrameTimes = FrameTimes(millis = emptyList(), droppedSteps = 0, drawn = false)
+    companion object {
+        /** A run that measured no frames, which is every headless run. */
+        val Nothing: FrameTimes = FrameTimes(millis = emptyList(), droppedSteps = 0, drawn = false)
 
-    /**
-     * The display rate a paced run pretends to be shown at.
-     *
-     * Sixty rather than the panel's own, because the harness cannot ask a
-     * surface it does not have what rate it runs at, and sixty is the rate
-     * Step 5.7 states its bar in ("60 fps sustained at 20 dice"). A phone that
-     * can service a frame in a sixtieth of a second can service one on a 120 Hz
-     * panel or it cannot, and that is a question for the tray rather than for
-     * this.
-     */
-    const val FRAMES_PER_SECOND: Double = 60.0
+        /**
+         * The display rate a paced run pretends to be shown at.
+         *
+         * Sixty rather than the panel's own, because the harness cannot ask a
+         * surface it does not have what rate it runs at, and sixty is the rate
+         * Step 5.7 states its bar in ("60 fps sustained at 20 dice"). A phone that
+         * can service a frame in a sixtieth of a second can service one on a 120 Hz
+         * panel or it cannot, and that is a question for the tray rather than for
+         * this.
+         */
+        const val FRAMES_PER_SECOND: Double = 60.0
 
-    /** How long one of those frames is. */
-    const val FRAME_SECONDS: Double = 1.0 / FRAMES_PER_SECOND
+        /** How long one of those frames is. */
+        const val FRAME_SECONDS: Double = 1.0 / FRAMES_PER_SECOND
 
-    /** And in nanoseconds, which is what a paced loop waits in. */
-    const val FRAME_NANOS: Long = 16_666_667L
+        /** And in nanoseconds, which is what a paced loop waits in. */
+        const val FRAME_NANOS: Long = 16_666_667L
 
-    /**
-     * How long a paced loop should wait after doing [workNanos] of work before
-     * the next frame is due.
-     *
-     * Never negative: a frame that overran has nothing left to wait for and the
-     * next one starts at once, late. Here rather than on the device because it
-     * is the one line of the loop that is a decision rather than a measurement,
-     * and a decision belongs where a JVM test can reach it
-     * (`docs/architecture.adoc`, decision 53).
-     */
-    fun waitNanos(workNanos: Long): Long = (FRAME_NANOS - workNanos).coerceAtLeast(0L)
-  }
+        /**
+         * How long a paced loop should wait after doing [workNanos] of work before
+         * the next frame is due.
+         *
+         * Never negative: a frame that overran has nothing left to wait for and the
+         * next one starts at once, late. Here rather than on the device because it
+         * is the one line of the loop that is a decision rather than a measurement,
+         * and a decision belongs where a JVM test can reach it
+         * (`docs/architecture.adoc`, decision 53).
+         */
+        fun waitNanos(workNanos: Long): Long = (FRAME_NANOS - workNanos).coerceAtLeast(0L)
+    }
 }
 
 /**
@@ -101,9 +96,4 @@ data class FrameTimes(
  *   the simulation half of a frame and not the frame, and the scorecard scores
  *   it as not measured rather than as a pass.
  */
-data class FrameSummary(
-  val frames: Long,
-  val droppedSteps: Long,
-  val millis: Distribution,
-  val drawn: Boolean,
-)
+data class FrameSummary(val frames: Long, val droppedSteps: Long, val millis: Distribution, val drawn: Boolean)

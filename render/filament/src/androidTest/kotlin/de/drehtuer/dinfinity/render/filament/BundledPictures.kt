@@ -15,25 +15,25 @@ import java.nio.ByteBuffer
  * which is what a package that is not installed does.
  */
 object BundledPictures : (String) -> AtlasImage? {
-  override fun invoke(key: String): AtlasImage? {
-    val (setId, path) = AtlasKey.split(key) ?: return null
-    if (setId != BuiltinDiceSet.set.id) return null
-    return BuiltinDiceSet.files().read(path)?.let(::decoded)
-  }
+    override fun invoke(key: String): AtlasImage? {
+        val (setId, path) = AtlasKey.split(key) ?: return null
+        if (setId != BuiltinDiceSet.set.id) return null
+        return BuiltinDiceSet.files().read(path)?.let(::decoded)
+    }
 
-  /** [bytes] as straight-alpha RGBA, rows from the top. */
-  fun decoded(bytes: ByteArray): AtlasImage? {
-    val options =
-      BitmapFactory.Options().apply {
-        inPreferredConfig = Bitmap.Config.ARGB_8888
-        inPremultiplied = false
-        inScaled = false
-      }
-    val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options) ?: return null
-    val pixels = ByteBuffer.allocate(bitmap.byteCount)
-    bitmap.copyPixelsToBuffer(pixels)
-    val image = AtlasImage(bitmap.width, bitmap.height, pixels.array())
-    bitmap.recycle()
-    return image
-  }
+    /** [bytes] as straight-alpha RGBA, rows from the top. */
+    fun decoded(bytes: ByteArray): AtlasImage? {
+        val options =
+            BitmapFactory.Options().apply {
+                inPreferredConfig = Bitmap.Config.ARGB_8888
+                inPremultiplied = false
+                inScaled = false
+            }
+        val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options) ?: return null
+        val pixels = ByteBuffer.allocate(bitmap.byteCount)
+        bitmap.copyPixelsToBuffer(pixels)
+        val image = AtlasImage(bitmap.width, bitmap.height, pixels.array())
+        bitmap.recycle()
+        return image
+    }
 }

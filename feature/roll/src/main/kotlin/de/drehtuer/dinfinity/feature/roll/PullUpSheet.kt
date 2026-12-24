@@ -41,10 +41,10 @@ import androidx.compose.ui.unit.dp
 import de.drehtuer.dinfinity.ui.common.Ink
 import de.drehtuer.dinfinity.ui.common.Modernist
 import de.drehtuer.dinfinity.ui.common.TOUCH_TARGET
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 
 /**
  * A panel that comes up from the bottom edge and can be pushed back down
@@ -85,94 +85,94 @@ import kotlin.math.roundToInt
  */
 @Composable
 internal fun PullUpSheet(
-  rest: SheetRest,
-  onRest: (SheetRest) -> Unit,
-  tag: String,
-  modifier: Modifier = Modifier,
-  arrives: Boolean = false,
-  onParked: (Float) -> Unit = {},
-  grip: @Composable (toggle: () -> Unit) -> Unit,
-  body: @Composable () -> Unit,
+    rest: SheetRest,
+    onRest: (SheetRest) -> Unit,
+    tag: String,
+    modifier: Modifier = Modifier,
+    arrives: Boolean = false,
+    onParked: (Float) -> Unit = {},
+    grip: @Composable (toggle: () -> Unit) -> Unit,
+    body: @Composable () -> Unit,
 ) {
-  var height by remember { mutableFloatStateOf(0f) }
-  var parked by remember { mutableFloatStateOf(0f) }
-  // Whether it has been laid out once. Until it has, how far below the bottom
-  // edge the panel starts is unknown — it is the panel's own height — so it is
-  // not drawn at all rather than drawn in the wrong place for a frame.
-  var laidOut by remember { mutableStateOf(false) }
-  // Bumped by every let-go and every tap, so that a drag which ends where it
-  // started still springs back: [rest] has not changed, and without this there
-  // would be nothing for the mover to notice.
-  var settling by remember { mutableIntStateOf(0) }
-  // Read by the mover and deliberately not a key of it: "has it been put
-  // somewhere once" is not a reason to move it again.
-  val placed = remember { mutableStateOf(false) }
-  val offset = remember { Animatable(0f) }
-  val travel = SheetSlide.travelOf(height, parked)
-  val scope = rememberCoroutineScope()
+    var height by remember { mutableFloatStateOf(0f) }
+    var parked by remember { mutableFloatStateOf(0f) }
+    // Whether it has been laid out once. Until it has, how far below the bottom
+    // edge the panel starts is unknown — it is the panel's own height — so it is
+    // not drawn at all rather than drawn in the wrong place for a frame.
+    var laidOut by remember { mutableStateOf(false) }
+    // Bumped by every let-go and every tap, so that a drag which ends where it
+    // started still springs back: [rest] has not changed, and without this there
+    // would be nothing for the mover to notice.
+    var settling by remember { mutableIntStateOf(0) }
+    // Read by the mover and deliberately not a key of it: "has it been put
+    // somewhere once" is not a reason to move it again.
+    val placed = remember { mutableStateOf(false) }
+    val offset = remember { Animatable(0f) }
+    val travel = SheetSlide.travelOf(height, parked)
+    val scope = rememberCoroutineScope()
 
-  LaunchedEffect(Unit) {
-    snapshotFlow { height }.first { it > 0f }
-    laidOut = true
-  }
-
-  LaunchedEffect(laidOut, rest, travel, settling) {
-    if (!laidOut) return@LaunchedEffect
-    val to = SheetSlide.offsetOf(rest, travel)
-    when {
-      placed.value -> offset.animateTo(to)
-      arrives -> {
-        placed.value = true
-        offset.snapTo(height)
-        offset.animateTo(to)
-      }
-      else -> {
-        placed.value = true
-        offset.snapTo(to)
-      }
-    }
-  }
-
-  fun settle(to: SheetRest) {
-    settling++
-    onRest(to)
-  }
-
-  // A drag is not a coroutine and an `Animatable` can only be written from
-  // one, so the finger's delta is put through [SheetSlide.draggedTo] — which
-  // is where the clamp to the two rests lives — and snapped to.
-  val drag =
-    rememberDraggableState { by ->
-      scope.launch { offset.snapTo(SheetSlide.draggedTo(offset.value, by, travel)) }
+    LaunchedEffect(Unit) {
+        snapshotFlow { height }.first { it > 0f }
+        laidOut = true
     }
 
-  Column(
-    modifier =
-      modifier
-        .fillMaxWidth()
-        .offset { IntOffset(x = 0, y = offset.value.roundToInt()) }
-        .testTag(tag)
-        .onSizeChanged { height = it.height.toFloat() }
-        .alpha(if (laidOut) 1f else 0f)
-        // `Shadow.md` — what floats over a screen, rather than the `sm` a plate
-        // standing on the table is lifted by. This is not on the table: it is
-        // in front of it (`design/dInfinityPhone.dc.html`).
-        .shadow(elevation = Modernist.Shadow.md, shape = Modernist.square)
-        .background(MaterialTheme.colorScheme.background)
-        .navigationBarsPadding(),
-  ) {
-    Grabbable(
-      drag = drag,
-      onLetGo = { velocity -> settle(SheetSlide.settledAt(offset.value, velocity, travel)) },
-      onParked = {
-        parked = it
-        onParked(it)
-      },
+    LaunchedEffect(laidOut, rest, travel, settling) {
+        if (!laidOut) return@LaunchedEffect
+        val to = SheetSlide.offsetOf(rest, travel)
+        when {
+            placed.value -> offset.animateTo(to)
+            arrives -> {
+                placed.value = true
+                offset.snapTo(height)
+                offset.animateTo(to)
+            }
+            else -> {
+                placed.value = true
+                offset.snapTo(to)
+            }
+        }
+    }
+
+    fun settle(to: SheetRest) {
+        settling++
+        onRest(to)
+    }
+
+    // A drag is not a coroutine and an `Animatable` can only be written from
+    // one, so the finger's delta is put through [SheetSlide.draggedTo] — which
+    // is where the clamp to the two rests lives — and snapped to.
+    val drag =
+        rememberDraggableState { by ->
+            scope.launch { offset.snapTo(SheetSlide.draggedTo(offset.value, by, travel)) }
+        }
+
+    Column(
+        modifier =
+        modifier
+            .fillMaxWidth()
+            .offset { IntOffset(x = 0, y = offset.value.roundToInt()) }
+            .testTag(tag)
+            .onSizeChanged { height = it.height.toFloat() }
+            .alpha(if (laidOut) 1f else 0f)
+            // `Shadow.md` — what floats over a screen, rather than the `sm` a plate
+            // standing on the table is lifted by. This is not on the table: it is
+            // in front of it (`design/dInfinityPhone.dc.html`).
+            .shadow(elevation = Modernist.Shadow.md, shape = Modernist.square)
+            .background(MaterialTheme.colorScheme.background)
+            .navigationBarsPadding(),
     ) {
-      grip { settle(rest.other()) }
+        Grabbable(
+            drag = drag,
+            onLetGo = { velocity -> settle(SheetSlide.settledAt(offset.value, velocity, travel)) },
+            onParked = {
+                parked = it
+                onParked(it)
+            },
+        ) {
+            grip { settle(rest.other()) }
+        }
+        body()
     }
-    body()
-  }
 }
 
 /**
@@ -188,20 +188,20 @@ internal fun PullUpSheet(
  */
 @Composable
 private fun Grabbable(
-  drag: DraggableState,
-  onLetGo: suspend CoroutineScope.(Float) -> Unit,
-  onParked: (Float) -> Unit,
-  content: @Composable () -> Unit,
+    drag: DraggableState,
+    onLetGo: suspend CoroutineScope.(Float) -> Unit,
+    onParked: (Float) -> Unit,
+    content: @Composable () -> Unit,
 ) {
-  Column(
-    modifier =
-      Modifier
-        .fillMaxWidth()
-        .draggable(state = drag, orientation = Orientation.Vertical, onDragStopped = onLetGo)
-        .onSizeChanged { onParked(it.height.toFloat()) },
-  ) {
-    content()
-  }
+    Column(
+        modifier =
+        Modifier
+            .fillMaxWidth()
+            .draggable(state = drag, orientation = Orientation.Vertical, onDragStopped = onLetGo)
+            .onSizeChanged { onParked(it.height.toFloat()) },
+    ) {
+        content()
+    }
 }
 
 /**
@@ -215,32 +215,32 @@ private fun Grabbable(
  */
 @Composable
 internal fun SheetHandle(
-  name: String,
-  act: String,
-  where: String,
-  tag: String,
-  onToggle: () -> Unit,
-  modifier: Modifier = Modifier,
-  content: @Composable () -> Unit = {},
+    name: String,
+    act: String,
+    where: String,
+    tag: String,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit = {},
 ) {
-  Column(
-    horizontalAlignment = Alignment.CenterHorizontally,
-    modifier =
-      modifier
-        .fillMaxWidth()
-        .heightIn(min = TOUCH_TARGET)
-        .clickable(onClickLabel = act, role = Role.Button, onClick = onToggle)
-        .testTag(tag)
-        .semantics(mergeDescendants = true) {
-          contentDescription = name
-          stateDescription = where
-        },
-  ) {
-    Box(modifier = Modifier.height(GRAB).fillMaxWidth(), contentAlignment = Alignment.Center) {
-      Box(modifier = Modifier.size(width = BAR_WIDE, height = BAR_THICK).background(Ink.divider))
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier =
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = TOUCH_TARGET)
+            .clickable(onClickLabel = act, role = Role.Button, onClick = onToggle)
+            .testTag(tag)
+            .semantics(mergeDescendants = true) {
+                contentDescription = name
+                stateDescription = where
+            },
+    ) {
+        Box(modifier = Modifier.height(GRAB).fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Box(modifier = Modifier.size(width = BAR_WIDE, height = BAR_THICK).background(Ink.divider))
+        }
+        content()
     }
-    content()
-  }
 }
 
 /** How much of the handle is the bar and the space around it, before any words. */

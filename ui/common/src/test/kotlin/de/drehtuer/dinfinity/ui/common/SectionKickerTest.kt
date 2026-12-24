@@ -29,72 +29,72 @@ import org.robolectric.RobolectricTestRunner
  */
 @RunWith(RobolectricTestRunner::class)
 class SectionKickerTest {
-  @get:Rule
-  val compose = createComposeRule()
+    @get:Rule
+    val compose = createComposeRule()
 
-  @Test
-  fun `a kicker is the accent, and follows the one the player chose`() {
-    var accent: Color? = null
-    var used: Color? = null
-    compose.setContent {
-      accent = MaterialTheme.colorScheme.primary
-      used = Ink.accent
-      SectionKicker("Installed")
+    @Test
+    fun `a kicker is the accent, and follows the one the player chose`() {
+        var accent: Color? = null
+        var used: Color? = null
+        compose.setContent {
+            accent = MaterialTheme.colorScheme.primary
+            used = Ink.accent
+            SectionKicker("Installed")
+        }
+
+        compose.runOnIdle { assertEquals(accent, used) }
     }
 
-    compose.runOnIdle { assertEquals(accent, used) }
-  }
+    @Test
+    fun `a kicker can be set in an ink of its own`() {
+        // Two of them are: `COUNTING` is the label of a readout and is the ink at
+        // 65 %, and the roll screen's two asking plates want the accent's 700 step
+        // because a 10 dp line is small text
+        // (`openspec/specs/roll-screen/design.adoc`, "What is drawn over the table").
+        compose.setContent {
+            SectionKicker("Counting", color = Ink.muted, modifier = Modifier.testTag("kicker:muted"))
+            SectionKicker("Could not settle", color = Ink.accentDeep, modifier = Modifier.testTag("kicker:deep"))
+        }
 
-  @Test
-  fun `a kicker can be set in an ink of its own`() {
-    // Two of them are: `COUNTING` is the label of a readout and is the ink at
-    // 65 %, and the roll screen's two asking plates want the accent's 700 step
-    // because a 10 dp line is small text
-    // (`openspec/specs/roll-screen/design.adoc`, "What is drawn over the table").
-    compose.setContent {
-      SectionKicker("Counting", color = Ink.muted, modifier = Modifier.testTag("kicker:muted"))
-      SectionKicker("Could not settle", color = Ink.accentDeep, modifier = Modifier.testTag("kicker:deep"))
+        compose.onNodeWithTag("kicker:muted").assertExists()
+        compose.onNodeWithTag("kicker:deep").assertExists()
     }
 
-    compose.onNodeWithTag("kicker:muted").assertExists()
-    compose.onNodeWithTag("kicker:deep").assertExists()
-  }
-
-  @Test
-  fun `a kicker is smaller than anything the app sets a sentence in`() {
-    // The point of the step: it is a label, and a label that competed with
-    // body copy for size would be a second heading rather than a kicker.
-    assertEquals(true, Modernist.Type.kicker.value < Modernist.Type.caption.value)
-  }
-
-  @Test
-  fun `a kicker follows the words when they change`() {
-    // A kicker is not always a fixed label: History heads each block with the
-    // name of a session, which changes as the list is walked. So it has to
-    // recompose rather than hold the first text it was given — and this is
-    // also what exercises the skip path a `@Composable` is compiled with.
-    val heading = mutableStateOf("Thorin")
-    compose.setContent {
-      SectionKicker(text = heading.value, modifier = Modifier.testTag("kicker"))
+    @Test
+    fun `a kicker is smaller than anything the app sets a sentence in`() {
+        // The point of the step: it is a label, and a label that competed with
+        // body copy for size would be a second heading rather than a kicker.
+        assertEquals(true, Modernist.Type.kicker.value < Modernist.Type.caption.value)
     }
 
-    compose.onNodeWithText("Thorin").assertExists()
+    @Test
+    fun `a kicker follows the words when they change`() {
+        // A kicker is not always a fixed label: History heads each block with the
+        // name of a session, which changes as the list is walked. So it has to
+        // recompose rather than hold the first text it was given — and this is
+        // also what exercises the skip path a `@Composable` is compiled with.
+        val heading = mutableStateOf("Thorin")
+        compose.setContent {
+            SectionKicker(text = heading.value, modifier = Modifier.testTag("kicker"))
+        }
 
-    heading.value = "Ezren"
+        compose.onNodeWithText("Thorin").assertExists()
 
-    compose.onNodeWithText("Ezren").assertExists()
-    compose.onNodeWithText("Thorin").assertDoesNotExist()
-  }
+        heading.value = "Ezren"
 
-  @Test
-  fun `a kicker takes the modifier it is handed`() {
-    // Every screen that draws one supplies its own gutter padding, so the
-    // modifier is the parameter that is always passed and never defaulted in
-    // real use — and was never passed here.
-    compose.setContent {
-      SectionKicker(text = "Installed", modifier = Modifier.padding(start = Modernist.x4).testTag("kicker"))
+        compose.onNodeWithText("Ezren").assertExists()
+        compose.onNodeWithText("Thorin").assertDoesNotExist()
     }
 
-    compose.onNodeWithTag("kicker").assertLeftPositionInRootIsEqualTo(Modernist.x4)
-  }
+    @Test
+    fun `a kicker takes the modifier it is handed`() {
+        // Every screen that draws one supplies its own gutter padding, so the
+        // modifier is the parameter that is always passed and never defaulted in
+        // real use — and was never passed here.
+        compose.setContent {
+            SectionKicker(text = "Installed", modifier = Modifier.padding(start = Modernist.x4).testTag("kicker"))
+        }
+
+        compose.onNodeWithTag("kicker").assertLeftPositionInRootIsEqualTo(Modernist.x4)
+    }
 }

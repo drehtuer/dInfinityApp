@@ -39,125 +39,119 @@ import de.drehtuer.dinfinity.ui.common.Sheet
  */
 @Composable
 internal fun GroupSheet(
-  draft: GroupDraft,
-  presenter: GroupPresenter,
-  modifier: Modifier = Modifier,
-  onSaved: (String) -> Unit = {},
+    draft: GroupDraft,
+    presenter: GroupPresenter,
+    modifier: Modifier = Modifier,
+    onSaved: (String) -> Unit = {},
 ) {
-  Sheet(
-    title =
-      stringResource(
-        if (draft.fresh) R.string.group_title_new else R.string.group_title_edit,
-      ),
-    onDismiss = presenter::dismiss,
-    modifier = modifier.testTag(GroupTestTags.SHEET),
-    actions = {
-      // The confirming action leads, the way `.dialog-actions` does.
-      ModernistButton(
-        text = stringResource(R.string.group_save),
-        onClick = { presenter.save(onSaved) },
-        kind = ModernistButtonKind.Primary,
-        enabled = draft.savable,
-        modifier = Modifier.testTag(GroupTestTags.SAVE),
-      )
-      if (draft.deletable) {
-        // A second real action rather than the way out, so `.btn-secondary` —
-        // the shape the prototype's own three-action sheet has (primary,
-        // secondary, ghost).
-        ModernistButton(
-          text = stringResource(R.string.group_delete),
-          onClick = { presenter.delete() },
-          kind = ModernistButtonKind.Secondary,
-          modifier = Modifier.testTag(GroupTestTags.DELETE),
-        )
-      }
-      ModernistButton(
-        text = stringResource(R.string.group_cancel),
-        onClick = presenter::dismiss,
-        kind = ModernistButtonKind.Ghost,
-        modifier = Modifier.testTag(GroupTestTags.CANCEL),
-      )
-    },
-  ) {
-    Body(draft = draft, presenter = presenter)
-  }
+    Sheet(
+        title =
+        stringResource(
+            if (draft.fresh) R.string.group_title_new else R.string.group_title_edit,
+        ),
+        onDismiss = presenter::dismiss,
+        modifier = modifier.testTag(GroupTestTags.SHEET),
+        actions = {
+            // The confirming action leads, the way `.dialog-actions` does.
+            ModernistButton(
+                text = stringResource(R.string.group_save),
+                onClick = { presenter.save(onSaved) },
+                kind = ModernistButtonKind.Primary,
+                enabled = draft.savable,
+                modifier = Modifier.testTag(GroupTestTags.SAVE),
+            )
+            if (draft.deletable) {
+                // A second real action rather than the way out, so `.btn-secondary` —
+                // the shape the prototype's own three-action sheet has (primary,
+                // secondary, ghost).
+                ModernistButton(
+                    text = stringResource(R.string.group_delete),
+                    onClick = { presenter.delete() },
+                    kind = ModernistButtonKind.Secondary,
+                    modifier = Modifier.testTag(GroupTestTags.DELETE),
+                )
+            }
+            ModernistButton(
+                text = stringResource(R.string.group_cancel),
+                onClick = presenter::dismiss,
+                kind = ModernistButtonKind.Ghost,
+                modifier = Modifier.testTag(GroupTestTags.CANCEL),
+            )
+        },
+    ) {
+        Body(draft = draft, presenter = presenter)
+    }
 }
 
 /** Everything about the group that can be typed or chosen. */
 @Composable
-private fun Body(
-  draft: GroupDraft,
-  presenter: GroupPresenter,
-) {
-  // No scroll of its own: the form is the tallest thing the app puts in a
-  // sheet — a name, ten marks, a parent picker and a table picker — and the
-  // sheet is what scrolls it (`Sheet`). Two scrolls in one direction fight.
-  Column(verticalArrangement = Arrangement.spacedBy(Modernist.x3)) {
-    OutlinedTextField(
-      value = draft.name,
-      onValueChange = presenter::name,
-      singleLine = true,
-      isError = draft.clash != null,
-      label = { Text(stringResource(R.string.group_name)) },
-      placeholder = { Text(stringResource(R.string.group_name_hint)) },
-      keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-      modifier = Modifier.fillMaxWidth().testTag(GroupTestTags.NAME),
-    )
-    // Naming the clash rather than only reporting one: the group it collides
-    // with may be one the player forgot they made, or one an import brought in.
-    draft.clash?.let { taken ->
-      Text(
-        text = stringResource(R.string.group_name_taken, taken),
-        style = MaterialTheme.typography.labelSmall,
-        color = Ink.accent,
-        modifier = Modifier.testTag(GroupTestTags.CLASH),
-      )
-    }
+private fun Body(draft: GroupDraft, presenter: GroupPresenter) {
+    // No scroll of its own: the form is the tallest thing the app puts in a
+    // sheet — a name, ten marks, a parent picker and a table picker — and the
+    // sheet is what scrolls it (`Sheet`). Two scrolls in one direction fight.
+    Column(verticalArrangement = Arrangement.spacedBy(Modernist.x3)) {
+        OutlinedTextField(
+            value = draft.name,
+            onValueChange = presenter::name,
+            singleLine = true,
+            isError = draft.clash != null,
+            label = { Text(stringResource(R.string.group_name)) },
+            placeholder = { Text(stringResource(R.string.group_name_hint)) },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            modifier = Modifier.fillMaxWidth().testTag(GroupTestTags.NAME),
+        )
+        // Naming the clash rather than only reporting one: the group it collides
+        // with may be one the player forgot they made, or one an import brought in.
+        draft.clash?.let { taken ->
+            Text(
+                text = stringResource(R.string.group_name_taken, taken),
+                style = MaterialTheme.typography.labelSmall,
+                color = Ink.accent,
+                modifier = Modifier.testTag(GroupTestTags.CLASH),
+            )
+        }
 
-    Marks(chosen = draft.icon, onPick = { emoji -> presenter.choose { copy(icon = emoji) } })
-    Parents(draft = draft, onPick = { id -> presenter.choose { copy(parentId = id) } })
-    Tables(draft = draft, onPick = { pin -> presenter.choose { copy(tablePin = pin) } })
+        Marks(chosen = draft.icon, onPick = { emoji -> presenter.choose { copy(icon = emoji) } })
+        Parents(draft = draft, onPick = { id -> presenter.choose { copy(parentId = id) } })
+        Tables(draft = draft, onPick = { pin -> presenter.choose { copy(tablePin = pin) } })
 
-    if (draft.deletable && draft.rolls > 0) {
-      Text(
-        text = pluralStringResource(R.plurals.group_delete_moves, draft.rolls, draft.rolls),
-        style = MaterialTheme.typography.labelSmall,
-        color = Ink.muted,
-        modifier = Modifier.testTag(GroupTestTags.MOVES),
-      )
+        if (draft.deletable && draft.rolls > 0) {
+            Text(
+                text = pluralStringResource(R.plurals.group_delete_moves, draft.rolls, draft.rolls),
+                style = MaterialTheme.typography.labelSmall,
+                color = Ink.muted,
+                modifier = Modifier.testTag(GroupTestTags.MOVES),
+            )
+        }
     }
-  }
 }
 
 /** The marks a group can wear: a game, a character, a bestiary. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Marks(
-  chosen: String,
-  onPick: (String) -> Unit,
-) {
-  Column(verticalArrangement = Arrangement.spacedBy(Modernist.x1)) {
-    Label(stringResource(R.string.group_icon))
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(Modernist.x1)) {
-      GROUP_ICONS.forEach { icon ->
-        OptionBox(
-          text = icon,
-          selected = icon == chosen,
-          onClick = { onPick(if (icon == chosen) "" else icon) },
-          // The ink rather than the accent, for the reason the editor's marks
-          // use it: the mark itself is what carries the accent.
-          fill = OptionFill.Ink,
-          square = true,
-          // Tapping the chosen mark clears it, so the set can end up empty.
-          role = Role.Checkbox,
-          // The emoji is the label, and an emoji is not a name: a screen
-          // reader is told what the picture is of (`MarkNames.kt`).
-          contentDescription = markName(icon)?.let { name -> stringResource(name) },
-          modifier = Modifier.testTag(GroupTestTags.iconOf(icon)),
-        )
-      }
+private fun Marks(chosen: String, onPick: (String) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(Modernist.x1)) {
+        Label(stringResource(R.string.group_icon))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Modernist.x1)) {
+            GROUP_ICONS.forEach { icon ->
+                OptionBox(
+                    text = icon,
+                    selected = icon == chosen,
+                    onClick = { onPick(if (icon == chosen) "" else icon) },
+                    // The ink rather than the accent, for the reason the editor's marks
+                    // use it: the mark itself is what carries the accent.
+                    fill = OptionFill.Ink,
+                    square = true,
+                    // Tapping the chosen mark clears it, so the set can end up empty.
+                    role = Role.Checkbox,
+                    // The emoji is the label, and an emoji is not a name: a screen
+                    // reader is told what the picture is of (`MarkNames.kt`).
+                    contentDescription = markName(icon)?.let { name -> stringResource(name) },
+                    modifier = Modifier.testTag(GroupTestTags.iconOf(icon)),
+                )
+            }
+        }
     }
-  }
 }
 
 /**
@@ -170,40 +164,37 @@ private fun Marks(
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Parents(
-  draft: GroupDraft,
-  onPick: (String?) -> Unit,
-) {
-  Column(verticalArrangement = Arrangement.spacedBy(Modernist.x1)) {
-    Label(stringResource(R.string.group_parent))
-    if (!draft.nestable) {
-      Text(
-        text = stringResource(R.string.group_parent_has_children),
-        style = MaterialTheme.typography.labelSmall,
-        color = Ink.muted,
-        modifier = Modifier.testTag(GroupTestTags.NO_NESTING),
-      )
-      return@Column
+private fun Parents(draft: GroupDraft, onPick: (String?) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(Modernist.x1)) {
+        Label(stringResource(R.string.group_parent))
+        if (!draft.nestable) {
+            Text(
+                text = stringResource(R.string.group_parent_has_children),
+                style = MaterialTheme.typography.labelSmall,
+                color = Ink.muted,
+                modifier = Modifier.testTag(GroupTestTags.NO_NESTING),
+            )
+            return@Column
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Modernist.x1)) {
+            OptionBox(
+                text = stringResource(R.string.group_parent_none),
+                selected = draft.parentId == null,
+                onClick = { onPick(null) },
+                fill = OptionFill.Accent,
+                modifier = Modifier.testTag(GroupTestTags.parentOf(null)),
+            )
+            draft.parents.forEach { group ->
+                OptionBox(
+                    text = group.name,
+                    selected = draft.parentId == group.id,
+                    onClick = { onPick(group.id) },
+                    fill = OptionFill.Accent,
+                    modifier = Modifier.testTag(GroupTestTags.parentOf(group.id)),
+                )
+            }
+        }
     }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(Modernist.x1)) {
-      OptionBox(
-        text = stringResource(R.string.group_parent_none),
-        selected = draft.parentId == null,
-        onClick = { onPick(null) },
-        fill = OptionFill.Accent,
-        modifier = Modifier.testTag(GroupTestTags.parentOf(null)),
-      )
-      draft.parents.forEach { group ->
-        OptionBox(
-          text = group.name,
-          selected = draft.parentId == group.id,
-          onClick = { onPick(group.id) },
-          fill = OptionFill.Accent,
-          modifier = Modifier.testTag(GroupTestTags.parentOf(group.id)),
-        )
-      }
-    }
-  }
 }
 
 /**
@@ -216,39 +207,36 @@ private fun Parents(
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Tables(
-  draft: GroupDraft,
-  onPick: (TablePin?) -> Unit,
-) {
-  Column(verticalArrangement = Arrangement.spacedBy(Modernist.x1)) {
-    Label(stringResource(R.string.group_table))
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(Modernist.x1)) {
-      draft.tables.forEach { choice ->
-        OptionBox(
-          text = choice.name ?: stringResource(R.string.editor_table_default),
-          selected = choice.pin == draft.tablePin,
-          onClick = { onPick(choice.pin) },
-          fill = OptionFill.Accent,
-          modifier = Modifier.testTag(GroupTestTags.tableOf(choice.pin)),
+private fun Tables(draft: GroupDraft, onPick: (TablePin?) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(Modernist.x1)) {
+        Label(stringResource(R.string.group_table))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Modernist.x1)) {
+            draft.tables.forEach { choice ->
+                OptionBox(
+                    text = choice.name ?: stringResource(R.string.editor_table_default),
+                    selected = choice.pin == draft.tablePin,
+                    onClick = { onPick(choice.pin) },
+                    fill = OptionFill.Accent,
+                    modifier = Modifier.testTag(GroupTestTags.tableOf(choice.pin)),
+                )
+            }
+        }
+        Text(
+            text = stringResource(R.string.group_table_note),
+            style = MaterialTheme.typography.labelSmall,
+            color = Ink.muted,
         )
-      }
     }
-    Text(
-      text = stringResource(R.string.group_table_note),
-      style = MaterialTheme.typography.labelSmall,
-      color = Ink.muted,
-    )
-  }
 }
 
 @Composable
 private fun Label(text: String) {
-  Text(
-    // `.field > label`: small, quiet, and above the thing it names.
-    text = text,
-    style = MaterialTheme.typography.labelSmall,
-    color = Ink.muted,
-  )
+    Text(
+        // `.field > label`: small, quiet, and above the thing it names.
+        text = text,
+        style = MaterialTheme.typography.labelSmall,
+        color = Ink.muted,
+    )
 }
 
 /** The marks on offer. Emoji, for the same reason a saved roll's are. */
@@ -256,21 +244,21 @@ internal val GROUP_ICONS = listOf("🎲", "🐉", "🏰", "🗺️", "⚔️", "
 
 /** What the tests reach the group sheet by. */
 object GroupTestTags {
-  const val SHEET: String = "group:sheet"
-  const val NAME: String = "group:name"
-  const val CLASH: String = "group:clash"
-  const val SAVE: String = "group:save"
-  const val DELETE: String = "group:delete"
-  const val CANCEL: String = "group:cancel"
-  const val NO_NESTING: String = "group:no-nesting"
-  const val MOVES: String = "group:moves"
-  const val NEW: String = "group:new"
+    const val SHEET: String = "group:sheet"
+    const val NAME: String = "group:name"
+    const val CLASH: String = "group:clash"
+    const val SAVE: String = "group:save"
+    const val DELETE: String = "group:delete"
+    const val CANCEL: String = "group:cancel"
+    const val NO_NESTING: String = "group:no-nesting"
+    const val MOVES: String = "group:moves"
+    const val NEW: String = "group:new"
 
-  fun iconOf(icon: String): String = "group:icon:$icon"
+    fun iconOf(icon: String): String = "group:icon:$icon"
 
-  fun parentOf(id: String?): String = "group:parent:${id ?: "none"}"
+    fun parentOf(id: String?): String = "group:parent:${id ?: "none"}"
 
-  fun tableOf(pin: TablePin?): String = "group:table:${pin?.let { "${it.setId}/${it.tableId}" } ?: "default"}"
+    fun tableOf(pin: TablePin?): String = "group:table:${pin?.let { "${it.setId}/${it.tableId}" } ?: "default"}"
 
-  fun editOf(id: String): String = "group:edit:$id"
+    fun editOf(id: String): String = "group:edit:$id"
 }

@@ -18,43 +18,40 @@ import de.drehtuer.dinfinity.core.model.Face
  * not a lie about the other face, so it reads as its number: the bar counts
  * the value, and the value is the one thing both faces agree on.
  */
-class FaceLabels private constructor(
-  private val printed: Map<Int, Set<String>>,
-) {
-  /**
-   * How [value] is written: the die's own label, or [Face.printed] when the die
-   * is not installed, has no face worth [value], or prints it more than one
-   * way.
-   */
-  fun of(value: Int): String = printed[value]?.singleOrNull() ?: Face.printed(value)
+class FaceLabels private constructor(private val printed: Map<Int, Set<String>>) {
+    /**
+     * How [value] is written: the die's own label, or [Face.printed] when the die
+     * is not installed, has no face worth [value], or prints it more than one
+     * way.
+     */
+    fun of(value: Int): String = printed[value]?.singleOrNull() ?: Face.printed(value)
 
-  /**
-   * These labels and [other]'s together, for a roll-up across sets (design
-   * option `5c`).
-   *
-   * Two sets' d6s printed the same way keep their labels; a value the two
-   * print differently reads as its number, for the same reason one die's two
-   * different prints of a value do.
-   */
-  operator fun plus(other: FaceLabels): FaceLabels =
-    FaceLabels(
-      (printed.keys + other.printed.keys).associateWith { value ->
-        printed[value].orEmpty() + other.printed[value].orEmpty()
-      },
+    /**
+     * These labels and [other]'s together, for a roll-up across sets (design
+     * option `5c`).
+     *
+     * Two sets' d6s printed the same way keep their labels; a value the two
+     * print differently reads as its number, for the same reason one die's two
+     * different prints of a value do.
+     */
+    operator fun plus(other: FaceLabels): FaceLabels = FaceLabels(
+        (printed.keys + other.printed.keys).associateWith { value ->
+            printed[value].orEmpty() + other.printed[value].orEmpty()
+        },
     )
 
-  override fun equals(other: Any?): Boolean = other is FaceLabels && other.printed == printed
+    override fun equals(other: Any?): Boolean = other is FaceLabels && other.printed == printed
 
-  override fun hashCode(): Int = printed.hashCode()
+    override fun hashCode(): Int = printed.hashCode()
 
-  override fun toString(): String = "FaceLabels($printed)"
+    override fun toString(): String = "FaceLabels($printed)"
 
-  companion object {
-    /** No labels: every value reads as its number. A die whose set is gone. */
-    val None: FaceLabels = FaceLabels(emptyMap())
+    companion object {
+        /** No labels: every value reads as its number. A die whose set is gone. */
+        val None: FaceLabels = FaceLabels(emptyMap())
 
-    /** The labels [faces] print, by the value each face scores. */
-    fun of(faces: List<Face>): FaceLabels =
-      FaceLabels(faces.groupBy(Face::value).mapValues { (_, same) -> same.map(Face::label).toSet() })
-  }
+        /** The labels [faces] print, by the value each face scores. */
+        fun of(faces: List<Face>): FaceLabels =
+            FaceLabels(faces.groupBy(Face::value).mapValues { (_, same) -> same.map(Face::label).toSet() })
+    }
 }

@@ -59,180 +59,176 @@ import org.robolectric.annotation.GraphicsMode
  */
 @RunWith(RobolectricTestRunner::class)
 class DesignSystemTest {
-  @get:Rule
-  val compose = createComposeRule()
+    @get:Rule
+    val compose = createComposeRule()
 
-  @Test
-  @GraphicsMode(GraphicsMode.Mode.NATIVE)
-  fun `the controls are square, because nothing in this system is not`() {
-    compose.setContent {
-      Modernist {
-        ResultSheet(result = halved(), divides = true)
-      }
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `the controls are square, because nothing in this system is not`() {
+        compose.setContent {
+            Modernist {
+                ResultSheet(result = halved(), divides = true)
+            }
+        }
+
+        // The chosen option of the segmented control is a solid field of accent.
+        // A rounded corner would leave its top-left pixel showing the ground
+        // through, which is exactly what a Material pill does.
+        assertCorner(compose.onNodeWithTag(RollTestTags.roundingOf(Rounding.Down)), ACCENT)
     }
 
-    // The chosen option of the segmented control is a solid field of accent.
-    // A rounded corner would leave its top-left pixel showing the ground
-    // through, which is exactly what a Material pill does.
-    assertCorner(compose.onNodeWithTag(RollTestTags.roundingOf(Rounding.Down)), ACCENT)
-  }
+    @Test
+    fun `the rounding control is one box, not three loose chips`() {
+        compose.setContent { Modernist { ResultSheet(result = halved(), divides = true) } }
 
-  @Test
-  fun `the rounding control is one box, not three loose chips`() {
-    compose.setContent { Modernist { ResultSheet(result = halved(), divides = true) } }
+        val down = compose.onNodeWithTag(RollTestTags.roundingOf(Rounding.Down)).getUnclippedBoundsInRoot()
+        val nearest = compose.onNodeWithTag(RollTestTags.roundingOf(Rounding.Nearest)).getUnclippedBoundsInRoot()
 
-    val down = compose.onNodeWithTag(RollTestTags.roundingOf(Rounding.Down)).getUnclippedBoundsInRoot()
-    val nearest = compose.onNodeWithTag(RollTestTags.roundingOf(Rounding.Nearest)).getUnclippedBoundsInRoot()
+        // `.seg-opt + .seg-opt { border-left: 1px }` — the options touch, divided
+        // by a hairline and nothing else. Chips would have sat apart.
+        assertEquals(1.0, (nearest.left - down.right).value.toDouble(), HALF_A_PIXEL)
+    }
 
-    // `.seg-opt + .seg-opt { border-left: 1px }` — the options touch, divided
-    // by a hairline and nothing else. Chips would have sat apart.
-    assertEquals(1.0, (nearest.left - down.right).value.toDouble(), HALF_A_PIXEL)
-  }
+    @Test
+    fun `every die that landed is drawn in a cell of its own`() {
+        compose.setContent { Modernist { ResultSheet(result = halved()) } }
 
-  @Test
-  fun `every die that landed is drawn in a cell of its own`() {
-    compose.setContent { Modernist { ResultSheet(result = halved()) } }
+        // `min-width:26px; height:26px` — the design draws the dice as cells on a
+        // sheet, not as a sentence of loose digits.
+        compose.onNodeWithTag(RollTestTags.dieAt(0)).assertWidthIsAtLeast(CELL)
+        compose.onNodeWithTag(RollTestTags.dieAt(0)).assertHeightIsAtLeast(CELL)
+    }
 
-    // `min-width:26px; height:26px` — the design draws the dice as cells on a
-    // sheet, not as a sentence of loose digits.
-    compose.onNodeWithTag(RollTestTags.dieAt(0)).assertWidthIsAtLeast(CELL)
-    compose.onNodeWithTag(RollTestTags.dieAt(0)).assertHeightIsAtLeast(CELL)
-  }
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `the total is set in the display size the system defines`() {
+        compose.setContent { Modernist { ResultSheet(result = halved()) } }
 
-  @Test
-  @GraphicsMode(GraphicsMode.Mode.NATIVE)
-  fun `the total is set in the display size the system defines`() {
-    compose.setContent { Modernist { ResultSheet(result = halved()) } }
+        // `displayMedium`, which this used to ask for, is not one of the slots the
+        // theme fills in: the one number the screen exists to show was being set
+        // in Material's own face at Material's own weight.
+        compose.onNodeWithTag(RollTestTags.subtotalOf(0)).assertHeightIsAtLeast(TITLE)
+    }
 
-    // `displayMedium`, which this used to ask for, is not one of the slots the
-    // theme fills in: the one number the screen exists to show was being set
-    // in Material's own face at Material's own weight.
-    compose.onNodeWithTag(RollTestTags.subtotalOf(0)).assertHeightIsAtLeast(TITLE)
-  }
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `the formula's tab is a heading, not a caption`() {
+        compose.setContent { Modernist { FormulaDrawer(text = "3d6 + 4", onChange = {}, open = false, onOpen = {}) } }
 
-  @Test
-  @GraphicsMode(GraphicsMode.Mode.NATIVE)
-  fun `the formula's tab is a heading, not a caption`() {
-    compose.setContent { Modernist { FormulaDrawer(text = "3d6 + 4", onChange = {}, open = false, onOpen = {}) } }
+        compose.onNodeWithTag(RollTestTags.FORMULA_TAB).assertHeightIsAtLeast(TITLE)
+    }
 
-    compose.onNodeWithTag(RollTestTags.FORMULA_TAB).assertHeightIsAtLeast(TITLE)
-  }
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `the welcome's title is the display size`() {
+        compose.setContent { Modernist { Welcome(what = WhatIsThere(sets = 1), onRollNow = {}, onDismiss = {}) } }
 
-  @Test
-  @GraphicsMode(GraphicsMode.Mode.NATIVE)
-  fun `the welcome's title is the display size`() {
-    compose.setContent { Modernist { Welcome(what = WhatIsThere(sets = 1), onRollNow = {}, onDismiss = {}) } }
+        compose.onNodeWithTag(RollTestTags.WELCOME).assertIsDisplayed()
+        // `displaySmall` — what this used to ask for — is not one of the slots the
+        // theme fills in, so the first words a new install shows were set in
+        // Material's own face at Material's own weight.
+        compose.onNodeWithText(TITLE_TEXT).assertHeightIsAtLeast(DISPLAY)
+    }
 
-    compose.onNodeWithTag(RollTestTags.WELCOME).assertIsDisplayed()
-    // `displaySmall` — what this used to ask for — is not one of the slots the
-    // theme fills in, so the first words a new install shows were set in
-    // Material's own face at Material's own weight.
-    compose.onNodeWithText(TITLE_TEXT).assertHeightIsAtLeast(DISPLAY)
-  }
+    @Test
+    @Config(qualifiers = "w320dp-h400dp")
+    fun `a screen too short for the welcome still shows every way out of it`() {
+        // The words give way, never the buttons. Before the block was anchored to
+        // the bottom the last of the four was measured into nothing on a short
+        // screen, which left a welcome whose only ways on were off the bottom.
+        compose.setContent { Modernist { Welcome(what = WhatIsThere(sets = 1), onRollNow = {}, onDismiss = {}) } }
 
-  @Test
-  @Config(qualifiers = "w320dp-h400dp")
-  fun `a screen too short for the welcome still shows every way out of it`() {
-    // The words give way, never the buttons. Before the block was anchored to
-    // the bottom the last of the four was measured into nothing on a short
-    // screen, which left a welcome whose only ways on were off the bottom.
-    compose.setContent { Modernist { Welcome(what = WhatIsThere(sets = 1), onRollNow = {}, onDismiss = {}) } }
+        compose.onNodeWithTag(RollTestTags.WELCOME_ROLL).assertIsDisplayed()
+        compose.onNodeWithTag(RollTestTags.WELCOME_DISMISS).assertIsDisplayed()
+        compose.onNodeWithTag(RollTestTags.WELCOME_IMPORT).assertIsDisplayed()
+        compose.onNodeWithTag(RollTestTags.WELCOME_SETS_ADD).assertIsDisplayed()
+        compose.onNodeWithTag(RollTestTags.WELCOME_SETS).assertIsDisplayed()
+    }
 
-    compose.onNodeWithTag(RollTestTags.WELCOME_ROLL).assertIsDisplayed()
-    compose.onNodeWithTag(RollTestTags.WELCOME_DISMISS).assertIsDisplayed()
-    compose.onNodeWithTag(RollTestTags.WELCOME_IMPORT).assertIsDisplayed()
-    compose.onNodeWithTag(RollTestTags.WELCOME_SETS_ADD).assertIsDisplayed()
-    compose.onNodeWithTag(RollTestTags.WELCOME_SETS).assertIsDisplayed()
-  }
-
-  /** That the node's top-left pixel is painted, which a rounded corner is not. */
-  private fun assertCorner(
-    node: SemanticsNodeInteraction,
-    expected: Color,
-  ) {
-    val pixels = node.captureToImage().toPixelMap()
-    assertEquals("the corner is not the container's colour", expected, pixels[1, 1])
-  }
-
-  /**
-   * The theme this module cannot reach, in the two respects this file is about.
-   *
-   * The sizes are deliberately nothing like Material's own: a slot asked for
-   * by mistake comes back at Material's baseline, and the assertions above are
-   * written so that baseline fails them.
-   */
-  @Composable
-  private fun Modernist(content: @Composable () -> Unit) {
-    MaterialTheme(
-      colorScheme = MaterialTheme.colorScheme.copy(primary = ACCENT),
-      shapes = SQUARE,
-      typography = SCALE,
-      content = content,
-    )
-  }
-
-  private fun halved(): RollResult =
-    RollResult(
-      formula = "(3d6 + 5) / 2",
-      total = 8,
-      groups =
-        listOf(
-          RolledGroup(
-            id = 0,
-            notation = "3d6",
-            setId = "builtin",
-            requestedSetId = "builtin",
-            subtotal = 11,
-            dice =
-              listOf(
-                RolledDie(instanceIndex = 0, dieId = "d6", value = 6, naturalMax = true),
-                RolledDie(instanceIndex = 1, dieId = "d6", value = 3),
-                RolledDie(instanceIndex = 2, dieId = "d6", value = 2),
-              ),
-          ),
-        ),
-      rounding = Rounding.Down,
-    )
-
-  private companion object {
-    val ACCENT = Color(0xFFEC3013)
-
-    /** `--radius-sm/md/lg: 0px`. */
-    val SQUARE =
-      Shapes(
-        extraSmall = RoundedCornerShape(0.dp),
-        small = RoundedCornerShape(0.dp),
-        medium = RoundedCornerShape(0.dp),
-        large = RoundedCornerShape(0.dp),
-        extraLarge = RoundedCornerShape(0.dp),
-      )
+    /** That the node's top-left pixel is painted, which a rounded corner is not. */
+    private fun assertCorner(node: SemanticsNodeInteraction, expected: Color) {
+        val pixels = node.captureToImage().toPixelMap()
+        assertEquals("the corner is not the container's colour", expected, pixels[1, 1])
+    }
 
     /**
-     * Only the slots the design system defines, at sizes no Material default
-     * shares (`theme/Theme.kt` fills in exactly these seven).
+     * The theme this module cannot reach, in the two respects this file is about.
+     *
+     * The sizes are deliberately nothing like Material's own: a slot asked for
+     * by mistake comes back at Material's baseline, and the assertions above are
+     * written so that baseline fails them.
      */
-    val SCALE =
-      Typography(
-        displayLarge = TextStyle(fontSize = 96.sp, fontWeight = FontWeight.ExtraBold),
-        headlineLarge = TextStyle(fontSize = 80.sp, fontWeight = FontWeight.ExtraBold),
-        headlineMedium = TextStyle(fontSize = 72.sp, fontWeight = FontWeight.ExtraBold),
-        titleLarge = TextStyle(fontSize = 64.sp, fontWeight = FontWeight.ExtraBold),
-        bodyLarge = TextStyle(fontSize = 15.sp),
-        labelLarge = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
-        labelSmall = TextStyle(fontSize = 11.sp),
-      )
+    @Composable
+    private fun Modernist(content: @Composable () -> Unit) {
+        MaterialTheme(
+            colorScheme = MaterialTheme.colorScheme.copy(primary = ACCENT),
+            shapes = SQUARE,
+            typography = SCALE,
+            content = content,
+        )
+    }
 
-    /** The welcome's headline, which is not tagged and so is found by its words. */
-    const val TITLE_TEXT = "Nothing to set up."
+    private fun halved(): RollResult = RollResult(
+        formula = "(3d6 + 5) / 2",
+        total = 8,
+        groups =
+        listOf(
+            RolledGroup(
+                id = 0,
+                notation = "3d6",
+                setId = "builtin",
+                requestedSetId = "builtin",
+                subtotal = 11,
+                dice =
+                listOf(
+                    RolledDie(instanceIndex = 0, dieId = "d6", value = 6, naturalMax = true),
+                    RolledDie(instanceIndex = 1, dieId = "d6", value = 3),
+                    RolledDie(instanceIndex = 2, dieId = "d6", value = 2),
+                ),
+            ),
+        ),
+        rounding = Rounding.Down,
+    )
 
-    /** What the stand-in scale makes those two slots at least as tall as. */
-    val DISPLAY: Dp = 96.dp
-    val TITLE: Dp = 64.dp
+    private companion object {
+        val ACCENT = Color(0xFFEC3013)
 
-    /** One die's cell (`min-width:26px; height:26px`). */
-    val CELL: Dp = 26.dp
+        /** `--radius-sm/md/lg: 0px`. */
+        val SQUARE =
+            Shapes(
+                extraSmall = RoundedCornerShape(0.dp),
+                small = RoundedCornerShape(0.dp),
+                medium = RoundedCornerShape(0.dp),
+                large = RoundedCornerShape(0.dp),
+                extraLarge = RoundedCornerShape(0.dp),
+            )
 
-    /** Rounding is to the nearest pixel, so a hairline is 1 dp give or take. */
-    const val HALF_A_PIXEL = 0.5
-  }
+        /**
+         * Only the slots the design system defines, at sizes no Material default
+         * shares (`theme/Theme.kt` fills in exactly these seven).
+         */
+        val SCALE =
+            Typography(
+                displayLarge = TextStyle(fontSize = 96.sp, fontWeight = FontWeight.ExtraBold),
+                headlineLarge = TextStyle(fontSize = 80.sp, fontWeight = FontWeight.ExtraBold),
+                headlineMedium = TextStyle(fontSize = 72.sp, fontWeight = FontWeight.ExtraBold),
+                titleLarge = TextStyle(fontSize = 64.sp, fontWeight = FontWeight.ExtraBold),
+                bodyLarge = TextStyle(fontSize = 15.sp),
+                labelLarge = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
+                labelSmall = TextStyle(fontSize = 11.sp),
+            )
+
+        /** The welcome's headline, which is not tagged and so is found by its words. */
+        const val TITLE_TEXT = "Nothing to set up."
+
+        /** What the stand-in scale makes those two slots at least as tall as. */
+        val DISPLAY: Dp = 96.dp
+        val TITLE: Dp = 64.dp
+
+        /** One die's cell (`min-width:26px; height:26px`). */
+        val CELL: Dp = 26.dp
+
+        /** Rounding is to the nearest pixel, so a hairline is 1 dp give or take. */
+        const val HALF_A_PIXEL = 0.5
+    }
 }

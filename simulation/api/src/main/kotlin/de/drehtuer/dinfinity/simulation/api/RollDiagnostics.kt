@@ -41,47 +41,47 @@ package de.drehtuer.dinfinity.simulation.api
  *   from a roll that keeps no clock.
  */
 data class RollDiagnostics(
-  val steps: Int = 0,
-  val dice: List<DieDiagnostic> = emptyList(),
-  val corrections: Int = 0,
-  val waiting: Int = 0,
-  val forcedSettles: Int = 0,
-  val postRestCorrections: Int = 0,
-  val contacts: List<ContactPoint> = emptyList(),
-  val droppedSteps: Int = 0,
+    val steps: Int = 0,
+    val dice: List<DieDiagnostic> = emptyList(),
+    val corrections: Int = 0,
+    val waiting: Int = 0,
+    val forcedSettles: Int = 0,
+    val postRestCorrections: Int = 0,
+    val contacts: List<ContactPoint> = emptyList(),
+    val droppedSteps: Int = 0,
 ) {
-  init {
-    require(droppedSteps >= 0) { "a roll cannot have dropped $droppedSteps steps" }
-  }
+    init {
+        require(droppedSteps >= 0) { "a roll cannot have dropped $droppedSteps steps" }
+    }
 
-  /** How many dice are in the throw. */
-  val diceCount: Int get() = dice.size
+    /** How many dice are in the throw. */
+    val diceCount: Int get() = dice.size
 
-  /** How many of them have come to rest. */
-  val atRest: Int get() = dice.count(DieDiagnostic::atRest)
-
-  /**
-   * True when nothing has gone wrong so far.
-   *
-   * The same question [SimulationOutcome.clean] answers about a finished roll,
-   * asked of one still in the air — so an overlay can go red the moment it
-   * happens rather than once the total is on screen.
-   */
-  val clean: Boolean get() = forcedSettles == 0 && postRestCorrections == 0
-
-  companion object {
-    /** No roll, which is what a tray with nothing on it has to report. */
-    val NONE: RollDiagnostics = RollDiagnostics()
+    /** How many of them have come to rest. */
+    val atRest: Int get() = dice.count(DieDiagnostic::atRest)
 
     /**
-     * How many contacts a snapshot carries.
+     * True when nothing has gone wrong so far.
      *
-     * A hundred dice landing at once produce a hundred, and an overlay drawing
-     * more dots than the tray has dice is an overlay nobody can read. The
-     * newest are kept, because what is being looked for is what just happened.
+     * The same question [SimulationOutcome.clean] answers about a finished roll,
+     * asked of one still in the air — so an overlay can go red the moment it
+     * happens rather than once the total is on screen.
      */
-    const val MAX_CONTACTS: Int = 128
-  }
+    val clean: Boolean get() = forcedSettles == 0 && postRestCorrections == 0
+
+    companion object {
+        /** No roll, which is what a tray with nothing on it has to report. */
+        val NONE: RollDiagnostics = RollDiagnostics()
+
+        /**
+         * How many contacts a snapshot carries.
+         *
+         * A hundred dice landing at once produce a hundred, and an overlay drawing
+         * more dots than the tray has dice is an overlay nobody can read. The
+         * newest are kept, because what is being looked for is what just happened.
+         */
+        const val MAX_CONTACTS: Int = 128
+    }
 }
 
 /**
@@ -106,45 +106,45 @@ data class RollDiagnostics(
  */
 @Suppress("LongParameterList")
 data class DieDiagnostic(
-  val index: Int,
-  val position: Vector3,
-  val acrossMm: Double,
-  val stillForSteps: Int,
-  val atRest: Boolean,
-  val touchingFloor: Boolean = false,
-  val touchingWall: Boolean = false,
-  val supportedByDie: Boolean = false,
-  /**
-   * True once this die has been read.
-   *
-   * What used to be here was whether the die had been *corrected*, and there
-   * is no correction left in a roll to report: a die is read, or left where it
-   * lies for the player's shake. This is the state that replaced it, and it is
-   * the one the overlay wants — a die drawn as counted has its answer.
-   */
-  val countedOut: Boolean = false,
+    val index: Int,
+    val position: Vector3,
+    val acrossMm: Double,
+    val stillForSteps: Int,
+    val atRest: Boolean,
+    val touchingFloor: Boolean = false,
+    val touchingWall: Boolean = false,
+    val supportedByDie: Boolean = false,
+    /**
+     * True once this die has been read.
+     *
+     * What used to be here was whether the die had been *corrected*, and there
+     * is no correction left in a roll to report: a die is read, or left where it
+     * lies for the player's shake. This is the state that replaced it, and it is
+     * the one the overlay wants — a die drawn as counted has its answer.
+     */
+    val countedOut: Boolean = false,
 ) {
-  init {
-    require(index >= 0) { "a die is numbered from zero, not $index" }
-    require(acrossMm > 0.0) { "a die is wider than nothing, not $acrossMm mm" }
-    require(stillForSteps >= 0) { "a die cannot have been still for $stillForSteps steps" }
-  }
+    init {
+        require(index >= 0) { "a die is numbered from zero, not $index" }
+        require(acrossMm > 0.0) { "a die is wider than nothing, not $acrossMm mm" }
+        require(stillForSteps >= 0) { "a die cannot have been still for $stillForSteps steps" }
+    }
 
-  /**
-   * How far this die is through its rest timer, `0` to `1`.
-   *
-   * What the overlay fills the ring with. It is a fraction rather than a count
-   * of steps because a quarter of a second is the thing being watched and 30
-   * is an implementation of it.
-   */
-  val restProgress: Double get() = (stillForSteps.toDouble() / SettleRule.REST_STEPS).coerceIn(0.0, 1.0)
+    /**
+     * How far this die is through its rest timer, `0` to `1`.
+     *
+     * What the overlay fills the ring with. It is a fraction rather than a count
+     * of steps because a quarter of a second is the thing being watched and 30
+     * is an implementation of it.
+     */
+    val restProgress: Double get() = (stillForSteps.toDouble() / SettleRule.REST_STEPS).coerceIn(0.0, 1.0)
 
-  /**
-   * True when this die is standing on another one, and therefore has no face
-   * worth reading: it is resting on something that is about to be taken away.
-   * A die in this state is not counted; it waits for the player's shake.
-   */
-  val stacked: Boolean get() = supportedByDie
+    /**
+     * True when this die is standing on another one, and therefore has no face
+     * worth reading: it is resting on something that is about to be taken away.
+     * A die in this state is not counted; it waits for the player's shake.
+     */
+    val stacked: Boolean get() = supportedByDie
 }
 
 /**
@@ -163,17 +163,17 @@ data class DieDiagnostic(
  * @param strength how hard, `0` to `1`.
  */
 data class ContactPoint(
-  val stepIndex: Int,
-  val dieIndex: Int,
-  val position: Vector3,
-  val struck: Struck,
-  val strength: Double,
+    val stepIndex: Int,
+    val dieIndex: Int,
+    val position: Vector3,
+    val struck: Struck,
+    val strength: Double,
 ) {
-  init {
-    require(stepIndex >= 0) { "a step is counted from zero, not $stepIndex" }
-    require(dieIndex >= 0) { "a die is numbered from zero, not $dieIndex" }
-    require(strength in 0.0..1.0) { "$strength is not a strength between 0 and 1" }
-  }
+    init {
+        require(stepIndex >= 0) { "a step is counted from zero, not $stepIndex" }
+        require(dieIndex >= 0) { "a die is numbered from zero, not $dieIndex" }
+        require(strength in 0.0..1.0) { "$strength is not a strength between 0 and 1" }
+    }
 }
 
 /**
@@ -191,31 +191,31 @@ data class ContactPoint(
  * work entirely rather than computing a snapshot for [NONE] to drop.
  */
 fun interface DebugWatch {
-  /** One snapshot of the roll in progress. Returns nothing, on purpose. */
-  fun saw(diagnostics: RollDiagnostics)
+    /** One snapshot of the roll in progress. Returns nothing, on purpose. */
+    fun saw(diagnostics: RollDiagnostics)
 
-  /** Whether a snapshot is worth building at all. */
-  val watching: Boolean get() = true
+    /** Whether a snapshot is worth building at all. */
+    val watching: Boolean get() = true
 
-  /**
-   * One displayed frame came [intervalNanos] after the one before it — the
-   * frame-rate readout on the overlay (`openspec/specs/debug-tooling/design.adoc`,
-   * "Debug tooling"; `docs/architecture.adoc`, decision 72).
-   *
-   * Only ever called for two frames in a row, never across a pause in which
-   * the tray asked for none: a gap while nothing moved is not a slow frame.
-   * Asked of a watcher only when [watching] is true, so a tray with the
-   * developer toggle off measures nothing. Returns nothing, like [saw].
-   */
-  fun framed(intervalNanos: Long) = Unit
+    /**
+     * One displayed frame came [intervalNanos] after the one before it — the
+     * frame-rate readout on the overlay (`openspec/specs/debug-tooling/design.adoc`,
+     * "Debug tooling"; `docs/architecture.adoc`, decision 72).
+     *
+     * Only ever called for two frames in a row, never across a pause in which
+     * the tray asked for none: a gap while nothing moved is not a slow frame.
+     * Asked of a watcher only when [watching] is true, so a tray with the
+     * developer toggle off measures nothing. Returns nothing, like [saw].
+     */
+    fun framed(intervalNanos: Long) = Unit
 
-  companion object {
-    /** Watches nothing, and is what a tray has until the toggle is on. */
-    val NONE: DebugWatch =
-      object : DebugWatch {
-        override val watching: Boolean get() = false
+    companion object {
+        /** Watches nothing, and is what a tray has until the toggle is on. */
+        val NONE: DebugWatch =
+            object : DebugWatch {
+                override val watching: Boolean get() = false
 
-        override fun saw(diagnostics: RollDiagnostics) = Unit
-      }
-  }
+                override fun saw(diagnostics: RollDiagnostics) = Unit
+            }
+    }
 }

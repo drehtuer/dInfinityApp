@@ -3,8 +3,8 @@ package de.drehtuer.dinfinity.render.filament
 import android.os.Handler
 import android.os.HandlerThread
 import de.drehtuer.dinfinity.core.model.AtlasImage
-import kotlinx.coroutines.flow.StateFlow
 import java.util.concurrent.CountDownLatch
+import kotlinx.coroutines.flow.StateFlow
 
 /**
  * The thread a roll happens on, and the half of Filament that outlives a visit
@@ -50,80 +50,81 @@ import java.util.concurrent.CountDownLatch
  *   against; the default keeps nothing and uses the Pixel 10a's figures.
  */
 class RollThread(
-  private val artwork: (String) -> AtlasImage? = { null },
-  private val artworkStamp: (String) -> Any? = { null },
-  private val materials: MaterialCache = MaterialCache.NONE,
-  private val studio: StudioCache = StudioCache.NONE,
-  timings: ShaderTimingStore = ShaderTimingStore.NONE,
+    private val artwork: (String) -> AtlasImage? = { null },
+    private val artworkStamp: (String) -> Any? = { null },
+    private val materials: MaterialCache = MaterialCache.NONE,
+    private val studio: StudioCache = StudioCache.NONE,
+    timings: ShaderTimingStore = ShaderTimingStore.NONE,
 ) : AutoCloseable {
-  private val thread = HandlerThread(THREAD_NAME).apply { start() }
+    private val thread = HandlerThread(THREAD_NAME).apply { start() }
 
-  private val progress = ShaderProgress(timings)
+    private val progress = ShaderProgress(timings)
 
-  /**
-   * Whether a dice material is being compiled on this thread right now, and
-   * how far it has probably got — the roll screen's "Preparing the dice"
-   * (`docs/architecture.adoc`, decision 95).
-   *
-   * Written on the roll thread, readable from any. It belongs to the thread
-   * rather than to a visit because the engine does: a material compiled while
-   * the table picker drew its thumbnails is not compiled again for the tray.
-   */
-  val shaders: StateFlow<ShaderWork> get() = progress.work
+    /**
+     * Whether a dice material is being compiled on this thread right now, and
+     * how far it has probably got — the roll screen's "Preparing the dice"
+     * (`docs/architecture.adoc`, decision 95).
+     *
+     * Written on the roll thread, readable from any. It belongs to the thread
+     * rather than to a visit because the engine does: a material compiled while
+     * the table picker drew its thumbnails is not compiled again for the tray.
+     */
+    val shaders: StateFlow<ShaderWork> get() = progress.work
 
-  /** Where every call into the engine and the physics world is posted. */
-  val handler: Handler = Handler(thread.looper)
+    /** Where every call into the engine and the physics world is posted. */
+    val handler: Handler = Handler(thread.looper)
 
-  @Volatile
-  private var filament: FilamentEngine? = null
+    @Volatile
+    private var filament: FilamentEngine? = null
 
-  /**
-   * Whether the engine has been made yet.
-   *
-   * Readable from any thread, and the one thing a test can ask to tell a kept
-   * engine from a rebuilt one.
-   */
-  val engineMade: Boolean get() = filament != null
+    /**
+     * Whether the engine has been made yet.
+     *
+     * Readable from any thread, and the one thing a test can ask to tell a kept
+     * engine from a rebuilt one.
+     */
+    val engineMade: Boolean get() = filament != null
 
-  /**
-   * The engine, made on first use.
-   *
-   * **Call only on the roll thread.** A graphics context belongs to the thread
-   * that made it, and every caller is already inside a [handler] post.
-   */
-  fun filament(): FilamentEngine =
-    filament
-      ?: FilamentEngine(artwork, artworkStamp, materials, studio = studio, compiling = progress).also { filament = it }
+    /**
+     * The engine, made on first use.
+     *
+     * **Call only on the roll thread.** A graphics context belongs to the thread
+     * that made it, and every caller is already inside a [handler] post.
+     */
+    fun filament(): FilamentEngine = filament
+        ?: FilamentEngine(artwork, artworkStamp, materials, studio = studio, compiling = progress).also {
+            filament = it
+        }
 
-  /**
-   * Runs [work] on the roll thread and waits for it.
-   *
-   * For the two things that cannot be fire-and-forget: giving a `Surface` back,
-   * which may not be touched after the callback that withdrew it has returned,
-   * and closing, which has to finish before what it was using goes.
-   */
-  fun await(work: () -> Unit) {
-    val done = CountDownLatch(1)
-    handler.post {
-      try {
-        work()
-      } finally {
-        done.countDown()
-      }
+    /**
+     * Runs [work] on the roll thread and waits for it.
+     *
+     * For the two things that cannot be fire-and-forget: giving a `Surface` back,
+     * which may not be touched after the callback that withdrew it has returned,
+     * and closing, which has to finish before what it was using goes.
+     */
+    fun await(work: () -> Unit) {
+        val done = CountDownLatch(1)
+        handler.post {
+            try {
+                work()
+            } finally {
+                done.countDown()
+            }
+        }
+        done.await()
     }
-    done.await()
-  }
 
-  /** Gives up the engine and stops the thread. Nothing may use either again. */
-  override fun close() {
-    await {
-      filament?.close()
-      filament = null
+    /** Gives up the engine and stops the thread. Nothing may use either again. */
+    override fun close() {
+        await {
+            filament?.close()
+            filament = null
+        }
+        thread.quitSafely()
     }
-    thread.quitSafely()
-  }
 
-  private companion object {
-    const val THREAD_NAME = "dinfinity-roll"
-  }
+    private companion object {
+        const val THREAD_NAME = "dinfinity-roll"
+    }
 }

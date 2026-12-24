@@ -22,34 +22,30 @@ package de.drehtuer.dinfinity.feature.graph
  *   the tallest bar is always the leftmost one, which says nothing.
  */
 internal data class ChartReading(
-  val bars: Int,
-  val lowest: Int,
-  val highest: Int,
-  val likeliest: Int,
-  val picked: Int?,
-  val rolled: Int?,
+    val bars: Int,
+    val lowest: Int,
+    val highest: Int,
+    val likeliest: Int,
+    val picked: Int?,
+    val rolled: Int?,
 ) {
-  companion object {
-    /**
-     * The reading of [bars], or `null` when there is nothing drawn.
-     *
-     * A chart with no bars is not described as an empty chart, because a
-     * description of nothing is one more thing to swipe past.
-     */
-    fun of(
-      bars: List<GraphBar>,
-      picked: Reading?,
-      rolled: Reading?,
-    ): ChartReading? {
-      val tallest = bars.maxByOrNull { it.exact } ?: return null
-      return ChartReading(
-        bars = bars.size,
-        lowest = bars.first().from,
-        highest = bars.last().to,
-        likeliest = tallest.from,
-        picked = picked?.value,
-        rolled = rolled?.value,
-      )
+    companion object {
+        /**
+         * The reading of [bars], or `null` when there is nothing drawn.
+         *
+         * A chart with no bars is not described as an empty chart, because a
+         * description of nothing is one more thing to swipe past.
+         */
+        fun of(bars: List<GraphBar>, picked: Reading?, rolled: Reading?): ChartReading? {
+            val tallest = bars.maxByOrNull { it.exact } ?: return null
+            return ChartReading(
+                bars = bars.size,
+                lowest = bars.first().from,
+                highest = bars.last().to,
+                likeliest = tallest.from,
+                picked = picked?.value,
+                rolled = rolled?.value,
+            )
+        }
     }
-  }
 }

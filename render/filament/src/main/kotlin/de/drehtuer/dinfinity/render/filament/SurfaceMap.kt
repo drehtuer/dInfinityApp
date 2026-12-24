@@ -9,28 +9,24 @@ package de.drehtuer.dinfinity.render.filament
  *
  * @param colour whether the picture is a colour, uploaded as sRGB.
  */
-enum class SurfaceMap(
-  val colour: Boolean,
-) {
-  /** The colour, multiplied by the look's own. */
-  ALBEDO(colour = true),
+enum class SurfaceMap(val colour: Boolean) {
+    /** The colour, multiplied by the look's own. */
+    ALBEDO(colour = true),
 
-  /** Which way the surface faces, picture by picture. */
-  NORMAL(colour = false),
+    /** Which way the surface faces, picture by picture. */
+    NORMAL(colour = false),
 
-  /** How rough the surface is, in the red channel. */
-  ROUGHNESS(colour = false),
-  ;
+    /** How rough the surface is, in the red channel. */
+    ROUGHNESS(colour = false),
+    ;
 
-  companion object {
-    /**
-     * How many levels a full mip chain has for a picture [width] by [height]:
-     * the picture, and every halving down to a single pixel on its longer
-     * side. A 1024 square has eleven; a 2048 by 1024 has twelve.
-     */
-    fun mipLevelsOf(
-      width: Int,
-      height: Int,
-    ): Int = Integer.SIZE - Integer.numberOfLeadingZeros(maxOf(width, height, 1))
-  }
+    companion object {
+        /**
+         * How many levels a full mip chain has for a picture [width] by [height]:
+         * the picture, and every halving down to a single pixel on its longer
+         * side. A 1024 square has eleven; a 2048 by 1024 has twelve.
+         */
+        fun mipLevelsOf(width: Int, height: Int): Int =
+            Integer.SIZE - Integer.numberOfLeadingZeros(maxOf(width, height, 1))
+    }
 }

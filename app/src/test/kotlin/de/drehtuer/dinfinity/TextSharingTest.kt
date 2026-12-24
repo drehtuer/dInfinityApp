@@ -21,33 +21,33 @@ import org.robolectric.RobolectricTestRunner
  */
 @RunWith(RobolectricTestRunner::class)
 class TextSharingTest {
-  private val context: Context get() = ApplicationProvider.getApplicationContext()
+    private val context: Context get() = ApplicationProvider.getApplicationContext()
 
-  @Test
-  fun `the text goes in the intent rather than into a file on disk`() {
-    // A bug report is pasted, not attached, and a copy on disk of a log that
-    // lives in memory would outlive the run it describes.
-    val chooser = TextSharing.share(context, text = "seed=7 forced=1", title = "anomalies.txt")
+    @Test
+    fun `the text goes in the intent rather than into a file on disk`() {
+        // A bug report is pasted, not attached, and a copy on disk of a log that
+        // lives in memory would outlive the run it describes.
+        val chooser = TextSharing.share(context, text = "seed=7 forced=1", title = "anomalies.txt")
 
-    val send = chooser.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
-    assertEquals(Intent.ACTION_SEND, send?.action)
-    assertEquals("seed=7 forced=1", send?.getStringExtra(Intent.EXTRA_TEXT))
-    assertEquals(TextSharing.MEDIA_TYPE, send?.type)
-  }
+        val send = chooser.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
+        assertEquals(Intent.ACTION_SEND, send?.action)
+        assertEquals("seed=7 forced=1", send?.getStringExtra(Intent.EXTRA_TEXT))
+        assertEquals(TextSharing.MEDIA_TYPE, send?.type)
+    }
 
-  @Test
-  fun `it is a chooser, so nothing is sent anywhere without being chosen`() {
-    val chooser = TextSharing.share(context, text = "nothing", title = "anomalies.txt")
+    @Test
+    fun `it is a chooser, so nothing is sent anywhere without being chosen`() {
+        val chooser = TextSharing.share(context, text = "nothing", title = "anomalies.txt")
 
-    assertEquals(Intent.ACTION_CHOOSER, chooser.action)
-    assertTrue(chooser.flags and Intent.FLAG_ACTIVITY_NEW_TASK != 0)
-  }
+        assertEquals(Intent.ACTION_CHOOSER, chooser.action)
+        assertTrue(chooser.flags and Intent.FLAG_ACTIVITY_NEW_TASK != 0)
+    }
 
-  @Test
-  fun `nothing is attached, so no file permission is granted to anybody`() {
-    val chooser = TextSharing.share(context, text = "seed=7", title = "anomalies.txt")
+    @Test
+    fun `nothing is attached, so no file permission is granted to anybody`() {
+        val chooser = TextSharing.share(context, text = "seed=7", title = "anomalies.txt")
 
-    val send = chooser.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
-    assertEquals(null, send?.getParcelableExtra(Intent.EXTRA_STREAM, android.net.Uri::class.java))
-  }
+        val send = chooser.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
+        assertEquals(null, send?.getParcelableExtra(Intent.EXTRA_STREAM, android.net.Uri::class.java))
+    }
 }

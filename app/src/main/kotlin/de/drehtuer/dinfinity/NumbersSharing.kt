@@ -21,17 +21,15 @@ import de.drehtuer.dinfinity.feature.stats.ExportFile
  * application's id.
  */
 object NumbersSharing {
-  /** Where the copies go. Cleared each time, so yesterday's export is not offered today. */
-  private const val DIRECTORY = "exports"
+    /** Where the copies go. Cleared each time, so yesterday's export is not offered today. */
+    private const val DIRECTORY = "exports"
 
-  /**
-   * Writes [file] into the cache and opens the share sheet on it.
-   *
-   * @return the intent that was started, for a test to look at. Nothing in the
-   *   app reads it.
-   */
-  fun share(
-    context: Context,
-    file: ExportFile,
-  ): Intent = ShareSheet.offer(context, DIRECTORY, file.name, file.mediaType) { it.writeText(file.text) }
+    /**
+     * Writes [file] into the cache and opens the share sheet on it.
+     *
+     * @return the intent that was started, for a test to look at. Nothing in the
+     *   app reads it.
+     */
+    fun share(context: Context, file: ExportFile): Intent =
+        ShareSheet.offer(context, DIRECTORY, file.name, file.mediaType) { it.writeText(file.text) }
 }

@@ -24,63 +24,59 @@ import org.robolectric.shadows.ShadowLooper
  */
 @RunWith(RobolectricTestRunner::class)
 class AndroidFeedbackTest {
-  private val context: Context = ApplicationProvider.getApplicationContext()
+    private val context: Context = ApplicationProvider.getApplicationContext()
 
-  @Test
-  fun `both settings off gives a player that plays nothing`() {
-    val silent = AndroidFeedback.create(context, haptics = false, sound = false)
+    @Test
+    fun `both settings off gives a player that plays nothing`() {
+        val silent = AndroidFeedback.create(context, haptics = false, sound = false)
 
-    assertFalse(silent.plays)
-    silent.on(TableSound.Wood)
-    silent.play(listOf(impact()), Impacts.REPLAY_SECONDS)
-    silent.close()
-  }
-
-  @Test
-  fun `either one on gives a player that does`() {
-    listOf(true to false, false to true, true to true).forEach { (haptics, sound) ->
-      val player = AndroidFeedback.create(context, haptics = haptics, sound = sound)
-
-      assertTrue("$haptics/$sound plays nothing", player.plays)
-      player.close()
+        assertFalse(silent.plays)
+        silent.on(TableSound.Wood)
+        silent.play(listOf(impact()), Impacts.REPLAY_SECONDS)
+        silent.close()
     }
-  }
 
-  @Test
-  fun `a watched tray's impacts are played off the roll thread`() {
-    val player = AndroidFeedback.create(context, haptics = true, sound = true)
-    player.on(TableSound.Felt)
+    @Test
+    fun `either one on gives a player that does`() {
+        listOf(true to false, false to true, true to true).forEach { (haptics, sound) ->
+            val player = AndroidFeedback.create(context, haptics = haptics, sound = sound)
 
-    player.play(listOf(impact()), NOW)
-    ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
+            assertTrue("$haptics/$sound plays nothing", player.plays)
+            player.close()
+        }
+    }
 
-    player.close()
-  }
+    @Test
+    fun `a watched tray's impacts are played off the roll thread`() {
+        val player = AndroidFeedback.create(context, haptics = true, sound = true)
+        player.on(TableSound.Felt)
 
-  @Test
-  fun `a whole throw is held on the thread and played across its second`() {
-    val player = AndroidFeedback.create(context, haptics = true, sound = false)
-    player.on(TableSound.Glass)
+        player.play(listOf(impact()), NOW)
+        ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
 
-    player.play(listOf(impact(), impact(step = 300, die = 1)), Impacts.REPLAY_SECONDS)
-    ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
+        player.close()
+    }
 
-    player.close()
-  }
+    @Test
+    fun `a whole throw is held on the thread and played across its second`() {
+        val player = AndroidFeedback.create(context, haptics = true, sound = false)
+        player.on(TableSound.Glass)
 
-  private fun impact(
-    step: Int = 0,
-    die: Int = 0,
-  ): Impact =
-    Impact(
-      stepIndex = step,
-      dieIndex = die,
-      struck = Struck.Floor,
-      speedChangeMmPerSecond = 800.0,
-      dieSizeMm = 16.0,
+        player.play(listOf(impact(), impact(step = 300, die = 1)), Impacts.REPLAY_SECONDS)
+        ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
+
+        player.close()
+    }
+
+    private fun impact(step: Int = 0, die: Int = 0): Impact = Impact(
+        stepIndex = step,
+        dieIndex = die,
+        struck = Struck.Floor,
+        speedChangeMmPerSecond = 800.0,
+        dieSizeMm = 16.0,
     )
 
-  private companion object {
-    const val NOW = 0.0
-  }
+    private companion object {
+        const val NOW = 0.0
+    }
 }

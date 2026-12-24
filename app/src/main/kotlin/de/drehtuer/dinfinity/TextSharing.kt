@@ -20,28 +20,24 @@ import android.content.Intent
  * describes.
  */
 object TextSharing {
-  /**
-   * Opens the share sheet on [text].
-   *
-   * @return the intent that was started, for a test to look at. Nothing in the
-   *   app reads it.
-   */
-  fun share(
-    context: Context,
-    text: String,
-    title: String,
-  ): Intent {
-    val send =
-      Intent(Intent.ACTION_SEND).apply {
-        type = MEDIA_TYPE
-        putExtra(Intent.EXTRA_TEXT, text)
-        putExtra(Intent.EXTRA_TITLE, title)
-      }
-    val chooser = Intent.createChooser(send, title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    context.startActivity(chooser)
-    return chooser
-  }
+    /**
+     * Opens the share sheet on [text].
+     *
+     * @return the intent that was started, for a test to look at. Nothing in the
+     *   app reads it.
+     */
+    fun share(context: Context, text: String, title: String): Intent {
+        val send =
+            Intent(Intent.ACTION_SEND).apply {
+                type = MEDIA_TYPE
+                putExtra(Intent.EXTRA_TEXT, text)
+                putExtra(Intent.EXTRA_TITLE, title)
+            }
+        val chooser = Intent.createChooser(send, title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(chooser)
+        return chooser
+    }
 
-  /** Plain text, because that is what a log pasted into an issue is. */
-  const val MEDIA_TYPE: String = "text/plain"
+    /** Plain text, because that is what a log pasted into an issue is. */
+    const val MEDIA_TYPE: String = "text/plain"
 }

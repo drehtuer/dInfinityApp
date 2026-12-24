@@ -23,8 +23,7 @@ import com.google.android.filament.filamat.MaterialBuilder
  * **Solid, not thin.** A die is a lump, not a soap bubble: a ray goes in
  * at one face and out at another, displaced, and loses colour all the way.
  */
-internal fun MaterialBuilder.resin(): MaterialBuilder =
-  refractionMode(MaterialBuilder.RefractionMode.SCREEN_SPACE)
+internal fun MaterialBuilder.resin(): MaterialBuilder = refractionMode(MaterialBuilder.RefractionMode.SCREEN_SPACE)
     .refractionType(MaterialBuilder.RefractionType.SOLID)
     .uniformParameter(MaterialBuilder.UniformType.FLOAT, "transmission")
     .uniformParameter(MaterialBuilder.UniformType.FLOAT, "scatter")
@@ -36,8 +35,7 @@ internal fun MaterialBuilder.resin(): MaterialBuilder =
  * Filament's geometric specular anti-aliasing, at [DiceMaterial]'s settings,
  * for every variant whose [DiceMaterial.Variant.specularAntiAliasing] is on.
  */
-internal fun MaterialBuilder.spreadThinGlints(): MaterialBuilder =
-  specularAntiAliasing(true)
+internal fun MaterialBuilder.spreadThinGlints(): MaterialBuilder = specularAntiAliasing(true)
     .specularAntiAliasingVariance(DiceMaterial.SPECULAR_AA_VARIANCE)
     .specularAntiAliasingThreshold(DiceMaterial.SPECULAR_AA_THRESHOLD)
 
@@ -46,26 +44,26 @@ internal fun MaterialBuilder.spreadThinGlints(): MaterialBuilder =
  * artwork, its printed numbers, its lacquer and its glow ([Glow]).
  */
 internal fun MaterialBuilder.diceParameters(): MaterialBuilder =
-  uniformParameter(MaterialBuilder.UniformType.FLOAT, "textured")
-    .uniformParameter(MaterialBuilder.UniformType.FLOAT, "numbered")
-    .uniformParameter(MaterialBuilder.UniformType.FLOAT4, "inkColor")
-    .uniformParameter(MaterialBuilder.UniformType.FLOAT, "clearCoat")
-    .uniformParameter(MaterialBuilder.UniformType.FLOAT, "clearCoatRoughness")
-    .uniformParameter(MaterialBuilder.UniformType.FLOAT3, "glow")
-    .sampler("atlas")
-    .sampler("glyphs")
+    uniformParameter(MaterialBuilder.UniformType.FLOAT, "textured")
+        .uniformParameter(MaterialBuilder.UniformType.FLOAT, "numbered")
+        .uniformParameter(MaterialBuilder.UniformType.FLOAT4, "inkColor")
+        .uniformParameter(MaterialBuilder.UniformType.FLOAT, "clearCoat")
+        .uniformParameter(MaterialBuilder.UniformType.FLOAT, "clearCoatRoughness")
+        .uniformParameter(MaterialBuilder.UniformType.FLOAT3, "glow")
+        .sampler("atlas")
+        .sampler("glyphs")
 
 /**
  * And a table's: its three pictures, whether it has the two maps, and how far
  * its roughness map is moved ([TableTint.roughnessShift]).
  */
 internal fun MaterialBuilder.tableParameters(): MaterialBuilder =
-  uniformParameter(MaterialBuilder.UniformType.FLOAT, "hasNormal")
-    .uniformParameter(MaterialBuilder.UniformType.FLOAT, "hasRoughness")
-    .uniformParameter(MaterialBuilder.UniformType.FLOAT, "roughnessShift")
-    .sampler("albedo")
-    .sampler("normalMap")
-    .sampler("roughnessMap")
+    uniformParameter(MaterialBuilder.UniformType.FLOAT, "hasNormal")
+        .uniformParameter(MaterialBuilder.UniformType.FLOAT, "hasRoughness")
+        .uniformParameter(MaterialBuilder.UniformType.FLOAT, "roughnessShift")
+        .sampler("albedo")
+        .sampler("normalMap")
+        .sampler("roughnessMap")
 
 /**
  * The whole of the tone pass ([DiceMaterial.Variant.TONE]): unlit, because it
@@ -76,8 +74,7 @@ internal fun MaterialBuilder.tableParameters(): MaterialBuilder =
  * the glow mask its halo is blurred from, with how strong the halo is
  * ([GlowPass]).
  */
-internal fun MaterialBuilder.toneMaterial(): MaterialBuilder =
-  name("dinfinity-tone")
+internal fun MaterialBuilder.toneMaterial(): MaterialBuilder = name("dinfinity-tone")
     .material(ToneCurve.SOURCE)
     .shading(MaterialBuilder.Shading.UNLIT)
     .vertexDomain(MaterialBuilder.VertexDomain.DEVICE)
@@ -85,31 +82,29 @@ internal fun MaterialBuilder.toneMaterial(): MaterialBuilder =
     .depthCulling(false)
     .culling(MaterialBuilder.CullingMode.NONE)
     .samplerParameter(
-      MaterialBuilder.SamplerType.SAMPLER_2D,
-      MaterialBuilder.SamplerFormat.FLOAT,
-      MaterialBuilder.ParameterPrecision.HIGH,
-      "frame",
+        MaterialBuilder.SamplerType.SAMPLER_2D,
+        MaterialBuilder.SamplerFormat.FLOAT,
+        MaterialBuilder.ParameterPrecision.HIGH,
+        "frame",
     ).uniformParameter(MaterialBuilder.UniformType.FLOAT, "halo")
     .sampler("glow")
     .platform(MaterialBuilder.Platform.MOBILE)
     .optimization(MaterialBuilder.Optimization.PERFORMANCE)
 
 /** A two-dimensional texture the material samples, named [name] in its source. */
-internal fun MaterialBuilder.sampler(name: String): MaterialBuilder =
-  samplerParameter(
+internal fun MaterialBuilder.sampler(name: String): MaterialBuilder = samplerParameter(
     MaterialBuilder.SamplerType.SAMPLER_2D,
     MaterialBuilder.SamplerFormat.FLOAT,
     MaterialBuilder.ParameterPrecision.DEFAULT,
     name,
-  )
+)
 
 /**
  * The glow mask ([DiceMaterial.Variant.GLOW]): unlit, because it writes a
  * surface's glow and no light at all, and reading the die's own number field
  * and artwork, so that what is printed gives off nothing.
  */
-internal fun MaterialBuilder.glowMaskMaterial(): MaterialBuilder =
-  name("dinfinity-glow")
+internal fun MaterialBuilder.glowMaskMaterial(): MaterialBuilder = name("dinfinity-glow")
     .material(Glow.MASK_SOURCE)
     .shading(MaterialBuilder.Shading.UNLIT)
     .flipUV(false)

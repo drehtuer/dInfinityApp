@@ -13,31 +13,31 @@ import org.junit.Test
  * anything.
  */
 class MenuHeaderTest {
-  @Test
-  fun `with one session, the header is just the app`() {
-    val header = MenuHeader.of(appName = "dInfinity", activeSession = "First rolls", sessions = 1)
+    @Test
+    fun `with one session, the header is just the app`() {
+        val header = MenuHeader.of(appName = "dInfinity", activeSession = "First rolls", sessions = 1)
 
-    assertEquals("dInfinity", header.appName)
-    assertNull("the only session there is was named", header.session)
-  }
+        assertEquals("dInfinity", header.appName)
+        assertNull("the only session there is was named", header.session)
+    }
 
-  @Test
-  fun `with more than one, it says which`() {
-    val header = MenuHeader.of(appName = "dInfinity", activeSession = "Tuesday campaign", sessions = 3)
+    @Test
+    fun `with more than one, it says which`() {
+        val header = MenuHeader.of(appName = "dInfinity", activeSession = "Tuesday campaign", sessions = 3)
 
-    assertEquals("Tuesday campaign", header.session)
-  }
+        assertEquals("Tuesday campaign", header.session)
+    }
 
-  @Test
-  fun `a session nobody could name is not named`() {
-    // The list has not arrived yet, or the active id points at a session that
-    // has just been deleted. Either way there is no name to print.
-    assertNull(MenuHeader.of("dInfinity", activeSession = null, sessions = 5).session)
-  }
+    @Test
+    fun `a session nobody could name is not named`() {
+        // The list has not arrived yet, or the active id points at a session that
+        // has just been deleted. Either way there is no name to print.
+        assertNull(MenuHeader.of("dInfinity", activeSession = null, sessions = 5).session)
+    }
 
-  @Test
-  fun `no sessions at all is not a session`() {
-    // Before the first reading of the table.
-    assertNull(MenuHeader.of("dInfinity", activeSession = "First rolls", sessions = 0).session)
-  }
+    @Test
+    fun `no sessions at all is not a session`() {
+        // Before the first reading of the table.
+        assertNull(MenuHeader.of("dInfinity", activeSession = "First rolls", sessions = 0).session)
+    }
 }

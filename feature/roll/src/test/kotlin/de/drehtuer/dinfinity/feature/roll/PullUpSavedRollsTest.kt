@@ -40,140 +40,140 @@ import org.robolectric.RobolectricTestRunner
  */
 @RunWith(RobolectricTestRunner::class)
 class PullUpSavedRollsTest {
-  @get:Rule
-  val compose = createComposeRule()
+    @get:Rule
+    val compose = createComposeRule()
 
-  @Test
-  fun `it is parked to start with, so the whole table is shown`() {
-    // The fault it fixes: the strip was the last plate standing across the
-    // bottom of the felt, in every state, whether or not anybody wanted it.
-    show()
+    @Test
+    fun `it is parked to start with, so the whole table is shown`() {
+        // The fault it fixes: the strip was the last plate standing across the
+        // bottom of the felt, in every state, whether or not anybody wanted it.
+        show()
 
-    compose.onNodeWithTag(RollTestTags.SAVED_HANDLE).assertIsDisplayed()
-    val screen = compose.onRoot().getUnclippedBoundsInRoot()
-    val rolls = compose.onNodeWithTag(STRIP).getUnclippedBoundsInRoot()
+        compose.onNodeWithTag(RollTestTags.SAVED_HANDLE).assertIsDisplayed()
+        val screen = compose.onRoot().getUnclippedBoundsInRoot()
+        val rolls = compose.onNodeWithTag(STRIP).getUnclippedBoundsInRoot()
 
-    assertTrue("the rolls were on the table rather than below the edge", rolls.top >= screen.bottom)
-    compose.onNodeWithTag(STRIP).assertIsNotDisplayed()
-  }
-
-  @Test
-  fun `the handle pulls it up without a drag, and puts it back`() {
-    // Every rest is reachable from a tap: a gesture is not an interface
-    // (`docs/architecture.adoc`, "Accessibility").
-    show()
-    val top = { compose.onNodeWithTag(RollTestTags.SAVED_PULL_UP).getUnclippedBoundsInRoot().top }
-    val parked = top()
-
-    compose.onNodeWithTag(RollTestTags.SAVED_HANDLE).performClick()
-    compose.waitForIdle()
-    val pulled = top()
-
-    assertTrue("the saved rolls did not come up: $parked then $pulled", pulled < parked)
-
-    compose.onNodeWithTag(RollTestTags.SAVED_HANDLE).performClick()
-    compose.waitForIdle()
-
-    assertTrue("the saved rolls did not go back down", top() > pulled)
-  }
-
-  @Test
-  fun `pulled up it shows the rolls`() {
-    show()
-
-    compose.onNodeWithTag(RollTestTags.SAVED_HANDLE).performClick()
-    compose.waitForIdle()
-
-    compose.onNodeWithTag(STRIP).assertIsDisplayed()
-  }
-
-  @Test
-  fun `a drag up the grip brings them out`() {
-    show()
-    val top = { compose.onNodeWithTag(RollTestTags.SAVED_PULL_UP).getUnclippedBoundsInRoot().top }
-    val parked = top()
-
-    compose.onNodeWithTag(RollTestTags.SAVED_HANDLE).performTouchInput {
-      down(center)
-      repeat(STEPS) { moveBy(Offset(x = 0f, y = -FAR / STEPS)) }
-      up()
+        assertTrue("the rolls were on the table rather than below the edge", rolls.top >= screen.bottom)
+        compose.onNodeWithTag(STRIP).assertIsNotDisplayed()
     }
-    compose.waitForIdle()
 
-    assertTrue("a drag up left the saved rolls where they were", top() < parked)
-  }
+    @Test
+    fun `the handle pulls it up without a drag, and puts it back`() {
+        // Every rest is reachable from a tap: a gesture is not an interface
+        // (`docs/architecture.adoc`, "Accessibility").
+        show()
+        val top = { compose.onNodeWithTag(RollTestTags.SAVED_PULL_UP).getUnclippedBoundsInRoot().top }
+        val parked = top()
 
-  @Test
-  fun `the handle is worth pressing and says what is behind it`() {
-    show()
+        compose.onNodeWithTag(RollTestTags.SAVED_HANDLE).performClick()
+        compose.waitForIdle()
+        val pulled = top()
 
-    compose.onNodeWithTag(RollTestTags.SAVED_HANDLE).assertHeightIsAtLeast(TOUCH_TARGET)
-    compose.onNodeWithContentDescription("Saved rolls").assertIsDisplayed()
-  }
+        assertTrue("the saved rolls did not come up: $parked then $pulled", pulled < parked)
 
-  @Test
-  fun `the grip reports its height, so nothing is left under a parked strip`() {
-    var parked = 0f
-    compose.setContent {
-      Box(modifier = Modifier.fillMaxSize()) {
-        PullUpSavedRolls(
-          rest = SheetRest.Down,
-          onRest = {},
-          onParked = { parked = it },
-          modifier = Modifier.align(Alignment.BottomCenter),
-        ) {
-          Text(text = "4d6dl1", modifier = Modifier.testTag(STRIP))
+        compose.onNodeWithTag(RollTestTags.SAVED_HANDLE).performClick()
+        compose.waitForIdle()
+
+        assertTrue("the saved rolls did not go back down", top() > pulled)
+    }
+
+    @Test
+    fun `pulled up it shows the rolls`() {
+        show()
+
+        compose.onNodeWithTag(RollTestTags.SAVED_HANDLE).performClick()
+        compose.waitForIdle()
+
+        compose.onNodeWithTag(STRIP).assertIsDisplayed()
+    }
+
+    @Test
+    fun `a drag up the grip brings them out`() {
+        show()
+        val top = { compose.onNodeWithTag(RollTestTags.SAVED_PULL_UP).getUnclippedBoundsInRoot().top }
+        val parked = top()
+
+        compose.onNodeWithTag(RollTestTags.SAVED_HANDLE).performTouchInput {
+            down(center)
+            repeat(STEPS) { moveBy(Offset(x = 0f, y = -FAR / STEPS)) }
+            up()
         }
-      }
+        compose.waitForIdle()
+
+        assertTrue("a drag up left the saved rolls where they were", top() < parked)
     }
-    compose.waitForIdle()
 
-    assertTrue("the grip measured nothing", parked > 0f)
-  }
+    @Test
+    fun `the handle is worth pressing and says what is behind it`() {
+        show()
 
-  @Test
-  fun `a strip wired to nothing still draws`() {
-    // `onParked` and `onRest` both default to doing nothing, so a preview or
-    // a test of something around it can put one on screen.
-    compose.setContent {
-      Box(modifier = Modifier.fillMaxSize()) {
-        PullUpSavedRolls(rest = SheetRest.Up, onRest = {}, modifier = Modifier.align(Alignment.BottomCenter)) {
-          Text(text = "4d6dl1", modifier = Modifier.testTag(STRIP))
+        compose.onNodeWithTag(RollTestTags.SAVED_HANDLE).assertHeightIsAtLeast(TOUCH_TARGET)
+        compose.onNodeWithContentDescription("Saved rolls").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the grip reports its height, so nothing is left under a parked strip`() {
+        var parked = 0f
+        compose.setContent {
+            Box(modifier = Modifier.fillMaxSize()) {
+                PullUpSavedRolls(
+                    rest = SheetRest.Down,
+                    onRest = {},
+                    onParked = { parked = it },
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                ) {
+                    Text(text = "4d6dl1", modifier = Modifier.testTag(STRIP))
+                }
+            }
         }
-      }
+        compose.waitForIdle()
+
+        assertTrue("the grip measured nothing", parked > 0f)
     }
-    compose.waitForIdle()
 
-    compose.onNodeWithTag(STRIP).assertIsDisplayed()
-    compose.onNodeWithTag(RollTestTags.SAVED_HANDLE).performClick()
-
-    compose.onNodeWithTag(RollTestTags.SAVED_HANDLE).assertIsDisplayed()
-  }
-
-  /** The strip with its rest held outside it, which is how the screen holds it. */
-  private fun show() {
-    compose.setContent {
-      var rest by remember { mutableStateOf(SheetRest.Down) }
-      Box(modifier = Modifier.fillMaxSize()) {
-        PullUpSavedRolls(
-          rest = rest,
-          onRest = { rest = it },
-          modifier = Modifier.align(Alignment.BottomCenter),
-        ) {
-          Text(text = "4d6dl1", modifier = Modifier.testTag(STRIP))
+    @Test
+    fun `a strip wired to nothing still draws`() {
+        // `onParked` and `onRest` both default to doing nothing, so a preview or
+        // a test of something around it can put one on screen.
+        compose.setContent {
+            Box(modifier = Modifier.fillMaxSize()) {
+                PullUpSavedRolls(rest = SheetRest.Up, onRest = {}, modifier = Modifier.align(Alignment.BottomCenter)) {
+                    Text(text = "4d6dl1", modifier = Modifier.testTag(STRIP))
+                }
+            }
         }
-      }
+        compose.waitForIdle()
+
+        compose.onNodeWithTag(STRIP).assertIsDisplayed()
+        compose.onNodeWithTag(RollTestTags.SAVED_HANDLE).performClick()
+
+        compose.onNodeWithTag(RollTestTags.SAVED_HANDLE).assertIsDisplayed()
     }
-    compose.waitForIdle()
-  }
 
-  private companion object {
-    const val STRIP = "test:strip"
+    /** The strip with its rest held outside it, which is how the screen holds it. */
+    private fun show() {
+        compose.setContent {
+            var rest by remember { mutableStateOf(SheetRest.Down) }
+            Box(modifier = Modifier.fillMaxSize()) {
+                PullUpSavedRolls(
+                    rest = rest,
+                    onRest = { rest = it },
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                ) {
+                    Text(text = "4d6dl1", modifier = Modifier.testTag(STRIP))
+                }
+            }
+        }
+        compose.waitForIdle()
+    }
 
-    /** Further than any strip this test draws can travel. */
-    const val FAR = 2000f
+    private companion object {
+        const val STRIP = "test:strip"
 
-    /** In steps, because one jump of the whole distance is not a drag. */
-    const val STEPS = 20
-  }
+        /** Further than any strip this test draws can travel. */
+        const val FAR = 2000f
+
+        /** In steps, because one jump of the whole distance is not a drag. */
+        const val STEPS = 20
+    }
 }

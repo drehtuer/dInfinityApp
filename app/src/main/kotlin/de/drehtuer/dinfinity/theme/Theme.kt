@@ -29,17 +29,17 @@ import de.drehtuer.dinfinity.ui.common.Modernist
  * colours, but new UI should prefer these tokens.
  */
 val LocalModernistColors =
-  staticCompositionLocalOf {
-    ModernistColors(
-      background = Modernist.Light.background,
-      surface = Modernist.Light.surface,
-      text = Modernist.Light.text,
-      accent = Modernist.accent,
-      accentPressed = Modernist.accent700,
-      divider = Modernist.divider(Modernist.Light.text),
-      isDark = false,
-    )
-  }
+    staticCompositionLocalOf {
+        ModernistColors(
+            background = Modernist.Light.background,
+            surface = Modernist.Light.surface,
+            text = Modernist.Light.text,
+            accent = Modernist.accent,
+            accentPressed = Modernist.accent700,
+            divider = Modernist.divider(Modernist.Light.text),
+            isDark = false,
+        )
+    }
 
 /**
  * Archivo is the system's typeface. It is not bundled yet — adding the font
@@ -49,55 +49,51 @@ val LocalModernistColors =
 private val ModernistFontFamily = FontFamily.SansSerif
 
 private fun typography(): Typography {
-  val t = Modernist.Type
+    val t = Modernist.Type
 
-  fun heading(size: TextUnit) =
-    TextStyle(
-      fontFamily = ModernistFontFamily,
-      fontWeight = FontWeight.ExtraBold,
-      fontSize = size,
-      letterSpacing = (-0.015).em,
+    fun heading(size: TextUnit) = TextStyle(
+        fontFamily = ModernistFontFamily,
+        fontWeight = FontWeight.ExtraBold,
+        fontSize = size,
+        letterSpacing = (-0.015).em,
     )
 
-  fun body(
-    size: TextUnit,
-    weight: FontWeight = FontWeight.Normal,
-  ) = TextStyle(
-    fontFamily = ModernistFontFamily,
-    fontWeight = weight,
-    fontSize = size,
-  )
-  // **All fifteen, not the seven that were obviously wanted.** A slot left unset
-  // keeps Material's baseline, so every screen drawing in `titleMedium`,
-  // `bodyMedium` or `labelMedium` — which is most body copy in this app — was
-  // at Material's sizes and weights rather than this scale. The card title's
-  // 17 sp at 800 was then being faked with an `ExtraBold` override at each call
-  // site, which is the symptom of a missing slot rather than a style
-  // (`docs/design-handover.adoc`).
-  //
-  // The scale has seven steps and Material has fifteen slots, so the extra
-  // eight are the nearest step rather than new sizes: a design system with one
-  // size between 15 and 20 does not gain one by Material asking for it.
-  return Typography(
-    displayLarge = heading(t.display),
-    displayMedium = heading(t.heading),
-    displaySmall = heading(t.title),
-    headlineLarge = heading(t.heading),
-    headlineMedium = heading(t.title),
-    headlineSmall = heading(t.title),
-    titleLarge = heading(t.subtitle),
-    // `.card-title` is the heading face at 800, a step below the subtitle.
-    titleMedium = heading(t.cardTitle),
-    titleSmall = heading(t.label),
-    bodyLarge = body(t.body),
-    bodyMedium = body(t.label),
-    bodySmall = body(t.caption),
-    // `.btn` is the *heading* face at 800 and 14 px, not a semibold body — so
-    // every button label in the app was the wrong face and the wrong weight.
-    labelLarge = heading(t.button),
-    labelMedium = body(t.caption),
-    labelSmall = body(t.caption),
-  )
+    fun body(size: TextUnit, weight: FontWeight = FontWeight.Normal) = TextStyle(
+        fontFamily = ModernistFontFamily,
+        fontWeight = weight,
+        fontSize = size,
+    )
+    // **All fifteen, not the seven that were obviously wanted.** A slot left unset
+    // keeps Material's baseline, so every screen drawing in `titleMedium`,
+    // `bodyMedium` or `labelMedium` — which is most body copy in this app — was
+    // at Material's sizes and weights rather than this scale. The card title's
+    // 17 sp at 800 was then being faked with an `ExtraBold` override at each call
+    // site, which is the symptom of a missing slot rather than a style
+    // (`docs/design-handover.adoc`).
+    //
+    // The scale has seven steps and Material has fifteen slots, so the extra
+    // eight are the nearest step rather than new sizes: a design system with one
+    // size between 15 and 20 does not gain one by Material asking for it.
+    return Typography(
+        displayLarge = heading(t.display),
+        displayMedium = heading(t.heading),
+        displaySmall = heading(t.title),
+        headlineLarge = heading(t.heading),
+        headlineMedium = heading(t.title),
+        headlineSmall = heading(t.title),
+        titleLarge = heading(t.subtitle),
+        // `.card-title` is the heading face at 800, a step below the subtitle.
+        titleMedium = heading(t.cardTitle),
+        titleSmall = heading(t.label),
+        bodyLarge = body(t.body),
+        bodyMedium = body(t.label),
+        bodySmall = body(t.caption),
+        // `.btn` is the *heading* face at 800 and 14 px, not a semibold body — so
+        // every button label in the app was the wrong face and the wrong weight.
+        labelLarge = heading(t.button),
+        labelMedium = body(t.caption),
+        labelSmall = body(t.caption),
+    )
 }
 
 /**
@@ -115,8 +111,7 @@ private fun typography(): Typography {
  * or says it in words, and a screen that reaches for `error` should get the
  * accent rather than a colour from outside the palette.
  */
-private fun ColorScheme.modernist(palette: ModernistColors): ColorScheme =
-  copy(
+private fun ColorScheme.modernist(palette: ModernistColors): ColorScheme = copy(
     primaryContainer = palette.surface,
     onPrimaryContainer = palette.text,
     inversePrimary = palette.accent,
@@ -151,7 +146,7 @@ private fun ColorScheme.modernist(palette: ModernistColors): ColorScheme =
     surfaceContainerHighest = palette.surface,
     surfaceContainerLow = palette.surface,
     surfaceContainerLowest = palette.background,
-  )
+)
 
 /**
  * How far secondary copy is dimmed: the prototype's `opacity: .65`.
@@ -163,13 +158,13 @@ private const val MUTED = Modernist.MUTED
 
 /** Zero radius everywhere — `--radius-*` is 0 by design. */
 private val ModernistShapes =
-  Shapes(
-    extraSmall = RoundedCornerShape(Modernist.radius),
-    small = RoundedCornerShape(Modernist.radius),
-    medium = RoundedCornerShape(Modernist.radius),
-    large = RoundedCornerShape(Modernist.radius),
-    extraLarge = RoundedCornerShape(Modernist.radius),
-  )
+    Shapes(
+        extraSmall = RoundedCornerShape(Modernist.radius),
+        small = RoundedCornerShape(Modernist.radius),
+        medium = RoundedCornerShape(Modernist.radius),
+        large = RoundedCornerShape(Modernist.radius),
+        extraLarge = RoundedCornerShape(Modernist.radius),
+    )
 
 /**
  * @param accent what the player chose in Settings — a preset or a colour of
@@ -186,59 +181,59 @@ private val ModernistShapes =
  */
 @Composable
 fun DInfinityTheme(
-  darkTheme: Boolean = isSystemInDarkTheme(),
-  accent: AccentChoice = AccentColor.Default,
-  content: @Composable () -> Unit,
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    accent: AccentChoice = AccentColor.Default,
+    content: @Composable () -> Unit,
 ) {
-  val ramp = AccentRamp.of(accent.argb, if (darkTheme) Ground.Dark else Ground.Light)
-  val palette =
-    if (darkTheme) {
-      ModernistColors(
-        background = Modernist.Dark.background,
-        surface = Modernist.Dark.surface,
-        text = Modernist.Dark.text,
-        accent = Color(ramp.accent),
-        accentPressed = Color(ramp.v700),
-        divider = Modernist.divider(Modernist.Dark.text),
-        isDark = true,
-      )
-    } else {
-      ModernistColors(
-        background = Modernist.Light.background,
-        surface = Modernist.Light.surface,
-        text = Modernist.Light.text,
-        accent = Color(ramp.accent),
-        accentPressed = Color(ramp.v700),
-        divider = Modernist.divider(Modernist.Light.text),
-        isDark = false,
-      )
+    val ramp = AccentRamp.of(accent.argb, if (darkTheme) Ground.Dark else Ground.Light)
+    val palette =
+        if (darkTheme) {
+            ModernistColors(
+                background = Modernist.Dark.background,
+                surface = Modernist.Dark.surface,
+                text = Modernist.Dark.text,
+                accent = Color(ramp.accent),
+                accentPressed = Color(ramp.v700),
+                divider = Modernist.divider(Modernist.Dark.text),
+                isDark = true,
+            )
+        } else {
+            ModernistColors(
+                background = Modernist.Light.background,
+                surface = Modernist.Light.surface,
+                text = Modernist.Light.text,
+                accent = Color(ramp.accent),
+                accentPressed = Color(ramp.v700),
+                divider = Modernist.divider(Modernist.Light.text),
+                isDark = false,
+            )
+        }
+
+    // **Every role, not the seven that were obviously needed.** A role left unset
+    // does not fall back to something neutral: it keeps Material's own baseline,
+    // which is lavender-tinted and carries a second red. A screen reaching for
+    // `onSurfaceVariant` for its secondary copy, or `error` for a delete, was
+    // getting those — in a system whose whole point is one red on grey. Found by
+    // going through the screens against the prototype
+    // (`docs/design-handover.adoc`).
+    val scheme =
+        (if (darkTheme) darkColorScheme() else lightColorScheme())
+            .copy(
+                primary = palette.accent,
+                onPrimary = palette.background,
+                background = palette.background,
+                onBackground = palette.text,
+                surface = palette.surface,
+                onSurface = palette.text,
+                outline = palette.divider,
+            ).modernist(palette)
+
+    CompositionLocalProvider(LocalModernistColors provides palette) {
+        MaterialTheme(
+            colorScheme = scheme,
+            typography = typography(),
+            shapes = ModernistShapes,
+            content = content,
+        )
     }
-
-  // **Every role, not the seven that were obviously needed.** A role left unset
-  // does not fall back to something neutral: it keeps Material's own baseline,
-  // which is lavender-tinted and carries a second red. A screen reaching for
-  // `onSurfaceVariant` for its secondary copy, or `error` for a delete, was
-  // getting those — in a system whose whole point is one red on grey. Found by
-  // going through the screens against the prototype
-  // (`docs/design-handover.adoc`).
-  val scheme =
-    (if (darkTheme) darkColorScheme() else lightColorScheme())
-      .copy(
-        primary = palette.accent,
-        onPrimary = palette.background,
-        background = palette.background,
-        onBackground = palette.text,
-        surface = palette.surface,
-        onSurface = palette.text,
-        outline = palette.divider,
-      ).modernist(palette)
-
-  CompositionLocalProvider(LocalModernistColors provides palette) {
-    MaterialTheme(
-      colorScheme = scheme,
-      typography = typography(),
-      shapes = ModernistShapes,
-      content = content,
-    )
-  }
 }

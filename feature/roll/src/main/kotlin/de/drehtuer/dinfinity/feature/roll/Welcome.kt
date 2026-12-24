@@ -51,24 +51,24 @@ import de.drehtuer.dinfinity.ui.common.RuleWeight
  */
 @Composable
 internal fun Welcome(
-  what: WhatIsThere,
-  onRollNow: () -> Unit,
-  onDismiss: () -> Unit,
-  modifier: Modifier = Modifier,
-  onImport: () -> Unit = {},
-  onAddSets: () -> Unit = {},
+    what: WhatIsThere,
+    onRollNow: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    onImport: () -> Unit = {},
+    onAddSets: () -> Unit = {},
 ) {
-  Column(
-    modifier =
-      modifier
-        .fillMaxSize()
-        .background(MaterialTheme.colorScheme.background)
-        .safeDrawingPadding()
-        .testTag(RollTestTags.WELCOME),
-  ) {
-    TheWords(what)
-    WaysOut(onRollNow = onRollNow, onDismiss = onDismiss, onImport = onImport, onAddSets = onAddSets)
-  }
+    Column(
+        modifier =
+        modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .safeDrawingPadding()
+            .testTag(RollTestTags.WELCOME),
+    ) {
+        TheWords(what)
+        WaysOut(onRollNow = onRollNow, onDismiss = onDismiss, onImport = onImport, onAddSets = onAddSets)
+    }
 }
 
 /**
@@ -82,50 +82,50 @@ internal fun Welcome(
  */
 @Composable
 private fun ColumnScope.TheWords(what: WhatIsThere) {
-  Column(
-    modifier =
-      Modifier
-        .fillMaxWidth()
-        .weight(1f)
-        .wrapContentHeight(Alignment.Bottom, unbounded = true)
-        .padding(24.dp),
-    verticalArrangement = Arrangement.spacedBy(12.dp),
-  ) {
-    Text(
-      text = stringResource(R.string.roll_welcome_eyebrow),
-      style = MaterialTheme.typography.labelSmall,
-      color = MaterialTheme.colorScheme.primary,
-      fontWeight = FontWeight.SemiBold,
-      // `letter-spacing:.12em`, which is what makes a line of capitals this
-      // small readable rather than a smear.
-      letterSpacing = EYEBROW_TRACKING,
-    )
-    Text(
-      text = stringResource(R.string.roll_welcome_title),
-      // The system's display size in the heading face at 800. `displaySmall`
-      // is one of the slots the theme never defines, so this used to be set
-      // in Material's own face (`theme/Theme.kt`).
-      style = MaterialTheme.typography.displayLarge,
-      color = MaterialTheme.colorScheme.onBackground,
-    )
-    Text(
-      text = stringResource(R.string.roll_welcome_body),
-      style = MaterialTheme.typography.bodyLarge,
-      color = Ink.muted,
-    )
-    // What a fresh install already has, which is more than nothing and less
-    // than it will be. Three counts rather than one, because two of them are
-    // what the buttons below change (`design/dInfinity.dc.html`, option 9a).
-    // It sits under a rule, as it does in the prototype: it is a different
-    // kind of thing from the sentence above it.
-    Rule()
-    Text(
-      text = countsOf(what),
-      style = MaterialTheme.typography.labelSmall,
-      color = Ink.muted,
-      modifier = Modifier.testTag(RollTestTags.WELCOME_SETS),
-    )
-  }
+    Column(
+        modifier =
+        Modifier
+            .fillMaxWidth()
+            .weight(1f)
+            .wrapContentHeight(Alignment.Bottom, unbounded = true)
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.roll_welcome_eyebrow),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.SemiBold,
+            // `letter-spacing:.12em`, which is what makes a line of capitals this
+            // small readable rather than a smear.
+            letterSpacing = EYEBROW_TRACKING,
+        )
+        Text(
+            text = stringResource(R.string.roll_welcome_title),
+            // The system's display size in the heading face at 800. `displaySmall`
+            // is one of the slots the theme never defines, so this used to be set
+            // in Material's own face (`theme/Theme.kt`).
+            style = MaterialTheme.typography.displayLarge,
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+        Text(
+            text = stringResource(R.string.roll_welcome_body),
+            style = MaterialTheme.typography.bodyLarge,
+            color = Ink.muted,
+        )
+        // What a fresh install already has, which is more than nothing and less
+        // than it will be. Three counts rather than one, because two of them are
+        // what the buttons below change (`design/dInfinity.dc.html`, option 9a).
+        // It sits under a rule, as it does in the prototype: it is a different
+        // kind of thing from the sentence above it.
+        Rule()
+        Text(
+            text = countsOf(what),
+            style = MaterialTheme.typography.labelSmall,
+            color = Ink.muted,
+            modifier = Modifier.testTag(RollTestTags.WELCOME_SETS),
+        )
+    }
 }
 
 /**
@@ -133,32 +133,27 @@ private fun ColumnScope.TheWords(what: WhatIsThere) {
  * each other by a hairline — a block of buttons rather than four loose ones.
  */
 @Composable
-private fun WaysOut(
-  onRollNow: () -> Unit,
-  onDismiss: () -> Unit,
-  onImport: () -> Unit,
-  onAddSets: () -> Unit,
-) {
-  Column(modifier = Modifier.fillMaxWidth()) {
-    Rule()
-    ModernistButton(
-      text = stringResource(R.string.roll_welcome_roll_now),
-      onClick = onRollNow,
-      kind = ModernistButtonKind.Primary,
-      modifier = Modifier.fillMaxWidth().testTag(RollTestTags.WELCOME_ROLL),
-    )
-    // The other three are the same button three times, and written as one:
-    // going to the tray, and the two that go and fetch something.
-    ways(onDismiss = onDismiss, onImport = onImport, onAddSets = onAddSets).forEach { way ->
-      Rule(weight = RuleWeight.Hairline)
-      ModernistButton(
-        text = stringResource(way.label),
-        onClick = way.take,
-        kind = ModernistButtonKind.Ghost,
-        modifier = Modifier.fillMaxWidth().testTag(way.tag),
-      )
+private fun WaysOut(onRollNow: () -> Unit, onDismiss: () -> Unit, onImport: () -> Unit, onAddSets: () -> Unit) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Rule()
+        ModernistButton(
+            text = stringResource(R.string.roll_welcome_roll_now),
+            onClick = onRollNow,
+            kind = ModernistButtonKind.Primary,
+            modifier = Modifier.fillMaxWidth().testTag(RollTestTags.WELCOME_ROLL),
+        )
+        // The other three are the same button three times, and written as one:
+        // going to the tray, and the two that go and fetch something.
+        ways(onDismiss = onDismiss, onImport = onImport, onAddSets = onAddSets).forEach { way ->
+            Rule(weight = RuleWeight.Hairline)
+            ModernistButton(
+                text = stringResource(way.label),
+                onClick = way.take,
+                kind = ModernistButtonKind.Ghost,
+                modifier = Modifier.fillMaxWidth().testTag(way.tag),
+            )
+        }
     }
-  }
 }
 
 /**
@@ -173,33 +168,23 @@ private fun WaysOut(
  * sentence cannot go on claiming a zero the way the old one did.
  */
 @Composable
-private fun countsOf(what: WhatIsThere): String =
-  listOf(
+private fun countsOf(what: WhatIsThere): String = listOf(
     pluralStringResource(R.plurals.roll_welcome_sets, what.sets, what.sets),
     pluralStringResource(R.plurals.roll_welcome_saved, what.savedRolls, what.savedRolls),
     pluralStringResource(R.plurals.roll_welcome_sessions, what.sessions, what.sessions),
-  ).joinToString(stringResource(R.string.roll_welcome_counts_separator))
+).joinToString(stringResource(R.string.roll_welcome_counts_separator))
 
 /** `letter-spacing:.12em` on the eyebrow. */
 private val EYEBROW_TRACKING = 0.12.em
 
 /** One of the three buttons that are alike: a label, a tag and what it does. */
-private class Way(
-  val label: Int,
-  val tag: String,
-  val take: () -> Unit,
-)
+private class Way(val label: Int, val tag: String, val take: () -> Unit)
 
-private fun ways(
-  onDismiss: () -> Unit,
-  onImport: () -> Unit,
-  onAddSets: () -> Unit,
-): List<Way> =
-  listOf(
+private fun ways(onDismiss: () -> Unit, onImport: () -> Unit, onAddSets: () -> Unit): List<Way> = listOf(
     Way(R.string.roll_welcome_dismiss, RollTestTags.WELCOME_DISMISS, onDismiss),
     Way(R.string.roll_welcome_import, RollTestTags.WELCOME_IMPORT, onImport),
     Way(R.string.roll_welcome_sets_add, RollTestTags.WELCOME_SETS_ADD, onAddSets),
-  )
+)
 
 /**
  * What a fresh install already has (`design/dInfinity.dc.html`, option 9a).
@@ -208,8 +193,4 @@ private fun ways(
  * screen and because two of them change while the welcome is still up: going
  * off to import saved rolls and coming back should find the line saying so.
  */
-data class WhatIsThere(
-  val sets: Int = 0,
-  val savedRolls: Int = 0,
-  val sessions: Int = 0,
-)
+data class WhatIsThere(val sets: Int = 0, val savedRolls: Int = 0, val sessions: Int = 0)

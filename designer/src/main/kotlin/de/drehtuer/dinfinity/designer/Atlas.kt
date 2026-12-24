@@ -20,24 +20,24 @@ import de.drehtuer.dinfinity.simulation.api.SolidFaces
  *   turn is a property of where the face sits on the solid.
  */
 data class AtlasCell(
-  val index: Int,
-  val left: Int,
-  val top: Int,
-  val size: Int,
-  val marks: List<Mark>,
-  val fit: CellFit = CellFit.SQUARE_ON,
+    val index: Int,
+    val left: Int,
+    val top: Int,
+    val size: Int,
+    val marks: List<Mark>,
+    val fit: CellFit = CellFit.SQUARE_ON,
 ) {
-  /** [dot] — a fraction of the canvas — as a point in the image. */
-  fun at(dot: Dot): Dot {
-    val placed = fit.of(dot)
-    return Dot(x = left + placed.x * size, y = top + placed.y * size)
-  }
+    /** [dot] — a fraction of the canvas — as a point in the image. */
+    fun at(dot: Dot): Dot {
+        val placed = fit.of(dot)
+        return Dot(x = left + placed.x * size, y = top + placed.y * size)
+    }
 
-  /** [fraction] of the canvas as a length in the image, e.g. a nib's width. */
-  fun pixels(fraction: Float): Float = fraction * fit.scale.toFloat() * size
+    /** [fraction] of the canvas as a length in the image, e.g. a nib's width. */
+    fun pixels(fraction: Float): Float = fraction * fit.scale.toFloat() * size
 
-  /** [marks] as points in the image, ready to be drawn. */
-  fun placed(): List<Mark> = marks.map { mark -> mark.at(mark.dots.map(::at)) }
+    /** [marks] as points in the image, ready to be drawn. */
+    fun placed(): List<Mark> = marks.map { mark -> mark.at(mark.dots.map(::at)) }
 }
 
 /**
@@ -53,11 +53,11 @@ data class AtlasCell(
  *   printed label shows through it (`openspec/specs/dice-set-format/design.adoc`, "Textures").
  */
 data class AtlasPlan(
-  val width: Int,
-  val height: Int,
-  val outline: FaceOutline,
-  val corners: List<Dot>,
-  val cells: List<AtlasCell>,
+    val width: Int,
+    val height: Int,
+    val outline: FaceOutline,
+    val corners: List<Dot>,
+    val cells: List<AtlasCell>,
 )
 
 /**
@@ -78,54 +78,51 @@ data class AtlasPlan(
  * the wrong places on everybody else's phone.
  */
 object Atlas {
-  /**
-   * How many pixels a cell gets each way (`openspec/specs/face-designer/design.adoc`, "Export
-   * details").
-   *
-   * 256 puts a d20 at 1280×1024 and a d6 at 768×512 — sharp on a phone, well
-   * inside the 2048-pixel limit a texture is held to and nowhere near the four
-   * megabytes one file may be (`openspec/specs/dice-set-format/design.adoc`, "Textures").
-   */
-  const val CELL_PIXELS: Int = 256
+    /**
+     * How many pixels a cell gets each way (`openspec/specs/face-designer/design.adoc`, "Export
+     * details").
+     *
+     * 256 puts a d20 at 1280×1024 and a d6 at 768×512 — sharp on a phone, well
+     * inside the 2048-pixel limit a texture is held to and nowhere near the four
+     * megabytes one file may be (`openspec/specs/dice-set-format/design.adoc`, "Textures").
+     */
+    const val CELL_PIXELS: Int = 256
 
-  /**
-   * How [draft] is laid out, or null when nothing has been drawn on it.
-   *
-   * Null rather than an empty plan: a die with no marks on any face has no
-   * atlas, and writing a wholly transparent image for it would be a texture
-   * file that says nothing and costs a megabyte.
-   */
-  fun plan(
-    draft: Draft,
-    cellPixels: Int = CELL_PIXELS,
-  ): AtlasPlan? {
-    val shape = draft.die.shape
-    val grid = ShapeAtlas.gridFor(shape)
-    val solid = SolidFaces.of(shape)
-    val drawn =
-      draft.die.faces.indices
-        .mapNotNull { index -> draft.faces[index]?.takeIf { !it.blank }?.let { index to it } }
-    if (drawn.isEmpty()) return null
-    return AtlasPlan(
-      width = grid.columns * cellPixels,
-      height = grid.rows * cellPixels,
-      outline = draft.outline,
-      corners = FaceShapes.corners(draft.outline),
-      cells =
-        drawn.map { (index, drawing) ->
-          val (column, row) = ShapeAtlas.cellOf(shape, index)
-          AtlasCell(
-            index = index,
-            left = column * cellPixels,
-            top = row * cellPixels,
-            size = cellPixels,
-            marks = drawing.marks,
-            // The one thing here that is not the grid's: how the canvas has
-            // to be turned and grown to land on the polygon the die actually
-            // shows ([FaceOnSolid.cellFitOf]).
-            fit = FaceOnSolid.cellFitOf(solid[index], draft.outline),
-          )
-        },
-    )
-  }
+    /**
+     * How [draft] is laid out, or null when nothing has been drawn on it.
+     *
+     * Null rather than an empty plan: a die with no marks on any face has no
+     * atlas, and writing a wholly transparent image for it would be a texture
+     * file that says nothing and costs a megabyte.
+     */
+    fun plan(draft: Draft, cellPixels: Int = CELL_PIXELS): AtlasPlan? {
+        val shape = draft.die.shape
+        val grid = ShapeAtlas.gridFor(shape)
+        val solid = SolidFaces.of(shape)
+        val drawn =
+            draft.die.faces.indices
+                .mapNotNull { index -> draft.faces[index]?.takeIf { !it.blank }?.let { index to it } }
+        if (drawn.isEmpty()) return null
+        return AtlasPlan(
+            width = grid.columns * cellPixels,
+            height = grid.rows * cellPixels,
+            outline = draft.outline,
+            corners = FaceShapes.corners(draft.outline),
+            cells =
+            drawn.map { (index, drawing) ->
+                val (column, row) = ShapeAtlas.cellOf(shape, index)
+                AtlasCell(
+                    index = index,
+                    left = column * cellPixels,
+                    top = row * cellPixels,
+                    size = cellPixels,
+                    marks = drawing.marks,
+                    // The one thing here that is not the grid's: how the canvas has
+                    // to be turned and grown to land on the polygon the die actually
+                    // shows ([FaceOnSolid.cellFitOf]).
+                    fit = FaceOnSolid.cellFitOf(solid[index], draft.outline),
+                )
+            },
+        )
+    }
 }

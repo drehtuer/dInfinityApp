@@ -35,52 +35,45 @@ import kotlin.math.absoluteValue
  * parsing `−2` would be a machine this app broke on purpose.
  */
 object FudgeTotal {
-  /**
-   * True when every die in [dice] is a Fudge die, so the total is a sign.
-   *
-   * Empty is false: a formula with no dice in it — `4`, or a group whose dice
-   * were all dropped — is arithmetic, and arithmetic is a number.
-   *
-   * A mixed roll is false too. `1dF + 1d6` has no sign to print, because the
-   * d6 is a count and a count plus a sign is a count.
-   */
-  fun isFudge(dieIds: List<String>): Boolean =
-    dieIds.isNotEmpty() && dieIds.all { id -> id == DieResolver.FUDGE_DIE_ID }
+    /**
+     * True when every die in [dice] is a Fudge die, so the total is a sign.
+     *
+     * Empty is false: a formula with no dice in it — `4`, or a group whose dice
+     * were all dropped — is arithmetic, and arithmetic is a number.
+     *
+     * A mixed roll is false too. `1dF + 1d6` has no sign to print, because the
+     * d6 is a count and a count plus a sign is a count.
+     */
+    fun isFudge(dieIds: List<String>): Boolean =
+        dieIds.isNotEmpty() && dieIds.all { id -> id == DieResolver.FUDGE_DIE_ID }
 
-  /**
-   * [total] as the player should read it, given the [dice] that made it.
-   *
-   * Anything that is not a roll of Fudge dice is written the way it always
-   * was, so this is safe to call wherever a total is drawn.
-   */
-  fun write(
-    total: Long,
-    dieIds: List<String>,
-  ): String = if (isFudge(dieIds)) signed(total) else total.toString()
+    /**
+     * [total] as the player should read it, given the [dice] that made it.
+     *
+     * Anything that is not a roll of Fudge dice is written the way it always
+     * was, so this is safe to call wherever a total is drawn.
+     */
+    fun write(total: Long, dieIds: List<String>): String = if (isFudge(dieIds)) signed(total) else total.toString()
 
-  /**
-   * The same, of dice that have just landed.
-   *
-   * It takes the ids rather than the dice so that the history, which stores
-   * its own kind of die, asks exactly the same question of exactly the same
-   * rule (`data/Breakdown`'s `StoredDie`).
-   */
-  fun writeRoll(
-    total: Long,
-    dice: List<RolledDie>,
-  ): String = write(total, dice.map(RolledDie::dieId))
+    /**
+     * The same, of dice that have just landed.
+     *
+     * It takes the ids rather than the dice so that the history, which stores
+     * its own kind of die, asks exactly the same question of exactly the same
+     * rule (`data/Breakdown`'s `StoredDie`).
+     */
+    fun writeRoll(total: Long, dice: List<RolledDie>): String = write(total, dice.map(RolledDie::dieId))
 
-  /** `+2`, `−1`, `0`. Zero takes no sign, because nothing went either way. */
-  private fun signed(total: Long): String =
-    when {
-      total > 0L -> "$PLUS$total"
-      total < 0L -> "$MINUS${total.absoluteValue}"
-      else -> "0"
+    /** `+2`, `−1`, `0`. Zero takes no sign, because nothing went either way. */
+    private fun signed(total: Long): String = when {
+        total > 0L -> "$PLUS$total"
+        total < 0L -> "$MINUS${total.absoluteValue}"
+        else -> "0"
     }
 
-  /** U+2212 MINUS SIGN, as the faces are labelled. */
-  const val MINUS: String = "−"
+    /** U+2212 MINUS SIGN, as the faces are labelled. */
+    const val MINUS: String = "−"
 
-  /** And the plus that was missing. */
-  const val PLUS: String = "+"
+    /** And the plus that was missing. */
+    const val PLUS: String = "+"
 }

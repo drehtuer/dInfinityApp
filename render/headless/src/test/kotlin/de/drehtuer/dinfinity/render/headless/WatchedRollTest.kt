@@ -20,41 +20,41 @@ import kotlin.test.assertFalse
  * throwing.
  */
 class WatchedRollTest {
-  @Test
-  fun `a roll nobody is shaking is not being driven, so it is paced`() {
-    // False rather than true is the safe way round: a roll wrongly called
-    // driven runs at real time, which is the fault this whole mechanism was
-    // written to fix, and a roll wrongly called watched is only slow.
-    assertFalse(Plainest.driven)
-  }
+    @Test
+    fun `a roll nobody is shaking is not being driven, so it is paced`() {
+        // False rather than true is the safe way round: a roll wrongly called
+        // driven runs at real time, which is the fault this whole mechanism was
+        // written to fix, and a roll wrongly called watched is only slow.
+        assertFalse(Plainest.driven)
+    }
 
-  @Test
-  fun `a roll that keeps nothing says so rather than making something up`() {
-    assertFalse(Plainest.stalled, "a roll that simply finished was reported as given up")
-    assertEquals(emptyList(), Plainest.unsettled)
-    assertEquals(emptyMap(), Plainest.countedSoFar)
-    assertEquals(RollDiagnostics.NONE, Plainest.diagnostics)
-    // No steps, so a roll that keeps no count is never mistaken for one that
-    // has run long enough to stop being paced (`RollPace.WATCHED_STEPS`).
-    assertEquals(0, Plainest.stepsTaken)
-  }
+    @Test
+    fun `a roll that keeps nothing says so rather than making something up`() {
+        assertFalse(Plainest.stalled, "a roll that simply finished was reported as given up")
+        assertEquals(emptyList(), Plainest.unsettled)
+        assertEquals(emptyMap(), Plainest.countedSoFar)
+        assertEquals(RollDiagnostics.NONE, Plainest.diagnostics)
+        // No steps, so a roll that keeps no count is never mistaken for one that
+        // has run long enough to stop being paced (`RollPace.WATCHED_STEPS`).
+        assertEquals(0, Plainest.stepsTaken)
+    }
 
-  private companion object {
-    /** A frame of no dice at all, which is what a roll that keeps none shows. */
-    val EMPTY = RenderFrame(previous = emptyList(), current = emptyList())
-  }
+    private companion object {
+        /** A frame of no dice at all, which is what a roll that keeps none shows. */
+        val EMPTY = RenderFrame(previous = emptyList(), current = emptyList())
+    }
 
-  /** Every member the interface insists on, and not one it offers. */
-  private object Plainest : WatchedRoll {
-    override val running: Boolean = false
-    override val outcome: SimulationOutcome? = null
-    override val drivenBy: List<ShakeSample> = emptyList()
-    override val impacts: List<Impact> = emptyList()
+    /** Every member the interface insists on, and not one it offers. */
+    private object Plainest : WatchedRoll {
+        override val running: Boolean = false
+        override val outcome: SimulationOutcome? = null
+        override val drivenBy: List<ShakeSample> = emptyList()
+        override val impacts: List<Impact> = emptyList()
 
-    override fun advance(elapsedSeconds: Double): RenderFrame = EMPTY
+        override fun advance(elapsedSeconds: Double): RenderFrame = EMPTY
 
-    override fun shake(sample: ShakeSample) = Unit
+        override fun shake(sample: ShakeSample) = Unit
 
-    override fun close() = Unit
-  }
+        override fun close() = Unit
+    }
 }

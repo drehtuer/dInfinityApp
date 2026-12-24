@@ -15,10 +15,10 @@ package de.drehtuer.dinfinity.dicesets.install
  * caller that wants other bounds says which ones and inherits the rest.
  */
 data class ArchiveLimits(
-  /** The most an archive may expand to, which is the zip-bomb bound. */
-  val maxExtractedBytes: Long = InstallLimits.MAX_EXTRACTED_BYTES,
-  /** And the most files it may hold. */
-  val maxEntries: Int = InstallLimits.MAX_ENTRIES,
-  /** What may be extracted at all. Anything else is skipped, not written. */
-  val allowedExtensions: Set<String> = InstallLimits.ALLOWED_EXTENSIONS,
+    /** The most an archive may expand to, which is the zip-bomb bound. */
+    val maxExtractedBytes: Long = InstallLimits.MAX_EXTRACTED_BYTES,
+    /** And the most files it may hold. */
+    val maxEntries: Int = InstallLimits.MAX_ENTRIES,
+    /** What may be extracted at all. Anything else is skipped, not written. */
+    val allowedExtensions: Set<String> = InstallLimits.ALLOWED_EXTENSIONS,
 )

@@ -9,14 +9,11 @@ package de.drehtuer.dinfinity.dicesets.format
  * notation could read as anything but a name.
  */
 internal object Slug {
-  private val PATTERN = Regex("[a-z0-9]([a-z0-9-]*[a-z0-9])?")
+    private val PATTERN = Regex("[a-z0-9]([a-z0-9-]*[a-z0-9])?")
 
-  fun isValid(
-    value: String,
-    length: IntRange,
-  ): Boolean = value.length in length && PATTERN.matches(value)
+    fun isValid(value: String, length: IntRange): Boolean = value.length in length && PATTERN.matches(value)
 
-  /** The rule as a phrase to finish "'x' is not …" with. */
-  fun describe(length: IntRange): String =
-    "an id of ${length.first} to ${length.last} lower-case letters, digits and hyphens"
+    /** The rule as a phrase to finish "'x' is not …" with. */
+    fun describe(length: IntRange): String =
+        "an id of ${length.first} to ${length.last} lower-case letters, digits and hyphens"
 }

@@ -24,37 +24,37 @@ import kotlin.math.sqrt
  *   `1,2,3,1,2,3` has a highest of 3.
  */
 data class DieSummary(
-  val setId: String,
-  val dieId: String,
-  val sides: Int,
-  val throws: Long = 0,
-  val sum: Long = 0,
-  val sumOfSquares: Long = 0,
-  val highestStreak: Int = 0,
-  val highestStreakMax: Int = 0,
-  val lowestStreak: Int = 0,
-  val lowestStreakMax: Int = 0,
-  val lastRolledAtEpochMs: Long = 0,
+    val setId: String,
+    val dieId: String,
+    val sides: Int,
+    val throws: Long = 0,
+    val sum: Long = 0,
+    val sumOfSquares: Long = 0,
+    val highestStreak: Int = 0,
+    val highestStreakMax: Int = 0,
+    val lowestStreak: Int = 0,
+    val lowestStreakMax: Int = 0,
+    val lastRolledAtEpochMs: Long = 0,
 ) {
-  /** What this die has averaged, or `null` before it has ever been thrown. */
-  val mean: Double? get() = if (throws == 0L) null else sum.toDouble() / throws
+    /** What this die has averaged, or `null` before it has ever been thrown. */
+    val mean: Double? get() = if (throws == 0L) null else sum.toDouble() / throws
 
-  /**
-   * The variance of what it has shown, or `null` before there are two throws
-   * to have a variance between.
-   *
-   * The sample variance — divided by `n − 1` — because these are throws that
-   * happened, not the whole population of throws that could.
-   */
-  val variance: Double?
-    get() {
-      if (throws < 2) return null
-      val average = sum.toDouble() / throws
-      return max(0.0, (sumOfSquares - average * sum) / (throws - 1))
-    }
+    /**
+     * The variance of what it has shown, or `null` before there are two throws
+     * to have a variance between.
+     *
+     * The sample variance — divided by `n − 1` — because these are throws that
+     * happened, not the whole population of throws that could.
+     */
+    val variance: Double?
+        get() {
+            if (throws < 2) return null
+            val average = sum.toDouble() / throws
+            return max(0.0, (sumOfSquares - average * sum) / (throws - 1))
+        }
 
-  /** The spread, in the units the die scores in. */
-  val standardDeviation: Double? get() = variance?.let(::sqrt)
+    /** The spread, in the units the die scores in. */
+    val standardDeviation: Double? get() = variance?.let(::sqrt)
 }
 
 /**
@@ -70,10 +70,10 @@ data class DieSummary(
  *   advantage rolls are unlucky can be shown.
  */
 data class FaceTally(
-  val setId: String,
-  val dieId: String,
-  val sides: Int,
-  val faceValue: Int,
-  val count: Long = 0,
-  val droppedCount: Long = 0,
+    val setId: String,
+    val dieId: String,
+    val sides: Int,
+    val faceValue: Int,
+    val count: Long = 0,
+    val droppedCount: Long = 0,
 )

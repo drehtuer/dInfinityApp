@@ -19,24 +19,24 @@ import org.gradle.work.DisableCachingByDefault
  */
 @DisableCachingByDefault(because = "one hash over a few hundred files; nothing to gain from a cache")
 abstract class PhysicsFingerprintTask : DefaultTask() {
-  /** Every file that decides how a die lands (`dinfinity.fairness`). */
-  @get:InputFiles
-  @get:PathSensitive(PathSensitivity.RELATIVE)
-  abstract val physics: ConfigurableFileCollection
+    /** Every file that decides how a die lands (`dinfinity.fairness`). */
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val physics: ConfigurableFileCollection
 
-  /** What the paths in the fingerprint are relative to: the repository. */
-  @get:Internal
-  abstract val root: DirectoryProperty
+    /** What the paths in the fingerprint are relative to: the repository. */
+    @get:Internal
+    abstract val root: DirectoryProperty
 
-  @get:OutputFile
-  abstract val output: RegularFileProperty
+    @get:OutputFile
+    abstract val output: RegularFileProperty
 
-  @TaskAction
-  fun write() {
-    val fingerprint = PhysicsFingerprint.of(root.get().asFile, physics.files)
-    output.get().asFile.writeText(fingerprint + "\n")
-    logger.lifecycle("physics fingerprint: $fingerprint")
-  }
+    @TaskAction
+    fun write() {
+        val fingerprint = PhysicsFingerprint.of(root.get().asFile, physics.files)
+        output.get().asFile.writeText(fingerprint + "\n")
+        logger.lifecycle("physics fingerprint: $fingerprint")
+    }
 }
 
 /**
@@ -46,34 +46,34 @@ abstract class PhysicsFingerprintTask : DefaultTask() {
  */
 @DisableCachingByDefault(because = "a release gate is asked every time")
 abstract class VerifyFairnessRecordTask : DefaultTask() {
-  @get:InputFiles
-  @get:PathSensitive(PathSensitivity.RELATIVE)
-  abstract val physics: ConfigurableFileCollection
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val physics: ConfigurableFileCollection
 
-  @get:Internal
-  abstract val root: DirectoryProperty
+    @get:Internal
+    abstract val root: DirectoryProperty
 
-  /** `fairness/record.txt`, which may not exist yet. */
-  @get:Internal
-  abstract val record: RegularFileProperty
+    /** `fairness/record.txt`, which may not exist yet. */
+    @get:Internal
+    abstract val record: RegularFileProperty
 
-  @TaskAction
-  fun verify() {
-    val fingerprint = PhysicsFingerprint.of(root.get().asFile, physics.files)
-    val file = record.get().asFile
-    val problems =
-      if (file.isFile) {
-        FairnessRecord.parse(file.readText()).problemsFor(fingerprint)
-      } else {
-        listOf("there is no fairness record at ${file.relativeTo(root.get().asFile).path}")
-      }
-    if (problems.isNotEmpty()) {
-      throw GradleException(
-        "This physics has not been shown fair on the reference device:\n" +
-          problems.joinToString("\n") { "  - $it" } +
-          "\nRun tools/fairness.sh on the Pixel 10a and commit fairness/record.txt (docs/build-setup.adoc).",
-      )
+    @TaskAction
+    fun verify() {
+        val fingerprint = PhysicsFingerprint.of(root.get().asFile, physics.files)
+        val file = record.get().asFile
+        val problems =
+            if (file.isFile) {
+                FairnessRecord.parse(file.readText()).problemsFor(fingerprint)
+            } else {
+                listOf("there is no fairness record at ${file.relativeTo(root.get().asFile).path}")
+            }
+        if (problems.isNotEmpty()) {
+            throw GradleException(
+                "This physics has not been shown fair on the reference device:\n" +
+                    problems.joinToString("\n") { "  - $it" } +
+                    "\nRun tools/fairness.sh on the Pixel 10a and commit fairness/record.txt (docs/build-setup.adoc).",
+            )
+        }
+        logger.lifecycle("fairness record matches physics $fingerprint")
     }
-    logger.lifecycle("fairness record matches physics $fingerprint")
-  }
 }

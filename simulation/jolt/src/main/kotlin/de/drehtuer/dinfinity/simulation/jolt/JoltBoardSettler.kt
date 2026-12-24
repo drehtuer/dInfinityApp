@@ -18,18 +18,18 @@ import de.drehtuer.dinfinity.simulation.api.TableGeometry
  *   world they control.
  */
 class JoltBoardSettler(
-  private val open: (TableGeometry, TableLook, Int) -> PhysicsWorld? = { geometry, table, dice ->
-    JoltWorld.open(geometry, table, dice)
-  },
+    private val open: (TableGeometry, TableLook, Int) -> PhysicsWorld? = { geometry, table, dice ->
+        JoltWorld.open(geometry, table, dice)
+    },
 ) : BoardSettler {
-  override fun settle(request: BoardRequest): BoardTrack {
-    if (request.bodies.isEmpty()) return BoardTrack.EMPTY
-    // No fallback, as for a throw (`JoltDiceSimulator.start`): a bridge that
-    // will not open is a broken build, and a board drawn some other way would
-    // hide it until the shake.
-    val world =
-      open(request.geometry, request.table, request.bodies.size)
-        ?: error("the physics bridge would not open (libdinfinity_jolt)")
-    return world.use { settleOn(it, request) }
-  }
+    override fun settle(request: BoardRequest): BoardTrack {
+        if (request.bodies.isEmpty()) return BoardTrack.EMPTY
+        // No fallback, as for a throw (`JoltDiceSimulator.start`): a bridge that
+        // will not open is a broken build, and a board drawn some other way would
+        // hide it until the shake.
+        val world =
+            open(request.geometry, request.table, request.bodies.size)
+                ?: error("the physics bridge would not open (libdinfinity_jolt)")
+        return world.use { settleOn(it, request) }
+    }
 }

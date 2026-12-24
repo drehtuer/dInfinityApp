@@ -40,18 +40,14 @@ import androidx.compose.ui.text.font.FontWeight
  *   large (`openspec/specs/roll-screen/design.adoc`, "What is drawn over the table").
  */
 @Composable
-fun SectionKicker(
-  text: String,
-  modifier: Modifier = Modifier,
-  color: Color = Ink.accent,
-) {
-  Text(
-    text = text,
-    style = MaterialTheme.typography.labelSmall,
-    fontSize = Modernist.Type.kicker,
-    fontWeight = FontWeight.SemiBold,
-    letterSpacing = Modernist.kickerTracking,
-    color = color,
-    modifier = modifier,
-  )
+fun SectionKicker(text: String, modifier: Modifier = Modifier, color: Color = Ink.accent) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelSmall,
+        fontSize = Modernist.Type.kicker,
+        fontWeight = FontWeight.SemiBold,
+        letterSpacing = Modernist.kickerTracking,
+        color = color,
+        modifier = modifier,
+    )
 }

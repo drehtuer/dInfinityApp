@@ -13,11 +13,11 @@ import android.util.Log
  * replays nothing (decision 13).
  */
 internal object TossLog {
-  const val TAG: String = "dinfinity.toss"
+    const val TAG: String = "dinfinity.toss"
 
-  /** Where a roll opened now writes its lines, or null for nowhere. */
-  fun current(): ((String) -> Unit)? = if (Log.isLoggable(TAG, Log.DEBUG)) { line -> Log.d(TAG, line) } else null
+    /** Where a roll opened now writes its lines, or null for nowhere. */
+    fun current(): ((String) -> Unit)? = if (Log.isLoggable(TAG, Log.DEBUG)) { line -> Log.d(TAG, line) } else null
 
-  /** The middle of [values], or nought for none: how fast the dice were going when the hand let go. */
-  fun medianOf(values: List<Double>): Double = values.sorted().getOrElse(values.size / 2) { 0.0 }
+    /** The middle of [values], or nought for none: how fast the dice were going when the hand let go. */
+    fun medianOf(values: List<Double>): Double = values.sorted().getOrElse(values.size / 2) { 0.0 }
 }

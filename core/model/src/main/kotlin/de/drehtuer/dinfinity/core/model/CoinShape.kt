@@ -13,16 +13,16 @@ package de.drehtuer.dinfinity.core.model
  * that a d2 cannot be one shape to the solver and another to the screen.
  */
 object CoinShape {
-  /** How thick a coin is, as a fraction of its width. */
-  const val THICKNESS_RATIO: Double = 0.25
+    /** How thick a coin is, as a fraction of its width. */
+    const val THICKNESS_RATIO: Double = 0.25
 
-  /**
-   * How many sides the rim is drawn and collided with.
-   *
-   * A cylinder is not a polyhedron, so the hull is an approximation — but a
-   * 24-sided one is smoother than any d2 anybody has ever minted, and the
-   * corners of the rim are exactly the furthest points from the middle, which
-   * is what the bounding radius is measured to.
-   */
-  const val RIM_SEGMENTS: Int = 24
+    /**
+     * How many sides the rim is drawn and collided with.
+     *
+     * A cylinder is not a polyhedron, so the hull is an approximation — but a
+     * 24-sided one is smoother than any d2 anybody has ever minted, and the
+     * corners of the rim are exactly the furthest points from the middle, which
+     * is what the bounding radius is measured to.
+     */
+    const val RIM_SEGMENTS: Int = 24
 }

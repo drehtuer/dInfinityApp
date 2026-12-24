@@ -15,26 +15,23 @@ import de.drehtuer.dinfinity.core.model.TableView
 
 /** What to call this appearance on screen. */
 @StringRes
-internal fun Appearance.labelRes(): Int =
-  when (this) {
+internal fun Appearance.labelRes(): Int = when (this) {
     Appearance.System -> R.string.appearance_system
     Appearance.Light -> R.string.appearance_light
     Appearance.Dark -> R.string.appearance_dark
-  }
+}
 
 /** What to call this rounding on screen. */
 @StringRes
-internal fun Rounding.labelRes(): Int =
-  when (this) {
+internal fun Rounding.labelRes(): Int = when (this) {
     Rounding.Down -> R.string.rounding_down
     Rounding.Nearest -> R.string.rounding_nearest
     Rounding.Up -> R.string.rounding_up
-  }
+}
 
 /** What to call this table view on screen. */
 @StringRes
-internal fun TableView.labelRes(): Int =
-  when (this) {
+internal fun TableView.labelRes(): Int = when (this) {
     TableView.StraightDown -> R.string.table_view_straight_down
     TableView.Angled -> R.string.table_view_angled
-  }
+}

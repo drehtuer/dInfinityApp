@@ -18,28 +18,28 @@ package de.drehtuer.dinfinity.core.collection
  * as a pasted link to the same bytes would be.
  */
 object CollectionFiles {
-  /**
-   * What a collection file's name ends in, so one can be recognised at a
-   * glance in a folder of other JSON.
-   *
-   * Two extensions rather than a bare `.json` on purpose: a repository of stat
-   * blocks is full of JSON, and `.dinfinity.json` says which one of them is
-   * meant for this app while staying a perfectly ordinary JSON file to
-   * everything else.
-   */
-  const val EXTENSION: String = ".dinfinity.json"
+    /**
+     * What a collection file's name ends in, so one can be recognised at a
+     * glance in a folder of other JSON.
+     *
+     * Two extensions rather than a bare `.json` on purpose: a repository of stat
+     * blocks is full of JSON, and `.dinfinity.json` says which one of them is
+     * meant for this app while staying a perfectly ordinary JSON file to
+     * everything else.
+     */
+    const val EXTENSION: String = ".dinfinity.json"
 
-  /**
-   * True when [name] is what a collection is called.
-   *
-   * Ignoring case, because a file that travelled through a Windows share or a
-   * mail client may arrive shouting, and `THORIN.DINFINITY.JSON` is nobody
-   * trying anything — it is the same file.
-   *
-   * A name that is *only* the extension is not one: `.dinfinity.json` with
-   * nothing in front of it is a dotfile, and treating it as a collection would
-   * let a repository hide one from the person who cloned it.
-   */
-  fun isCollection(name: String): Boolean =
-    name.length > EXTENSION.length && name.endsWith(EXTENSION, ignoreCase = true)
+    /**
+     * True when [name] is what a collection is called.
+     *
+     * Ignoring case, because a file that travelled through a Windows share or a
+     * mail client may arrive shouting, and `THORIN.DINFINITY.JSON` is nobody
+     * trying anything — it is the same file.
+     *
+     * A name that is *only* the extension is not one: `.dinfinity.json` with
+     * nothing in front of it is a dotfile, and treating it as a collection would
+     * let a repository hide one from the person who cloned it.
+     */
+    fun isCollection(name: String): Boolean =
+        name.length > EXTENSION.length && name.endsWith(EXTENSION, ignoreCase = true)
 }

@@ -35,19 +35,16 @@ import androidx.compose.ui.unit.dp
  * [Modernist.Shadow] explains what is transcribed and why it is the blur.
  */
 @Composable
-fun Plate(
-  modifier: Modifier = Modifier,
-  content: @Composable () -> Unit,
-) {
-  Box(
-    modifier =
-      modifier
-        .shadow(elevation = Modernist.Shadow.sm, shape = Modernist.square)
-        .background(MaterialTheme.colorScheme.background)
-        .padding(start = SIDE, top = TOP, end = SIDE, bottom = BOTTOM),
-  ) {
-    content()
-  }
+fun Plate(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Box(
+        modifier =
+        modifier
+            .shadow(elevation = Modernist.Shadow.sm, shape = Modernist.square)
+            .background(MaterialTheme.colorScheme.background)
+            .padding(start = SIDE, top = TOP, end = SIDE, bottom = BOTTOM),
+    ) {
+        content()
+    }
 }
 
 /**

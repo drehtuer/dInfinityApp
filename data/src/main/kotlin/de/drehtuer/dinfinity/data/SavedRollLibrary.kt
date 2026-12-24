@@ -17,8 +17,8 @@ package de.drehtuer.dinfinity.data
  * two arguments that happen to travel together.
  */
 class SavedRollLibrary(
-  /** The rolls themselves. */
-  val rolls: SavedRollRepository,
-  /** The folders they live in. */
-  val groups: SavedRollGroupRepository,
+    /** The rolls themselves. */
+    val rolls: SavedRollRepository,
+    /** The folders they live in. */
+    val groups: SavedRollGroupRepository,
 )

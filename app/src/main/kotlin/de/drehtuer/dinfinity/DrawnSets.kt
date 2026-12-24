@@ -42,55 +42,49 @@ import kotlinx.coroutines.withContext
  * (`docs/architecture.adoc`, decision 79).
  */
 internal class DrawnSets(
-  private val library: SetLibrary,
-  private val store: DraftStore,
-  /**
-   * What a formula resolves against, read **after** the rebuild rather than
-   * captured: the whole point of the rebuild is that it changes the answer.
-   */
-  private val catalogue: () -> DiceCatalog,
-  private val io: CoroutineDispatcher,
-  /** Every personal set, and where a new one is made. */
-  private val personal: PersonalSets,
+    private val library: SetLibrary,
+    private val store: DraftStore,
+    /**
+     * What a formula resolves against, read **after** the rebuild rather than
+     * captured: the whole point of the rebuild is that it changes the answer.
+     */
+    private val catalogue: () -> DiceCatalog,
+    private val io: CoroutineDispatcher,
+    /** Every personal set, and where a new one is made. */
+    private val personal: PersonalSets,
 ) : DesignerSets {
-  /** Read every time, because naming a set in the sheet is what adds one. */
-  override val writable: List<WritableSet>
-    get() = personal.all().map { WritableSet(it.id, it.name) }
+    /** Read every time, because naming a set in the sheet is what adds one. */
+    override val writable: List<WritableSet>
+        get() = personal.all().map { WritableSet(it.id, it.name) }
 
-  override suspend fun save(
-    setId: String,
-    draft: Draft,
-  ): SaveResult {
-    val into = writable.firstOrNull { it.id == setId } ?: return SaveResult.Refused
-    val set = personal.find(setId) ?: return SaveResult.Refused
-    withContext(io) {
-      store.save(draft)
-      // "My dice" is built from the designer's own drafts, so the write above
-      // is the whole of it; a named set keeps a copy of its own.
-      if (setId != DiceSet.PERSONAL_ID) set.keep(draft)
+    override suspend fun save(setId: String, draft: Draft): SaveResult {
+        val into = writable.firstOrNull { it.id == setId } ?: return SaveResult.Refused
+        val set = personal.find(setId) ?: return SaveResult.Refused
+        withContext(io) {
+            store.save(draft)
+            // "My dice" is built from the designer's own drafts, so the write above
+            // is the whole of it; a named set keeps a copy of its own.
+            if (setId != DiceSet.PERSONAL_ID) set.keep(draft)
+        }
+        // Reading the library is what builds the package: a personal set is a
+        // view of its drawings, written just before the folder is read and never
+        // at any other time (`SetLibrary`, `MineSets.bringUpToDate`).
+        library.all()
+        val built = catalogue().set(setId)
+        return when {
+            built != null && (built.dice.isNotEmpty() || built.tables.isNotEmpty()) ->
+                SaveResult.Saved(into, rollable = spellingOf(draft.die, catalogue(), preferred = setId))
+            // No package and no drawings is not a failure — it is a set with
+            // nothing in it, and saying "could not be written" of that would be a
+            // lie about a disk that worked perfectly.
+            withContext(io) { !set.drawn() } -> SaveResult.Blank
+            else -> SaveResult.Refused
+        }
     }
-    // Reading the library is what builds the package: a personal set is a
-    // view of its drawings, written just before the folder is read and never
-    // at any other time (`SetLibrary`, `MineSets.bringUpToDate`).
-    library.all()
-    val built = catalogue().set(setId)
-    return when {
-      built != null && (built.dice.isNotEmpty() || built.tables.isNotEmpty()) ->
-        SaveResult.Saved(into, rollable = spellingOf(draft.die, catalogue(), preferred = setId))
-      // No package and no drawings is not a failure — it is a set with
-      // nothing in it, and saying "could not be written" of that would be a
-      // lie about a disk that worked perfectly.
-      withContext(io) { !set.drawn() } -> SaveResult.Blank
-      else -> SaveResult.Refused
-    }
-  }
 
-  override suspend fun create(
-    name: String,
-    draft: Draft,
-  ): SaveResult =
-    when (val made = withContext(io) { personal.create(name) }) {
-      is NewSet.Made -> save(made.id, draft)
-      else -> SaveResult.NotMade(made)
-    }
+    override suspend fun create(name: String, draft: Draft): SaveResult =
+        when (val made = withContext(io) { personal.create(name) }) {
+            is NewSet.Made -> save(made.id, draft)
+            else -> SaveResult.NotMade(made)
+        }
 }

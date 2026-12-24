@@ -16,87 +16,86 @@ import kotlin.test.assertTrue
  * meant before the key existed.
  */
 class EdgeRoundingTest {
-  private fun roundingOf(body: String): Double =
-    accepting(minimalToml(body))
-      .set.dice
-      .single()
-      .material.edgeRounding
-
-  @Test
-  fun `a set that does not say is rounded exactly as every set was before the key existed`() {
-    assertEquals(DieMaterial.DEFAULT_EDGE_ROUNDING, roundingOf(""))
-    assertTrue(accepting(minimalToml()).messages.none { it.code == ValidationCode.UnknownKey })
-  }
-
-  @Test
-  fun `a die may be rounder than its set`() {
-    assertEquals(0.06, roundingOf("edge_rounding = 0.06"), 1e-12)
-  }
-
-  @Test
-  fun `the set's defaults reach every die that does not say otherwise`() {
-    val toml =
-      minimalToml()
-        .replace("[[die]]", "[defaults]\nedge_rounding = 0.05\n\n[[die]]")
-    assertEquals(
-      0.05,
-      accepting(toml)
+    private fun roundingOf(body: String): Double = accepting(minimalToml(body))
         .set.dice
         .single()
-        .material.edgeRounding,
-      1e-12,
-    )
-  }
+        .material.edgeRounding
 
-  @Test
-  fun `a whole number is a number`() {
-    // `edge_rounding = 0` is a value an author may well write, and it is
-    // clamped rather than refused for being an integer.
-    val result = accepting(minimalToml("edge_rounding = 0"))
-    assertEquals(
-      DieMaterial.EdgeRoundingRange.start,
-      result.set.dice
-        .single()
-        .material.edgeRounding,
-    )
-    assertTrue(ValidationCode.Clamped in result.codes(), "${result.messages}")
-  }
-
-  @Test
-  fun `a rounding past the limit is brought back, and the author told`() {
-    val result = accepting(minimalToml("edge_rounding = 0.5"))
-    assertEquals(
-      DieMaterial.EdgeRoundingRange.endInclusive,
-      result.set.dice
-        .single()
-        .material.edgeRounding,
-    )
-    val warning = result.messages.single { it.code == ValidationCode.Clamped }
-    assertTrue("edge_rounding" in warning.text, warning.text)
-  }
-
-  @Test
-  fun `a negative rounding is brought up to the least a die may have`() {
-    assertEquals(DieMaterial.EdgeRoundingRange.start, roundingOf("edge_rounding = -3"))
-  }
-
-  @Test
-  fun `a rounding that is not a number is refused`() {
-    listOf("nan", "inf", "-inf").forEach { value ->
-      val rejected = rejecting(minimalToml("edge_rounding = $value"))
-      assertTrue(ValidationCode.NotFinite in rejected.codes(), "$value: ${rejected.messages}")
+    @Test
+    fun `a set that does not say is rounded exactly as every set was before the key existed`() {
+        assertEquals(DieMaterial.DEFAULT_EDGE_ROUNDING, roundingOf(""))
+        assertTrue(accepting(minimalToml()).messages.none { it.code == ValidationCode.UnknownKey })
     }
-  }
 
-  @Test
-  fun `a rounding written as text is refused`() {
-    val rejected = rejecting(minimalToml("edge_rounding = \"round\""))
-    assertTrue(ValidationCode.WrongType in rejected.codes(), "${rejected.messages}")
-  }
+    @Test
+    fun `a die may be rounder than its set`() {
+        assertEquals(0.06, roundingOf("edge_rounding = 0.06"), 1e-12)
+    }
 
-  @Test
-  fun `a rounding that is a table is refused rather than read`() {
-    val rejected = rejecting(minimalToml("edge_rounding = { mm = 2 }"))
-    assertTrue(ValidationCode.WrongType in rejected.codes(), "${rejected.messages}")
-  }
+    @Test
+    fun `the set's defaults reach every die that does not say otherwise`() {
+        val toml =
+            minimalToml()
+                .replace("[[die]]", "[defaults]\nedge_rounding = 0.05\n\n[[die]]")
+        assertEquals(
+            0.05,
+            accepting(toml)
+                .set.dice
+                .single()
+                .material.edgeRounding,
+            1e-12,
+        )
+    }
+
+    @Test
+    fun `a whole number is a number`() {
+        // `edge_rounding = 0` is a value an author may well write, and it is
+        // clamped rather than refused for being an integer.
+        val result = accepting(minimalToml("edge_rounding = 0"))
+        assertEquals(
+            DieMaterial.EdgeRoundingRange.start,
+            result.set.dice
+                .single()
+                .material.edgeRounding,
+        )
+        assertTrue(ValidationCode.Clamped in result.codes(), "${result.messages}")
+    }
+
+    @Test
+    fun `a rounding past the limit is brought back, and the author told`() {
+        val result = accepting(minimalToml("edge_rounding = 0.5"))
+        assertEquals(
+            DieMaterial.EdgeRoundingRange.endInclusive,
+            result.set.dice
+                .single()
+                .material.edgeRounding,
+        )
+        val warning = result.messages.single { it.code == ValidationCode.Clamped }
+        assertTrue("edge_rounding" in warning.text, warning.text)
+    }
+
+    @Test
+    fun `a negative rounding is brought up to the least a die may have`() {
+        assertEquals(DieMaterial.EdgeRoundingRange.start, roundingOf("edge_rounding = -3"))
+    }
+
+    @Test
+    fun `a rounding that is not a number is refused`() {
+        listOf("nan", "inf", "-inf").forEach { value ->
+            val rejected = rejecting(minimalToml("edge_rounding = $value"))
+            assertTrue(ValidationCode.NotFinite in rejected.codes(), "$value: ${rejected.messages}")
+        }
+    }
+
+    @Test
+    fun `a rounding written as text is refused`() {
+        val rejected = rejecting(minimalToml("edge_rounding = \"round\""))
+        assertTrue(ValidationCode.WrongType in rejected.codes(), "${rejected.messages}")
+    }
+
+    @Test
+    fun `a rounding that is a table is refused rather than read`() {
+        val rejected = rejecting(minimalToml("edge_rounding = { mm = 2 }"))
+        assertTrue(ValidationCode.WrongType in rejected.codes(), "${rejected.messages}")
+    }
 }

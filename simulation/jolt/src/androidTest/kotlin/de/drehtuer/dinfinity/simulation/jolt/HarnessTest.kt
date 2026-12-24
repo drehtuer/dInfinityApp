@@ -14,12 +14,12 @@ import de.drehtuer.dinfinity.simulation.harness.HarnessReport
 import de.drehtuer.dinfinity.simulation.harness.HarnessRequest
 import de.drehtuer.dinfinity.simulation.harness.RollRecord
 import de.drehtuer.dinfinity.simulation.harness.RunFacts
+import java.io.File
+import java.util.concurrent.locks.LockSupport
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
-import java.util.concurrent.locks.LockSupport
 
 /**
  * The Step 5 harness: N rolls, headless, and a JSON document of what they did
@@ -76,226 +76,203 @@ import java.util.concurrent.locks.LockSupport
  */
 @RunWith(AndroidJUnit4::class)
 class HarnessTest {
-  @Test
-  fun aRunOfRollsMeetsTheTargets() {
-    val arguments = InstrumentationRegistry.getArguments()
-    val asked = HarnessRequest.from { arguments.getString(it) }
-    assumeTrue(
-      "no run was asked for; pass -e ${HarnessRequest.ROLLS} <n> (tools/harness.sh)",
-      asked != null,
-    )
-    val request = requireNotNull(asked)
+    @Test
+    fun aRunOfRollsMeetsTheTargets() {
+        val arguments = InstrumentationRegistry.getArguments()
+        val asked = HarnessRequest.from { arguments.getString(it) }
+        assumeTrue(
+            "no run was asked for; pass -e ${HarnessRequest.ROLLS} <n> (tools/harness.sh)",
+            asked != null,
+        )
+        val request = requireNotNull(asked)
 
-    val plan = request.plan()
-    val frames = Frames()
-    val records = run(request, plan, frames)
-    val report = HarnessReport.of(facts(request, plan, records.size), records, frames.measured(request))
-    // Why the dice were thrown again above the scorecard, whose verdict has to
-    // stay the last line: `tools/harness.sh` takes its exit code from it.
-    val table = report.summary.rethrowBreakdown() + "\n\n" + report.scorecard.table()
+        val plan = request.plan()
+        val frames = Frames()
+        val records = run(request, plan, frames)
+        val report = HarnessReport.of(facts(request, plan, records.size), records, frames.measured(request))
+        // Why the dice were thrown again above the scorecard, whose verdict has to
+        // stay the last line: `tools/harness.sh` takes its exit code from it.
+        val table = report.summary.rethrowBreakdown() + "\n\n" + report.scorecard.table()
 
-    write(request.label, HarnessJson.encode(report), table)
-    // Into logcat under System.out, so a run watched live says something
-    // before the files are pulled. The files are the contract; this is the
-    // courtesy.
-    println(table)
+        write(request.label, HarnessJson.encode(report), table)
+        // Into logcat under System.out, so a run watched live says something
+        // before the files are pulled. The files are the contract; this is the
+        // courtesy.
+        println(table)
 
-    assertTrue(table, report.scorecard.passed)
-  }
+        assertTrue(table, report.scorecard.passed)
+    }
 
-  /**
-   * Every roll of the run, timed, until the run has had enough.
-   *
-   * One loop for both kinds of run: what a roll count and a soak differ in is
-   * the answer to `RunLength.keepGoing`, which is asked after each throw and is
-   * the only thing here that knows there are two kinds
-   * (`docs/architecture.adoc`, decision 53). The throw under way when a soak's
-   * time runs out is finished rather than cut short — a settle time that was
-   * interrupted is the longest one in the sample and is not a fact about dice.
-   *
-   * `System.nanoTime` rather than the wall clock, because these are intervals
-   * and the wall clock can step sideways; and around the whole roll rather
-   * than around each step, because a stopwatch per step would be measuring
-   * itself as much as the solver.
-   */
-  private fun run(
-    request: HarnessRequest,
-    plan: HarnessPlan,
-    frames: Frames,
-  ): List<RollRecord> {
-    val simulator = JoltDiceSimulator()
-    val records = mutableListOf<RollRecord>()
-    val started = System.nanoTime()
-    do {
-      val spec = plan.specFor(records.size)
-      records +=
-        if (request.framePaced) {
-          paced(simulator, spec, records.size, frames)
+    /**
+     * Every roll of the run, timed, until the run has had enough.
+     *
+     * One loop for both kinds of run: what a roll count and a soak differ in is
+     * the answer to `RunLength.keepGoing`, which is asked after each throw and is
+     * the only thing here that knows there are two kinds
+     * (`docs/architecture.adoc`, decision 53). The throw under way when a soak's
+     * time runs out is finished rather than cut short — a settle time that was
+     * interrupted is the longest one in the sample and is not a fact about dice.
+     *
+     * `System.nanoTime` rather than the wall clock, because these are intervals
+     * and the wall clock can step sideways; and around the whole roll rather
+     * than around each step, because a stopwatch per step would be measuring
+     * itself as much as the solver.
+     */
+    private fun run(request: HarnessRequest, plan: HarnessPlan, frames: Frames): List<RollRecord> {
+        val simulator = JoltDiceSimulator()
+        val records = mutableListOf<RollRecord>()
+        val started = System.nanoTime()
+        do {
+            val spec = plan.specFor(records.size)
+            records +=
+                if (request.framePaced) {
+                    paced(simulator, spec, records.size, frames)
+                } else {
+                    flatOut(simulator, spec, records.size)
+                }
+        } while (request.length.keepGoing(records.size, secondsSince(started)))
+        return records
+    }
+
+    /**
+     * One roll stepped as fast as the processor allows — power-saving mode, and
+     * the default — with every pass its unread dice need thrown straight after
+     * it, because there is no player here to shake for them
+     * (`JoltDiceSimulator.run`).
+     */
+    private fun flatOut(simulator: JoltDiceSimulator, spec: ThrowSpec, index: Int): RollRecord {
+        val before = System.nanoTime()
+        val outcome = simulator.runOrGiveUp(spec)
+        val millis = (System.nanoTime() - before).toDouble() / NANOS_PER_MILLISECOND
+        // A roll that gave up is a row, not a crash: a pass ran out its twelve
+        // seconds, or sixteen passes left a die nobody could read. Recorded at the
+        // cap, which is the one step count a roll that gave up is known to reach.
+        return outcome?.let { RollRecord.of(index, spec.seed, it, millis) }
+            ?: RollRecord.gaveUp(index, spec.seed, SettleRule.HARD_CAP_STEPS, millis)
+    }
+
+    /**
+     * One roll stepped the way the screen steps one: an `advance` per frame, at
+     * a frame's cadence, with each call timed.
+     *
+     * **The wall time recorded is the work, not the wait.** A paced roll takes as
+     * long as the dice really take, and counting the sleeping between frames as
+     * time the device spent simulating would put every paced run exactly on the
+     * step-time bar whatever the phone was doing. What is timed is therefore the
+     * inside of `advance`, which is the frame's own half of the simulation
+     * (`FrameTimes`).
+     *
+     * Nothing is drawn: the renderer is the one that draws nothing, because this
+     * module has no surface and no Filament. That is why the frame figures are
+     * marked as not drawn and why the scorecard scores Step 5.7's bar as not
+     * measured rather than as a pass.
+     *
+     * **A throw that leaves dice unread is followed at once by the throw of
+     * those dice**, paced the same way. On the screen that throw waits for the
+     * player's shake; the harness has no player, so it is the hand
+     * ([Passes.scripted]) — and the record is of every pass, so the share of
+     * dice thrown again still means what it meant when the roll threw them
+     * itself.
+     */
+    private fun paced(simulator: JoltDiceSimulator, spec: ThrowSpec, index: Int, frames: Frames): RollRecord {
+        var workNanos = 0L
+        var steps = 0
+        val outcome =
+            Passes.scripted(spec) { pass ->
+                simulator.start(pass, listening = false).use { roll ->
+                    // A frame's worth behind, so the first frame advances the roll
+                    // rather than measuring the moment the loop started.
+                    var last = System.nanoTime() - FrameTimes.FRAME_NANOS
+                    while (roll.running) {
+                        val begin = System.nanoTime()
+                        roll.advance((begin - last).toDouble() / NANOS_PER_SECOND)
+                        last = begin
+                        val work = System.nanoTime() - begin
+                        workNanos += work
+                        frames.millis += work.toDouble() / NANOS_PER_MILLISECOND
+                        LockSupport.parkNanos(FrameTimes.waitNanos(work))
+                    }
+                    frames.droppedSteps += roll.droppedSteps
+                    steps = roll.stepsTaken
+                    roll.outcome
+                }
+            }
+        val millis = workNanos.toDouble() / NANOS_PER_MILLISECOND
+        // A roll that gave up is a row like any other, and the one row that
+        // matters most: it ran longer than a roll should and its dice never
+        // stopped, so it has no faces. It used to be force-settled into an
+        // outcome and counted as a roll that happened.
+        return outcome?.let { RollRecord.of(index, spec.seed, it, millis) }
+            ?: RollRecord.gaveUp(index, spec.seed, steps, millis)
+    }
+
+    private fun secondsSince(nanos: Long): Double = (System.nanoTime() - nanos).toDouble() / NANOS_PER_SECOND
+
+    /**
+     * What the run's frames cost, gathered as they happen.
+     *
+     * A mutable heap of numbers and nothing else: every judgement about them —
+     * the percentiles, whether they are worth scoring, what a run with none of
+     * them reports — is `FrameTimes` in `:simulation:harness`, on the JVM.
+     */
+    private class Frames {
+        val millis = mutableListOf<Double>()
+        var droppedSteps = 0L
+
+        /** The measurement, or [FrameTimes.Nothing] for a run that never paced a frame. */
+        fun measured(request: HarnessRequest): FrameTimes = if (!request.framePaced) {
+            FrameTimes.Nothing
         } else {
-          flatOut(simulator, spec, records.size)
+            // Never drawn: see `paced`. A phone that measured its own drawing
+            // would need a surface, which is Step 5.7's job and not this one's.
+            FrameTimes(millis = millis.toList(), droppedSteps = droppedSteps, drawn = false)
         }
-    } while (request.length.keepGoing(records.size, secondsSince(started)))
-    return records
-  }
+    }
 
-  /**
-   * One roll stepped as fast as the processor allows — power-saving mode, and
-   * the default — with every pass its unread dice need thrown straight after
-   * it, because there is no player here to shake for them
-   * (`JoltDiceSimulator.run`).
-   */
-  private fun flatOut(
-    simulator: JoltDiceSimulator,
-    spec: ThrowSpec,
-    index: Int,
-  ): RollRecord {
-    val before = System.nanoTime()
-    val outcome = simulator.runOrGiveUp(spec)
-    val millis = (System.nanoTime() - before).toDouble() / NANOS_PER_MILLISECOND
-    // A roll that gave up is a row, not a crash: a pass ran out its twelve
-    // seconds, or sixteen passes left a die nobody could read. Recorded at the
-    // cap, which is the one step count a roll that gave up is known to reach.
-    return outcome?.let { RollRecord.of(index, spec.seed, it, millis) }
-      ?: RollRecord.gaveUp(index, spec.seed, SettleRule.HARD_CAP_STEPS, millis)
-  }
-
-  /**
-   * One roll stepped the way the screen steps one: an `advance` per frame, at
-   * a frame's cadence, with each call timed.
-   *
-   * **The wall time recorded is the work, not the wait.** A paced roll takes as
-   * long as the dice really take, and counting the sleeping between frames as
-   * time the device spent simulating would put every paced run exactly on the
-   * step-time bar whatever the phone was doing. What is timed is therefore the
-   * inside of `advance`, which is the frame's own half of the simulation
-   * (`FrameTimes`).
-   *
-   * Nothing is drawn: the renderer is the one that draws nothing, because this
-   * module has no surface and no Filament. That is why the frame figures are
-   * marked as not drawn and why the scorecard scores Step 5.7's bar as not
-   * measured rather than as a pass.
-   *
-   * **A throw that leaves dice unread is followed at once by the throw of
-   * those dice**, paced the same way. On the screen that throw waits for the
-   * player's shake; the harness has no player, so it is the hand
-   * ([Passes.scripted]) — and the record is of every pass, so the share of
-   * dice thrown again still means what it meant when the roll threw them
-   * itself.
-   */
-  private fun paced(
-    simulator: JoltDiceSimulator,
-    spec: ThrowSpec,
-    index: Int,
-    frames: Frames,
-  ): RollRecord {
-    var workNanos = 0L
-    var steps = 0
-    val outcome =
-      Passes.scripted(spec) { pass ->
-        simulator.start(pass, listening = false).use { roll ->
-          // A frame's worth behind, so the first frame advances the roll
-          // rather than measuring the moment the loop started.
-          var last = System.nanoTime() - FrameTimes.FRAME_NANOS
-          while (roll.running) {
-            val begin = System.nanoTime()
-            roll.advance((begin - last).toDouble() / NANOS_PER_SECOND)
-            last = begin
-            val work = System.nanoTime() - begin
-            workNanos += work
-            frames.millis += work.toDouble() / NANOS_PER_MILLISECOND
-            LockSupport.parkNanos(FrameTimes.waitNanos(work))
-          }
-          frames.droppedSteps += roll.droppedSteps
-          steps = roll.stepsTaken
-          roll.outcome
-        }
-      }
-    val millis = workNanos.toDouble() / NANOS_PER_MILLISECOND
-    // A roll that gave up is a row like any other, and the one row that
-    // matters most: it ran longer than a roll should and its dice never
-    // stopped, so it has no faces. It used to be force-settled into an
-    // outcome and counted as a roll that happened.
-    return outcome?.let { RollRecord.of(index, spec.seed, it, millis) }
-      ?: RollRecord.gaveUp(index, spec.seed, steps, millis)
-  }
-
-  private fun secondsSince(nanos: Long): Double = (System.nanoTime() - nanos).toDouble() / NANOS_PER_SECOND
-
-  /**
-   * What the run's frames cost, gathered as they happen.
-   *
-   * A mutable heap of numbers and nothing else: every judgement about them —
-   * the percentiles, whether they are worth scoring, what a run with none of
-   * them reports — is `FrameTimes` in `:simulation:harness`, on the JVM.
-   */
-  private class Frames {
-    val millis = mutableListOf<Double>()
-    var droppedSteps = 0L
-
-    /** The measurement, or [FrameTimes.Nothing] for a run that never paced a frame. */
-    fun measured(request: HarnessRequest): FrameTimes =
-      if (!request.framePaced) {
-        FrameTimes.Nothing
-      } else {
-        // Never drawn: see `paced`. A phone that measured its own drawing
-        // would need a surface, which is Step 5.7's job and not this one's.
-        FrameTimes(millis = millis.toList(), droppedSteps = droppedSteps, drawn = false)
-      }
-  }
-
-  private fun facts(
-    request: HarnessRequest,
-    plan: HarnessPlan,
-    rolls: Int,
-  ): RunFacts =
-    RunFacts(
-      label = request.label,
-      shapeId = request.shape.id,
-      diceCount = request.diceCount,
-      dieScale = plan.dieScale,
-      length = request.length,
-      rolls = rolls,
-      framePaced = request.framePaced,
-      seed = request.seed,
-      device =
+    private fun facts(request: HarnessRequest, plan: HarnessPlan, rolls: Int): RunFacts = RunFacts(
+        label = request.label,
+        shapeId = request.shape.id,
+        diceCount = request.diceCount,
+        dieScale = plan.dieScale,
+        length = request.length,
+        rolls = rolls,
+        framePaced = request.framePaced,
+        seed = request.seed,
+        device =
         DeviceFacts.of(
-          model = Build.MODEL,
-          // The ABI the physics was actually compiled for on this device, and
-          // the first thing to look at when two tiers disagree about a seed
-          // (`openspec/changes/`, Step 5.2).
-          abi = Build.SUPPORTED_ABIS.firstOrNull() ?: "unknown",
-          androidApi = Build.VERSION.SDK_INT,
-          hardware = Build.HARDWARE,
+            model = Build.MODEL,
+            // The ABI the physics was actually compiled for on this device, and
+            // the first thing to look at when two tiers disagree about a seed
+            // (`openspec/changes/`, Step 5.2).
+            abi = Build.SUPPORTED_ABIS.firstOrNull() ?: "unknown",
+            androidApi = Build.VERSION.SDK_INT,
+            hardware = Build.HARDWARE,
         ),
-      startedAtEpochMs = System.currentTimeMillis(),
+        startedAtEpochMs = System.currentTimeMillis(),
     )
 
-  /**
-   * The document and the table, side by side in the app's external files
-   * directory.
-   *
-   * Two files rather than one because they are for two readers: the JSON is
-   * for whoever goes looking through a run that went wrong, and the table is
-   * what `tools/harness.sh` prints. The table is rendered here rather than in
-   * the script so that there is one renderer and no second copy of the
-   * comparison to drift.
-   */
-  private fun write(
-    label: String,
-    json: String,
-    table: String,
-  ) {
-    val context = InstrumentationRegistry.getInstrumentation().targetContext
-    val directory =
-      requireNotNull(context.getExternalFilesDir(null)) {
-        "this device has no external files directory, so a run has nowhere to leave its numbers"
-      }
-    File(directory, "harness-$label.json").writeText(json)
-    File(directory, "harness-$label.txt").writeText(table + "\n")
-  }
+    /**
+     * The document and the table, side by side in the app's external files
+     * directory.
+     *
+     * Two files rather than one because they are for two readers: the JSON is
+     * for whoever goes looking through a run that went wrong, and the table is
+     * what `tools/harness.sh` prints. The table is rendered here rather than in
+     * the script so that there is one renderer and no second copy of the
+     * comparison to drift.
+     */
+    private fun write(label: String, json: String, table: String) {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val directory =
+            requireNotNull(context.getExternalFilesDir(null)) {
+                "this device has no external files directory, so a run has nowhere to leave its numbers"
+            }
+        File(directory, "harness-$label.json").writeText(json)
+        File(directory, "harness-$label.txt").writeText(table + "\n")
+    }
 
-  private companion object {
-    const val NANOS_PER_MILLISECOND = 1_000_000.0
-    const val NANOS_PER_SECOND = 1_000_000_000.0
-  }
+    private companion object {
+        const val NANOS_PER_MILLISECOND = 1_000_000.0
+        const val NANOS_PER_SECOND = 1_000_000_000.0
+    }
 }
